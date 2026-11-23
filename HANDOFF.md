@@ -8,11 +8,15 @@ Les tâches 1 et 2 de [la spécification](1-Specification.md) sont intégrées �
 
 ## Ce qui fonctionne
 
-La scène affiche un véhicule et, selon le mode, une cible pilotée par le pointeur ou une cible mobile. Le menu réinitialise la scène et la touche `d` affiche les vecteurs, le rayon de freinage, la prédiction ou le cercle de wander. Vérifié sur Chrome via Live Server sans erreur dans la console. Le contrôle de l’étape 2 a également couvert la fuite, la projection et la somme pondérée. Le contrôle de la spécification a exercé les six modes, les bornes de la flotte, l’accordéon, les curseurs, le halo et le debug.
+La scène affiche de 1 à 200 vaisseaux et, selon le mode, une cible pilotée par le pointeur ou une cible mobile. Le menu réinitialise la scène et la touche `d` affiche les vecteurs, le rayon de freinage, la prédiction ou le cercle de wander. Vérifié sur Chrome via Live Server sans erreur dans la console. Le contrôle de l’étape 2 a également couvert la fuite, la projection et la somme pondérée. Le contrôle de la spécification a exercé les six modes, les bornes de la flotte, l’accordéon, les curseurs, le halo et le debug.
 
 ## Bugs connus
 
-Aucun bug constaté pendant la vérification. La scène de test utilise `edges()` pour le véhicule principal. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
+Aucun bug constaté pendant la vérification. La scène de test utilise `edges()` pour les vaisseaux. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
+
+## Dernière opération
+
+Relecture de la spécification et du code des tâches 1 et 2. Les trois plages de la flotte, l’accordéon semi-transparent, l’état Debug partagé, les vecteurs rouges et les réglages du halo correspondent à la demande. La vérification Chrome de la scène figure dans le commit `fc12a87`. Cette opération a ajouté la règle de mise à jour de `HANDOFF.md` après chaque opération à [AGENTS.md](AGENTS.md) et à la spécification.
 
 ## Dernières décisions
 

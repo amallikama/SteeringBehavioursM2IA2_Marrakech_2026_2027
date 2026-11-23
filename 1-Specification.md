@@ -19,3 +19,7 @@ Un halo arc-en-ciel suit le pointeur dans le canvas. Les teintes évoluent dans 
 ## Tâche 3
 
 À venir.
+
+## Règle de suivi
+
+Mettre à jour [HANDOFF.md](HANDOFF.md) après chaque opération sur le projet.
