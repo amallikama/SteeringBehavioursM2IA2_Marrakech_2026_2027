@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>Steering Behaviors · Scène de test</title>
+  <title>Chasse aux cibles</title>
   <style>
     body { margin: 24px; background: #101923; color: #eef5fa; font: 16px system-ui, sans-serif; }
     main { max-width: 1600px; margin: auto; }
     h1 { font-size: 1.5rem; }
     .scene-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .target-counter { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .target-counter output { color: #a5ec9c; font-size: 1.5rem; font-weight: 700; margin-left: 8px; }
+    .counters { display: flex; gap: 24px; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .counters output { color: #a5ec9c; font-size: 1.5rem; font-weight: 700; margin-left: 8px; }
     :root { color-scheme: dark; accent-color: #5dd9ee; }
     #stage { position: relative; }
     details {
@@ -29,33 +29,31 @@
     input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 5px 0 0; display: block; }
     :focus-visible { outline: 2px solid #5dd9ee; outline-offset: 3px; }
     .scene-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
-    select { font: inherit; }
+    .legend { font-size: .875rem; color: #c3d3df; }
+    kbd { padding: 1px 6px; border: 1px solid #4b6378; border-radius: 4px; font: .875rem ui-monospace, monospace; }
     canvas { display: block; max-width: 100%; height: auto !important; }
   </style>
   <script defer src="libraries/p5.min.js"></script>
+  <script defer src="config.js"></script>
   <script defer src="vehicle.js"></script>
   <script defer src="target.js"></script>
+  <script defer src="particle.js"></script>
   <script defer src="rainbowglow.js"></script>
   <script defer src="sketch.js"></script>
 </head>
 <body>
   <main>
     <header class="scene-header">
-      <h1>Scène de test des comportements</h1>
-      <p class="target-counter">Cibles vivantes <output id="targets-alive" aria-live="polite">5</output></p>
+      <h1>Chasse aux cibles</h1>
+      <p class="counters">
+        <span>Cibles vivantes <output id="targets-alive" aria-live="polite">5</output></span>
+        <span>Cibles tuées <output id="targets-killed" aria-live="polite">0</output></span>
+      </p>
     </header>
-    <p>Les vaisseaux poursuivent la cible la plus proche dans leur rayon. Appuie sur <kbd>d</kbd> pour voir les détections. Le repère en croix guide le mode hors détection.</p>
+    <p>Les vaisseaux poursuivent avec <em>pursue</em> la cible la plus proche dans leur rayon et errent avec <em>wander</em> sinon. Les cibles fuient avec <em>evade</em> tant que leur endurance le permet.</p>
     <div class="scene-options">
-      <label for="behavior">Mode hors détection</label>
-      <select id="behavior">
-        <option value="seek">Seek</option>
-        <option value="arrive">Arrive</option>
-        <option value="flee">Flee</option>
-        <option value="pursue">Pursue</option>
-        <option value="evade">Evade</option>
-        <option value="wander">Wander</option>
-      </select>
       <label><input id="debug" type="checkbox"> Debug</label>
+      <span><kbd>d</kbd> debug · <kbd>r</kbd> relancer</span>
     </div>
     <div id="stage">
       <details>
@@ -63,78 +61,93 @@
         <fieldset>
           <legend>Vaisseaux</legend>
           <div class="settings">
-            <label for="ship-count">Vaisseaux <output for="ship-count">1</output>
-              <input id="ship-count" type="range" min="1" max="200" step="1" value="1">
+            <label for="ship-count">Vaisseaux <output for="ship-count"></output>
+              <input id="ship-count" type="range" min="1" max="200" step="1" data-config="ships.count">
             </label>
-            <label for="ship-speed">Vitesse max. <output for="ship-speed">4</output>
-              <input id="ship-speed" type="range" min="0" max="20" step="0.01" value="4">
+            <label for="ship-speed">Vitesse max. (px/image) <output for="ship-speed"></output>
+              <input id="ship-speed" type="range" min="0" max="20" step="0.01" data-config="ships.maxSpeed">
             </label>
-            <label for="ship-force">Accélération max. <output for="ship-force">0.15</output>
-              <input id="ship-force" type="range" min="0" max="10" step="0.01" value="0.15">
+            <label for="ship-force">Accélération max. (px/image²) <output for="ship-force"></output>
+              <input id="ship-force" type="range" min="0" max="10" step="0.01" data-config="ships.maxForce">
             </label>
-            <label for="ship-size">Taille (rayon en px) <output for="ship-size">12</output>
-              <input id="ship-size" type="range" min="6" max="40" step="1" value="12">
+            <label for="ship-size">Taille (rayon en px) <output for="ship-size"></output>
+              <input id="ship-size" type="range" min="6" max="40" step="1" data-config="ships.r">
             </label>
-            <label for="ship-detection">Rayon de détection (px) <output for="ship-detection">150</output>
-              <input id="ship-detection" type="range" min="20" max="200" step="1" value="150">
+            <label for="ship-detection">Rayon de détection (px) <output for="ship-detection"></output>
+              <input id="ship-detection" type="range" min="20" max="200" step="1" data-config="ships.detectionRadius">
+            </label>
+            <label for="ship-separation-radius">Rayon de séparation (px) <output for="ship-separation-radius"></output>
+              <input id="ship-separation-radius" type="range" min="0" max="150" step="1" data-config="ships.separationRadius">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Comportements des vaisseaux</legend>
+          <div class="settings">
+            <label for="ship-weight-pursue">Poids Pursue <output for="ship-weight-pursue"></output>
+              <input id="ship-weight-pursue" type="range" min="0" max="3" step="0.05" data-config="ships.weights.pursue">
+            </label>
+            <label for="ship-weight-wander">Poids Wander <output for="ship-weight-wander"></output>
+              <input id="ship-weight-wander" type="range" min="0" max="3" step="0.05" data-config="ships.weights.wander">
+            </label>
+            <label for="ship-weight-separation">Poids Separation <output for="ship-weight-separation"></output>
+              <input id="ship-weight-separation" type="range" min="0" max="3" step="0.05" data-config="ships.weights.separation">
+            </label>
+            <label for="prediction-frames">Prédiction Pursue n (images) <output for="prediction-frames"></output>
+              <input id="prediction-frames" type="range" min="0" max="120" step="1" data-config="ships.predictionFrames">
+            </label>
+            <label for="wander-radius">Rayon Wander (px) <output for="wander-radius"></output>
+              <input id="wander-radius" type="range" min="0" max="200" step="1" data-config="ships.wanderRadius">
+            </label>
+            <label for="wander-distance">Distance du cercle Wander (px) <output for="wander-distance"></output>
+              <input id="wander-distance" type="range" min="0" max="300" step="1" data-config="ships.wanderDistance">
+            </label>
+            <label for="wander-variation">Variation Wander (rad/image) <output for="wander-variation"></output>
+              <input id="wander-variation" type="range" min="0" max="1" step="0.01" data-config="ships.wanderVariation">
             </label>
           </div>
         </fieldset>
         <fieldset>
           <legend>Cibles</legend>
           <div class="settings">
-            <label for="target-count">Nombre de cibles <output for="target-count">5</output>
-              <input id="target-count" type="range" min="0" max="20" step="1" value="5">
+            <label for="target-count">Nombre de cibles <output for="target-count"></output>
+              <input id="target-count" type="range" min="0" max="20" step="1" data-config="targets.count">
             </label>
-            <label for="target-detection">Rayon de détection (px) <output for="target-detection">100</output>
-              <input id="target-detection" type="range" min="20" max="200" step="1" value="100">
+            <label for="target-detection">Rayon de détection (px) <output for="target-detection"></output>
+              <input id="target-detection" type="range" min="20" max="200" step="1" data-config="targets.detectionRadius">
             </label>
-            <label for="target-escape-distance">Distance de sécurité (px) <output for="target-escape-distance">300</output>
-              <input id="target-escape-distance" type="range" min="200" max="600" step="10" value="300">
+            <label for="target-escape-distance">Distance de sécurité (px) <output for="target-escape-distance"></output>
+              <input id="target-escape-distance" type="range" min="200" max="600" step="10" data-config="targets.escapeDistance">
             </label>
-            <label for="target-flee-speed">Vitesse max. en fuite (px/image) <output for="target-flee-speed">12</output>
-              <input id="target-flee-speed" type="range" min="8" max="20" step="0.1" value="12">
+            <label for="target-flee-speed">Vitesse max. en fuite (px/image) <output for="target-flee-speed"></output>
+              <input id="target-flee-speed" type="range" min="8" max="20" step="0.1" data-config="targets.fleeSpeed">
             </label>
-            <label for="target-flee-force">Accélération max. en fuite <output for="target-flee-force">0.8</output>
-              <input id="target-flee-force" type="range" min="0.2" max="3" step="0.01" value="0.8">
+            <label for="target-flee-force">Accélération max. en fuite (px/image²) <output for="target-flee-force"></output>
+              <input id="target-flee-force" type="range" min="0.2" max="3" step="0.01" data-config="targets.fleeForce">
             </label>
-          </div>
-          <p>Le chiffre dans chaque cible indique sa vie. Sa barre d’endurance diminue pendant la fuite (2 s), puis se recharge en orange (1 s après épuisement).</p>
-        </fieldset>
-        <fieldset>
-          <legend>Comportements</legend>
-          <div class="settings">
-            <label for="behavior-weight">Poids du comportement <output for="behavior-weight">1</output>
-              <input id="behavior-weight" type="range" min="0" max="3" step="0.05" value="1">
+            <label for="target-prediction">Prédiction Evade n (images) <output for="target-prediction"></output>
+              <input id="target-prediction" type="range" min="0" max="60" step="1" data-config="targets.predictionFrames">
             </label>
-            <label for="braking-radius">Freinage Arrive (px) <output for="braking-radius">100</output>
-              <input id="braking-radius" type="range" min="0" max="400" step="1" value="100">
+            <label for="target-weight-evade">Poids Evade <output for="target-weight-evade"></output>
+              <input id="target-weight-evade" type="range" min="0" max="3" step="0.05" data-config="targets.weights.evade">
             </label>
-            <label for="prediction-frames">Prédiction Pursue/Evade (images) <output for="prediction-frames">20</output>
-              <input id="prediction-frames" type="range" min="0" max="120" step="1" value="20">
-            </label>
-            <label for="wander-radius">Rayon Wander (px) <output for="wander-radius">50</output>
-              <input id="wander-radius" type="range" min="0" max="200" step="1" value="50">
-            </label>
-            <label for="wander-distance">Distance du cercle Wander (px) <output for="wander-distance">100</output>
-              <input id="wander-distance" type="range" min="0" max="300" step="1" value="100">
-            </label>
-            <label for="wander-variation">Variation Wander (rad/image) <output for="wander-variation">0.25</output>
-              <input id="wander-variation" type="range" min="0" max="1" step="0.01" value="0.25">
+            <label for="target-weight-wander">Poids Wander <output for="target-weight-wander"></output>
+              <input id="target-weight-wander" type="range" min="0" max="3" step="0.05" data-config="targets.weights.wander">
             </label>
           </div>
+          <p class="legend">Le chiffre dans chaque cible indique sa vie. Barre d’endurance : <span style="color:#2fe0b4">verte</span> au repos, <span style="color:#5dd9ee">bleue</span> en fuite (2 s au plus), <span style="color:#ff4545">rouge</span> après épuisement, <span style="color:#f8be65">orange</span> en récupération (une barre par seconde). Une cible touchée clignote et reste invulnérable 0,5 s.</p>
         </fieldset>
         <fieldset>
           <legend>Halo arc-en-ciel</legend>
           <div class="settings">
-            <label for="glow-radius">Rayon du halo <output for="glow-radius">150</output>
-              <input id="glow-radius" type="range" min="20" max="400" step="1" value="150">
+            <label for="glow-radius">Rayon du halo (px) <output for="glow-radius"></output>
+              <input id="glow-radius" type="range" min="20" max="400" step="1" data-config="glow.radius">
             </label>
-            <label for="glow-opacity">Intensité du halo <output for="glow-opacity">45</output>
-              <input id="glow-opacity" type="range" min="0" max="100" step="1" value="45">
+            <label for="glow-opacity">Intensité du halo (%) <output for="glow-opacity"></output>
+              <input id="glow-opacity" type="range" min="0" max="100" step="1" data-config="glow.opacity">
             </label>
-            <label for="glow-speed">Vitesse des couleurs <output for="glow-speed">30</output>
-              <input id="glow-speed" type="range" min="0" max="180" step="1" value="30">
+            <label for="glow-speed">Vitesse des couleurs (degrés/s) <output for="glow-speed"></output>
+              <input id="glow-speed" type="range" min="0" max="180" step="1" data-config="glow.colorSpeed">
             </label>
           </div>
         </fieldset>

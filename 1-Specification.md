@@ -14,17 +14,17 @@ Les réglages de vitesse et d’accélération s’appliquent à l’ensemble de
 
 ### Réglages supplémentaires
 
+Le menu des six modes, le poids unique du comportement actif et le rayon de freinage Arrive ont été retirés avec les cibles multiples : les vaisseaux n’utilisent plus que `pursue`, `wander` et `separation`. `arrive` reste dans `Vehicle` pour le futur joueur.
+
 | Paramètre | Min. | Max. | Pas | Défaut |
 | --- | ---: | ---: | ---: | ---: |
 | Taille des vaisseaux, rayon `r` (px) | 6 | 40 | 1 | 12 |
-| Poids du comportement actif | 0 | 3 | 0,05 | 1 |
-| Rayon de freinage Arrive (px) | 0 | 400 | 1 | 100 |
-| Anticipation Pursue/Evade (images) | 0 | 120 | 1 | 20 |
+| Anticipation Pursue `n` (images) | 0 | 120 | 1 | 20 |
 | Rayon du cercle Wander (px) | 0 | 200 | 1 | 50 |
 | Distance du cercle Wander (px) | 0 | 300 | 1 | 100 |
 | Variation angulaire Wander (rad/image) | 0 | 1 | 0,01 | 0,25 |
 
-Les paramètres s’appliquent à toute la flotte, y compris aux vaisseaux ajoutés ensuite, et sont conservés pendant les changements de mode. Le poids multiplie la force retournée par le comportement. À zéro, le vaisseau conserve son élan. Un rayon de freinage nul désactive le ralentissement à distance. Une anticipation nulle vise la position actuelle de la cible. Une variation Wander nulle conserve l’angle sur le cercle.
+Les paramètres s’appliquent à toute la flotte, y compris aux vaisseaux ajoutés ensuite. Les poids des comportements sont décrits avec les cibles multiples. Un poids nul retire le comportement de la somme. Une anticipation nulle vise la position actuelle de la cible. Une variation Wander nulle conserve l’angle sur le cercle.
 
 ## Tâche 2 · Dégradé radial
 
@@ -32,38 +32,67 @@ Un halo arc-en-ciel suit le pointeur dans le canvas. Les teintes évoluent dans 
 
 ## Nouvelles tâches · Cibles multiples
 
+Tous les paramètres par défaut sont regroupés dans l’objet `CONFIG` de `projet/config.js`. Les curseurs y lisent leur valeur initiale et y écrivent leurs changements.
+
 ### Population de cibles
 
-Chaque cible est une instance de `Target`, sous-classe de `Vehicle`. Son rayon est tiré entre 10 et 100 px et sa couleur dans des teintes claires. Une direction aléatoire est multipliée par une vitesse signée entre −7 et +7 px/image. La norme initiale est donc comprise entre 0 et 7. Les cibles rebondissent en tenant compte de leur rayon.
+Chaque cible est une instance de `Target`, sous-classe de `Vehicle` définie dans `target.js`. Son rayon est tiré entre 10 et 100 px et sa couleur dans des teintes claires. Une direction aléatoire est multipliée par une vitesse signée entre −7 et +7 px/image. La norme initiale, comprise entre 0 et 7, devient sa vitesse maximale de croisière. Les cibles rebondissent en tenant compte de leur rayon.
 
-Le curseur permet une population de 0 à 20 cibles, avec 5 au démarrage. Le nombre affiché en haut à droite et le curseur suivent la population vivante. Augmenter le curseur ajoute des cibles avec une nouvelle vie et une endurance pleine.
+Le curseur permet une population de 0 à 20 cibles, avec 5 au démarrage. Le nombre de cibles vivantes et le nombre de cibles tuées sont affichés en haut à droite. Le curseur suit la population vivante. Augmenter le curseur ajoute des cibles avec une nouvelle vie et une endurance pleine.
 
-### Détection et contacts
+### Comportements et somme pondérée
 
-Les vaisseaux cherchent la cible dont le centre est le plus proche à l’intérieur de leur rayon de détection. Ils utilisent `seek` sur cette cible. Hors détection, ils utilisent le comportement choisi dans le menu avec le repère en croix, piloté par la souris ou mobile selon le mode. Le debug affiche les cercles de perception.
+Toutes les forces sont combinées par la somme pondérée `Σ(poidsᵢ × forceᵢ)`, chaque poids étant réglable par curseur.
 
-Une distance centre à centre strictement inférieure à 5 px entraîne un impact. Chaque cible subit au plus un impact par image, même si plusieurs vaisseaux la touchent ensemble. L’impact retire un point de vie. Une cible survivante est replacée aléatoirement dans le canvas et conserve ses points de vie et son endurance restants.
+- **Vaisseaux.** Ils cherchent la cible dont le centre est le plus proche dans leur rayon de détection et utilisent `pursue`, qui vise `posCible + velCible × n`, avec `n` réglable. Sans cible détectée, ils utilisent `wander`. La `separation` entre vaisseaux s’ajoute dans les deux cas.
+- **Cibles.** Elles utilisent `evade` sur le vaisseau le plus proche pendant la fuite et `wander` le reste du temps. `evade` applique `flee` à la position prédite du vaisseau, en inversant la vitesse désirée et non la force.
+
+Le debug affiche les vitesses, les forces, les cercles de détection et de séparation, les points prédits et les cercles Wander.
+
+### Contacts et invulnérabilité
+
+Un contact a lieu lorsque la distance entre le centre d’un vaisseau et celui d’une cible est strictement inférieure au rayon de la cible. Chaque cible subit au plus un impact par image, même si plusieurs vaisseaux la touchent ensemble. L’impact retire un point de vie. Une cible survivante réapparaît aléatoirement dans le canvas, conserve ses points de vie et son endurance, puis reste invulnérable 0,5 s en clignotant.
 
 ### Fuite
 
-Une cible détecte le vaisseau le plus proche et utilise `flee`. Elle augmente temporairement `maxSpeed` et `maxForce`, puis continue à fuir jusqu’à la distance de sécurité ou l’épuisement de son endurance. La distance est réévaluée par rapport au vaisseau actuellement le plus proche. Les limites de croisière sont rétablies à la fin de la fuite. En debug, la distance de sécurité apparaît en pointillés pendant la fuite.
+Une cible détecte le vaisseau le plus proche et utilise `evade`. Elle augmente temporairement `maxSpeed` et `maxForce`, puis continue à fuir jusqu’à la distance de sécurité ou l’épuisement de son endurance. La distance est réévaluée par rapport au vaisseau actuellement le plus proche. Les limites de croisière sont rétablies à la fin de la fuite. En debug, la distance de sécurité apparaît en pointillés pendant la fuite.
 
 | Paramètre | Min. | Max. | Pas | Défaut |
 | --- | ---: | ---: | ---: | ---: |
 | Cibles vivantes | 0 | 20 | 1 | 5 |
 | Détection des vaisseaux (px) | 20 | 200 | 1 | 150 |
+| Rayon de séparation des vaisseaux (px) | 0 | 150 | 1 | 40 |
+| Poids Pursue, Wander, Separation des vaisseaux | 0 | 3 | 0,05 | 1, 1, 1,5 |
+| Prédiction Pursue `n` (images) | 0 | 120 | 1 | 20 |
 | Détection des cibles (px) | 20 | 200 | 1 | 100 |
 | Distance de sécurité (px) | 200 | 600 | 10 | 300 |
 | Vitesse maximale de fuite (px/image) | 8 | 20 | 0,1 | 12 |
 | Accélération maximale de fuite (px/image²) | 0,2 | 3 | 0,01 | 0,8 |
+| Prédiction Evade `n` (images) | 0 | 60 | 1 | 10 |
+| Poids Evade, Wander des cibles | 0 | 3 | 0,05 | 1, 1 |
 
-Ces réglages s’appliquent aussi aux agents ajoutés ensuite. La vitesse maximale de croisière correspond à la norme initiale et l’accélération maximale de croisière vaut 0,15.
+Ces réglages s’appliquent aussi aux agents ajoutés ensuite. L’accélération maximale de croisière des cibles vaut 0,15.
 
-### Endurance et points de vie
+### Automate d’endurance et points de vie
 
-La barre d’endurance se vide sur 2 secondes de fuite. La recharge représente une barre complète par seconde, soit 1 seconde après épuisement et une durée proportionnelle pour une recharge partielle. La cible doit avoir retrouvé toute son endurance pour fuir à nouveau. Le temps est mesuré avec `deltaTime` en secondes. La barre est verte pendant la disponibilité ou la fuite et orange pendant la récupération.
+L’endurance est gérée par un automate à quatre états. La couleur de la barre dépend de l’état.
 
-Les points de vie initiaux sont des entiers aléatoires de 5 à 10, affichés en caractères sombres au centre du cercle clair. À zéro, la cible est retirée de la scène et le compteur diminue. Le changement de mode conserve l’état des cibles.
+| État | Barre | Rôle | Transition |
+| --- | --- | --- | --- |
+| `NORMAL` | verte | Endurance pleine, `wander`. | Un vaisseau dans le rayon de détection mène à `FUITE`. |
+| `FUITE` | bleue | `evade`, la barre se vide en 2 s. | Barre vide : `EPUISEE`. Distance de sécurité atteinte : `RECUPERATION`. |
+| `EPUISEE` | rouge | Recharge après épuisement complet, en 1 s. | Barre pleine : `NORMAL`. |
+| `RECUPERATION` | orange | Recharge partielle après une fuite réussie, au rythme d’une barre par seconde. | Barre pleine : `NORMAL`. |
+
+La cible ne peut pas fuir dans les deux états de recharge. Tous les temps (endurance, invulnérabilité, particules) sont mesurés avec `deltaTime` en secondes, et non en nombre d’images.
+
+Les points de vie initiaux sont des entiers aléatoires de 5 à 10, affichés en caractères sombres au centre du cercle clair. À zéro, la cible explose en particules, est retirée de la scène et le compteur de cibles tuées augmente.
+
+### Bonus
+
+- Chaque particule de l’explosion est un `Vehicle` (`Particle` dans `particle.js`) qui ralentit par frottement et s’efface en 0,5 à 0,9 s.
+- Le compteur de cibles tuées s’affiche à côté du compteur de cibles vivantes.
+- La touche **R** relance la partie : compteur à zéro, flotte replacée et population demandée recréée.
 
 ## Règle de suivi
 

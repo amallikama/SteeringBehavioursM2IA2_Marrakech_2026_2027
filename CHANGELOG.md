@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-11-23 · Précisions sur les cibles
+
+- Regroupement des paramètres dans l’objet `CONFIG` (`config.js`), source des valeurs initiales des curseurs.
+- Vaisseaux : `pursue` vers la cible détectée avec horizon `n` réglable, `wander` sans cible et `separation` entre vaisseaux, combinés par somme pondérée aux poids réglables.
+- Cibles : `evade` par inversion de la vitesse désirée pendant la fuite et `wander` sinon, avec poids et horizon réglables.
+- Automate d’endurance `NORMAL`, `FUITE`, `EPUISEE`, `RECUPERATION`, avec une couleur de barre par état.
+- Contact lorsque la distance est inférieure au rayon de la cible, réapparition et invulnérabilité clignotante de 0,5 s mesurée en secondes.
+- Bonus : explosion de particules (`Particle`, sous-classe de `Vehicle`), compteur de cibles tuées et touche R pour relancer.
+- Retrait du menu des six modes, du repère en croix, du poids unique et du rayon de freinage, remplacés par les poids de chaque comportement.
+
 ## 2026-11-23 · Cibles multiples, endurance et vie
 
 - Ajout de `Target`, avec apparence et déplacement aléatoires, rebonds et population réglable de 0 à 20.

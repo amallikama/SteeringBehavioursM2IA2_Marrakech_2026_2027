@@ -2,36 +2,51 @@
 
 ## État au 23 novembre 2026
 
-Étape 2 terminée. Ouvrir `projet/index.html` via Live Server pour tester les six modes. Le socle comprend `vehicle.js`, `sketch.js` et p5.js 1.7.0 en local. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
+Étape 2 terminée et scène de test transformée en chasse aux cibles. Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `sketch.js` et p5.js 1.7.0 en local. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
-Les tâches 1 et 2 de [la spécification](1-Specification.md) sont intégrées à cette scène. Les curseurs règlent jusqu’à 200 vaisseaux, leurs limites de mouvement et le dégradé radial. La case Debug sert d’état commun avec la touche D. Les nouvelles tâches de cibles multiples, détection, fuite, endurance et points de vie sont intégrées.
+Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur les cibles multiples sont intégrées, avec les précisions demandées par le propriétaire : `pursue`, `wander`, `separation`, `evade`, automate d’endurance, contact au rayon, invulnérabilité, `CONFIG` et bonus.
 
 ## Ce qui fonctionne
 
-La scène affiche de 1 à 200 vaisseaux et de 0 à 20 cibles circulaires. Les vaisseaux poursuivent la cible détectée la plus proche. Les cibles rebondissent, fuient avec endurance, perdent de la vie au contact et meurent à zéro. La case Debug et la touche `d` montrent les vecteurs et les rayons. Les réglages s’appliquent immédiatement aux agents présents et futurs. Les six modes restent accessibles hors détection.
+- De 1 à 200 vaisseaux et de 0 à 20 cibles.
+- Les vaisseaux utilisent `pursue` vers la cible détectée la plus proche et `wander` sinon, avec `separation` dans les deux cas.
+- Les cibles utilisent `wander`, puis `evade` sur le vaisseau le plus proche selon l’automate `NORMAL`, `FUITE`, `EPUISEE`, `RECUPERATION`.
+- Contact quand la distance entre centres est inférieure au rayon de la cible : perte d’un point de vie, réapparition et 0,5 s d’invulnérabilité clignotante.
+- À la mort, explosion de particules, retrait de la cible et incrément du compteur de cibles tuées. La touche R relance la partie.
+- Tous les poids sont réglables. Les curseurs lisent et écrivent `CONFIG`, que les agents relisent à chaque image.
 
 ## Bugs connus
 
-Aucun bug constaté pendant la vérification. La scène de test utilise `edges()` pour les vaisseaux. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
+Aucun bug constaté pendant la vérification. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
 
 ## Dernière opération
 
-Intégration de `Target`, des cibles multiples et des nouveaux contrôles. Vérifié dans Chrome via Live Server sans erreur de console avec 0 à 20 cibles et jusqu’à 200 vaisseaux. Les contrôles ont couvert les quatre rebonds, la sélection de la plus proche, le seuil strict de contact à 5 px, un impact unique en cas de contacts simultanés, les limites temporaires de fuite, l’hystérésis jusqu’à la distance de sécurité, les 2 s d’endurance et la recharge de 1 s, la mort et la synchronisation du compteur. Le rendu des barres et des points de vie a été inspecté sur grand écran. Le panneau a été inspecté à 1 440 px et ses 19 curseurs sont accessibles au clavier à 390 px, sans débordement horizontal.
+Intégration des précisions sur les cibles. Vérifié dans Chrome via Live Server (port 5501), sans erreur de console, à 60 images/s :
+
+- les 24 curseurs reçoivent leur valeur initiale de `CONFIG` ;
+- avec 60 vaisseaux pendant 8 s, 28 impacts ont tous eu lieu à une distance inférieure au rayon de la cible ;
+- l’écart minimal entre deux impacts d’une même cible est de 499 ms, ce qui confirme l’invulnérabilité ;
+- 4 morts ont produit des explosions (80 particules au maximum), et les compteurs ainsi que le curseur sont restés synchronisés ;
+- les transitions `NORMAL→FUITE`, `FUITE→EPUISEE`, `FUITE→RECUPERATION` et `RECUPERATION→NORMAL` ont été observées en jeu ;
+- avec `dt` fixé, `FUITE→EPUISEE` prend 2,02 s, `EPUISEE→NORMAL` 1,00 s sans fuite possible, et la recharge partielle de E = 0,74 prend 0,27 s ;
+- `evade` donne la force (7, 0) attendue pour V = 12 et vel = 5, ce qui confirme l’inversion de la vitesse désirée ;
+- la séparation repousse du voisin et devient nulle hors du rayon ;
+- la touche R remet le compteur à zéro, recrée 5 cibles et vide les particules ;
+- le rendu du debug des vaisseaux (wander, séparation, détection) a été inspecté.
+
+La connexion à Chrome a été coupée avant la capture des cibles en debug. Les couleurs des barres, le clignotement et l’explosion n’ont donc pas été vus à l’écran et restent à contrôler par le propriétaire.
 
 ## Dernières décisions
 
-- Cinq cibles au démarrage. Une direction aléatoire est multipliée par une vitesse signée entre −7 et +7, donnant une norme initiale de 0 à 7 px/image.
-- Hors détection, les vaisseaux utilisent le mode choisi et son repère en croix.
-- Un contact retire un point de vie. Une cible survivante conserve son endurance et sa vie après repositionnement. Les morts diminuent la valeur du curseur et le compteur.
-- Les durées d’endurance sont en secondes. La récupération partielle est proportionnelle à l’endurance manquante, au rythme d’une barre par seconde.
-
-- Le joueur est un `Vehicle` dirigé par `arrive` vers la souris et déplacé par intégration de sa vitesse.
-- Les suiveurs arrivent derrière le leader, esquivent dans son cercle avant et gardent leurs distances entre eux. Les paramètres de cette géométrie seront réglables.
+- `EPUISEE` et `RECUPERATION` rechargent au même rythme (une barre par seconde). Elles se distinguent par leur origine, épuisement complet ou fuite réussie, et par leur couleur, rouge ou orange. Les durées validées précédemment restent inchangées.
+- Barre verte en `NORMAL`, bleue en `FUITE`, rouge en `EPUISEE`, orange en `RECUPERATION`.
+- La séparation suit la formule de Reynolds : `pilotage(V × unitaire(Σ (p − pVoisin) / d²))`. L’écart avec la version « somme bornée » d’ARCHITECTURE est justifié dans ce fichier.
+- Le menu des six modes, le repère en croix, le poids unique et le rayon de freinage ont été retirés. `arrive` reste dans `Vehicle` pour le joueur.
+- La touche R recrée la population demandée au curseur, et non la population vivante.
+- Cinq cibles au démarrage. La norme initiale de 0 à 7 px/image sert de vitesse maximale de croisière en `wander`.
+- Le joueur sera un `Vehicle` dirigé par `arrive` vers la souris. Les suiveurs arriveront derrière le leader, esquiveront dans son cercle avant et garderont leurs distances.
 - L’API reprend `pos`, `vel`, `acc`, `maxSpeed`, `maxForce`, `r`, `applyBehaviors` et `edges`. Le containment de Reynolds s’appelle `boundaries`.
-- L’adresse prévue pour GitHub Pages figure dans le README. Le lien YouTube attend la vidéo du projet.
 
 ## Prochaine étape
 
-Attendre la validation des nouvelles tâches sur les cibles. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite. Le pilotage du joueur devra utiliser `arrive` vers la souris via `applyBehaviors()`. Dans la scène actuelle, la souris repositionne le repère du mode hors détection.
-
-L’étape 4 ajoutera les réglages et la vérification de la partie. L’étape 5 attachera un `BehaviorManager` à chaque véhicule. Chaque étape attend sa propre validation.
+Attendre la validation de cette évolution par le propriétaire, notamment le contrôle visuel des barres, du clignotement et de l’explosion. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.

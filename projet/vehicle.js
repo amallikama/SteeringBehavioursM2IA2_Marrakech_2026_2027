@@ -14,15 +14,21 @@ class Vehicle {
     this.wanderDistance = 100;
     this.wanderTheta = -Math.PI / 2;
     this.wanderVariation = 0.25;
+    this.separationRadius = 40;
+    this.activeBehaviors = [];
+    this.predictionSource = null;
     this.steering = createVector();
+    this.separationSum = createVector();
     this.lastForce = createVector();
     this.prediction = createVector();
     this.wanderCenter = createVector();
     this.wanderTarget = createVector();
   }
 
+  // Somme pondérée de Reynolds : force = Σ(poidsᵢ × forceᵢ), puis applyForce.
   // Le vecteur de travail est consommé avant le prochain calcul de comportement.
   applyBehaviors(behaviors) {
+    this.activeBehaviors = behaviors;
     this.lastForce.set(0, 0);
     for (const { name, target, weight } of behaviors) {
       const force = this[name](target);
@@ -46,7 +52,9 @@ class Vehicle {
     return this.steer(this.steering.set(this.pos).sub(target), this.maxSpeed);
   }
 
+  // Prédiction linéaire du cours : q = posCible + velCible × n images.
   predict(target) {
+    this.predictionSource = target;
     return this.prediction.set(target.vel).mult(this.predictionFrames).add(target.pos);
   }
 
@@ -56,6 +64,8 @@ class Vehicle {
   }
 
   // Evade : Reynolds applique flee à la position prédite du poursuivant.
+  // flee inverse la VITESSE DÉSIRÉE : pilotage(V × unitaire(p − q)) = limiter(−u − vel, F),
+  // et non l'opposé de la force de seek, −(u − vel), comme dans 2-PursueEvade.
   evade(target) {
     return this.flee(this.predict(target));
   }
@@ -77,6 +87,32 @@ class Vehicle {
     this.wanderTarget.set(cos(theta), sin(theta)).mult(this.wanderRadius).add(this.wanderCenter);
     this.wanderTheta += random(-this.wanderVariation, this.wanderVariation);
     return this.steering.set(this.wanderTarget).sub(this.pos).setMag(this.maxForce);
+  }
+
+  // Separation de Reynolds : chaque voisin à moins de separationRadius repousse
+  // l'agent de unitaire(p − pVoisin) / d = (p − pVoisin) / d². Les voisins proches
+  // pèsent donc davantage. La somme donne la direction de la vitesse désirée :
+  // pilotage(V × unitaire(somme)). Force nulle sans voisin dans le rayon.
+  separation(neighbors) {
+    const sum = this.separationSum.set(0, 0);
+    const radiusSquared = this.separationRadius * this.separationRadius;
+    for (const other of neighbors) {
+      if (other === this) continue;
+      const dx = this.pos.x - other.pos.x;
+      const dy = this.pos.y - other.pos.y;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared >= radiusSquared) continue;
+      if (distanceSquared === 0) {
+        // Positions confondues : la division par d² est impossible.
+        // Une direction aléatoire suffit à séparer les deux agents.
+        const angle = random(TWO_PI);
+        sum.add(cos(angle), sin(angle));
+      } else {
+        sum.add(dx / distanceSquared, dy / distanceSquared);
+      }
+    }
+    if (sum.x === 0 && sum.y === 0) return sum;
+    return this.steer(sum, this.maxSpeed);
   }
 
   applyForce(force) {
@@ -142,7 +178,8 @@ class Vehicle {
     pop();
   }
 
-  showDebug(behavior, target) {
+  // Le debug dessine les repères des comportements utilisés à cette image.
+  showDebug() {
     push();
     const x = this.pos.x;
     const y = this.pos.y;
@@ -153,16 +190,20 @@ class Vehicle {
     noFill();
     stroke("#5dd9ee");
     circle(x, y, this.detectionRadius * 2);
-    stroke("#a5ec9c");
-    if (behavior === "arrive") circle(target.x, target.y, this.brakingRadius * 2);
-    if (behavior === "pursue" || behavior === "evade") {
-      line(target.pos.x, target.pos.y, this.prediction.x, this.prediction.y);
-      circle(this.prediction.x, this.prediction.y, 10);
-    }
-    if (behavior === "wander") {
-      circle(this.wanderCenter.x, this.wanderCenter.y, this.wanderRadius * 2);
-      line(x, y, this.wanderTarget.x, this.wanderTarget.y);
-      circle(this.wanderTarget.x, this.wanderTarget.y, 8);
+    for (const { name } of this.activeBehaviors) {
+      stroke("#a5ec9c");
+      if ((name === "pursue" || name === "evade") && this.predictionSource) {
+        const source = this.predictionSource.pos;
+        line(source.x, source.y, this.prediction.x, this.prediction.y);
+        circle(this.prediction.x, this.prediction.y, 10);
+      } else if (name === "wander") {
+        circle(this.wanderCenter.x, this.wanderCenter.y, this.wanderRadius * 2);
+        line(x, y, this.wanderTarget.x, this.wanderTarget.y);
+        circle(this.wanderTarget.x, this.wanderTarget.y, 8);
+      } else if (name === "separation") {
+        stroke("#c99cff");
+        circle(x, y, this.separationRadius * 2);
+      }
     }
     pop();
   }

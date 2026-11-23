@@ -1,12 +1,13 @@
 # Architecture du jeu d’escorte
 
-Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js depuis `projet/libraries/`, puis les classes dans l’ordre de leurs dépendances, puis `sketch.js`. Le socle et la scène de test sont disponibles. Le diagramme présente les classes prévues pour le jeu complet.
+Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js depuis `projet/libraries/`, puis `config.js`, les classes dans l’ordre de leurs dépendances et enfin `sketch.js`. L’objet `CONFIG` de `config.js` regroupe tous les paramètres ; les curseurs portant `data-config` y lisent leur valeur initiale et y écrivent leurs changements, et les agents le relisent à chaque image. Le socle et la scène de test sont disponibles. Le diagramme présente les classes prévues pour le jeu complet.
 
 ## Classes et boucle de simulation
 
 ```mermaid
 classDiagram
     Vehicle <|-- Target
+    Vehicle <|-- Particle
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
@@ -24,15 +25,22 @@ classDiagram
         +applyForce(force)
         +update()
         +show()
+        +separation(neighbors)
         +edges()
     }
     class Target {
         +health
         +endurance
-        +fleeing
-        +recovering
-        +applyBehaviors(ships, elapsedSeconds)
+        +state
+        +invulnerableTime
+        +applyBehaviors(ships, dt)
+        +updateState(distance, dt)
         +takeHit()
+    }
+    class Particle {
+        +age
+        +lifetime
+        +update(dt)
     }
     class BehaviorManager {
         +add()
@@ -52,11 +60,26 @@ Tout élément graphique animé ou susceptible de se déplacer hérite de `Vehic
 
 ## Cibles multiples de la scène actuelle
 
-`Target` dessine son cercle, ses points de vie et sa barre d’endurance. Sa combinaison spécifique appelle `Vehicle.flee()` avec un poids de 1 pendant la fuite. `findNearest()` réalise la sélection spatiale par distances au carré. Le vaisseau donne priorité à `seek` vers la cible détectée la plus proche, avec le poids réglé dans le panneau. Le mode du menu est utilisé hors détection.
+`draw()` enchaîne quatre phases : décisions, déplacements, contacts, rendu. Toutes les décisions précèdent les déplacements afin que chaque agent perçoive le même état de départ.
 
-Les décisions de tous les agents précèdent les déplacements. Les cibles utilisent `bounceEdges()` pour revenir au point de contact et inverser la composante de vitesse dirigée vers le bord. Après les déplacements, un seul impact par cible et par image retire un point de vie. Les survivantes sont replacées dans le canvas, les mortes sont retirées lors d’un parcours inverse du tableau. Le curseur et le compteur sont synchronisés après la suppression.
+**Vaisseaux.** Chaque vaisseau cherche la cible détectée la plus proche avec `findNearest()`, qui compare des distances au carré. Avec une cible, sa somme pondérée vaut `wPursue × pursue(cible) + wSep × separation(flotte)`. Sans cible, elle vaut `wWander × wander() + wSep × separation(flotte)`. Les vaisseaux utilisent `edges()`.
 
-L’endurance normalisée `E` diminue de `dt / 2` en fuite et augmente de `dt / 1` en récupération, avec `dt = deltaTime / 1000`. Les valeurs sont bornées à `[0, 1]`. La récupération empêche une nouvelle fuite jusqu’à `E = 1`. La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance de sécurité, sauf épuisement. Les limites de mouvement de croisière sont restaurées en récupération. Les vitesses et forces du cours restent exprimées par image, tandis que l’endurance utilise des secondes.
+**Cibles.** `Target` relit `CONFIG.targets`, choisit la menace la plus proche sans limite de distance et fait avancer son automate. En `FUITE`, sa somme vaut `wEvade × evade(menace)` avec les limites de fuite. Dans les autres états, elle vaut `wWander × wander()` avec les limites de croisière. `bounceEdges()` replace la cible au contact du bord et inverse la composante de vitesse dirigée vers lui.
+
+**Automate d’endurance.** L’endurance normalisée `E` est bornée à `[0, 1]`, avec `dt = deltaTime / 1000`.
+
+| État | Évolution de `E` | Sortie |
+| --- | --- | --- |
+| `NORMAL` | `E = 1` | menace à moins du rayon de détection → `FUITE` |
+| `FUITE` | `E −= dt / 2` | `E = 0` → `EPUISEE` ; distance ≥ distance de sécurité → `RECUPERATION` |
+| `EPUISEE` | `E += dt / 1` | `E = 1` → `NORMAL` |
+| `RECUPERATION` | `E += dt / 1` | `E = 1` → `NORMAL` |
+
+La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance de sécurité (hystérésis). `EPUISEE` et `RECUPERATION` rechargent au même rythme. Elles se distinguent par leur origine (épuisement complet ou fuite réussie) et par la couleur de la barre. Les vitesses et forces du cours restent exprimées par image, tandis que les durées utilisent des secondes.
+
+**Contacts.** Après les déplacements, une cible non invulnérable dont un vaisseau a son centre à une distance strictement inférieure au rayon de la cible perd un point de vie, au plus une fois par image. La survivante réapparaît ailleurs et devient invulnérable 0,5 s ; son dessin clignote toutes les 0,1 s. Une cible sans vie produit des `Particle`, est retirée lors d’un parcours inverse du tableau et incrémente le compteur de cibles tuées.
+
+**Particules.** `Particle` hérite de `Vehicle`. Sa seule force est le frottement `F = −k × vel`. Son opacité décroît linéairement sur sa durée de vie, mesurée en secondes.
 
 ## Formules de pilotage
 
@@ -72,7 +95,7 @@ On note `p = pos`, `v = vel`, `V = maxSpeed`, `F = maxForce`. `unitaire(0) = 0`.
 | Wander | Projeter un centre devant l’agent. La cible est sur un cercle de rayon `R` autour de ce centre, à l’angle `cap + θ`. Dans la variante du cours, ramener le vecteur cible − p à la norme F, puis incrémenter `θ` d’un petit angle aléatoire à chaque image. |
 | Path following | Prédire `q = p + v × n` et projeter `q` sur le point le plus proche de l’axe du chemin. Si l’écart dépasse le rayon du couloir, faire `seek(projection)`, éventuellement décalé dans le sens du parcours. Force nulle dans le couloir. |
 | Obstacle avoidance | Tester `ahead = p + v × n` et `ahead2 = p + v × n/2` contre les disques des obstacles élargis de `r`. Pour l’obstacle menaçant le plus proche, orienter la correction du centre vers le point détecté et borner la force à `F`. Force nulle en l’absence de menace. |
-| Separation | Pour les voisins dans le rayon, sommer `unitaire(p − posVoisin) / distance(p, posVoisin)`, puis borner la somme à `F`. Traiter la distance nulle avant la division. |
+| Separation | Pour les voisins dans le rayon, sommer `unitaire(p − posVoisin) / distance(p, posVoisin)`, soit `(p − posVoisin) / d²`, puis `pilotage(V × unitaire(somme))`. Traiter la distance nulle avant la division. Force nulle sans voisin. |
 | Alignment | `pilotage(V × unitaire(moyenne des vitesses voisines))`. Force nulle sans voisin. |
 | Cohesion | `seek(moyenne des positions voisines)`. Force nulle sans voisin. |
 | Flocking | `wSep × separation + wAlign × alignment + wCoh × cohesion`. |
@@ -87,10 +110,11 @@ Reynolds décrit aussi la poursuite décalée (`seek(position prédite + décala
 
 - `flee()` et `evade()` inversent la vitesse désirée avant la soustraction de `vel`. Les variantes de `2-PursueEvade` inversent la force calculée. L’inversion avant soustraction permet de viser une vitesse de fuite quelle que soit la vitesse actuelle.
 - `wander()` conserve le cercle et la variation progressive de l’angle du cours. La méthode `wander()` de `4-Wander` retourne déjà le vecteur vers la cible ramené à la norme `maxForce`. Le projet conserve ce calcul et déplace le dessin des repères dans le rendu de debug.
+- `separation()` n’existe pas dans les exemples du cours. La somme des répulsions `1/d` sert de direction de vitesse désirée, puis passe par le pilotage de Reynolds. Borner directement la somme donnerait une force de norme `1/d`, soit 0,025 pour un voisin à 40 px, négligeable face à `maxForce = 0,15`.
 - `pursue()` conserve la projection linéaire du cours. L’évitement à deux points échantillonne le couloir prédictif décrit par Reynolds.
 
 ## Réglages et bonus
 
-La touche `d` bascule le dessin de la vitesse, de la force appliquée, de `ahead`, de `ahead2` et des rayons de perception. Les sliders p5 pilotent `maxSpeed`, `maxForce`, les poids, les rayons et les distances pertinentes.
+La touche `d` bascule le dessin de la vitesse, de la force appliquée, des rayons de détection et de séparation, des points prédits et des cercles Wander, puis plus tard de `ahead` et `ahead2`. La touche `r` relance la partie. Les sliders p5 pilotent `maxSpeed`, `maxForce`, les poids, les rayons et les distances pertinentes.
 
 À l’étape 5, chaque véhicule recevra un `BehaviorManager` défini dans `behaviormanager.js`. `add` inscrit un comportement et son poids, `remove` le retire, `activate` et `deactivate` contrôlent sa participation, `changeWeight` ajuste son poids et `getSteeringForce` retourne la somme pondérée active. `applyBehaviors()` reste le point d’entrée qui applique cette somme.

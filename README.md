@@ -2,19 +2,19 @@
 
 Projet de Master IA2 pour le cours de Michel Buffa. Le joueur guidé à la souris escorte des sondes jusqu’à une balise à travers des obstacles et des agents adverses. Ce dépôt est un fork du [dépôt pédagogique de Michel Buffa](https://github.com/micbuffa/SteeringBehavioursM2IA2_Marrakech_2026_2027).
 
-La scène de test de l’étape 2 est disponible. Elle permet d’essayer `seek`, `arrive`, `flee`, `pursue`, `evade` et `wander`. Le jeu d’escorte viendra à l’étape 3.
+La scène actuelle est une chasse aux cibles qui sert de banc d’essai aux comportements. Le jeu d’escorte viendra à l’étape 3.
 
 ## Lancer le jeu
 
-Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Le canvas mesure 1 600 × 900 px et s’adapte à la largeur disponible.
+Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Le canvas mesure 1 600 × 900 px et s’adapte à la largeur disponible. Tous les paramètres par défaut sont dans l’objet `CONFIG` de `projet/config.js`.
 
-Cinq cibles circulaires apparaissent au démarrage avec une couleur claire, un rayon aléatoire et 5 à 10 points de vie. Les vaisseaux poursuivent avec `seek` la cible la plus proche dans leur rayon de détection. À moins de 5 px de son centre, elle perd un point de vie et se repositionne si elle survit. À zéro, elle disparaît et le compteur en haut à droite diminue.
+Cinq cibles circulaires apparaissent au démarrage avec une couleur claire, un rayon aléatoire et 5 à 10 points de vie. Les vaisseaux poursuivent avec `pursue` la cible la plus proche dans leur rayon de détection, en visant sa position future. Sans cible, ils errent avec `wander`. Ils gardent leurs distances entre eux avec `separation`. Quand le centre d’un vaisseau entre dans le cercle d’une cible, elle perd un point de vie, réapparaît ailleurs et clignote, invulnérable, pendant 0,5 s. À zéro, elle explose en particules et le compteur de cibles tuées augmente.
 
-Les cibles détectent les vaisseaux et fuient jusqu’à la distance de sécurité ou pendant 2 secondes au maximum. Leur barre d’endurance se recharge ensuite en orange, en 1 seconde après épuisement. Elles reprennent la fuite une fois la barre pleine. Le chiffre sombre au centre indique les points de vie restants.
+Les cibles errent avec `wander` et fuient le vaisseau le plus proche avec `evade`. La couleur de leur barre d’endurance suit leur état : verte au repos, bleue pendant la fuite (2 s au plus), rouge après épuisement, orange en récupération. Elles ne peuvent fuir à nouveau qu’avec une barre pleine. Le chiffre sombre au centre indique les points de vie restants.
 
-Ouvrir **Réglages** pour changer le nombre de cibles (0 à 20), les rayons de détection, la distance de sécurité et les limites de fuite. Les curseurs des vaisseaux, des comportements et du halo restent disponibles. Les valeurs sont conservées au changement de mode et reprises par les nouveaux agents. Les plages sont détaillées dans [la spécification](1-Specification.md).
+Ouvrir **Réglages** pour changer le nombre d’agents, les rayons de détection et de séparation, la distance de sécurité, les limites de fuite, les horizons de prédiction et le poids de chaque comportement. Les réglages s’appliquent aussi aux nouveaux agents. Les plages sont détaillées dans [la spécification](1-Specification.md).
 
-La case **Debug** et la touche **D** affichent les vitesses en rouge et les cercles de détection. Les pointillés orange montrent la distance de sécurité des cibles en fuite. Hors détection, les vaisseaux suivent le mode choisi dans le menu. Le repère en croix suit la souris en `seek`, `arrive` et `flee`, et se déplace en `pursue` et `evade`. `wander` produit une promenade autonome.
+La case **Debug** et la touche **D** affichent les vitesses en rouge, les forces en orange, les cercles de détection et de séparation, les points prédits et les cercles Wander. Les pointillés orange montrent la distance de sécurité des cibles en fuite. La touche **R** relance la partie.
 
 Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/projet/). Le lien de la vidéo YouTube reste à renseigner après publication de la vidéo.
 
@@ -24,6 +24,7 @@ Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBeha
 | --- | --- |
 | Souris | Guider le joueur. Il ralentit à l’approche du pointeur. |
 | `d` | Afficher ou masquer les vecteurs et les rayons de debug. |
+| `r` | Relancer la partie. |
 | Curseurs | Régler les vitesses, les forces, les poids, les rayons et les distances. |
 
 ## Comportements prévus
