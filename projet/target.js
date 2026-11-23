@@ -55,7 +55,8 @@ class Target extends Vehicle {
   }
 
   // dt est la durée de l'image en secondes (deltaTime / 1000).
-  applyBehaviors(ships, dt) {
+  // canFlee n'est vrai que dans le scénario 3 : sinon la cible ne fait qu'errer.
+  applyBehaviors(ships, dt, canFlee = true) {
     this.applySettings();
     this.invulnerableTime = Math.max(0, this.invulnerableTime - dt);
     // La menace est le vaisseau le plus proche, sans limite de distance : pendant
@@ -63,7 +64,7 @@ class Target extends Vehicle {
     this.threat = this.findNearest(ships, Infinity);
     const distance = this.threat ? this.pos.dist(this.threat.pos) : Infinity;
     const previousState = this.state;
-    this.updateState(distance, dt);
+    this.updateState(distance, dt, canFlee);
     this.startedFleeing = previousState !== TargetState.FUITE && this.fleeing;
     this.updateMovementLimits();
     // Somme pondérée : evade pendant la fuite, wander sinon.
@@ -78,16 +79,18 @@ class Target extends Vehicle {
   // EPUISEE      : recharge après épuisement complet, E augmente de dt / recoveryDuration.
   // RECUPERATION : recharge partielle après une fuite réussie, au même rythme.
   // Dans les deux états de recharge, la cible ne peut pas fuir avant E = 1.
-  updateState(distance, dt) {
+  // Sans droit de fuite (scénarios 1 et 2), NORMAL ne mène plus à FUITE, et une
+  // fuite en cours lors d'un changement de scénario passe en RECUPERATION.
+  updateState(distance, dt, canFlee = true) {
     const settings = CONFIG.targets;
     switch (this.state) {
       case TargetState.NORMAL:
-        if (distance < this.detectionRadius) this.state = TargetState.FUITE;
+        if (canFlee && distance < this.detectionRadius) this.state = TargetState.FUITE;
         break;
       case TargetState.FUITE:
         this.endurance = Math.max(0, this.endurance - dt / settings.fleeDuration);
         if (this.endurance === 0) this.state = TargetState.EPUISEE;
-        else if (distance >= settings.escapeDistance) this.state = TargetState.RECUPERATION;
+        else if (!canFlee || distance >= settings.escapeDistance) this.state = TargetState.RECUPERATION;
         break;
       case TargetState.EPUISEE:
       case TargetState.RECUPERATION:

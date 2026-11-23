@@ -62,9 +62,11 @@ Tout élément graphique animé ou susceptible de se déplacer hérite de `Vehic
 
 `draw()` enchaîne quatre phases : décisions, déplacements, contacts, rendu. Toutes les décisions précèdent les déplacements afin que chaque agent perçoive le même état de départ.
 
-**Vaisseaux.** Chaque vaisseau cherche la cible détectée la plus proche avec `findNearest()`, qui compare des distances au carré. Avec une cible, sa somme pondérée vaut `wPursue × pursue(cible) + wSep × separation(flotte)`. Sans cible, elle vaut `wWander × wander() + wSep × separation(flotte)`. Les vaisseaux utilisent `edges()`.
+**Scénarios.** `CONFIG.scenario`, piloté par le menu déroulant, choisit la combinaison de chaque image. Le changement ne réinitialise rien.
 
-**Cibles.** `Target` relit `CONFIG.targets`, choisit la menace la plus proche sans limite de distance et fait avancer son automate. En `FUITE`, sa somme vaut `wEvade × evade(menace)` avec les limites de fuite. Dans les autres états, elle vaut `wWander × wander()` avec les limites de croisière. `bounceEdges()` replace la cible au contact du bord et inverse la composante de vitesse dirigée vers lui.
+**Vaisseaux.** Au scénario 1, la somme pondérée vaut `wArrive × arrive(souris) + wSep × separation(flotte)`. La cible souris garde sa dernière position quand le pointeur quitte le canvas. Aux scénarios 2 et 3, chaque vaisseau cherche la cible détectée la plus proche avec `findNearest()`, qui compare des distances au carré. Avec une cible, la somme vaut `wPursue × pursue(cible) + wSep × separation(flotte)`. Sans cible, elle vaut `wAléa × randomWalk() + wSep × separation(flotte)`. `randomWalk()` renvoie `pilotage(V × direction)`, et `updateRandomDirection(dt)` tire une nouvelle direction toutes les `directionPeriod` secondes, avec un premier tirage décalé au hasard pour chaque vaisseau. Les vaisseaux utilisent `edges()`.
+
+**Cibles.** `Target` relit `CONFIG.targets`, choisit la menace la plus proche sans limite de distance et fait avancer son automate. `applyBehaviors(ships, dt, canFlee)` reçoit `canFlee = (scénario === 3)`. Sans droit de fuite, `NORMAL` ne mène plus à `FUITE`, et `FUITE` passe en `RECUPERATION`. En `FUITE`, sa somme vaut `wEvade × evade(menace)` avec les limites de fuite. Dans les autres états, elle vaut `wWander × wander()` avec les limites de croisière. `bounceEdges()` replace la cible au contact du bord et inverse la composante de vitesse dirigée vers lui.
 
 **Automate d’endurance.** L’endurance normalisée `E` est bornée à `[0, 1]`, avec `dt = deltaTime / 1000`.
 
@@ -94,6 +96,7 @@ On note `p = pos`, `v = vel`, `V = maxSpeed`, `F = maxForce`. `unitaire(0) = 0`.
 | Pursue | Calculer `q = posCible + velCible × n`, puis `seek(q)`. |
 | Evade | Calculer le même `q`, puis `flee(q)`. |
 | Arrive | Avec `d = distance(p, cible)`, prendre `s = map(d, 0, rayonFreinage, 0, V, true)`, puis `pilotage(s × unitaire(cible − p))`. Un rayon nul désactive le freinage à distance. |
+| Marche aléatoire | Conserver une direction unitaire `d` tirée au hasard pendant une période fixe en secondes, puis la remplacer. Force `pilotage(V × d)`. Contrairement à Wander, le cap ne varie pas entre deux tirages. |
 | Wander | Projeter un centre devant l’agent. La cible est sur un cercle de rayon `R` autour de ce centre, à l’angle `cap + θ`. Dans la variante du cours, ramener le vecteur cible − p à la norme F, puis incrémenter `θ` d’un petit angle aléatoire à chaque image. |
 | Path following | Prédire `q = p + v × n` et projeter `q` sur le point le plus proche de l’axe du chemin. Si l’écart dépasse le rayon du couloir, faire `seek(projection)`, éventuellement décalé dans le sens du parcours. Force nulle dans le couloir. |
 | Obstacle avoidance | Tester `ahead = p + v × n` et `ahead2 = p + v × n/2` contre les disques des obstacles élargis de `r`. Pour l’obstacle menaçant le plus proche, orienter la correction du centre vers le point détecté et borner la force à `F`. Force nulle en l’absence de menace. |

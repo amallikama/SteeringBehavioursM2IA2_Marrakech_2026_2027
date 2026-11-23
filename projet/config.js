@@ -7,6 +7,11 @@ const CONFIG = {
   canvas: { width: 1600, height: 900, background: "#182634" },
   keys: { debug: "d", restart: "r", mute: "m" },
 
+  // Scénario actif, choisi dans le menu déroulant :
+  // 1 = les vaisseaux suivent la souris ; 2 = marche aléatoire puis charge sur la
+  // cible vue, cibles sans fuite ; 3 = comme 2, et les cibles fuient.
+  scenario: 1,
+
   ships: {
     count: 1,
     color: "#5dd9ee",
@@ -15,13 +20,15 @@ const CONFIG = {
     r: 12,
     detectionRadius: 150,
     separationRadius: 40,
+    // Scénario 1 : arrive vers la souris, freinage dans ce rayon.
+    brakingRadius: 100,
+    // Scénarios 2 et 3 : nouvelle direction aléatoire toutes les directionPeriod secondes.
+    directionPeriod: 4,
     // Horizon n de pursue : position visée = posCible + velCible × n.
     predictionFrames: 20,
-    wanderRadius: 50,
-    wanderDistance: 100,
-    wanderVariation: 0.25,
-    // Somme pondérée : pursue ou wander, toujours additionné à separation.
-    weights: { pursue: 1, wander: 1, separation: 1.5 },
+    // Somme pondérée : arrive (scénario 1), ou pursue / marche aléatoire
+    // (scénarios 2 et 3), toujours additionné à separation.
+    weights: { arrive: 1, randomWalk: 1, pursue: 1, separation: 1.5 },
   },
 
   targets: {

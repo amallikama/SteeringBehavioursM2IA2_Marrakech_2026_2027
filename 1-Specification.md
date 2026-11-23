@@ -16,17 +16,14 @@ Les réglages de vitesse et d’accélération s’appliquent à l’ensemble de
 
 ### Réglages supplémentaires
 
-Le menu des six modes, le poids unique du comportement actif et le rayon de freinage Arrive ont été retirés avec les cibles multiples : les vaisseaux n’utilisent plus que `pursue`, `wander` et `separation`. `arrive` reste dans `Vehicle` pour le futur joueur.
+Le menu des six modes et le poids unique du comportement actif ont été retirés avec les cibles multiples. Les comportements des vaisseaux dépendent désormais du scénario (tâche 6). Les réglages Wander des vaisseaux ont été retirés à la tâche 6, puisque la marche aléatoire les remplace.
 
 | Paramètre | Min. | Max. | Pas | Défaut |
 | --- | ---: | ---: | ---: | ---: |
 | Taille des vaisseaux, rayon `r` (px) | 6 | 40 | 1 | 12 |
 | Anticipation Pursue `n` (images) | 0 | 120 | 1 | 20 |
-| Rayon du cercle Wander (px) | 0 | 200 | 1 | 50 |
-| Distance du cercle Wander (px) | 0 | 300 | 1 | 100 |
-| Variation angulaire Wander (rad/image) | 0 | 1 | 0,01 | 0,25 |
 
-Les paramètres s’appliquent à toute la flotte, y compris aux vaisseaux ajoutés ensuite. Les poids des comportements sont décrits avec les cibles multiples. Un poids nul retire le comportement de la somme. Une anticipation nulle vise la position actuelle de la cible. Une variation Wander nulle conserve l’angle sur le cercle.
+Les paramètres s’appliquent à toute la flotte, y compris aux vaisseaux ajoutés ensuite. Les poids des comportements sont décrits avec les cibles multiples. Un poids nul retire le comportement de la somme. Une anticipation nulle vise la position actuelle de la cible.
 
 ## Tâche 2 · Dégradé radial [DONE]
 
@@ -50,8 +47,8 @@ Le curseur permet une population de 0 à 20 cibles, avec 5 au démarrage. Le nom
 
 Toutes les forces sont combinées par la somme pondérée `Σ(poidsᵢ × forceᵢ)`, chaque poids étant réglable par curseur.
 
-- **Vaisseaux.** Ils cherchent la cible dont le centre est le plus proche dans leur rayon de détection et utilisent `pursue`, qui vise `posCible + velCible × n`, avec `n` réglable. Sans cible détectée, ils utilisent `wander`. La `separation` entre vaisseaux s’ajoute dans les deux cas.
-- **Cibles.** Elles utilisent `evade` sur le vaisseau le plus proche pendant la fuite et `wander` le reste du temps. `evade` applique `flee` à la position prédite du vaisseau, en inversant la vitesse désirée et non la force.
+- **Vaisseaux.** Dans les scénarios 2 et 3, ils cherchent la cible dont le centre est le plus proche dans leur rayon de détection et utilisent `pursue`, qui vise `posCible + velCible × n`, avec `n` réglable. Sans cible détectée, ils se déplacent aléatoirement (tâche 6). La `separation` entre vaisseaux s’ajoute toujours.
+- **Cibles.** Elles utilisent `evade` sur le vaisseau le plus proche pendant la fuite, seulement dans le scénario 3, et `wander` le reste du temps. `evade` applique `flee` à la position prédite du vaisseau, en inversant la vitesse désirée et non la force.
 
 Le debug affiche les vitesses, les forces, les cercles de détection et de séparation, les points prédits et les cercles Wander.
 
@@ -68,7 +65,7 @@ Une cible détecte le vaisseau le plus proche et utilise `evade`. Elle augmente 
 | Cibles vivantes | 0 | 20 | 1 | 5 |
 | Détection des vaisseaux (px) | 20 | 200 | 1 | 150 |
 | Rayon de séparation des vaisseaux (px) | 0 | 150 | 1 | 40 |
-| Poids Pursue, Wander, Separation des vaisseaux | 0 | 3 | 0,05 | 1, 1, 1,5 |
+| Poids Pursue, Separation des vaisseaux | 0 | 3 | 0,05 | 1, 1,5 |
 | Prédiction Pursue `n` (images) | 0 | 120 | 1 | 20 |
 | Détection des cibles (px) | 20 | 200 | 1 | 100 |
 | Distance de sécurité (px) | 200 | 600 | 10 | 300 |
@@ -130,6 +127,29 @@ La case **Couper le son** et la touche **M** contrôlent le même état de sourd
 ### Fichiers
 
 Les fichiers de `projet/assets/sounds/` sont créés par `projet/tools/generate_sounds.py`, sans échantillon externe, et placés sous licence CC0. Les crédits figurent dans le README.
+
+## Tâche 6 · Scénarios [CURRENT]
+
+Un menu déroulant **Scénario**, placé au-dessus du canvas, choisit le comportement de la scène. Une phrase sous le menu décrit le scénario actif. Le changement de scénario conserve l’état des cibles, la touche **R** relance la partie et le scénario 1 est actif au démarrage.
+
+| Scénario | Vaisseaux | Cibles |
+| --- | --- | --- |
+| 1 · Les vaisseaux suivent la souris | `arrive` vers le pointeur, repéré par une croix, et `separation`. | `wander`, sans fuite. |
+| 2 · Déplacement aléatoire et charge | Ils ignorent la souris. Marche aléatoire tant qu’aucune cible n’est détectée, puis `pursue` sur la cible détectée la plus proche. `separation` dans les deux cas. | `wander`, sans fuite. |
+| 3 · Les cibles fuient | Comme au scénario 2. | Fuite avec `evade`, endurance et distance de sécurité (tâche 4). |
+
+**Marche aléatoire.** Chaque vaisseau conserve un cap aléatoire et le remplace par un nouveau cap toutes les 4 secondes. La force vaut `pilotage(V × direction)`. Le minuteur utilise `deltaTime`, et le premier changement de chaque vaisseau a lieu à un instant aléatoire pour que la flotte ne tourne pas d’un bloc. Le debug montre le cap par un trait vert.
+
+**Fuite des cibles.** Le scénario 3 réutilise la fuite de la tâche 4 sans la modifier. Dans les scénarios 1 et 2, l’automate ne passe plus en `FUITE`, et une fuite en cours lors du changement de scénario passe en `RECUPERATION`.
+
+Les contacts, les points de vie, l’invulnérabilité, les explosions et les sons restent actifs dans les trois scénarios.
+
+| Paramètre | Min. | Max. | Pas | Défaut |
+| --- | ---: | ---: | ---: | ---: |
+| Poids Arrive vers la souris (scénario 1) | 0 | 3 | 0,05 | 1 |
+| Rayon de freinage Arrive (px) | 0 | 400 | 1 | 100 |
+| Poids du déplacement aléatoire (scénarios 2 et 3) | 0 | 3 | 0,05 | 1 |
+| Intervalle de changement de direction (s) | 0,5 | 10 | 0,5 | 4 |
 
 ## Règle de suivi
 

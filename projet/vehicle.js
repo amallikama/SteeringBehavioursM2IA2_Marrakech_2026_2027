@@ -15,6 +15,12 @@ class Vehicle {
     this.wanderTheta = -Math.PI / 2;
     this.wanderVariation = 0.25;
     this.separationRadius = 40;
+    this.directionPeriod = 4;
+    // Le premier changement survient à un instant aléatoire pour que la flotte
+    // ne tourne pas d'un bloc toutes les directionPeriod secondes.
+    this.directionTimer = random(this.directionPeriod);
+    this.randomDirection = p5.Vector.random2D();
+    this.arriveTarget = null;
     this.activeBehaviors = [];
     this.predictionSource = null;
     this.steering = createVector();
@@ -72,11 +78,30 @@ class Vehicle {
 
   // Arrive : la vitesse désirée décroît linéairement dans le rayon de freinage.
   arrive(target) {
+    this.arriveTarget = target;
     const direction = this.steering.set(target).sub(this.pos);
     const speed = this.brakingRadius > 0
       ? map(direction.mag(), 0, this.brakingRadius, 0, this.maxSpeed, true)
       : this.maxSpeed;
     return this.steer(direction, speed);
+  }
+
+  // Marche aléatoire : la direction désirée est conservée pendant directionPeriod
+  // secondes, puis tirée de nouveau au hasard. Force = pilotage(V × direction).
+  // Contrairement à wander, qui fait varier l'angle un peu à chaque image,
+  // le cap reste fixe entre deux tirages.
+  randomWalk() {
+    return this.steer(this.steering.set(this.randomDirection), this.maxSpeed);
+  }
+
+  // Le minuteur est en secondes (dt = deltaTime / 1000), indépendant du débit d'images.
+  updateRandomDirection(dt) {
+    this.directionTimer -= dt;
+    if (this.directionTimer <= 0) {
+      this.directionTimer = this.directionPeriod;
+      const angle = random(TWO_PI);
+      this.randomDirection.set(cos(angle), sin(angle));
+    }
   }
 
   // Wander : l'angle sur le cercle de Reynolds varie peu d'une image à l'autre.
@@ -200,6 +225,10 @@ class Vehicle {
         circle(this.wanderCenter.x, this.wanderCenter.y, this.wanderRadius * 2);
         line(x, y, this.wanderTarget.x, this.wanderTarget.y);
         circle(this.wanderTarget.x, this.wanderTarget.y, 8);
+      } else if (name === "arrive" && this.arriveTarget) {
+        circle(this.arriveTarget.x, this.arriveTarget.y, this.brakingRadius * 2);
+      } else if (name === "randomWalk") {
+        line(x, y, x + this.randomDirection.x * 40, y + this.randomDirection.y * 40);
       } else if (name === "separation") {
         stroke("#c99cff");
         circle(x, y, this.separationRadius * 2);

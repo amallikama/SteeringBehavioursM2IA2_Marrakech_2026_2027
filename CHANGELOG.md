@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-23 · Tâche 6 · Scénarios
+
+- Ajout du menu déroulant des scénarios, avec une description du scénario actif.
+- Scénario 1 : les vaisseaux suivent la souris avec `arrive`, et une croix repère le pointeur.
+- Scénario 2 : marche aléatoire avec un nouveau cap toutes les 4 s, mesuré en secondes, puis `pursue` sur la cible détectée. Les cibles ne fuient pas.
+- Scénario 3 : les cibles fuient avec `evade` et l’endurance de la tâche 4.
+- Curseurs du poids Arrive, du freinage, du poids et de l’intervalle de la marche aléatoire. Retrait des réglages Wander des vaisseaux.
+
 ## 2026-11-23 · Tâche 5 · Musique et effets sonores
 
 - Ajout de p5.sound 1.0.1 en local, reprise des exemples du cours, et de `SoundManager`.

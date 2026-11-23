@@ -29,6 +29,7 @@
     input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 5px 0 0; display: block; }
     :focus-visible { outline: 2px solid #5dd9ee; outline-offset: 3px; }
     .scene-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+    select { font: inherit; }
     .legend { font-size: .875rem; color: #c3d3df; }
     kbd { padding: 1px 6px; border: 1px solid #4b6378; border-radius: 4px; font: .875rem ui-monospace, monospace; }
     .settings .checkbox { display: flex; align-items: center; gap: 8px; }
@@ -60,11 +61,17 @@
         <span>Cibles tuées <output id="targets-killed" aria-live="polite">0</output></span>
       </p>
     </header>
-    <p>Les vaisseaux poursuivent avec <em>pursue</em> la cible la plus proche dans leur rayon et errent avec <em>wander</em> sinon. Les cibles fuient avec <em>evade</em> tant que leur endurance le permet.</p>
     <div class="scene-options">
+      <label for="scenario">Scénario</label>
+      <select id="scenario">
+        <option value="1">1 · Les vaisseaux suivent la souris</option>
+        <option value="2">2 · Déplacement aléatoire et charge sur les cibles</option>
+        <option value="3">3 · Les cibles fuient</option>
+      </select>
       <label><input id="debug" type="checkbox"> Debug</label>
       <span><kbd>d</kbd> debug · <kbd>r</kbd> relancer · <kbd>m</kbd> son</span>
     </div>
+    <p id="scenario-description" aria-live="polite"></p>
     <div id="stage">
       <details>
         <summary>Réglages</summary>
@@ -94,31 +101,31 @@
         <fieldset>
           <legend>Comportements des vaisseaux</legend>
           <div class="settings">
-            <label for="ship-weight-pursue">Poids Pursue <output for="ship-weight-pursue"></output>
+            <label for="ship-weight-arrive">Poids Arrive vers la souris (scénario 1) <output for="ship-weight-arrive"></output>
+              <input id="ship-weight-arrive" type="range" min="0" max="3" step="0.05" data-config="ships.weights.arrive">
+            </label>
+            <label for="braking-radius">Freinage Arrive (px) <output for="braking-radius"></output>
+              <input id="braking-radius" type="range" min="0" max="400" step="1" data-config="ships.brakingRadius">
+            </label>
+            <label for="ship-weight-random">Poids déplacement aléatoire (scénarios 2-3) <output for="ship-weight-random"></output>
+              <input id="ship-weight-random" type="range" min="0" max="3" step="0.05" data-config="ships.weights.randomWalk">
+            </label>
+            <label for="direction-period">Changement de direction (s) <output for="direction-period"></output>
+              <input id="direction-period" type="range" min="0.5" max="10" step="0.5" data-config="ships.directionPeriod">
+            </label>
+            <label for="ship-weight-pursue">Poids Pursue (scénarios 2-3) <output for="ship-weight-pursue"></output>
               <input id="ship-weight-pursue" type="range" min="0" max="3" step="0.05" data-config="ships.weights.pursue">
-            </label>
-            <label for="ship-weight-wander">Poids Wander <output for="ship-weight-wander"></output>
-              <input id="ship-weight-wander" type="range" min="0" max="3" step="0.05" data-config="ships.weights.wander">
-            </label>
-            <label for="ship-weight-separation">Poids Separation <output for="ship-weight-separation"></output>
-              <input id="ship-weight-separation" type="range" min="0" max="3" step="0.05" data-config="ships.weights.separation">
             </label>
             <label for="prediction-frames">Prédiction Pursue n (images) <output for="prediction-frames"></output>
               <input id="prediction-frames" type="range" min="0" max="120" step="1" data-config="ships.predictionFrames">
             </label>
-            <label for="wander-radius">Rayon Wander (px) <output for="wander-radius"></output>
-              <input id="wander-radius" type="range" min="0" max="200" step="1" data-config="ships.wanderRadius">
-            </label>
-            <label for="wander-distance">Distance du cercle Wander (px) <output for="wander-distance"></output>
-              <input id="wander-distance" type="range" min="0" max="300" step="1" data-config="ships.wanderDistance">
-            </label>
-            <label for="wander-variation">Variation Wander (rad/image) <output for="wander-variation"></output>
-              <input id="wander-variation" type="range" min="0" max="1" step="0.01" data-config="ships.wanderVariation">
+            <label for="ship-weight-separation">Poids Separation <output for="ship-weight-separation"></output>
+              <input id="ship-weight-separation" type="range" min="0" max="3" step="0.05" data-config="ships.weights.separation">
             </label>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Cibles</legend>
+          <legend>Cibles (la fuite n’a lieu qu’au scénario 3)</legend>
           <div class="settings">
             <label for="target-count">Nombre de cibles <output for="target-count"></output>
               <input id="target-count" type="range" min="0" max="20" step="1" data-config="targets.count">

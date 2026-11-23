@@ -5,20 +5,32 @@ let glow;
 let sounds;
 let debugToggle;
 let muteToggle;
+let scenarioSelect;
+let mouseTarget;
 let kills = 0;
 
 // Combinaisons des vaisseaux. separation reçoit la flotte entière comme voisins.
-// pursue vise la cible détectée la plus proche ; sans cible, wander prend le relais.
+// Scénario 1 : arrive vers la souris.
+// Scénarios 2 et 3 : pursue vers la cible détectée la plus proche, marche
+// aléatoire sans cible.
+const arriveBehavior = { name: "arrive", target: null, weight: 1 };
 const pursueBehavior = { name: "pursue", target: null, weight: 1 };
-const wanderBehavior = { name: "wander", target: null, weight: 1 };
+const randomWalkBehavior = { name: "randomWalk", target: null, weight: 1 };
 const separationBehavior = { name: "separation", target: vehicles, weight: 1 };
+const followingBehaviors = [arriveBehavior, separationBehavior];
 const huntingBehaviors = [pursueBehavior, separationBehavior];
-const roamingBehaviors = [wanderBehavior, separationBehavior];
+const roamingBehaviors = [randomWalkBehavior, separationBehavior];
+
+const SCENARIO_DESCRIPTIONS = {
+  1: "Les vaisseaux suivent la souris avec arrive et gardent leurs distances avec separation. Les cibles errent sans fuir et perdent une vie si un vaisseau les touche.",
+  2: "Les vaisseaux ignorent la souris. Ils changent de direction au hasard à intervalle fixe (4 s par défaut) et foncent avec pursue sur la première cible qu’ils voient. Les cibles errent sans fuir.",
+  3: "Comme le scénario 2, mais les cibles fuient avec evade tant que leur endurance le permet, jusqu’à la distance de sécurité.",
+};
 
 // Propriétés de Vehicle recopiées depuis CONFIG.ships à chaque image.
 const SHIP_SETTINGS = [
   "maxSpeed", "maxForce", "r", "detectionRadius", "separationRadius",
-  "predictionFrames", "wanderRadius", "wanderDistance", "wanderVariation",
+  "brakingRadius", "directionPeriod", "predictionFrames",
 ];
 
 // Curseurs dont le changement demande plus qu'une écriture dans CONFIG.
@@ -38,9 +50,25 @@ function setup() {
   debugToggle = document.getElementById("debug");
   muteToggle = document.getElementById("mute");
   glow = new RainbowGlow(width / 2, height / 2);
+  mouseTarget = createVector(width / 2, height / 2);
+  arriveBehavior.target = mouseTarget;
+  bindScenario();
   bindSettings();
   bindSound();
   restart();
+}
+
+// Le menu déroulant choisit le scénario. Le changement conserve l'état des cibles.
+function bindScenario() {
+  scenarioSelect = document.getElementById("scenario");
+  const description = document.getElementById("scenario-description");
+  function sync() {
+    CONFIG.scenario = Number(scenarioSelect.value);
+    description.textContent = SCENARIO_DESCRIPTIONS[CONFIG.scenario];
+  }
+  scenarioSelect.value = CONFIG.scenario;
+  scenarioSelect.addEventListener("change", sync);
+  sync();
 }
 
 // Le son démarre à la première interaction, comme l'exigent les navigateurs.
@@ -147,7 +175,11 @@ function draw() {
 }
 
 function showGlow() {
-  if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) glow.pos.set(mouseX, mouseY);
+  // La cible souris garde sa dernière position quand le pointeur quitte le canvas.
+  if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
+    glow.pos.set(mouseX, mouseY);
+    mouseTarget.set(mouseX, mouseY);
+  }
   glow.radius = CONFIG.glow.radius;
   glow.opacity = CONFIG.glow.opacity / 100;
   glow.colorSpeed = CONFIG.glow.colorSpeed;
@@ -157,15 +189,23 @@ function showGlow() {
 
 // 1. Décisions : tous les agents perçoivent les positions du début de l'image.
 function decide(dt) {
+  const scenario = CONFIG.scenario;
   for (const target of targets) {
-    target.applyBehaviors(vehicles, dt);
+    target.applyBehaviors(vehicles, dt, scenario === 3);
     if (target.startedFleeing) sounds.play("flee");
   }
-  pursueBehavior.weight = CONFIG.ships.weights.pursue;
-  wanderBehavior.weight = CONFIG.ships.weights.wander;
-  separationBehavior.weight = CONFIG.ships.weights.separation;
+  const weights = CONFIG.ships.weights;
+  arriveBehavior.weight = weights.arrive;
+  pursueBehavior.weight = weights.pursue;
+  randomWalkBehavior.weight = weights.randomWalk;
+  separationBehavior.weight = weights.separation;
   for (const vehicle of vehicles) {
     applyShipSettings(vehicle);
+    if (scenario === 1) {
+      vehicle.applyBehaviors(followingBehaviors);
+      continue;
+    }
+    vehicle.updateRandomDirection(dt);
     pursueBehavior.target = vehicle.findNearest(targets);
     vehicle.applyBehaviors(pursueBehavior.target ? huntingBehaviors : roamingBehaviors);
   }
@@ -207,6 +247,14 @@ function resolveContacts() {
 // 4. Rendu : cibles, particules puis vaisseaux au premier plan.
 function render() {
   const debug = debugToggle.checked;
+  if (CONFIG.scenario === 1) {
+    // Repère en croix de la cible suivie par les vaisseaux.
+    push();
+    stroke("#a5ec9c");
+    line(mouseTarget.x - 7, mouseTarget.y, mouseTarget.x + 7, mouseTarget.y);
+    line(mouseTarget.x, mouseTarget.y - 7, mouseTarget.x, mouseTarget.y + 7);
+    pop();
+  }
   for (const target of targets) {
     if (debug) target.showDebug();
     target.show();
