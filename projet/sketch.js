@@ -3,8 +3,8 @@ let target;
 let glow;
 let selector;
 let debugToggle;
-let shipSpeed = 4;
-let shipForce = 0.15;
+// Les valeurs des curseurs sont aussi reprises par les prochains vaisseaux créés.
+const vehicleSettings = {};
 const selectedBehavior = { name: "seek", target: null, weight: 1 };
 const behaviors = [selectedBehavior];
 
@@ -16,20 +16,28 @@ function setup() {
   target.maxSpeed = 2.5;
   glow = new RainbowGlow(width / 2, height / 2);
 
+  bindVehicleRange("ship-speed", "maxSpeed");
+  bindVehicleRange("ship-force", "maxForce");
+  bindVehicleRange("ship-size", "r");
+  bindVehicleRange("braking-radius", "brakingRadius");
+  bindVehicleRange("prediction-frames", "predictionFrames");
+  bindVehicleRange("wander-radius", "wanderRadius");
+  bindVehicleRange("wander-distance", "wanderDistance");
+  bindVehicleRange("wander-variation", "wanderVariation");
+  bindRange("behavior-weight", value => { selectedBehavior.weight = value; });
   bindRange("ship-count", resizeFleet);
-  bindRange("ship-speed", value => {
-    shipSpeed = value;
-    for (const vehicle of vehicles) vehicle.maxSpeed = value;
-  });
-  bindRange("ship-force", value => {
-    shipForce = value;
-    for (const vehicle of vehicles) vehicle.maxForce = value;
-  });
   bindRange("glow-radius", value => { glow.radius = value; });
   bindRange("glow-opacity", value => { glow.opacity = value / 100; });
   bindRange("glow-speed", value => { glow.colorSpeed = value; });
   selector.addEventListener("change", resetScene);
   resetScene();
+}
+
+function bindVehicleRange(id, property) {
+  bindRange(id, value => {
+    vehicleSettings[property] = value;
+    for (const vehicle of vehicles) vehicle[property] = value;
+  });
 }
 
 function bindRange(id, applyValue) {
@@ -48,17 +56,16 @@ function resizeFleet(count) {
 
   while (vehicles.length < count) {
     const vehicle = new Vehicle(width / 4, height / 2);
-    vehicle.maxSpeed = shipSpeed;
-    vehicle.maxForce = shipForce;
+    Object.assign(vehicle, vehicleSettings);
     placeVehicle(vehicle, vehicles.length);
     vehicles.push(vehicle);
   }
 }
 
 function placeVehicle(vehicle, index) {
-  vehicle.pos.set(index === 0 ? width / 4 : random(20, width - 20),
-    index === 0 ? height / 2 : random(20, height - 20));
-  vehicle.vel.set(index === 0 ? 1 : cos(index), index === 0 ? 0 : sin(index)).limit(shipSpeed);
+  vehicle.pos.set(index === 0 ? width / 4 : random(vehicle.r, width - vehicle.r),
+    index === 0 ? height / 2 : random(vehicle.r, height - vehicle.r));
+  vehicle.vel.set(index === 0 ? 1 : cos(index), index === 0 ? 0 : sin(index)).limit(vehicle.maxSpeed);
   vehicle.acc.set(0, 0);
   vehicle.wanderTheta = -Math.PI / 2;
 }

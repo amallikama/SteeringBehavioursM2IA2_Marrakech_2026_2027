@@ -13,14 +13,17 @@
     #stage { position: relative; }
     details {
       position: absolute; inset: 8px 8px auto; z-index: 1;
+      box-sizing: border-box;
       max-height: calc(100% - 16px); overflow: auto; padding: 10px 14px;
       background: rgb(16 25 35 / 91%); border: 1px solid #4b6378; border-radius: 8px;
     }
     summary { cursor: pointer; font-weight: 650; }
-    .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px 18px; margin: 12px 0 0; }
-    .settings label { display: block; font-size: .875rem; }
-    .settings output { float: right; color: #a9e6ef; font-variant-numeric: tabular-nums; }
-    input[type="range"] { width: 100%; margin: 5px 0 0; display: block; }
+    fieldset { border: 0; min-width: 0; margin: 16px 0 6px; padding: 0; }
+    legend { padding: 0; font-weight: 600; }
+    .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px 18px; margin: 12px 0 0; }
+    .settings label { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: .875rem; }
+    .settings output { color: #a9e6ef; font-variant-numeric: tabular-nums; }
+    input[type="range"] { grid-column: 1 / -1; width: 100%; margin: 5px 0 0; display: block; }
     :focus-visible { outline: 2px solid #5dd9ee; outline-offset: 3px; }
     .scene-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
     select { font: inherit; }
@@ -50,26 +53,60 @@
     <div id="stage">
       <details>
         <summary>Réglages</summary>
-        <div class="settings">
-          <label for="ship-count">Vaisseaux <output for="ship-count">1</output>
-            <input id="ship-count" type="range" min="1" max="200" step="1" value="1">
-          </label>
-          <label for="ship-speed">Vitesse max. <output for="ship-speed">4</output>
-            <input id="ship-speed" type="range" min="0" max="20" step="0.01" value="4">
-          </label>
-          <label for="ship-force">Accélération max. <output for="ship-force">0.15</output>
-            <input id="ship-force" type="range" min="0" max="10" step="0.01" value="0.15">
-          </label>
-          <label for="glow-radius">Rayon du halo <output for="glow-radius">150</output>
-            <input id="glow-radius" type="range" min="20" max="400" step="1" value="150">
-          </label>
-          <label for="glow-opacity">Intensité du halo <output for="glow-opacity">45</output>
-            <input id="glow-opacity" type="range" min="0" max="100" step="1" value="45">
-          </label>
-          <label for="glow-speed">Vitesse des couleurs <output for="glow-speed">30</output>
-            <input id="glow-speed" type="range" min="0" max="180" step="1" value="30">
-          </label>
-        </div>
+        <fieldset>
+          <legend>Vaisseaux</legend>
+          <div class="settings">
+            <label for="ship-count">Vaisseaux <output for="ship-count">1</output>
+              <input id="ship-count" type="range" min="1" max="200" step="1" value="1">
+            </label>
+            <label for="ship-speed">Vitesse max. <output for="ship-speed">4</output>
+              <input id="ship-speed" type="range" min="0" max="20" step="0.01" value="4">
+            </label>
+            <label for="ship-force">Accélération max. <output for="ship-force">0.15</output>
+              <input id="ship-force" type="range" min="0" max="10" step="0.01" value="0.15">
+            </label>
+            <label for="ship-size">Taille (rayon en px) <output for="ship-size">12</output>
+              <input id="ship-size" type="range" min="6" max="40" step="1" value="12">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Comportements</legend>
+          <div class="settings">
+            <label for="behavior-weight">Poids du comportement <output for="behavior-weight">1</output>
+              <input id="behavior-weight" type="range" min="0" max="3" step="0.05" value="1">
+            </label>
+            <label for="braking-radius">Freinage Arrive (px) <output for="braking-radius">100</output>
+              <input id="braking-radius" type="range" min="0" max="400" step="1" value="100">
+            </label>
+            <label for="prediction-frames">Prédiction Pursue/Evade (images) <output for="prediction-frames">20</output>
+              <input id="prediction-frames" type="range" min="0" max="120" step="1" value="20">
+            </label>
+            <label for="wander-radius">Rayon Wander (px) <output for="wander-radius">50</output>
+              <input id="wander-radius" type="range" min="0" max="200" step="1" value="50">
+            </label>
+            <label for="wander-distance">Distance du cercle Wander (px) <output for="wander-distance">100</output>
+              <input id="wander-distance" type="range" min="0" max="300" step="1" value="100">
+            </label>
+            <label for="wander-variation">Variation Wander (rad/image) <output for="wander-variation">0.25</output>
+              <input id="wander-variation" type="range" min="0" max="1" step="0.01" value="0.25">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Halo arc-en-ciel</legend>
+          <div class="settings">
+            <label for="glow-radius">Rayon du halo <output for="glow-radius">150</output>
+              <input id="glow-radius" type="range" min="20" max="400" step="1" value="150">
+            </label>
+            <label for="glow-opacity">Intensité du halo <output for="glow-opacity">45</output>
+              <input id="glow-opacity" type="range" min="0" max="100" step="1" value="45">
+            </label>
+            <label for="glow-speed">Vitesse des couleurs <output for="glow-speed">30</output>
+              <input id="glow-speed" type="range" min="0" max="180" step="1" value="30">
+            </label>
+          </div>
+        </fieldset>
       </details>
       <div id="scene"></div>
     </div>

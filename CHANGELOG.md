@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-23 · Réglages supplémentaires
+
+- Ajout des curseurs de taille, poids du comportement, freinage, prédiction et paramètres Wander.
+- Application des réglages aux vaisseaux présents et ajoutés ensuite, avec conservation lors des changements de mode.
+- Regroupement du panneau en vaisseaux, comportements et halo arc-en-ciel.
+
 ## 2026-11-23 · Annulation de la tâche 3
 
 - Annulation du commit `c208dc7` à la demande du propriétaire et retour à la scène précédente de 1 600 × 900 px.

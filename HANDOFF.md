@@ -16,7 +16,7 @@ Aucun bug constaté pendant la vérification. La scène de test utilise `edges()
 
 ## Dernière opération
 
-Annulation de la tâche 3 à la demande du propriétaire. La scène revient à la version du commit `4b3749a`, avec le canvas de 1 600 × 900 px, les six modes, les curseurs et le halo arc-en-ciel. La cible suit de nouveau la souris en modes `seek`, `arrive` et `flee`. La tâche 3 reste à redéfinir. Le code de `projet/` correspond à celui de `4b3749a`. Chrome via Live Server confirme le retour à la scène précédente et une console sans erreur.
+Ajout de réglages pour la taille des vaisseaux, le poids du comportement, le rayon de freinage, l’horizon de prédiction et les trois paramètres de wander. Les valeurs sont appliquées immédiatement et reprises par les vaisseaux ajoutés ensuite. Elles sont conservées lors d’un changement de mode. Le panneau regroupe les vaisseaux, les comportements et le halo. La spécification et le README décrivent les nouveaux réglages. Vérifié dans Chrome via Live Server sans erreur de console. Les contrôles ont couvert les bornes des curseurs, les 200 vaisseaux, la conservation des réglages après changement de mode, les effets de freinage/prédiction/wander et du poids. Le panneau a été inspecté à 1 440 px et son défilement au clavier vérifié à 390 px de largeur. La tâche 3 annulée reste à redéfinir.
 
 ## Dernières décisions
 
@@ -27,6 +27,6 @@ Annulation de la tâche 3 à la demande du propriétaire. La scène revient à l
 
 ## Prochaine étape
 
-Attendre la validation de l’étape 2. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite. Le pilotage du joueur devra utiliser `arrive` vers la souris via `applyBehaviors()`. Dans la scène actuelle, la souris repositionne une cible de test.
+Attendre la validation des réglages supplémentaires. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite. Le pilotage du joueur devra utiliser `arrive` vers la souris via `applyBehaviors()`. Dans la scène actuelle, la souris repositionne une cible de test.
 
 L’étape 4 ajoutera les réglages et la vérification de la partie. L’étape 5 attachera un `BehaviorManager` à chaque véhicule. Chaque étape attend sa propre validation.
