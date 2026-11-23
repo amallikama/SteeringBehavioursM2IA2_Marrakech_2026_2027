@@ -151,6 +151,42 @@ Les contacts, les points de vie, l’invulnérabilité, les explosions et les so
 | Poids du déplacement aléatoire (scénarios 2 et 3) | 0 | 3 | 0,05 | 1 |
 | Intervalle de changement de direction (s) | 0,5 | 10 | 0,5 | 4 |
 
+## Tâche 7 · Thème hiver, neige et ski [CURRENT]
+
+**Règle.** Les animations ne modifient que le dessin (`show()`). Le déplacement reste piloté par les steering behaviors. Tout élément animé est un `Vehicle` ou une sous-classe, à raison d’une classe par fichier.
+
+### Piste
+
+Le fond est une piste enneigée pré-rendue : dégradé du bleu clair (haut) vers le blanc (bas) et fines lignes de damage. Les couleurs du debug sont assombries pour rester lisibles sur ce fond.
+
+### Neige · `Snowflake` (`snowflake.js`)
+
+- La somme pondérée combine une gravité constante vers le bas, `wander` pour le vent et `flee` depuis la souris à moins de 90 px.
+- Une profondeur tirée au hasard règle la taille, la vitesse maximale, la gravité et l’opacité : les petits flocons sont plus lents et plus transparents. Les petits flocons sont dessinés derrière les agents, les gros devant.
+- Un flocon qui sort en bas réapparaît en haut à une abscisse aléatoire. Les bords gauche et droit se rejoignent.
+- Les grands flocons sont des étoiles à six branches qui tournent dans `show()`.
+
+### Ski · `Skier` (`skier.js`)
+
+- Les vaisseaux sont des `Skier`. Le sprite vu de dessus (`assets/images/skier.svg`) est orienté selon `vel.heading()`. Si l’image manque, une forme géométrique équivalente le remplace.
+- L’inclinaison est proportionnelle à la composante latérale de la force de pilotage, `u × f` avec `u = unitaire(vel)`, rapportée à `maxForce` et bornée à 0,35 rad. Elle est lissée et rendue par une rotation vers l’intérieur du virage et une compression latérale.
+- Les traces de skis forment deux lignes parallèles, échantillonnées toutes les 0,04 s, qui s’effacent en 2,5 s. Un passage d’un bord à l’autre coupe la trace.
+- La gerbe de neige (`SnowParticle`, `snowparticle.js`) se déclenche quand `max(|latérale|, −longitudinale) / maxForce` dépasse le seuil, au-delà de 1 px/image. La composante latérale correspond aux virages serrés, la longitudinale négative au freinage. Les grains partent à l’opposé de la force, ralentissent par frottement et s’effacent en 0,6 s au plus. Ils sont limités à 800.
+
+### Réglages
+
+| Paramètre | Min. | Max. | Pas | Défaut |
+| --- | ---: | ---: | ---: | ---: |
+| Flocons | 0 | 500 | 1 | 150 |
+| Force du vent (poids Wander) | 0 | 3 | 0,05 | 1 |
+| Seuil de la gerbe (× `maxForce`) | 0,2 | 1,5 | 0,05 | 0,8 |
+
+La case **Effets d’hiver** active ou désactive la neige, les traces et les gerbes pour alléger le rendu. La piste et le skieur restent affichés.
+
+### Images
+
+Le sprite du skieur a été dessiné pour le projet (SVG, licence CC0). Les crédits figurent dans le README. Un sprite de Kenney.nl ou d’OpenGameArt.org pourra le remplacer, avec l’accord du propriétaire pour le téléchargement.
+
 ## Règle de suivi
 
 Mettre à jour [HANDOFF.md](HANDOFF.md) après chaque opération sur le projet.

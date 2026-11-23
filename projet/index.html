@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>Chasse aux cibles</title>
+  <title>Chasse aux cibles · Hiver</title>
   <style>
     body { margin: 24px; background: #101923; color: #eef5fa; font: 16px system-ui, sans-serif; }
     main { max-width: 1600px; margin: auto; }
@@ -48,6 +48,9 @@
   <script defer src="vehicle.js"></script>
   <script defer src="target.js"></script>
   <script defer src="particle.js"></script>
+  <script defer src="snowflake.js"></script>
+  <script defer src="snowparticle.js"></script>
+  <script defer src="skier.js"></script>
   <script defer src="rainbowglow.js"></script>
   <script defer src="soundmanager.js"></script>
   <script defer src="sketch.js"></script>
@@ -167,6 +170,22 @@
               <input id="glow-speed" type="range" min="0" max="180" step="1" data-config="glow.colorSpeed">
             </label>
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>Hiver</legend>
+          <div class="settings">
+            <label class="checkbox"><input id="winter-effects" type="checkbox"> Effets d’hiver : neige, traces, gerbes</label>
+            <label for="snow-count">Flocons <output for="snow-count"></output>
+              <input id="snow-count" type="range" min="0" max="500" step="1" data-config="snow.count">
+            </label>
+            <label for="snow-wind">Force du vent (poids Wander) <output for="snow-wind"></output>
+              <input id="snow-wind" type="range" min="0" max="3" step="0.05" data-config="snow.wind">
+            </label>
+            <label for="spray-threshold">Seuil de la gerbe (× maxForce) <output for="spray-threshold"></output>
+              <input id="spray-threshold" type="range" min="0.2" max="1.5" step="0.05" data-config="spray.threshold">
+            </label>
+          </div>
+          <p class="legend">Décocher les effets allège le rendu avec beaucoup d’agents. La souris repousse les flocons proches.</p>
         </fieldset>
         <fieldset>
           <legend>Son</legend>

@@ -165,7 +165,7 @@ class Target extends Vehicle {
     if (this.fleeing) {
       push();
       noFill();
-      stroke("#f8be65");
+      stroke(CONFIG.debugColors.force);
       drawingContext.setLineDash([5, 5]);
       circle(this.pos.x, this.pos.y, CONFIG.targets.escapeDistance * 2);
       pop();

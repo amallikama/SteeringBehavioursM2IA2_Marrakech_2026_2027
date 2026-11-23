@@ -8,6 +8,9 @@ Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet
 classDiagram
     Vehicle <|-- Target
     Vehicle <|-- Particle
+    Vehicle <|-- Snowflake
+    Vehicle <|-- SnowParticle
+    Vehicle <|-- Skier
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
@@ -41,6 +44,19 @@ classDiagram
         +age
         +lifetime
         +update(dt)
+    }
+    class Snowflake {
+        +depth
+        +gravity()
+        +applyBehaviors(mouse)
+    }
+    class Skier {
+        +lean
+        +lateralForce
+        +longitudinalForce
+        +carvingRatio
+        +emitSpray(particles)
+        +showTracks(now)
     }
     class BehaviorManager {
         +add()
@@ -82,6 +98,18 @@ La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance d
 **Contacts.** Après les déplacements, une cible non invulnérable dont un vaisseau a son centre à une distance strictement inférieure au rayon de la cible perd un point de vie, au plus une fois par image. La survivante réapparaît ailleurs et devient invulnérable 0,5 s ; son dessin clignote toutes les 0,1 s. Une cible sans vie produit des `Particle`, est retirée lors d’un parcours inverse du tableau et incrémente le compteur de cibles tuées.
 
 **Son.** `SoundManager` (`soundmanager.js`) n’est pas un élément graphique et n’hérite donc pas de `Vehicle`. Construit dans `preload()`, il charge la musique et 3 copies de chaque effet, car `play(…, rate)` modifierait aussi la hauteur de la voix en cours sur un même `SoundFile`. `start()` appelle `userStartAudio()` au premier clic ou à la première touche, puis lance la musique en boucle. `play(nom)` choisit une copie libre, tire une vitesse entre 0,9 et 1,1 et respecte un plafond de 6 voix simultanées. La sourdine utilise `outputVolume(0)`. `sketch.js` déclenche `hit` et `death` lors des contacts, et `flee` quand `Target.startedFleeing` signale l’entrée en `FUITE`.
+
+**Thème hiver.** Les animations ne touchent que le dessin, et les déplacements restent pilotés par les comportements.
+
+- `draw()` dessine d’abord la piste, pré-rendue une fois dans un `p5.Graphics`.
+- Les vaisseaux sont des `Skier`. Après les déplacements, `updateSteeringComponents()` décompose `lastForce` dans le repère du skieur : longitudinale `f · u` et latérale `u × f`, avec `u = unitaire(vel)`. `show()` en déduit l’inclinaison.
+- Les traces sont enregistrées et dessinées dans `showTracks()`, sur un tampon circulaire `Float32Array`. Les segments sont regroupés en 8 paliers d’opacité pour limiter les appels à `stroke()`.
+- `carvingRatio = max(|latérale|, −longitudinale) / maxForce` déclenche `emitSpray()`, qui crée des `SnowParticle`.
+- `Snowflake` additionne `gravity()`, une force constante `(0, g)`, avec `wander` pour le vent et `flee` depuis la souris dans un rayon donné.
+- Le sprite SVG est rastérisé une fois dans `setup()`. En cas d’échec de chargement, `Skier.sprite` vaut `null` et la forme géométrique prend le relais.
+- La palette du debug est dans `CONFIG.debugColors`.
+
+**Écart signalé.** Les traces de skis ne sont pas des `Vehicle`. Ce sont des points immobiles qui appartiennent au dessin du skieur, comme la barre d’endurance appartient à celui de la cible. En faire des agents créerait jusqu’à 200 × 65 objets par image sans aucun comportement à piloter.
 
 **Particules.** `Particle` hérite de `Vehicle`. Sa seule force est le frottement `F = −k × vel`. Son opacité décroît linéairement sur sa durée de vie, mesurée en secondes.
 

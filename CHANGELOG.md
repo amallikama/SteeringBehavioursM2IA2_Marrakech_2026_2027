@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-11-23 · Tâche 7 · Thème hiver, neige et ski
+
+- Piste enneigée pré-rendue et palette de debug lisible sur fond clair.
+- `Snowflake` : gravité, `wander` pour le vent, `flee` depuis la souris, profondeur (taille, vitesse, opacité) et réapparition en haut.
+- `Skier` : sprite SVG orienté selon la vitesse avec forme de secours, inclinaison proportionnelle à la force latérale et traces de skis qui s’effacent.
+- `SnowParticle` : gerbe dans les virages serrés et les freinages, au-delà d’un seuil réglable.
+- Curseurs du nombre de flocons, du vent et du seuil de gerbe, et case des effets d’hiver.
+- Sprite du skieur dessiné pour le projet (CC0), crédits dans le README.
+
 ## 2026-11-23 · Tâche 6 · Scénarios
 
 - Ajout du menu déroulant des scénarios, avec une description du scénario actif.

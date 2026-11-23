@@ -22,6 +22,8 @@ Les cibles errent avec `wander`. Au scénario 3, elles fuient le vaisseau le plu
 
 Ouvrir **Réglages** pour changer le nombre d’agents, les rayons de détection et de séparation, la distance de sécurité, les limites de fuite, les horizons de prédiction et le poids de chaque comportement. Les réglages s’appliquent aussi aux nouveaux agents. Les plages sont détaillées dans [la spécification](1-Specification.md).
 
+La scène prend un thème d’hiver : les vaisseaux deviennent des skieurs sur une piste enneigée. Ils s’inclinent dans les virages, laissent des traces de skis qui s’effacent et soulèvent une gerbe de neige dans les virages serrés et les freinages. La neige tombe en profondeur, poussée par le vent (`wander`) et repoussée par la souris (`flee`). Le panneau **Hiver** règle le nombre de flocons, la force du vent et le seuil de la gerbe. La case **Effets d’hiver** coupe la neige, les traces et les gerbes si l’animation ralentit.
+
 La musique et les effets sonores démarrent au premier clic ou à la première touche, comme l’exigent les navigateurs. Les cibles émettent un son lorsqu’elles sont touchées, lorsqu’elles meurent et lorsqu’elles commencent à fuir. Le panneau règle le volume de la musique et celui des effets. La case **Couper le son** et la touche **M** activent la sourdine.
 
 La case **Debug** et la touche **D** affichent les vitesses en rouge, les forces en orange, les cercles de détection et de séparation, les points prédits, le cercle de freinage autour de la souris, le cap aléatoire des vaisseaux et les cercles Wander des cibles. Les pointillés orange montrent la distance de sécurité des cibles en fuite. La touche **R** relance la partie.
@@ -41,6 +43,10 @@ Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBeha
 ## Comportements prévus
 
 Le joueur utilise `arrive`. Les sondes suivent un point derrière le joueur avec `arrive`, utilisent `evade` lorsqu’elles entrent dans son cercle avant, et se répartissent avec `separation`. Les adversaires patrouillent avec `wander` et anticipent les sondes avec `pursue`. Les agents peuvent contourner les obstacles et revenir dans l’aire de jeu avec `boundaries`. Voir [l’architecture et les formules](ARCHITECTURE.md).
+
+## Crédits images
+
+Le sprite du skieur (`projet/assets/images/skier.svg`) a été dessiné pour ce projet en SVG et placé sous licence [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Les flocons, les traces, les gerbes et la piste sont dessinés par le code. Aucune image de Kenney.nl ni d’OpenGameArt.org n’est utilisée pour l’instant. Si l’une d’elles est ajoutée, son auteur, son lien et sa licence figureront ici.
 
 ## Crédits audio
 

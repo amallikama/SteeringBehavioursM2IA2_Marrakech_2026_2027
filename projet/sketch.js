@@ -1,7 +1,13 @@
 const vehicles = [];
 const targets = [];
 const particles = [];
+const snowflakes = [];
+const sprayParticles = [];
 let glow;
+let piste;
+let skierImage = null;
+let effectsToggle;
+let mouseInCanvas = false;
 let sounds;
 let debugToggle;
 let muteToggle;
@@ -38,24 +44,72 @@ const SETTING_ACTIONS = {
   "ships.count": count => resizeFleet(count),
   "targets.count": count => resizeTargets(count),
   "sound.musicVolume": () => sounds.applyVolumes(),
+  "snow.count": count => resizeSnow(count),
 };
 
-// Les fichiers audio sont chargés avant setup().
+// Les fichiers audio et le sprite du skieur sont chargés avant setup().
+// Si le sprite manque, le rappel d'échec laisse le skieur en forme géométrique.
 function preload() {
   sounds = new SoundManager();
+  skierImage = loadImage(CONFIG.skier.sprite, undefined, () => { skierImage = null; });
 }
 
 function setup() {
   createCanvas(CONFIG.canvas.width, CONFIG.canvas.height).parent("scene");
   debugToggle = document.getElementById("debug");
   muteToggle = document.getElementById("mute");
+  Skier.sprite = rasterizeSprite(skierImage);
+  piste = createPiste();
   glow = new RainbowGlow(width / 2, height / 2);
   mouseTarget = createVector(width / 2, height / 2);
   arriveBehavior.target = mouseTarget;
   bindScenario();
   bindSettings();
   bindSound();
+  bindWinterEffects();
   restart();
+}
+
+// Le SVG est dessiné une fois dans un tampon : dessiner ensuite une image matricielle
+// tournée coûte moins cher que de redessiner le vectoriel pour chaque skieur.
+function rasterizeSprite(image) {
+  if (!image || image.width === 0) return null;
+  const buffer = createGraphics(image.width * 2, image.height * 2);
+  buffer.image(image, 0, 0, buffer.width, buffer.height);
+  return buffer;
+}
+
+// Piste enneigée pré-rendue : dégradé bleu clair vers blanc et fines lignes de damage.
+function createPiste() {
+  const settings = CONFIG.winter;
+  const buffer = createGraphics(width, height);
+  const context = buffer.drawingContext;
+  const gradient = context.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, settings.pisteTop);
+  gradient.addColorStop(1, settings.pisteBottom);
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, width, height);
+  buffer.stroke(80, 120, 170, 255 * settings.groomingAlpha);
+  buffer.strokeWeight(1);
+  for (let y = 4; y < height; y += 6) {
+    buffer.line(0, y + sin(y * 0.01) * 6, width, y + sin(y * 0.01 + 2) * 6);
+  }
+  return buffer;
+}
+
+// La case des effets d'hiver coupe la neige, les traces et les gerbes (performance).
+function bindWinterEffects() {
+  effectsToggle = document.getElementById("winter-effects");
+  effectsToggle.checked = CONFIG.winter.effects;
+  effectsToggle.addEventListener("change", () => {
+    CONFIG.winter.effects = effectsToggle.checked;
+    if (!CONFIG.winter.effects) sprayParticles.length = 0;
+  });
+}
+
+function resizeSnow(count) {
+  if (count < snowflakes.length) snowflakes.length = count;
+  while (snowflakes.length < count) snowflakes.push(new Snowflake());
 }
 
 // Le menu déroulant choisit le scénario. Le changement conserve l'état des cibles.
@@ -118,7 +172,7 @@ function applyShipSettings(vehicle) {
 function resizeFleet(count) {
   if (count < vehicles.length) vehicles.length = count;
   while (vehicles.length < count) {
-    const vehicle = new Vehicle(width / 4, height / 2, CONFIG.ships.color);
+    const vehicle = new Skier(width / 4, height / 2);
     applyShipSettings(vehicle);
     placeVehicle(vehicle, vehicles.length);
     vehicles.push(vehicle);
@@ -151,10 +205,12 @@ function placeVehicle(vehicle, index) {
 function restart() {
   kills = 0;
   particles.length = 0;
+  sprayParticles.length = 0;
   targets.length = 0;
   resizeFleet(CONFIG.ships.count);
   vehicles.forEach((vehicle, index) => placeVehicle(vehicle, index));
   resizeTargets(CONFIG.targets.count);
+  resizeSnow(CONFIG.snow.count);
 }
 
 function explode(target) {
@@ -166,7 +222,8 @@ function explode(target) {
 function draw() {
   // Les durées (endurance, invulnérabilité, particules) sont en secondes.
   const dt = deltaTime / 1000;
-  background(CONFIG.canvas.background);
+  mouseInCanvas = mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height;
+  image(piste, 0, 0);
   showGlow();
   decide(dt);
   move(dt);
@@ -176,7 +233,7 @@ function draw() {
 
 function showGlow() {
   // La cible souris garde sa dernière position quand le pointeur quitte le canvas.
-  if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
+  if (mouseInCanvas) {
     glow.pos.set(mouseX, mouseY);
     mouseTarget.set(mouseX, mouseY);
   }
@@ -209,6 +266,10 @@ function decide(dt) {
     pursueBehavior.target = vehicle.findNearest(targets);
     vehicle.applyBehaviors(pursueBehavior.target ? huntingBehaviors : roamingBehaviors);
   }
+  if (CONFIG.winter.effects) {
+    const mouse = mouseInCanvas ? mouseTarget : null;
+    for (const flake of snowflakes) flake.applyBehaviors(mouse);
+  }
 }
 
 // 2. Déplacements.
@@ -219,6 +280,21 @@ function move(dt) {
   }
   for (const target of targets) target.update();
   for (const particle of particles) particle.update(dt);
+  for (const vehicle of vehicles) vehicle.updateSteeringComponents();
+  if (!CONFIG.winter.effects) return;
+  for (const flake of snowflakes) flake.update();
+  for (const grain of sprayParticles) grain.update(dt);
+  // Gerbe : les skieurs en virage serré ou en freinage soulèvent de la neige.
+  for (const vehicle of vehicles) {
+    if (vehicle.carvingRatio > CONFIG.spray.threshold) vehicle.emitSpray(sprayParticles);
+  }
+}
+
+// Retire les éléments morts en place, en conservant l'ordre, sans splice répété.
+function removeDead(list) {
+  let kept = 0;
+  for (const item of list) if (!item.dead) list[kept++] = item;
+  list.length = kept;
 }
 
 // 3. Contacts : un vaisseau touche une cible quand distance(centres) < rayon de la cible.
@@ -239,18 +315,25 @@ function resolveContacts() {
       syncCounters();
     }
   }
-  for (let index = particles.length - 1; index >= 0; index--) {
-    if (particles[index].dead) particles.splice(index, 1);
-  }
+  removeDead(particles);
+  removeDead(sprayParticles);
 }
 
-// 4. Rendu : cibles, particules puis vaisseaux au premier plan.
+// 4. Rendu, du fond vers l'avant : traces, flocons lointains, cibles, explosions,
+// gerbes, skieurs, puis flocons proches. La profondeur des flocons donne du relief.
 function render() {
   const debug = debugToggle.checked;
+  const effects = CONFIG.winter.effects;
+  if (effects) {
+    const now = millis() / 1000;
+    for (const vehicle of vehicles) vehicle.showTracks(now);
+    for (const flake of snowflakes) if (flake.depth < 0.5) flake.show();
+  }
   if (CONFIG.scenario === 1) {
     // Repère en croix de la cible suivie par les vaisseaux.
     push();
-    stroke("#a5ec9c");
+    stroke(CONFIG.debugColors.behavior);
+    strokeWeight(2);
     line(mouseTarget.x - 7, mouseTarget.y, mouseTarget.x + 7, mouseTarget.y);
     line(mouseTarget.x, mouseTarget.y - 7, mouseTarget.x, mouseTarget.y + 7);
     pop();
@@ -260,10 +343,12 @@ function render() {
     target.show();
   }
   for (const particle of particles) particle.show();
+  if (effects) for (const grain of sprayParticles) grain.show();
   for (const vehicle of vehicles) {
     if (debug) vehicle.showDebug();
     vehicle.show();
   }
+  if (effects) for (const flake of snowflakes) if (flake.depth >= 0.5) flake.show();
 }
 
 function keyPressed(event) {

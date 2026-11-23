@@ -4,7 +4,16 @@
 // donc un réglage s'applique aux agents présents comme aux agents créés ensuite.
 // Unités : px, px/image, px/image², images pour les prédictions, secondes pour les durées.
 const CONFIG = {
-  canvas: { width: 1600, height: 900, background: "#182634" },
+  canvas: { width: 1600, height: 900 },
+
+  // Couleurs du debug, choisies pour rester lisibles sur la piste claire.
+  debugColors: {
+    velocity: "#d62828",
+    force: "#e07a00",
+    detection: "#1f7fb8",
+    behavior: "#2e9e44",
+    separation: "#7b4fd0",
+  },
   keys: { debug: "d", restart: "r", mute: "m" },
 
   // Scénario actif, choisi dans le menu déroulant :
@@ -76,6 +85,69 @@ const CONFIG = {
   },
 
   glow: { radius: 150, opacity: 45, colorSpeed: 30 },
+
+  // Thème hiver. effects active la neige, les traces et les gerbes (case du panneau).
+  winter: {
+    effects: true,
+    // Dégradé de la piste, du haut vers le bas, et lignes de damage.
+    pisteTop: "#d4e6f6",
+    pisteBottom: "#f7fbff",
+    groomingAlpha: 0.05,
+  },
+
+  snow: {
+    count: 150,
+    // Poids de wander, qui joue le rôle du vent. 0 : chute verticale.
+    wind: 1,
+    // La profondeur d ∈ [0, 1] interpole taille, vitesse, gravité et opacité :
+    // les petits flocons (lointains) sont plus lents et plus transparents.
+    rMin: 1,
+    rMax: 4.5,
+    speedMin: 0.5,
+    speedMax: 2.6,
+    gravityMin: 0.01,
+    gravityMax: 0.04,
+    alphaMin: 0.35,
+    alphaMax: 0.95,
+    windForce: 0.03,
+    wanderRadius: 30,
+    wanderDistance: 60,
+    wanderVariation: 0.3,
+    // flee depuis la souris dans ce rayon, avec ce poids.
+    mouseRadius: 90,
+    mouseWeight: 8,
+  },
+
+  skier: {
+    // Sprite vu de dessus, orienté vers la droite. Absent : forme géométrique.
+    sprite: "assets/images/skier.svg",
+    // Taille du sprite relative au rayon r : longueur des skis et largeur.
+    lengthFactor: 4,
+    widthFactor: 2,
+    // Inclinaison maximale (rad) atteinte quand la force latérale vaut maxForce.
+    maxLean: 0.35,
+    leanSmoothing: 0.2,
+    // Traces : un point toutes les trackInterval s, effacé en trackLifetime s.
+    trackInterval: 0.04,
+    trackLifetime: 2.5,
+    trackSpacing: 0.35,
+    trackColor: [95, 125, 165],
+    trackAlpha: 0.55,
+  },
+
+  spray: {
+    // Gerbe quand max(|latérale|, −longitudinale) / maxForce dépasse ce seuil.
+    threshold: 0.8,
+    minSpeed: 1,
+    perFrame: 3,
+    maxParticles: 800,
+    speedMin: 0.8,
+    speedMax: 3,
+    rMin: 1.2,
+    rMax: 3.5,
+    lifetime: 0.6,
+    drag: 0.08,
+  },
 
   sound: {
     // Volumes en pourcentage. muted est synchronisé avec la case et la touche M.

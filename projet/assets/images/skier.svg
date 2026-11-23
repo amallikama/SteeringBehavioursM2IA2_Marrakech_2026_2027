@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 64" width="128" height="64">
+  <!-- Skieur vu de dessus, orienté vers la droite (cap 0). Dessiné pour le projet, CC0. -->
+  <g stroke-linecap="round">
+    <!-- Bâtons tenus vers l'arrière -->
+    <line x1="58" y1="18" x2="22" y2="8" stroke="#3a4552" stroke-width="2.5"/>
+    <line x1="58" y1="46" x2="22" y2="56" stroke="#3a4552" stroke-width="2.5"/>
+    <circle cx="24" cy="8.5" r="3" fill="none" stroke="#3a4552" stroke-width="1.5"/>
+    <circle cx="24" cy="55.5" r="3" fill="none" stroke="#3a4552" stroke-width="1.5"/>
+  </g>
+  <!-- Skis, spatules relevées à droite -->
+  <path d="M8 21 H112 Q122 21 124 24 Q122 27 112 27 H8 Z" fill="#1f5fa8" stroke="#0f3866" stroke-width="1.2"/>
+  <path d="M8 37 H112 Q122 37 124 40 Q122 43 112 43 H8 Z" fill="#1f5fa8" stroke="#0f3866" stroke-width="1.2"/>
+  <!-- Bras -->
+  <ellipse cx="60" cy="18" rx="7" ry="4.5" fill="#b81f30"/>
+  <ellipse cx="60" cy="46" rx="7" ry="4.5" fill="#b81f30"/>
+  <!-- Veste -->
+  <ellipse cx="56" cy="32" rx="15" ry="13" fill="#d62839" stroke="#8c1522" stroke-width="1.5"/>
+  <!-- Casque et masque -->
+  <circle cx="69" cy="32" r="8.5" fill="#ffd23f" stroke="#a8850f" stroke-width="1.5"/>
+  <rect x="73" y="26.5" width="4.5" height="11" rx="2" fill="#1b2430"/>
+</svg>

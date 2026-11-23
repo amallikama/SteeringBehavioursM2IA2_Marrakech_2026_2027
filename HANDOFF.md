@@ -2,7 +2,7 @@
 
 ## État au 23 novembre 2026
 
-Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`) et trois scénarios (tâche 6, `[CURRENT]`). Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
+Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`) trois scénarios (tâche 6, `[CURRENT]`) et thème hiver (tâche 7, `[CURRENT]`). Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `snowflake.js`, `snowparticle.js`, `skier.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
 Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur les cibles multiples sont intégrées, avec les précisions demandées par le propriétaire : `pursue`, `wander`, `separation`, `evade`, automate d’endurance, contact au rayon, invulnérabilité, `CONFIG` et bonus.
 
@@ -14,6 +14,7 @@ Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur
 - Contact quand la distance entre centres est inférieure au rayon de la cible : perte d’un point de vie, réapparition et 0,5 s d’invulnérabilité clignotante.
 - À la mort, explosion de particules, retrait de la cible et incrément du compteur de cibles tuées. La touche R relance la partie.
 - Son : invitation « Cliquez pour activer le son », musique en boucle après la première interaction, effets de touche, de mort et de début de fuite, volumes réglables et sourdine par case ou touche M.
+- Thème hiver : piste enneigée, skieurs (sprite orienté, inclinaison, traces, gerbes) et neige en profondeur repoussée par la souris. La case « Effets d’hiver » coupe la neige, les traces et les gerbes.
 - Tous les poids sont réglables. Les curseurs lisent et écrivent `CONFIG`, que les agents relisent à chaque image.
 
 ## Bugs connus
@@ -22,19 +23,23 @@ La barre « Réglages » repliée recouvre les 45 px supérieurs du canvas. Les 
 
 ## Dernière opération
 
-Tâche 6, scénarios. Le dépôt `upstream` ne contient pas de nouvelle spécification (`git fetch upstream` vérifié). La « tâche suivante » a donc été traitée comme le scénario 3, qui réutilise la fuite de la tâche 4.
+Tâche 7, thème hiver. Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console :
 
-Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console :
-
-- démarrage en scénario 1, avec 26 curseurs liés à `CONFIG` ;
-- scénario 1, 20 vaisseaux : la souris placée en (1200, 600) puis en (300, 300), les vaisseaux s’y regroupent (distance moyenne de 58 puis 56 px), tous en `arrive+separation`, et les cibles restent en `NORMAL` ;
-- scénario 2 : souris déplacée pendant 9 s sans effet, aucun vaisseau en `arrive`, aucune cible en `FUITE`, alternance de `pursue` et de marche aléatoire, une cible tuée ;
-- 26 changements de cap mesurés à des intervalles de 3 999 à 4 022 ms ;
-- scénario 3 : les quatre états `NORMAL`, `FUITE`, `EPUISEE` et `RECUPERATION` observés ;
-- retour au scénario 2 pendant une fuite : la cible passe en `RECUPERATION` ;
-- captures debug : regroupement autour de la croix avec le cercle de freinage au scénario 1, caps aléatoires au scénario 2.
+- le sprite SVG est chargé et rastérisé en 256 × 128, les vaisseaux sont des `Skier`, 150 flocons, 29 curseurs liés à `CONFIG` ;
+- profondeur : les petits flocons (r ≈ 1,2) ont une vitesse maximale d’environ 0,64 et une opacité d’environ 0,39, les gros (r ≈ 3,9) d’environ 2,26 et 0,85 ;
+- en 5 s, 59 flocons sortis en bas sont réapparus en haut, à des abscisses de 3 à 1 594 px ;
+- les 4 flocons situés dans le rayon de la souris avaient `flee` actif et une force dirigée vers l’extérieur. 1,5 s plus tard, plus aucun flocon ne se trouvait à moins de 54 px ;
+- avec 30 skieurs en scénario 2 : inclinaison maximale de 0,348 rad (borne 0,35), traces jusqu’à 51 points sur 65, gerbes jusqu’au plafond de 800 grains ;
+- la case des effets fige les flocons et vide les gerbes ;
+- 60 images/s avec 200 skieurs, 500 flocons et 20 cibles, effets activés comme désactivés (Chrome headless sur cette machine) ;
+- captures inspectées : piste, traces, gerbes, flocons, sprite orienté, forme de secours et debug lisible.
 
 ## Dernières décisions
+
+- Sprite du skieur dessiné en SVG pour le projet (CC0) plutôt que téléchargé. Un sprite Kenney ou OpenGameArt nécessite l’accord du propriétaire pour le téléchargement.
+- Les traces appartiennent au dessin du skieur et ne sont pas des `Vehicle`. L’écart est justifié dans ARCHITECTURE.md.
+- La gerbe utilise la force latérale (virage) et la force longitudinale négative (freinage), et non la norme totale, pour ignorer les simples accélérations.
+- La case « Effets d’hiver » ne coupe que les effets coûteux. La piste et le skieur restent affichés.
 
 - Scénario 1 au démarrage, dans l’ordre du menu. Le changement de scénario conserve les cibles, et R relance.
 - Le scénario 1 utilise `arrive` plutôt que `seek` pour que la flotte s’arrête au pointeur sans osciller. Les contacts restent actifs : on peut guider la flotte sur les cibles.
@@ -55,4 +60,4 @@ Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page s
 
 ## Prochaine étape
 
-Attendre la validation des tâches 5 (écoute du son) et 6 (scénarios) par le propriétaire, puis passer leurs marqueurs à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.
+Attendre la validation des tâches 5 (écoute du son), 6 (scénarios) et 7 (thème hiver) par le propriétaire, puis passer leurs marqueurs à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.

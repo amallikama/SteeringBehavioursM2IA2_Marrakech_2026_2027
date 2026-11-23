@@ -208,15 +208,16 @@ class Vehicle {
     push();
     const x = this.pos.x;
     const y = this.pos.y;
-    stroke("#ff4545");
+    const colors = CONFIG.debugColors;
+    stroke(colors.velocity);
     line(x, y, x + this.vel.x * 12, y + this.vel.y * 12);
-    stroke("#f8be65");
+    stroke(colors.force);
     line(x, y, x + this.lastForce.x * 150, y + this.lastForce.y * 150);
     noFill();
-    stroke("#5dd9ee");
+    stroke(colors.detection);
     circle(x, y, this.detectionRadius * 2);
     for (const { name } of this.activeBehaviors) {
-      stroke("#a5ec9c");
+      stroke(colors.behavior);
       if ((name === "pursue" || name === "evade") && this.predictionSource) {
         const source = this.predictionSource.pos;
         line(source.x, source.y, this.prediction.x, this.prediction.y);
@@ -230,7 +231,7 @@ class Vehicle {
       } else if (name === "randomWalk") {
         line(x, y, x + this.randomDirection.x * 40, y + this.randomDirection.y * 40);
       } else if (name === "separation") {
-        stroke("#c99cff");
+        stroke(colors.separation);
         circle(x, y, this.separationRadius * 2);
       }
     }
