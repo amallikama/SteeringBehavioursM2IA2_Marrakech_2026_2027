@@ -6,7 +6,15 @@ La scène de test de l’étape 2 est disponible. Elle permet d’essayer `seek`
 
 ## Lancer le jeu
 
-Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Le canvas mesure 1 600 × 900 px et s’adapte à la largeur disponible. Choisir un mode dans le menu. Dans `seek`, `arrive` et `flee`, déplacer la souris dans le canvas pour repositionner la cible. Dans `pursue` et `evade`, la cible se déplace et rebondit sur les bords. Dans `wander`, le véhicule avance seul. La case **Debug** et la touche `D` affichent la vitesse en rouge, la force en orange et les repères en vert. L’accordéon **Réglages** pilote le nombre et la taille des vaisseaux, leurs limites de vitesse et d’accélération, le poids du comportement, le freinage Arrive, l’anticipation Pursue/Evade et les paramètres du cercle Wander. Il permet aussi de régler le halo arc-en-ciel qui suit la souris. Les valeurs sont conservées au changement de mode et reprises par les nouveaux vaisseaux. Les plages sont détaillées dans [la spécification](1-Specification.md).
+Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Le canvas mesure 1 600 × 900 px et s’adapte à la largeur disponible.
+
+Cinq cibles circulaires apparaissent au démarrage avec une couleur claire, un rayon aléatoire et 5 à 10 points de vie. Les vaisseaux poursuivent avec `seek` la cible la plus proche dans leur rayon de détection. À moins de 5 px de son centre, elle perd un point de vie et se repositionne si elle survit. À zéro, elle disparaît et le compteur en haut à droite diminue.
+
+Les cibles détectent les vaisseaux et fuient jusqu’à la distance de sécurité ou pendant 2 secondes au maximum. Leur barre d’endurance se recharge ensuite en orange, en 1 seconde après épuisement. Elles reprennent la fuite une fois la barre pleine. Le chiffre sombre au centre indique les points de vie restants.
+
+Ouvrir **Réglages** pour changer le nombre de cibles (0 à 20), les rayons de détection, la distance de sécurité et les limites de fuite. Les curseurs des vaisseaux, des comportements et du halo restent disponibles. Les valeurs sont conservées au changement de mode et reprises par les nouveaux agents. Les plages sont détaillées dans [la spécification](1-Specification.md).
+
+La case **Debug** et la touche **D** affichent les vitesses en rouge et les cercles de détection. Les pointillés orange montrent la distance de sécurité des cibles en fuite. Hors détection, les vaisseaux suivent le mode choisi dans le menu. Le repère en croix suit la souris en `seek`, `arrive` et `flee`, et se déplace en `pursue` et `evade`. `wander` produit une promenade autonome.
 
 Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/projet/). Le lien de la vidéo YouTube reste à renseigner après publication de la vidéo.
 

@@ -6,6 +6,7 @@ class Vehicle {
     this.maxSpeed = 4;
     this.maxForce = 0.15;
     this.r = 12;
+    this.detectionRadius = 150;
     this.color = color;
     this.brakingRadius = 100;
     this.predictionFrames = 20;
@@ -82,6 +83,24 @@ class Vehicle {
     this.acc.add(force);
   }
 
+  // La perception sélectionne le centre le plus proche dans le rayon donné.
+  // Comparer les distances au carré évite une racine carrée pour chaque voisin.
+  findNearest(agents, radius = this.detectionRadius) {
+    let nearest = null;
+    let nearestDistanceSquared = radius * radius;
+    for (const agent of agents) {
+      if (agent === this) continue;
+      const dx = agent.pos.x - this.pos.x;
+      const dy = agent.pos.y - this.pos.y;
+      const distanceSquared = dx * dx + dy * dy;
+      if (distanceSquared < nearestDistanceSquared) {
+        nearest = agent;
+        nearestDistanceSquared = distanceSquared;
+      }
+    }
+    return nearest;
+  }
+
   update() {
     this.vel.add(this.acc).limit(this.maxSpeed);
     this.pos.add(this.vel);
@@ -93,6 +112,24 @@ class Vehicle {
     else if (this.pos.x < -this.r) this.pos.x = width + this.r;
     if (this.pos.y > height + this.r) this.pos.y = -this.r;
     else if (this.pos.y < -this.r) this.pos.y = height + this.r;
+  }
+
+  // Replacer le cercle au contact du bord et orienter sa vitesse vers l'intérieur.
+  bounceEdges() {
+    if (this.pos.x < this.r) {
+      this.pos.x = this.r;
+      this.vel.x = Math.abs(this.vel.x);
+    } else if (this.pos.x > width - this.r) {
+      this.pos.x = width - this.r;
+      this.vel.x = -Math.abs(this.vel.x);
+    }
+    if (this.pos.y < this.r) {
+      this.pos.y = this.r;
+      this.vel.y = Math.abs(this.vel.y);
+    } else if (this.pos.y > height - this.r) {
+      this.pos.y = height - this.r;
+      this.vel.y = -Math.abs(this.vel.y);
+    }
   }
 
   show() {
@@ -114,6 +151,8 @@ class Vehicle {
     stroke("#f8be65");
     line(x, y, x + this.lastForce.x * 150, y + this.lastForce.y * 150);
     noFill();
+    stroke("#5dd9ee");
+    circle(x, y, this.detectionRadius * 2);
     stroke("#a5ec9c");
     if (behavior === "arrive") circle(target.x, target.y, this.brakingRadius * 2);
     if (behavior === "pursue" || behavior === "evade") {

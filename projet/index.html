@@ -9,6 +9,9 @@
     body { margin: 24px; background: #101923; color: #eef5fa; font: 16px system-ui, sans-serif; }
     main { max-width: 1600px; margin: auto; }
     h1 { font-size: 1.5rem; }
+    .scene-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .target-counter { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .target-counter output { color: #a5ec9c; font-size: 1.5rem; font-weight: 700; margin-left: 8px; }
     :root { color-scheme: dark; accent-color: #5dd9ee; }
     #stage { position: relative; }
     details {
@@ -31,15 +34,19 @@
   </style>
   <script defer src="libraries/p5.min.js"></script>
   <script defer src="vehicle.js"></script>
+  <script defer src="target.js"></script>
   <script defer src="rainbowglow.js"></script>
   <script defer src="sketch.js"></script>
 </head>
 <body>
   <main>
-    <h1>Scène de test des comportements</h1>
-    <p>Place la souris dans le canvas pour déplacer la cible fixe. Appuie sur <kbd>d</kbd> pour afficher les repères.</p>
-      <div class="scene-options">
-      <label for="behavior">Comportement</label>
+    <header class="scene-header">
+      <h1>Scène de test des comportements</h1>
+      <p class="target-counter">Cibles vivantes <output id="targets-alive" aria-live="polite">5</output></p>
+    </header>
+    <p>Les vaisseaux poursuivent la cible la plus proche dans leur rayon. Appuie sur <kbd>d</kbd> pour voir les détections. Le repère en croix guide le mode hors détection.</p>
+    <div class="scene-options">
+      <label for="behavior">Mode hors détection</label>
       <select id="behavior">
         <option value="seek">Seek</option>
         <option value="arrive">Arrive</option>
@@ -68,7 +75,31 @@
             <label for="ship-size">Taille (rayon en px) <output for="ship-size">12</output>
               <input id="ship-size" type="range" min="6" max="40" step="1" value="12">
             </label>
+            <label for="ship-detection">Rayon de détection (px) <output for="ship-detection">150</output>
+              <input id="ship-detection" type="range" min="20" max="200" step="1" value="150">
+            </label>
           </div>
+        </fieldset>
+        <fieldset>
+          <legend>Cibles</legend>
+          <div class="settings">
+            <label for="target-count">Nombre de cibles <output for="target-count">5</output>
+              <input id="target-count" type="range" min="0" max="20" step="1" value="5">
+            </label>
+            <label for="target-detection">Rayon de détection (px) <output for="target-detection">100</output>
+              <input id="target-detection" type="range" min="20" max="200" step="1" value="100">
+            </label>
+            <label for="target-escape-distance">Distance de sécurité (px) <output for="target-escape-distance">300</output>
+              <input id="target-escape-distance" type="range" min="200" max="600" step="10" value="300">
+            </label>
+            <label for="target-flee-speed">Vitesse max. en fuite (px/image) <output for="target-flee-speed">12</output>
+              <input id="target-flee-speed" type="range" min="8" max="20" step="0.1" value="12">
+            </label>
+            <label for="target-flee-force">Accélération max. en fuite <output for="target-flee-force">0.8</output>
+              <input id="target-flee-force" type="range" min="0.2" max="3" step="0.01" value="0.8">
+            </label>
+          </div>
+          <p>Le chiffre dans chaque cible indique sa vie. Sa barre d’endurance diminue pendant la fuite (2 s), puis se recharge en orange (1 s après épuisement).</p>
         </fieldset>
         <fieldset>
           <legend>Comportements</legend>

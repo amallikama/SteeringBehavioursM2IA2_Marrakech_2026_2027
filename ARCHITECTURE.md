@@ -6,6 +6,7 @@ Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet
 
 ```mermaid
 classDiagram
+    Vehicle <|-- Target
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
@@ -25,6 +26,14 @@ classDiagram
         +show()
         +edges()
     }
+    class Target {
+        +health
+        +endurance
+        +fleeing
+        +recovering
+        +applyBehaviors(ships, elapsedSeconds)
+        +takeHit()
+    }
     class BehaviorManager {
         +add()
         +remove()
@@ -40,6 +49,14 @@ Tout élément graphique animé ou susceptible de se déplacer hérite de `Vehic
 À chaque image, `applyBehaviors()` calcule la somme pondérée `Σ(poidsᵢ × forceᵢ)` et la transmet à `applyForce()`. Chaque comportement retourne sa force sans l’appliquer et chaque poids est réglable. `applyForce()` ajoute la force à `acc`. `update()` ajoute `acc` à `vel`, borne la vitesse à `maxSpeed`, avance `pos` et remet `acc` à zéro. Le joueur cible la souris par `arrive()`. Sa position évolue via `update()` pendant le pilotage.
 
 `edges()` désigne la réapparition au bord opposé telle qu’elle existe dans le cours. `boundaries()` désigne le **containment** de Reynolds et renvoie une force de rappel. La scène d’escorte utilise cette force pour garder les agents dans l’aire de jeu.
+
+## Cibles multiples de la scène actuelle
+
+`Target` dessine son cercle, ses points de vie et sa barre d’endurance. Sa combinaison spécifique appelle `Vehicle.flee()` avec un poids de 1 pendant la fuite. `findNearest()` réalise la sélection spatiale par distances au carré. Le vaisseau donne priorité à `seek` vers la cible détectée la plus proche, avec le poids réglé dans le panneau. Le mode du menu est utilisé hors détection.
+
+Les décisions de tous les agents précèdent les déplacements. Les cibles utilisent `bounceEdges()` pour revenir au point de contact et inverser la composante de vitesse dirigée vers le bord. Après les déplacements, un seul impact par cible et par image retire un point de vie. Les survivantes sont replacées dans le canvas, les mortes sont retirées lors d’un parcours inverse du tableau. Le curseur et le compteur sont synchronisés après la suppression.
+
+L’endurance normalisée `E` diminue de `dt / 2` en fuite et augmente de `dt / 1` en récupération, avec `dt = deltaTime / 1000`. Les valeurs sont bornées à `[0, 1]`. La récupération empêche une nouvelle fuite jusqu’à `E = 1`. La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance de sécurité, sauf épuisement. Les limites de mouvement de croisière sont restaurées en récupération. Les vitesses et forces du cours restent exprimées par image, tandis que l’endurance utilise des secondes.
 
 ## Formules de pilotage
 

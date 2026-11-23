@@ -1,10 +1,12 @@
 const vehicles = [];
-let target;
+const targets = [];
+let referenceTarget;
 let glow;
 let selector;
 let debugToggle;
 // Les valeurs des curseurs sont aussi reprises par les prochains vaisseaux créés.
 const vehicleSettings = {};
+const targetSettings = {};
 const selectedBehavior = { name: "seek", target: null, weight: 1 };
 const behaviors = [selectedBehavior];
 
@@ -12,13 +14,14 @@ function setup() {
   createCanvas(1600, 900).parent("scene");
   selector = document.getElementById("behavior");
   debugToggle = document.getElementById("debug");
-  target = new Vehicle(width * 0.7, height / 2, "#a5ec9c");
-  target.maxSpeed = 2.5;
+  referenceTarget = new Vehicle(width * 0.7, height / 2, "#a5ec9c");
+  referenceTarget.maxSpeed = 2.5;
   glow = new RainbowGlow(width / 2, height / 2);
 
   bindVehicleRange("ship-speed", "maxSpeed");
   bindVehicleRange("ship-force", "maxForce");
   bindVehicleRange("ship-size", "r");
+  bindVehicleRange("ship-detection", "detectionRadius");
   bindVehicleRange("braking-radius", "brakingRadius");
   bindVehicleRange("prediction-frames", "predictionFrames");
   bindVehicleRange("wander-radius", "wanderRadius");
@@ -26,6 +29,11 @@ function setup() {
   bindVehicleRange("wander-variation", "wanderVariation");
   bindRange("behavior-weight", value => { selectedBehavior.weight = value; });
   bindRange("ship-count", resizeFleet);
+  bindTargetRange("target-detection", "detectionRadius");
+  bindTargetRange("target-escape-distance", "escapeDistance");
+  bindTargetRange("target-flee-speed", "fleeSpeed");
+  bindTargetRange("target-flee-force", "fleeForce");
+  bindRange("target-count", resizeTargets);
   bindRange("glow-radius", value => { glow.radius = value; });
   bindRange("glow-opacity", value => { glow.opacity = value / 100; });
   bindRange("glow-speed", value => { glow.colorSpeed = value; });
@@ -37,6 +45,13 @@ function bindVehicleRange(id, property) {
   bindRange(id, value => {
     vehicleSettings[property] = value;
     for (const vehicle of vehicles) vehicle[property] = value;
+  });
+}
+
+function bindTargetRange(id, property) {
+  bindRange(id, value => {
+    targetSettings[property] = value;
+    for (const target of targets) target[property] = value;
   });
 }
 
@@ -62,6 +77,23 @@ function resizeFleet(count) {
   }
 }
 
+function resizeTargets(count) {
+  if (count < targets.length) targets.length = count;
+  while (targets.length < count) {
+    const target = new Target();
+    Object.assign(target, targetSettings);
+    targets.push(target);
+  }
+  syncTargetCount();
+}
+
+function syncTargetCount() {
+  // Le curseur indique la population vivante : une mort ne recrée pas de cible.
+  document.getElementById("target-count").value = targets.length;
+  document.querySelector('output[for="target-count"]').value = targets.length;
+  document.getElementById("targets-alive").value = targets.length;
+}
+
 function placeVehicle(vehicle, index) {
   vehicle.pos.set(index === 0 ? width / 4 : random(vehicle.r, width - vehicle.r),
     index === 0 ? height / 2 : random(vehicle.r, height - vehicle.r));
@@ -72,8 +104,8 @@ function placeVehicle(vehicle, index) {
 
 function resetScene() {
   vehicles.forEach(placeVehicle);
-  target.pos.set(width * 0.7, height / 2);
-  target.vel.set(2, -1);
+  referenceTarget.pos.set(width * 0.7, height / 2);
+  referenceTarget.vel.set(2, -1);
 }
 
 function draw() {
@@ -82,33 +114,62 @@ function draw() {
   const movingTarget = behavior === "pursue" || behavior === "evade";
   if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
     glow.pos.set(mouseX, mouseY);
-    if (!movingTarget) target.pos.set(mouseX, mouseY);
+    if (!movingTarget) referenceTarget.pos.set(mouseX, mouseY);
   }
   glow.update();
   glow.show();
 
-  selectedBehavior.name = behavior;
-  selectedBehavior.target = movingTarget ? target : target.pos;
+  const fallbackTarget = movingTarget ? referenceTarget : referenceTarget.pos;
+  const elapsedSeconds = deltaTime / 1000;
+  // Toutes les décisions utilisent les positions du début de l'image.
+  for (const target of targets) target.applyBehaviors(vehicles, elapsedSeconds);
   for (const vehicle of vehicles) {
+    vehicle.detectedTarget = vehicle.findNearest(targets);
+    selectedBehavior.name = vehicle.detectedTarget ? "seek" : behavior;
+    selectedBehavior.target = vehicle.detectedTarget ? vehicle.detectedTarget.pos : fallbackTarget;
     vehicle.applyBehaviors(behaviors);
-    if (debugToggle.checked) vehicle.showDebug(behavior, selectedBehavior.target);
+  }
+  for (const vehicle of vehicles) {
     vehicle.update();
     vehicle.edges();
-    vehicle.show();
   }
+  for (const target of targets) target.update();
 
+  // Un seul impact par cible et par image. Le parcours inverse permet de retirer
+  // les morts sans sauter une cible, même lors de contacts simultanés.
+  const previousTargetCount = targets.length;
+  for (let index = targets.length - 1; index >= 0; index--) {
+    const target = targets[index];
+    if (target.findNearest(vehicles, 5)) {
+      target.takeHit();
+      if (target.health <= 0) targets.splice(index, 1);
+    }
+  }
+  if (targets.length !== previousTargetCount) syncTargetCount();
+
+  // Le repère en croix permet de continuer les essais du mode hors détection.
   if (movingTarget) {
-    // La cible rebondit pour rester visible lors des essais de prédiction.
-    target.update();
-    if (target.pos.x < target.r || target.pos.x > width - target.r) target.vel.x *= -1;
-    if (target.pos.y < target.r || target.pos.y > height - target.r) target.vel.y *= -1;
-    target.show();
-  } else if (behavior !== "wander") {
+    referenceTarget.update();
+    referenceTarget.bounceEdges();
+  }
+  if (behavior !== "wander") {
     push();
-    noStroke();
-    fill(target.color);
-    circle(target.pos.x, target.pos.y, target.r);
+    stroke("#a5ec9c");
+    const x = referenceTarget.pos.x;
+    const y = referenceTarget.pos.y;
+    line(x - 7, y, x + 7, y);
+    line(x, y - 7, x, y + 7);
     pop();
+  }
+  for (const target of targets) {
+    if (debugToggle.checked) target.showDebug();
+    target.show();
+  }
+  for (const vehicle of vehicles) {
+    if (debugToggle.checked) {
+      vehicle.showDebug(vehicle.detectedTarget ? "seek" : behavior, fallbackTarget);
+    }
+    vehicle.show();
   }
 }
 

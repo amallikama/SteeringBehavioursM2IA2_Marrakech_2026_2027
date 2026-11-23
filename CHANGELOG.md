@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-23 · Cibles multiples, endurance et vie
+
+- Ajout de `Target`, avec apparence et déplacement aléatoires, rebonds et population réglable de 0 à 20.
+- Ajout de la détection de la cible la plus proche, des cercles de perception et des réglages de fuite.
+- Ajout de l’endurance (2 s de fuite, 1 s de recharge complète), des points de vie et du compteur de cibles vivantes.
+- Traitement des impacts simultanés, repositionnement des survivantes et suppression des mortes.
+- Vérification dans Chrome via Live Server des limites de population, de la détection, des rebonds, de la fuite, de la recharge, des impacts et des décès, sans erreur de console.
+
 ## 2026-11-23 · Réglages supplémentaires
 
 - Ajout des curseurs de taille, poids du comportement, freinage, prédiction et paramètres Wander.
