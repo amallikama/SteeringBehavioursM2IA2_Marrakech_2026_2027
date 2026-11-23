@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Steering Behaviors · Scène de test</title>
+  <style>
+    body { margin: 24px; background: #101923; color: #eef5fa; font: 16px system-ui, sans-serif; }
+    main { max-width: 820px; margin: auto; }
+    h1 { font-size: 1.5rem; }
+    label { display: inline-block; margin-bottom: 12px; }
+    select { font: inherit; }
+    canvas { display: block; max-width: 100%; height: auto !important; }
+  </style>
+  <script defer src="libraries/p5.min.js"></script>
+  <script defer src="vehicle.js"></script>
+  <script defer src="sketch.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Scène de test des comportements</h1>
+    <p>Place la souris dans le canvas pour déplacer la cible fixe. Appuie sur <kbd>d</kbd> pour afficher les repères.</p>
+    <label for="behavior">Comportement</label>
+    <select id="behavior">
+      <option value="seek">Seek</option>
+      <option value="arrive">Arrive</option>
+      <option value="flee">Flee</option>
+      <option value="pursue">Pursue</option>
+      <option value="evade">Evade</option>
+      <option value="wander">Wander</option>
+    </select>
+    <div id="scene"></div>
+  </main>
+</body>
+</html>

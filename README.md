@@ -2,15 +2,15 @@
 
 Projet de Master IA2 pour le cours de Michel Buffa. Le joueur guidé à la souris escorte des sondes jusqu’à une balise à travers des obstacles et des agents adverses. Ce dépôt est un fork du [dépôt pédagogique de Michel Buffa](https://github.com/micbuffa/SteeringBehavioursM2IA2_Marrakech_2026_2027).
 
-Le projet est à l’étape de la documentation. La première scène jouable sera ajoutée sous `projet/`.
+La scène de test de l’étape 2 est disponible. Elle permet d’essayer `seek`, `arrive`, `flee`, `pursue`, `evade` et `wander`. Le jeu d’escorte viendra à l’étape 3.
 
 ## Lancer le jeu
 
-Une fois la scène disponible, ouvrir le dépôt dans VS Code, puis lancer Live Server depuis `projet/index.html`. Le jeu utilisera JavaScript et p5.js 1.7.0 en local, sans bundler.
+Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Choisir un mode dans le menu. Dans `seek`, `arrive` et `flee`, déplacer la souris dans le canvas pour repositionner la cible. Dans `pursue` et `evade`, la cible se déplace et rebondit sur les bords. Dans `wander`, le véhicule avance seul. La touche `d` affiche la vitesse en cyan, la force en orange et les repères du comportement en vert.
 
 Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/projet/). Le lien de la vidéo YouTube reste à renseigner après publication de la vidéo.
 
-## Commandes prévues
+## Commandes prévues pour le jeu
 
 | Commande | Action |
 | --- | --- |

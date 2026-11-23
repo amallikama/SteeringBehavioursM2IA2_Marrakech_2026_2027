@@ -2,15 +2,15 @@
 
 ## État au 23 novembre 2026
 
-Étape 1 terminée. Le dépôt contient les exemples du cours et la documentation du jeu d’escorte. `projet/` reste à créer. Les règles de contribution sont dans [AGENTS.md](AGENTS.md) et les formules dans [ARCHITECTURE.md](ARCHITECTURE.md).
+Étape 2 terminée. Ouvrir `projet/index.html` via Live Server pour tester les six modes. Le socle comprend `vehicle.js`, `sketch.js` et p5.js 1.7.0 en local. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
-## Ce qui est vérifiable
+## Ce qui fonctionne
 
-Les instructions pour les assistants renvoient vers `AGENTS.md`. Les exemples fournissent la version locale p5.js 1.7.0 à reprendre. Contrôler le contenu du commit avec `git show --name-only HEAD` et afficher le diagramme de classes dans l’aperçu Markdown de GitHub. La console du jeu sera vérifiée dès qu’une scène pourra être ouverte dans Live Server.
+La scène affiche un véhicule et, selon le mode, une cible pilotée par le pointeur ou une cible mobile. Le menu réinitialise la scène et la touche `d` affiche les vecteurs, le rayon de freinage, la prédiction ou le cercle de wander. Vérifié sur Chrome via Live Server sans erreur dans la console. Le contrôle a également vérifié le sens de la fuite, la projection et la somme pondérée.
 
 ## Bugs connus
 
-Le jeu n’a pas encore d’exécutable. Aucun défaut d’exécution du jeu n’a donc pu être constaté à cette étape.
+Aucun bug constaté pendant la vérification. La scène de test utilise `edges()` pour le véhicule principal. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
 
 ## Dernières décisions
 
@@ -21,6 +21,6 @@ Le jeu n’a pas encore d’exécutable. Aucun défaut d’exécution du jeu n�
 
 ## Prochaine étape
 
-Attendre la validation de l’étape 1. Ensuite, créer le socle p5.js sous `projet/` et tester `seek`, `arrive`, `flee`, `pursue`, `evade` et `wander` dans une scène minimale avec Live Server. Contrôler la console et inclure les trois mises à jour documentaires dans le commit.
+Attendre la validation de l’étape 2. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite. Le pilotage du joueur devra utiliser `arrive` vers la souris via `applyBehaviors()`. Dans la scène actuelle, la souris repositionne une cible de test.
 
-Après validation de ce socle, l’étape 3 porte sur le jeu d’escorte, l’étape 4 sur les réglages et la vérification de la partie, puis l’étape 5 ajoute `BehaviorManager` à chaque véhicule. Chaque étape attend sa propre validation.
+L’étape 4 ajoutera les réglages et la vérification de la partie. L’étape 5 attachera un `BehaviorManager` à chaque véhicule. Chaque étape attend sa propre validation.

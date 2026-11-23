@@ -1,6 +1,6 @@
 # Architecture du jeu d’escorte
 
-Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js depuis `projet/libraries/`, puis les classes dans l’ordre de leurs dépendances, puis `sketch.js`. La structure ci-dessous est prévue pour les prochaines étapes.
+Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js depuis `projet/libraries/`, puis les classes dans l’ordre de leurs dépendances, puis `sketch.js`. Le socle et la scène de test sont disponibles. Le diagramme présente les classes prévues pour le jeu complet.
 
 ## Classes et boucle de simulation
 
@@ -52,7 +52,7 @@ On note `p = pos`, `v = vel`, `V = maxSpeed`, `F = maxForce`. `unitaire(0) = 0`.
 | Pursue | Calculer `q = posCible + velCible × n`, puis `seek(q)`. |
 | Evade | Calculer le même `q`, puis `flee(q)`. |
 | Arrive | Avec `d = distance(p, cible)`, prendre `s = map(d, 0, rayonFreinage, 0, V, true)`, puis `pilotage(s × unitaire(cible − p))`. Un rayon nul désactive le freinage à distance. |
-| Wander | Projeter un centre devant l’agent. La cible est sur un cercle de rayon `R` autour de ce centre, à l’angle `cap + θ`. Calculer la force de pilotage vers la cible, puis incrémenter `θ` d’un petit angle aléatoire à chaque image. |
+| Wander | Projeter un centre devant l’agent. La cible est sur un cercle de rayon `R` autour de ce centre, à l’angle `cap + θ`. Dans la variante du cours, ramener le vecteur cible − p à la norme F, puis incrémenter `θ` d’un petit angle aléatoire à chaque image. |
 | Path following | Prédire `q = p + v × n` et projeter `q` sur le point le plus proche de l’axe du chemin. Si l’écart dépasse le rayon du couloir, faire `seek(projection)`, éventuellement décalé dans le sens du parcours. Force nulle dans le couloir. |
 | Obstacle avoidance | Tester `ahead = p + v × n` et `ahead2 = p + v × n/2` contre les disques des obstacles élargis de `r`. Pour l’obstacle menaçant le plus proche, orienter la correction du centre vers le point détecté et borner la force à `F`. Force nulle en l’absence de menace. |
 | Separation | Pour les voisins dans le rayon, sommer `unitaire(p − posVoisin) / distance(p, posVoisin)`, puis borner la somme à `F`. Traiter la distance nulle avant la division. |
@@ -69,7 +69,7 @@ Reynolds décrit aussi la poursuite décalée (`seek(position prédite + décala
 ## Adaptations annoncées
 
 - `flee()` et `evade()` inversent la vitesse désirée avant la soustraction de `vel`. Les variantes de `2-PursueEvade` inversent la force calculée. L’inversion avant soustraction permet de viser une vitesse de fuite quelle que soit la vitesse actuelle.
-- `wander()` conserve le cercle et la variation progressive de l’angle du cours. Dans le projet, la méthode retourne sa force pour permettre la pondération dans `applyBehaviors()`. Le rendu des repères se fait pendant le dessin de debug.
+- `wander()` conserve le cercle et la variation progressive de l’angle du cours. La méthode `wander()` de `4-Wander` retourne déjà le vecteur vers la cible ramené à la norme `maxForce`. Le projet conserve ce calcul et déplace le dessin des repères dans le rendu de debug.
 - `pursue()` conserve la projection linéaire du cours. L’évitement à deux points échantillonne le couloir prédictif décrit par Reynolds.
 
 ## Réglages et bonus
