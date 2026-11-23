@@ -16,7 +16,7 @@ Aucun bug constaté pendant la vérification. La scène de test utilise `edges()
 
 ## Dernière opération
 
-Agrandissement de l’aire de simulation de 820 × 440 à 1 200 × 680 px. Chrome via Live Server a confirmé les dimensions, les proportions à 390 px de largeur et le bon fonctionnement des interactions, sans erreur de console. La prochaine étape reste la validation de la scène.
+Agrandissement de l’aire de simulation de 1 200 × 680 à 1 600 × 900 px, avec adaptation proportionnelle aux fenêtres étroites. Vérifié dans Chrome via Live Server à 1 920 et 390 px de largeur. Le canvas affiche 1 600 × 900 px sur grand écran et conserve ses proportions sur une fenêtre étroite, sans débordement horizontal. La console ne signale aucune erreur. La prochaine étape reste la validation de la scène.
 
 ## Dernières décisions
 

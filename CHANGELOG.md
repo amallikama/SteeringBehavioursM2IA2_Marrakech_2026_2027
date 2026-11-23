@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-11-23 · Nouvel agrandissement
+
+- Agrandissement du canvas et de son conteneur à 1 600 × 900 px, avec adaptation proportionnelle aux fenêtres étroites.
+
 ## 2026-11-23 · Aire de simulation
 
 - Agrandissement du canvas à 1 200 × 680 px avec adaptation aux fenêtres étroites.
