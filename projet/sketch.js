@@ -2,7 +2,9 @@ const vehicles = [];
 const targets = [];
 const particles = [];
 let glow;
+let sounds;
 let debugToggle;
+let muteToggle;
 let kills = 0;
 
 // Combinaisons des vaisseaux. separation reçoit la flotte entière comme voisins.
@@ -23,14 +25,43 @@ const SHIP_SETTINGS = [
 const SETTING_ACTIONS = {
   "ships.count": count => resizeFleet(count),
   "targets.count": count => resizeTargets(count),
+  "sound.musicVolume": () => sounds.applyVolumes(),
 };
+
+// Les fichiers audio sont chargés avant setup().
+function preload() {
+  sounds = new SoundManager();
+}
 
 function setup() {
   createCanvas(CONFIG.canvas.width, CONFIG.canvas.height).parent("scene");
   debugToggle = document.getElementById("debug");
+  muteToggle = document.getElementById("mute");
   glow = new RainbowGlow(width / 2, height / 2);
   bindSettings();
+  bindSound();
   restart();
+}
+
+// Le son démarre à la première interaction, comme l'exigent les navigateurs.
+function bindSound() {
+  muteToggle.checked = CONFIG.sound.muted;
+  muteToggle.addEventListener("change", () => setMuted(muteToggle.checked));
+  const hint = document.getElementById("sound-hint");
+  function startAudio() {
+    document.removeEventListener("pointerdown", startAudio);
+    document.removeEventListener("keydown", startAudio);
+    hint.hidden = true;
+    sounds.start();
+  }
+  document.addEventListener("pointerdown", startAudio);
+  document.addEventListener("keydown", startAudio);
+}
+
+function setMuted(muted) {
+  CONFIG.sound.muted = muted;
+  muteToggle.checked = muted;
+  sounds.applyVolumes();
 }
 
 // Chaque curseur data-config="groupe.cle" reçoit sa valeur initiale de CONFIG,
@@ -126,7 +157,10 @@ function showGlow() {
 
 // 1. Décisions : tous les agents perçoivent les positions du début de l'image.
 function decide(dt) {
-  for (const target of targets) target.applyBehaviors(vehicles, dt);
+  for (const target of targets) {
+    target.applyBehaviors(vehicles, dt);
+    if (target.startedFleeing) sounds.play("flee");
+  }
   pursueBehavior.weight = CONFIG.ships.weights.pursue;
   wanderBehavior.weight = CONFIG.ships.weights.wander;
   separationBehavior.weight = CONFIG.ships.weights.separation;
@@ -155,7 +189,10 @@ function resolveContacts() {
     const target = targets[index];
     if (target.invulnerable || !target.findNearest(vehicles, target.r)) continue;
     target.takeHit();
-    if (target.health <= 0) {
+    if (target.health > 0) {
+      sounds.play("hit");
+    } else {
+      sounds.play("death");
       explode(target);
       targets.splice(index, 1);
       kills++;
@@ -186,4 +223,5 @@ function keyPressed(event) {
   const key = event.key.toLowerCase();
   if (key === CONFIG.keys.debug) debugToggle.checked = !debugToggle.checked;
   else if (key === CONFIG.keys.restart) restart();
+  else if (key === CONFIG.keys.mute) setMuted(!CONFIG.sound.muted);
 }

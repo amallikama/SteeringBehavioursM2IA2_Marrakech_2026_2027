@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-11-23 · Tâche 5 · Musique et effets sonores
+
+- Ajout de p5.sound 1.0.1 en local, reprise des exemples du cours, et de `SoundManager`.
+- Musique de fond en boucle activée au premier clic ou à la première touche, avec le message « Cliquez pour activer le son ».
+- Effets pour la touche, la mort et le début de fuite d’une cible, avec une vitesse de lecture entre 0,9 et 1,1, 3 copies par effet et 6 voix au plus.
+- Curseurs de volume de la musique et des effets, case de sourdine synchronisée avec la touche M.
+- Sons synthétisés sous licence CC0 par `projet/tools/generate_sounds.py`, crédits dans le README.
+- Ajout des marqueurs `[DONE]`, `[CURRENT]` et `[TODO]` dans la spécification.
+
 ## 2026-11-23 · Précisions sur les cibles
 
 - Regroupement des paramètres dans l’objet `CONFIG` (`config.js`), source des valeurs initiales des curseurs.

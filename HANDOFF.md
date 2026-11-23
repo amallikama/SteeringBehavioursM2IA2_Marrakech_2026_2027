@@ -2,7 +2,7 @@
 
 ## État au 23 novembre 2026
 
-Étape 2 terminée et scène de test transformée en chasse aux cibles. Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `sketch.js` et p5.js 1.7.0 en local. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
+Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`). Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
 Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur les cibles multiples sont intégrées, avec les précisions demandées par le propriétaire : `pursue`, `wander`, `separation`, `evade`, automate d’endurance, contact au rayon, invulnérabilité, `CONFIG` et bonus.
 
@@ -13,30 +13,33 @@ Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur
 - Les cibles utilisent `wander`, puis `evade` sur le vaisseau le plus proche selon l’automate `NORMAL`, `FUITE`, `EPUISEE`, `RECUPERATION`.
 - Contact quand la distance entre centres est inférieure au rayon de la cible : perte d’un point de vie, réapparition et 0,5 s d’invulnérabilité clignotante.
 - À la mort, explosion de particules, retrait de la cible et incrément du compteur de cibles tuées. La touche R relance la partie.
+- Son : invitation « Cliquez pour activer le son », musique en boucle après la première interaction, effets de touche, de mort et de début de fuite, volumes réglables et sourdine par case ou touche M.
 - Tous les poids sont réglables. Les curseurs lisent et écrivent `CONFIG`, que les agents relisent à chaque image.
 
 ## Bugs connus
 
-Aucun bug constaté pendant la vérification. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
+La barre « Réglages » repliée recouvre les 45 px supérieurs du canvas. Les barres d’endurance des cibles proches du bord haut y sont partiellement masquées. Ce défaut existait avant la tâche 5 et n’est pas encore corrigé. Le jeu d’escorte doit encore intégrer `boundaries()`, le suivi du leader, l’évitement des obstacles et les conditions de fin de partie.
 
 ## Dernière opération
 
-Intégration des précisions sur les cibles. Vérifié dans Chrome via Live Server (port 5501), sans erreur de console, à 60 images/s :
+Tâche 5, musique et effets sonores. L’extension Chrome étant déconnectée, la vérification a été faite dans Chrome headless piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console :
 
-- les 24 curseurs reçoivent leur valeur initiale de `CONFIG` ;
-- avec 60 vaisseaux pendant 8 s, 28 impacts ont tous eu lieu à une distance inférieure au rayon de la cible ;
-- l’écart minimal entre deux impacts d’une même cible est de 499 ms, ce qui confirme l’invulnérabilité ;
-- 4 morts ont produit des explosions (80 particules au maximum), et les compteurs ainsi que le curseur sont restés synchronisés ;
-- les transitions `NORMAL→FUITE`, `FUITE→EPUISEE`, `FUITE→RECUPERATION` et `RECUPERATION→NORMAL` ont été observées en jeu ;
-- avec `dt` fixé, `FUITE→EPUISEE` prend 2,02 s, `EPUISEE→NORMAL` 1,00 s sans fuite possible, et la recharge partielle de E = 0,74 prend 0,27 s ;
-- `evade` donne la force (7, 0) attendue pour V = 12 et vel = 5, ce qui confirme l’inversion de la vitesse désirée ;
-- la séparation repousse du voisin et devient nulle hors du rayon ;
-- la touche R remet le compteur à zéro, recrée 5 cibles et vide les particules ;
-- le rendu du debug des vaisseaux (wander, séparation, détection) a été inspecté.
+- avant toute interaction : invitation visible, contexte audio `suspended`, musique arrêtée, musique de 17,45 s et 3 × 3 copies d’effets chargées ;
+- après un vrai clic sur le canvas : invitation masquée, contexte `running`, musique en boucle au volume 0,4 ;
+- avec 80 vaisseaux et 20 cibles pendant 6 s : 218 effets demandés (110 fuites, 98 touches, 10 morts) et 98 joués, avec au plus 6 voix simultanées et 3 par effet ;
+- vitesses de lecture observées entre 0,902 et 1,098, amplitude 0,7 ;
+- la touche M et la case coupent puis rétablissent la sortie générale (gain 0 puis 1), et aucun effet n’est joué en sourdine ;
+- le curseur de musique porte le volume à 0,15, et un volume d’effets nul n’en joue aucun ;
+- la boucle musicale ne présente pas de discontinuité au raccord (écart de 0,002) ;
+- les captures montrent l’invitation, le panneau Son, les barres verte, orange et rouge des cibles, les particules et les repères de debug.
 
-La connexion à Chrome a été coupée avant la capture des cibles en debug. Les couleurs des barres, le clignotement et l’explosion n’ont donc pas été vus à l’écran et restent à contrôler par le propriétaire.
+Le rendu audible n’a pas été écouté : le test a été lancé avec `--mute-audio`.
 
 ## Dernières décisions
+
+- Les sons sont synthétisés par un script du dépôt plutôt que téléchargés. Ils sont libres de droits par construction (CC0) et régénérables. Ils pourront être remplacés par des fichiers externes libres, avec l’accord du propriétaire pour le téléchargement.
+- Chaque effet a 3 copies chargées, car `SoundFile.play(…, rate)` change aussi la hauteur de la voix en cours. Plafond global de 6 voix. Un effet qui dépasse est ignoré, y compris une mort.
+- La sourdine coupe la sortie générale avec `outputVolume`. La première touche M active le son et la sourdine dans le même geste.
 
 - `EPUISEE` et `RECUPERATION` rechargent au même rythme (une barre par seconde). Elles se distinguent par leur origine, épuisement complet ou fuite réussie, et par leur couleur, rouge ou orange. Les durées validées précédemment restent inchangées.
 - Barre verte en `NORMAL`, bleue en `FUITE`, rouge en `EPUISEE`, orange en `RECUPERATION`.
@@ -49,4 +52,4 @@ La connexion à Chrome a été coupée avant la capture des cibles en debug. Les
 
 ## Prochaine étape
 
-Attendre la validation de cette évolution par le propriétaire, notamment le contrôle visuel des barres, du clignotement et de l’explosion. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.
+Attendre la validation de la tâche 5 par le propriétaire, notamment l’écoute de la musique et des effets. Passer ensuite son marqueur à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.

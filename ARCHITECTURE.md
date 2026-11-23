@@ -1,6 +1,6 @@
 # Architecture du jeu d’escorte
 
-Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js depuis `projet/libraries/`, puis `config.js`, les classes dans l’ordre de leurs dépendances et enfin `sketch.js`. L’objet `CONFIG` de `config.js` regroupe tous les paramètres ; les curseurs portant `data-config` y lisent leur valeur initiale et y écrivent leurs changements, et les agents le relisent à chaque image. Le socle et la scène de test sont disponibles. Le diagramme présente les classes prévues pour le jeu complet.
+Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js puis p5.sound depuis `projet/libraries/`, puis `config.js`, les classes dans l’ordre de leurs dépendances et enfin `sketch.js`. L’objet `CONFIG` de `config.js` regroupe tous les paramètres ; les curseurs portant `data-config` y lisent leur valeur initiale et y écrivent leurs changements, et les agents le relisent à chaque image. Le socle et la scène de test sont disponibles. Le diagramme présente les classes prévues pour le jeu complet.
 
 ## Classes et boucle de simulation
 
@@ -78,6 +78,8 @@ Tout élément graphique animé ou susceptible de se déplacer hérite de `Vehic
 La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance de sécurité (hystérésis). `EPUISEE` et `RECUPERATION` rechargent au même rythme. Elles se distinguent par leur origine (épuisement complet ou fuite réussie) et par la couleur de la barre. Les vitesses et forces du cours restent exprimées par image, tandis que les durées utilisent des secondes.
 
 **Contacts.** Après les déplacements, une cible non invulnérable dont un vaisseau a son centre à une distance strictement inférieure au rayon de la cible perd un point de vie, au plus une fois par image. La survivante réapparaît ailleurs et devient invulnérable 0,5 s ; son dessin clignote toutes les 0,1 s. Une cible sans vie produit des `Particle`, est retirée lors d’un parcours inverse du tableau et incrémente le compteur de cibles tuées.
+
+**Son.** `SoundManager` (`soundmanager.js`) n’est pas un élément graphique et n’hérite donc pas de `Vehicle`. Construit dans `preload()`, il charge la musique et 3 copies de chaque effet, car `play(…, rate)` modifierait aussi la hauteur de la voix en cours sur un même `SoundFile`. `start()` appelle `userStartAudio()` au premier clic ou à la première touche, puis lance la musique en boucle. `play(nom)` choisit une copie libre, tire une vitesse entre 0,9 et 1,1 et respecte un plafond de 6 voix simultanées. La sourdine utilise `outputVolume(0)`. `sketch.js` déclenche `hit` et `death` lors des contacts, et `flee` quand `Target.startedFleeing` signale l’entrée en `FUITE`.
 
 **Particules.** `Particle` hérite de `Vehicle`. Sa seule force est le frottement `F = −k × vel`. Son opacité décroît linéairement sur sa durée de vie, mesurée en secondes.
 

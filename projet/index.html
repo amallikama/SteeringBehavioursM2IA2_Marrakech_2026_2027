@@ -31,14 +31,24 @@
     .scene-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
     .legend { font-size: .875rem; color: #c3d3df; }
     kbd { padding: 1px 6px; border: 1px solid #4b6378; border-radius: 4px; font: .875rem ui-monospace, monospace; }
+    .settings .checkbox { display: flex; align-items: center; gap: 8px; }
+    #sound-hint {
+      position: absolute; left: 50%; bottom: 16px; z-index: 1; transform: translateX(-50%);
+      padding: 10px 18px; font: inherit; font-weight: 600; color: #101923;
+      background: #a5ec9c; border: 0; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 4px 16px rgb(0 0 0 / 35%);
+    }
+    #sound-hint[hidden] { display: none; }
     canvas { display: block; max-width: 100%; height: auto !important; }
   </style>
   <script defer src="libraries/p5.min.js"></script>
+  <script defer src="libraries/p5.sound.min.js"></script>
   <script defer src="config.js"></script>
   <script defer src="vehicle.js"></script>
   <script defer src="target.js"></script>
   <script defer src="particle.js"></script>
   <script defer src="rainbowglow.js"></script>
+  <script defer src="soundmanager.js"></script>
   <script defer src="sketch.js"></script>
 </head>
 <body>
@@ -53,7 +63,7 @@
     <p>Les vaisseaux poursuivent avec <em>pursue</em> la cible la plus proche dans leur rayon et errent avec <em>wander</em> sinon. Les cibles fuient avec <em>evade</em> tant que leur endurance le permet.</p>
     <div class="scene-options">
       <label><input id="debug" type="checkbox"> Debug</label>
-      <span><kbd>d</kbd> debug · <kbd>r</kbd> relancer</span>
+      <span><kbd>d</kbd> debug · <kbd>r</kbd> relancer · <kbd>m</kbd> son</span>
     </div>
     <div id="stage">
       <details>
@@ -151,7 +161,20 @@
             </label>
           </div>
         </fieldset>
+        <fieldset>
+          <legend>Son</legend>
+          <div class="settings">
+            <label for="music-volume">Volume de la musique (%) <output for="music-volume"></output>
+              <input id="music-volume" type="range" min="0" max="100" step="1" data-config="sound.musicVolume">
+            </label>
+            <label for="effects-volume">Volume des effets (%) <output for="effects-volume"></output>
+              <input id="effects-volume" type="range" min="0" max="100" step="1" data-config="sound.effectsVolume">
+            </label>
+            <label class="checkbox"><input id="mute" type="checkbox"> Couper le son (touche M)</label>
+          </div>
+        </fieldset>
       </details>
+      <button id="sound-hint" type="button">Cliquez pour activer le son</button>
       <div id="scene"></div>
     </div>
   </main>

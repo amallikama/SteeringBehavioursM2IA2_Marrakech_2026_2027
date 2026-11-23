@@ -5,7 +5,7 @@
 // Unités : px, px/image, px/image², images pour les prédictions, secondes pour les durées.
 const CONFIG = {
   canvas: { width: 1600, height: 900, background: "#182634" },
-  keys: { debug: "d", restart: "r" },
+  keys: { debug: "d", restart: "r", mute: "m" },
 
   ships: {
     count: 1,
@@ -69,4 +69,23 @@ const CONFIG = {
   },
 
   glow: { radius: 150, opacity: 45, colorSpeed: 30 },
+
+  sound: {
+    // Volumes en pourcentage. muted est synchronisé avec la case et la touche M.
+    musicVolume: 40,
+    effectsVolume: 70,
+    muted: false,
+    // Polyphonie : copies chargées par effet et plafond de voix simultanées.
+    voicesPerEffect: 3,
+    maxVoices: 6,
+    // Vitesse de lecture tirée au hasard à chaque effet.
+    rateMin: 0.9,
+    rateMax: 1.1,
+    files: {
+      music: "assets/sounds/music.wav",
+      hit: "assets/sounds/hit.wav",
+      death: "assets/sounds/death.wav",
+      flee: "assets/sounds/flee.wav",
+    },
+  },
 };

@@ -1,6 +1,8 @@
 # Spécification 1
 
-## Tâche 1 · Vaisseaux et debug
+État des tâches : `[DONE]` validée, `[CURRENT]` livrée et en attente de validation par le propriétaire, `[TODO]` à faire.
+
+## Tâche 1 · Vaisseaux et debug [DONE]
 
 L’accordéon **Réglages** se trouve en haut du canvas. Son fond est semi-transparent. Les valeurs s’affichent à côté des libellés.
 
@@ -26,11 +28,15 @@ Le menu des six modes, le poids unique du comportement actif et le rayon de frei
 
 Les paramètres s’appliquent à toute la flotte, y compris aux vaisseaux ajoutés ensuite. Les poids des comportements sont décrits avec les cibles multiples. Un poids nul retire le comportement de la somme. Une anticipation nulle vise la position actuelle de la cible. Une variation Wander nulle conserve l’angle sur le cercle.
 
-## Tâche 2 · Dégradé radial
+## Tâche 2 · Dégradé radial [DONE]
 
 Un halo arc-en-ciel suit le pointeur dans le canvas. Les teintes évoluent dans le temps. L’accordéon permet de régler le rayon (20 à 400 px), l’intensité (0 à 100 %) et la vitesse des couleurs (0 à 180 degrés/s).
 
-## Nouvelles tâches · Cibles multiples
+## Tâche 3 · Cible mobile et bascule seek/flee · annulée
+
+Annulée à la demande du propriétaire (commit `e294d52`). Elle ne porte donc pas de marqueur.
+
+## Tâche 4 · Cibles multiples [DONE]
 
 Tous les paramètres par défaut sont regroupés dans l’objet `CONFIG` de `projet/config.js`. Les curseurs y lisent leur valeur initiale et y écrivent leurs changements.
 
@@ -93,6 +99,37 @@ Les points de vie initiaux sont des entiers aléatoires de 5 à 10, affichés en
 - Chaque particule de l’explosion est un `Vehicle` (`Particle` dans `particle.js`) qui ralentit par frottement et s’efface en 0,5 à 0,9 s.
 - Le compteur de cibles tuées s’affiche à côté du compteur de cibles vivantes.
 - La touche **R** relance la partie : compteur à zéro, flotte replacée et population demandée recréée.
+
+## Tâche 5 · Musique et effets sonores [CURRENT]
+
+p5.sound 1.0.1 est chargée en local depuis `projet/libraries/p5.sound.min.js`, après p5.js. Il s’agit de la version embarquée par les exemples du cours. Les sons sont chargés dans `preload()` par `SoundManager` (`soundmanager.js`) et leurs réglages sont regroupés dans `CONFIG.sound`.
+
+### Activation et musique
+
+Les navigateurs bloquent la lecture audio sans interaction. Le bouton « Cliquez pour activer le son » reste affiché sur le canvas jusqu’au premier clic ou à la première touche, n’importe où dans la page. `userStartAudio()` réveille alors le contexte audio et la musique de fond démarre en boucle.
+
+### Effets sonores
+
+| Événement | Fichier |
+| --- | --- |
+| Touche d’une cible survivante | `hit.wav` |
+| Mort d’une cible | `death.wav` |
+| Début de fuite d’une cible (passage en `FUITE`) | `flee.wav` |
+
+Chaque effet est lu à une vitesse tirée entre 0,9 et 1,1. Chaque effet dispose de 3 copies chargées et au plus 6 effets jouent simultanément. Un effet demandé sans copie libre ou au-delà du plafond est ignoré.
+
+### Réglages
+
+| Paramètre | Min. | Max. | Pas | Défaut |
+| --- | ---: | ---: | ---: | ---: |
+| Volume de la musique (%) | 0 | 100 | 1 | 40 |
+| Volume des effets (%) | 0 | 100 | 1 | 70 |
+
+La case **Couper le son** et la touche **M** contrôlent le même état de sourdine, qui coupe la musique et les effets.
+
+### Fichiers
+
+Les fichiers de `projet/assets/sounds/` sont créés par `projet/tools/generate_sounds.py`, sans échantillon externe, et placés sous licence CC0. Les crédits figurent dans le README.
 
 ## Règle de suivi
 

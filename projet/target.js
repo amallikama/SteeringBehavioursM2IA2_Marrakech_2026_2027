@@ -25,6 +25,8 @@ class Target extends Vehicle {
     this.state = TargetState.NORMAL;
     this.invulnerableTime = 0;
     this.threat = null;
+    // Vrai pendant l'image où la cible passe en FUITE (déclenche l'effet sonore).
+    this.startedFleeing = false;
     this.evadeBehavior = { name: "evade", target: null, weight: 1 };
     this.wanderBehavior = { name: "wander", target: null, weight: 1 };
     this.fleeingBehaviors = [this.evadeBehavior];
@@ -60,7 +62,9 @@ class Target extends Vehicle {
     // la fuite, la cible compare sa distance à la distance de sécurité (hystérésis).
     this.threat = this.findNearest(ships, Infinity);
     const distance = this.threat ? this.pos.dist(this.threat.pos) : Infinity;
+    const previousState = this.state;
     this.updateState(distance, dt);
+    this.startedFleeing = previousState !== TargetState.FUITE && this.fleeing;
     this.updateMovementLimits();
     // Somme pondérée : evade pendant la fuite, wander sinon.
     this.evadeBehavior.target = this.threat;

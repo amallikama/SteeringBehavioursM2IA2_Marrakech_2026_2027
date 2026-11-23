@@ -14,6 +14,8 @@ Les cibles errent avec `wander` et fuient le vaisseau le plus proche avec `evade
 
 Ouvrir **Réglages** pour changer le nombre d’agents, les rayons de détection et de séparation, la distance de sécurité, les limites de fuite, les horizons de prédiction et le poids de chaque comportement. Les réglages s’appliquent aussi aux nouveaux agents. Les plages sont détaillées dans [la spécification](1-Specification.md).
 
+La musique et les effets sonores démarrent au premier clic ou à la première touche, comme l’exigent les navigateurs. Les cibles émettent un son lorsqu’elles sont touchées, lorsqu’elles meurent et lorsqu’elles commencent à fuir. Le panneau règle le volume de la musique et celui des effets. La case **Couper le son** et la touche **M** activent la sourdine.
+
 La case **Debug** et la touche **D** affichent les vitesses en rouge, les forces en orange, les cercles de détection et de séparation, les points prédits et les cercles Wander. Les pointillés orange montrent la distance de sécurité des cibles en fuite. La touche **R** relance la partie.
 
 Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/projet/). Le lien de la vidéo YouTube reste à renseigner après publication de la vidéo.
@@ -25,11 +27,16 @@ Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBeha
 | Souris | Guider le joueur. Il ralentit à l’approche du pointeur. |
 | `d` | Afficher ou masquer les vecteurs et les rayons de debug. |
 | `r` | Relancer la partie. |
+| `m` | Couper ou rétablir le son. |
 | Curseurs | Régler les vitesses, les forces, les poids, les rayons et les distances. |
 
 ## Comportements prévus
 
 Le joueur utilise `arrive`. Les sondes suivent un point derrière le joueur avec `arrive`, utilisent `evade` lorsqu’elles entrent dans son cercle avant, et se répartissent avec `separation`. Les adversaires patrouillent avec `wander` et anticipent les sondes avec `pursue`. Les agents peuvent contourner les obstacles et revenir dans l’aire de jeu avec `boundaries`. Voir [l’architecture et les formules](ARCHITECTURE.md).
+
+## Crédits audio
+
+La musique (`music.wav`) et les effets (`hit.wav`, `death.wav`, `flee.wav`) de `projet/assets/sounds/` ont été synthétisés pour ce projet par `projet/tools/generate_sounds.py`, avec numpy, sans aucun échantillon externe. Ils sont placés sous licence [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr). Pour les régénérer : `python3 projet/tools/generate_sounds.py`. La bibliothèque p5.sound 1.0.1 est distribuée sous licence MIT avec p5.js.
 
 ## Outils
 
