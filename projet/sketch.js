@@ -9,7 +9,7 @@ const selectedBehavior = { name: "seek", target: null, weight: 1 };
 const behaviors = [selectedBehavior];
 
 function setup() {
-  createCanvas(820, 440).parent("scene");
+  createCanvas(1200, 680).parent("scene");
   selector = document.getElementById("behavior");
   debugToggle = document.getElementById("debug");
   target = new Vehicle(width * 0.7, height / 2, "#a5ec9c");

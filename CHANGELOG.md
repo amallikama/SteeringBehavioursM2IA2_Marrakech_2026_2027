@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-11-23 · Aire de simulation
+
+- Agrandissement du canvas à 1 200 × 680 px avec adaptation aux fenêtres étroites.
+
 ## 2026-11-23 · Spécification 1
 
 - Ajout d’un accordéon semi-transparent pour régler la flotte et le halo arc-en-ciel.

@@ -16,7 +16,7 @@ Aucun bug constaté pendant la vérification. La scène de test utilise `edges()
 
 ## Dernière opération
 
-Relecture de la spécification et du code des tâches 1 et 2. Les trois plages de la flotte, l’accordéon semi-transparent, l’état Debug partagé, les vecteurs rouges et les réglages du halo correspondent à la demande. La vérification Chrome de la scène figure dans le commit `fc12a87`. Cette opération a ajouté la règle de mise à jour de `HANDOFF.md` après chaque opération à [AGENTS.md](AGENTS.md) et à la spécification.
+Agrandissement de l’aire de simulation de 820 × 440 à 1 200 × 680 px. Chrome via Live Server a confirmé les dimensions, les proportions à 390 px de largeur et le bon fonctionnement des interactions, sans erreur de console. La prochaine étape reste la validation de la scène.
 
 ## Dernières décisions
 
