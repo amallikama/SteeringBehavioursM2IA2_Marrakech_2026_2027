@@ -40,13 +40,9 @@ class Vehicle {
     return this.steer(this.steering.set(target).sub(this.pos), this.maxSpeed);
   }
 
-  // Flee de Reynolds : inverser la vitesse désirée u, puis calculer -u - vel.
-  // Inverser la force de seek donnerait -(u - vel) = -u + vel avant limitation,
-  // ce qui renforcerait la vitesse actuelle au lieu de la corriger vers la fuite.
+  // Flee : Reynolds inverse la direction désirée avant de soustraire vel.
   flee(target) {
-    const desiredVelocity = this.steering.set(target).sub(this.pos).setMag(this.maxSpeed);
-    desiredVelocity.mult(-1);
-    return desiredVelocity.sub(this.vel).limit(this.maxForce);
+    return this.steer(this.steering.set(this.pos).sub(target), this.maxSpeed);
   }
 
   predict(target) {
@@ -92,8 +88,6 @@ class Vehicle {
     this.acc.set(0, 0);
   }
 
-  // Comme dans le cours, attendre la sortie complète (marge r), puis réapparaître
-  // au bord opposé en conservant la vitesse et donc la direction de déplacement.
   edges() {
     if (this.pos.x > width + this.r) this.pos.x = -this.r;
     else if (this.pos.x < -this.r) this.pos.x = width + this.r;

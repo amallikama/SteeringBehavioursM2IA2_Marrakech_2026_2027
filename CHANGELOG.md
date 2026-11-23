@@ -1,10 +1,8 @@
 # Historique
 
-## 2026-11-23 · Tâche 3 de la spécification
+## 2026-11-23 · Annulation de la tâche 3
 
-- Ajout de `Target`, cible circulaire à direction aléatoire, traversée des bords et repositionnement après capture.
-- Ajout de la case **Fuir la cible**, synchronisée avec les modes `seek` et `flee`.
-- Explicitation de l’inversion de la vitesse désirée dans `flee` et de sa différence avec l’inversion de la force.
+- Annulation du commit `c208dc7` à la demande du propriétaire et retour à la scène précédente de 1 600 × 900 px.
 
 ## 2026-11-23 · Nouvel agrandissement
 
