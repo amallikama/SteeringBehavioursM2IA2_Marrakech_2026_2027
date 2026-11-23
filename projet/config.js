@@ -18,8 +18,33 @@ const CONFIG = {
 
   // Scénario actif, choisi dans le menu déroulant :
   // 1 = les vaisseaux suivent la souris ; 2 = marche aléatoire puis charge sur la
-  // cible vue, cibles sans fuite ; 3 = comme 2, et les cibles fuient.
+  // cible vue, cibles sans fuite ; 3 = comme 2, et les cibles fuient ;
+  // 4 = les skieurs suivent le circuit fermé.
   scenario: 1,
+
+  // Circuit fermé du scénario 4. Les points sont donnés dans un repère de
+  // 1 280 × 720 px puis mis à l'échelle du canvas (même rapport 16/9).
+  path: {
+    reference: { width: 1280, height: 720 },
+    points: [
+      [170, 285], [600, 262], [1050, 275], [1200, 350], [1195, 520], [1070, 640], [860, 680],
+      [700, 550], [540, 560], [440, 680], [220, 680], [85, 590], [85, 440],
+    ],
+    // Demi-largeur de la piste en px du canvas. Au-delà de 44 px, la bordure
+    // sortirait du canvas en bas (y = 850 sur 900) ; le chevauchement entre
+    // portions non voisines n'apparaîtrait qu'au-delà de 93 px.
+    radius: 36,
+    borderWidth: 5,
+    trackColor: "#ffffff",
+    borderColor: "#8cc4ec",
+    checkerSize: 9,
+    // Ligne de départ sur le sommet 1, au milieu de la grande ligne droite.
+    startIndex: 1,
+    // follow : prédiction à 25 px devant le véhicule, point visé 40 px plus loin.
+    predictionDistance: 25,
+    lookAhead: 40,
+    insideWeight: 0.1,
+  },
 
   ships: {
     count: 1,
@@ -37,7 +62,7 @@ const CONFIG = {
     predictionFrames: 20,
     // Somme pondérée : arrive (scénario 1), ou pursue / marche aléatoire
     // (scénarios 2 et 3), toujours additionné à separation.
-    weights: { arrive: 1, randomWalk: 1, pursue: 1, separation: 1.5 },
+    weights: { arrive: 1, randomWalk: 1, pursue: 1, follow: 1, separation: 1.5 },
   },
 
   targets: {

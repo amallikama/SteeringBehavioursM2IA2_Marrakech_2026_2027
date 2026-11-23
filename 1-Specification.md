@@ -187,6 +187,34 @@ La case **Effets d’hiver** active ou désactive la neige, les traces et les ge
 
 Le sprite du skieur a été dessiné pour le projet (SVG, licence CC0). Les crédits figurent dans le README. Un sprite de Kenney.nl ou d’OpenGameArt.org pourra le remplacer, avec l’accord du propriétaire pour le téléchargement.
 
+## Tâche 8 · Circuit fermé [CURRENT]
+
+Le scénario 4 du menu, « Circuit fermé », fait suivre un circuit aux skieurs. Les cibles y sont mises en pause : elles ne bougent plus, ne sont plus dessinées et ne subissent plus de contact. Elles retrouvent leur état au changement de scénario.
+
+### Classe `Path` (`path.js`)
+
+- Le circuit est fermé, comme un circuit de Formule 1 : le dernier point est relié au premier. Les 13 points sont donnés pour un canvas de 1 280 × 720 et mis à l’échelle du canvas de 1 600 × 900 (× 1,25, même rapport 16/9) : (170, 285), (600, 262), (1050, 275), (1200, 350), (1195, 520), (1070, 640), (860, 680), (700, 550), (540, 560), (440, 680), (220, 680), (85, 590), (85, 440).
+- Le tracé comporte une grande ligne droite en haut, des virages à droite et à gauche et une chicane en bas. Sa longueur est de 3 547 px sur le canvas.
+- Le rayon (demi-largeur) est réglable de 15 à 44 px, 36 par défaut. À 44 px, bordure comprise, la piste touche le bas du canvas. Deux portions non voisines ne se chevaucheraient qu’au-delà de 93 px.
+- `show()` dessine une bande blanche bordée de bleu clair avec `strokeJoin(ROUND)`, puis la ligne de départ/arrivée en damier sur le sommet (600, 262), au milieu de la grande ligne droite.
+
+### Comportement `follow(path)` de `Vehicle`
+
+1. Prédire `q = pos + unitaire(vel) × 25`.
+2. Projeter `q` sur le segment le plus proche par projection scalaire : `t = ((q − a) · (b − a)) / |b − a|²`, borné à `[0, 1]`, puis `n = a + t × (b − a)`.
+3. Viser le point du circuit situé 40 px plus loin dans le sens de la course. La distance parcourue est prise modulo la longueur totale, ce qui relie le dernier segment au premier.
+4. Si `|q − n| < rayon`, appliquer une force faible (`0,1 × seek`). Sinon, appliquer `seek` vers le point visé.
+
+La somme pondérée vaut `wFollow × follow + wSep × separation`. Le poids Follow est réglable de 0 à 3 (1 par défaut).
+
+### Tours
+
+Le compteur **Tours**, en haut à droite, totalise les tours de tous les skieurs. Un tour compte quand un skieur franchit la ligne dans le sens de la course après être passé par la mi-parcours du circuit. Les allers-retours sur la ligne et le premier passage depuis la position de départ ne comptent pas. La touche **R** remet le compteur à zéro.
+
+### Debug
+
+La case **Debug** et la touche **D** affichent la ligne centrale en pointillés et, pour chaque skieur, la position prédite (verte sur la piste, rouge en dehors), le point projeté et le point visé.
+
 ## Règle de suivi
 
 Mettre à jour [HANDOFF.md](HANDOFF.md) après chaque opération sur le projet.

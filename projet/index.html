@@ -51,6 +51,7 @@
   <script defer src="snowflake.js"></script>
   <script defer src="snowparticle.js"></script>
   <script defer src="skier.js"></script>
+  <script defer src="path.js"></script>
   <script defer src="rainbowglow.js"></script>
   <script defer src="soundmanager.js"></script>
   <script defer src="sketch.js"></script>
@@ -62,6 +63,7 @@
       <p class="counters">
         <span>Cibles vivantes <output id="targets-alive" aria-live="polite">5</output></span>
         <span>Cibles tuées <output id="targets-killed" aria-live="polite">0</output></span>
+        <span>Tours <output id="laps-total">0</output></span>
       </p>
     </header>
     <div class="scene-options">
@@ -70,6 +72,7 @@
         <option value="1">1 · Les vaisseaux suivent la souris</option>
         <option value="2">2 · Déplacement aléatoire et charge sur les cibles</option>
         <option value="3">3 · Les cibles fuient</option>
+        <option value="4">4 · Circuit fermé</option>
       </select>
       <label><input id="debug" type="checkbox"> Debug</label>
       <span><kbd>d</kbd> debug · <kbd>r</kbd> relancer · <kbd>m</kbd> son</span>
@@ -124,6 +127,17 @@
             </label>
             <label for="ship-weight-separation">Poids Separation <output for="ship-weight-separation"></output>
               <input id="ship-weight-separation" type="range" min="0" max="3" step="0.05" data-config="ships.weights.separation">
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Circuit (scénario 4)</legend>
+          <div class="settings">
+            <label for="path-radius">Rayon de la piste (px) <output for="path-radius"></output>
+              <input id="path-radius" type="range" min="15" max="44" step="1" data-config="path.radius">
+            </label>
+            <label for="ship-weight-follow">Poids Follow <output for="ship-weight-follow"></output>
+              <input id="ship-weight-follow" type="range" min="0" max="3" step="0.05" data-config="ships.weights.follow">
             </label>
           </div>
         </fieldset>

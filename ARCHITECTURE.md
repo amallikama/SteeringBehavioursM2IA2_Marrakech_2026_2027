@@ -11,6 +11,7 @@ classDiagram
     Vehicle <|-- Snowflake
     Vehicle <|-- SnowParticle
     Vehicle <|-- Skier
+    Vehicle ..> Path : follow
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
@@ -29,6 +30,7 @@ classDiagram
         +update()
         +show()
         +separation(neighbors)
+        +follow(path)
         +edges()
     }
     class Target {
@@ -49,6 +51,15 @@ classDiagram
         +depth
         +gravity()
         +applyBehaviors(mouse)
+    }
+    class Path {
+        +points
+        +radius
+        +length
+        +projectOnSegment(p, i, out)
+        +closest(p, out)
+        +pointAt(along, out)
+        +show()
     }
     class Skier {
         +lean
@@ -109,6 +120,8 @@ La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance d
 - Le sprite SVG est rastérisé une fois dans `setup()`. En cas d’échec de chargement, `Skier.sprite` vaut `null` et la forme géométrique prend le relais.
 - La palette du debug est dans `CONFIG.debugColors`.
 
+**Circuit.** `Path` n’est pas animé, donc pas un `Vehicle`. Ses points, donnés dans un repère de 1 280 × 720, sont mis à l’échelle du canvas. `cumulative[i]` mémorise la distance parcourue jusqu’au sommet `i`, le dernier segment revenant au sommet 0. `closest()` applique la projection scalaire à chaque segment et garde le point le plus proche avec sa distance parcourue `s`. `pointAt(s)` retrouve le point du circuit à `s mod L`. Au scénario 4, la somme vaut `wFollow × follow(path) + wSep × separation`. `countLaps()` suit `r = (s − sDépart) mod L` pour chaque skieur. Un passage de près de `L` à près de 0 compte un tour, si le point de contrôle entre `0,4 L` et `0,6 L` a été franchi depuis le tour précédent.
+
 **Écart signalé.** Les traces de skis ne sont pas des `Vehicle`. Ce sont des points immobiles qui appartiennent au dessin du skieur, comme la barre d’endurance appartient à celui de la cible. En faire des agents créerait jusqu’à 200 × 65 objets par image sans aucun comportement à piloter.
 
 **Particules.** `Particle` hérite de `Vehicle`. Sa seule force est le frottement `F = −k × vel`. Son opacité décroît linéairement sur sa durée de vie, mesurée en secondes.
@@ -126,7 +139,7 @@ On note `p = pos`, `v = vel`, `V = maxSpeed`, `F = maxForce`. `unitaire(0) = 0`.
 | Arrive | Avec `d = distance(p, cible)`, prendre `s = map(d, 0, rayonFreinage, 0, V, true)`, puis `pilotage(s × unitaire(cible − p))`. Un rayon nul désactive le freinage à distance. |
 | Marche aléatoire | Conserver une direction unitaire `d` tirée au hasard pendant une période fixe en secondes, puis la remplacer. Force `pilotage(V × d)`. Contrairement à Wander, le cap ne varie pas entre deux tirages. |
 | Wander | Projeter un centre devant l’agent. La cible est sur un cercle de rayon `R` autour de ce centre, à l’angle `cap + θ`. Dans la variante du cours, ramener le vecteur cible − p à la norme F, puis incrémenter `θ` d’un petit angle aléatoire à chaque image. |
-| Path following | Prédire `q = p + v × n` et projeter `q` sur le point le plus proche de l’axe du chemin. Si l’écart dépasse le rayon du couloir, faire `seek(projection)`, éventuellement décalé dans le sens du parcours. Force nulle dans le couloir. |
+| Path following | Prédire `q = p + unitaire(v) × 25` et projeter `q` sur le segment le plus proche : `t = ((q − a) · (b − a)) / |b − a|²` borné à `[0, 1]`, `n = a + t × (b − a)`. Viser le point du chemin situé à `(s(n) + avance) mod L`. Si `|q − n|` dépasse le rayon du couloir, `seek(point visé)`. Dans le couloir, force faible `0,1 × seek(point visé)`. |
 | Obstacle avoidance | Tester `ahead = p + v × n` et `ahead2 = p + v × n/2` contre les disques des obstacles élargis de `r`. Pour l’obstacle menaçant le plus proche, orienter la correction du centre vers le point détecté et borner la force à `F`. Force nulle en l’absence de menace. |
 | Separation | Pour les voisins dans le rayon, sommer `unitaire(p − posVoisin) / distance(p, posVoisin)`, soit `(p − posVoisin) / d²`, puis `pilotage(V × unitaire(somme))`. Traiter la distance nulle avant la division. Force nulle sans voisin. |
 | Alignment | `pilotage(V × unitaire(moyenne des vitesses voisines))`. Force nulle sans voisin. |
@@ -144,6 +157,7 @@ Reynolds décrit aussi la poursuite décalée (`seek(position prédite + décala
 - `flee()` et `evade()` inversent la vitesse désirée avant la soustraction de `vel`. Les variantes de `2-PursueEvade` inversent la force calculée. L’inversion avant soustraction permet de viser une vitesse de fuite quelle que soit la vitesse actuelle.
 - `wander()` conserve le cercle et la variation progressive de l’angle du cours. La méthode `wander()` de `4-Wander` retourne déjà le vecteur vers la cible ramené à la norme `maxForce`. Le projet conserve ce calcul et déplace le dessin des repères dans le rendu de debug.
 - `separation()` n’existe pas dans les exemples du cours. La somme des répulsions `1/d` sert de direction de vitesse désirée, puis passe par le pilotage de Reynolds. Borner directement la somme donnerait une force de norme `1/d`, soit 0,025 pour un voisin à 40 px, négligeable face à `maxForce = 0,15`.
+- `follow()` renvoie une force faible (`0,1 × seek`) plutôt que nulle dans le couloir. Avec une force nulle, un skieur arrêté, par exemple après le scénario 1, ou lancé à contresens resterait ainsi indéfiniment. L’exemple 5 du cours n’étant pas dans le dépôt, l’implémentation suit Reynolds et le path following de Shiffman, et vise un point du circuit pris modulo la longueur pour franchir le raccord du circuit fermé.
 - `pursue()` conserve la projection linéaire du cours. L’évitement à deux points échantillonne le couloir prédictif décrit par Reynolds.
 
 ## Réglages et bonus

@@ -13,6 +13,7 @@ Le menu **Scénario** choisit la situation :
 1. Les vaisseaux suivent la souris avec `arrive`.
 2. Ils ignorent la souris, changent de direction au hasard toutes les 4 secondes et foncent avec `pursue` sur la première cible qu’ils voient.
 3. Comme au scénario 2, mais les cibles fuient.
+4. Les skieurs suivent un circuit fermé avec `follow`, et le compteur **Tours** s’incrémente à chaque passage de la ligne en damier. Les cibles sont en pause.
 
 Dans tous les scénarios, les vaisseaux gardent leurs distances avec `separation`.
 
@@ -26,7 +27,7 @@ La scène prend un thème d’hiver : les vaisseaux deviennent des skieurs sur u
 
 La musique et les effets sonores démarrent au premier clic ou à la première touche, comme l’exigent les navigateurs. Les cibles émettent un son lorsqu’elles sont touchées, lorsqu’elles meurent et lorsqu’elles commencent à fuir. Le panneau règle le volume de la musique et celui des effets. La case **Couper le son** et la touche **M** activent la sourdine.
 
-La case **Debug** et la touche **D** affichent les vitesses en rouge, les forces en orange, les cercles de détection et de séparation, les points prédits, le cercle de freinage autour de la souris, le cap aléatoire des vaisseaux et les cercles Wander des cibles. Les pointillés orange montrent la distance de sécurité des cibles en fuite. La touche **R** relance la partie.
+La case **Debug** et la touche **D** affichent les vitesses en rouge, les forces en orange, les cercles de détection et de séparation, les points prédits, le cercle de freinage autour de la souris, la ligne centrale du circuit avec la position prédite et le point projeté de chaque skieur, le cap aléatoire des vaisseaux et les cercles Wander des cibles. Les pointillés orange montrent la distance de sécurité des cibles en fuite. La touche **R** relance la partie.
 
 Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/projet/). Le lien de la vidéo YouTube reste à renseigner après publication de la vidéo.
 

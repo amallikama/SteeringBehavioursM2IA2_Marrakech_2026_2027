@@ -8,6 +8,9 @@ let piste;
 let skierImage = null;
 let effectsToggle;
 let mouseInCanvas = false;
+let path;
+let totalLaps = 0;
+let lapProjection;
 let sounds;
 let debugToggle;
 let muteToggle;
@@ -23,7 +26,9 @@ const arriveBehavior = { name: "arrive", target: null, weight: 1 };
 const pursueBehavior = { name: "pursue", target: null, weight: 1 };
 const randomWalkBehavior = { name: "randomWalk", target: null, weight: 1 };
 const separationBehavior = { name: "separation", target: vehicles, weight: 1 };
+const followBehavior = { name: "follow", target: null, weight: 1 };
 const followingBehaviors = [arriveBehavior, separationBehavior];
+const racingBehaviors = [followBehavior, separationBehavior];
 const huntingBehaviors = [pursueBehavior, separationBehavior];
 const roamingBehaviors = [randomWalkBehavior, separationBehavior];
 
@@ -31,6 +36,7 @@ const SCENARIO_DESCRIPTIONS = {
   1: "Les vaisseaux suivent la souris avec arrive et gardent leurs distances avec separation. Les cibles errent sans fuir et perdent une vie si un vaisseau les touche.",
   2: "Les vaisseaux ignorent la souris. Ils changent de direction au hasard à intervalle fixe (4 s par défaut) et foncent avec pursue sur la première cible qu’ils voient. Les cibles errent sans fuir.",
   3: "Comme le scénario 2, mais les cibles fuient avec evade tant que leur endurance le permet, jusqu’à la distance de sécurité.",
+  4: "Les skieurs suivent le circuit fermé avec follow et gardent leurs distances avec separation. Chaque passage de la ligne en damier ajoute un tour. Les cibles sont mises en pause.",
 };
 
 // Propriétés de Vehicle recopiées depuis CONFIG.ships à chaque image.
@@ -60,6 +66,9 @@ function setup() {
   muteToggle = document.getElementById("mute");
   Skier.sprite = rasterizeSprite(skierImage);
   piste = createPiste();
+  path = new Path(CONFIG.path.points, CONFIG.path.reference, CONFIG.path.radius);
+  followBehavior.target = path;
+  lapProjection = createVector();
   glow = new RainbowGlow(width / 2, height / 2);
   mouseTarget = createVector(width / 2, height / 2);
   arriveBehavior.target = mouseTarget;
@@ -118,6 +127,8 @@ function bindScenario() {
   const description = document.getElementById("scenario-description");
   function sync() {
     CONFIG.scenario = Number(scenarioSelect.value);
+    // Le comptage des tours repart de zéro à chaque entrée sur le circuit.
+    for (const vehicle of vehicles) vehicle.lapProgress = null;
     description.textContent = SCENARIO_DESCRIPTIONS[CONFIG.scenario];
   }
   scenarioSelect.value = CONFIG.scenario;
@@ -191,6 +202,7 @@ function syncCounters() {
   document.querySelector('output[for="target-count"]').value = targets.length;
   document.getElementById("targets-alive").value = targets.length;
   document.getElementById("targets-killed").value = kills;
+  document.getElementById("laps-total").value = totalLaps;
 }
 
 function placeVehicle(vehicle, index) {
@@ -199,11 +211,15 @@ function placeVehicle(vehicle, index) {
   vehicle.vel.set(index === 0 ? 1 : cos(index), index === 0 ? 0 : sin(index)).limit(vehicle.maxSpeed);
   vehicle.acc.set(0, 0);
   vehicle.wanderTheta = -Math.PI / 2;
+  vehicle.laps = 0;
+  vehicle.lapProgress = null;
+  vehicle.lapCheckpoint = false;
 }
 
 // Touche R : remet la flotte en place et recrée la population de cibles demandée.
 function restart() {
   kills = 0;
+  totalLaps = 0;
   particles.length = 0;
   sprayParticles.length = 0;
   targets.length = 0;
@@ -247,19 +263,22 @@ function showGlow() {
 // 1. Décisions : tous les agents perçoivent les positions du début de l'image.
 function decide(dt) {
   const scenario = CONFIG.scenario;
-  for (const target of targets) {
+  const racing = scenario === 4;
+  path.radius = CONFIG.path.radius;
+  for (const target of racing ? [] : targets) {
     target.applyBehaviors(vehicles, dt, scenario === 3);
     if (target.startedFleeing) sounds.play("flee");
   }
   const weights = CONFIG.ships.weights;
   arriveBehavior.weight = weights.arrive;
+  followBehavior.weight = weights.follow;
   pursueBehavior.weight = weights.pursue;
   randomWalkBehavior.weight = weights.randomWalk;
   separationBehavior.weight = weights.separation;
   for (const vehicle of vehicles) {
     applyShipSettings(vehicle);
-    if (scenario === 1) {
-      vehicle.applyBehaviors(followingBehaviors);
+    if (scenario === 1 || racing) {
+      vehicle.applyBehaviors(racing ? racingBehaviors : followingBehaviors);
       continue;
     }
     vehicle.updateRandomDirection(dt);
@@ -278,7 +297,8 @@ function move(dt) {
     vehicle.update();
     vehicle.edges();
   }
-  for (const target of targets) target.update();
+  if (CONFIG.scenario === 4) countLaps();
+  else for (const target of targets) target.update();
   for (const particle of particles) particle.update(dt);
   for (const vehicle of vehicles) vehicle.updateSteeringComponents();
   if (!CONFIG.winter.effects) return;
@@ -287,6 +307,31 @@ function move(dt) {
   // Gerbe : les skieurs en virage serré ou en freinage soulèvent de la neige.
   for (const vehicle of vehicles) {
     if (vehicle.carvingRatio > CONFIG.spray.threshold) vehicle.emitSpray(sprayParticles);
+  }
+}
+
+// Tours. r = (s − sDépart) mod L est la distance parcourue depuis la ligne de départ,
+// où s est la distance le long du circuit jusqu'au point le plus proche du skieur
+// et L la longueur du circuit. Franchir la ligne dans le sens de la course fait
+// passer r d'une valeur proche de L à une valeur proche de 0. Un tour ne compte
+// que si le skieur est passé par la mi-parcours (point de contrôle entre 0,4 L et
+// 0,6 L) depuis le dernier tour : des allers-retours sur la ligne ne comptent pas,
+// et le premier passage depuis la position de départ non plus.
+function countLaps() {
+  const length = path.length;
+  for (const vehicle of vehicles) {
+    const { along } = path.closest(vehicle.pos, lapProjection);
+    const progress = (((along - path.startDistance) % length) + length) % length;
+    if (vehicle.lapProgress === null) {
+      vehicle.lapCheckpoint = false;
+    } else if (vehicle.lapProgress > 0.75 * length && progress < 0.25 * length && vehicle.lapCheckpoint) {
+      vehicle.laps++;
+      totalLaps++;
+      vehicle.lapCheckpoint = false;
+      syncCounters();
+    }
+    if (progress > 0.4 * length && progress < 0.6 * length) vehicle.lapCheckpoint = true;
+    vehicle.lapProgress = progress;
   }
 }
 
@@ -301,7 +346,9 @@ function removeDead(list) {
 // Un seul impact par cible et par image. Le parcours inverse permet de retirer
 // les mortes sans sauter de cible.
 function resolveContacts() {
-  for (let index = targets.length - 1; index >= 0; index--) {
+  // Au scénario 4, les cibles sont en pause : aucun contact n'est testé.
+  const start = CONFIG.scenario === 4 ? -1 : targets.length - 1;
+  for (let index = start; index >= 0; index--) {
     const target = targets[index];
     if (target.invulnerable || !target.findNearest(vehicles, target.r)) continue;
     target.takeHit();
@@ -324,6 +371,11 @@ function resolveContacts() {
 function render() {
   const debug = debugToggle.checked;
   const effects = CONFIG.winter.effects;
+  const racing = CONFIG.scenario === 4;
+  if (racing) {
+    path.show();
+    if (debug) path.showDebug();
+  }
   if (effects) {
     const now = millis() / 1000;
     for (const vehicle of vehicles) vehicle.showTracks(now);
@@ -338,7 +390,7 @@ function render() {
     line(mouseTarget.x, mouseTarget.y - 7, mouseTarget.x, mouseTarget.y + 7);
     pop();
   }
-  for (const target of targets) {
+  for (const target of racing ? [] : targets) {
     if (debug) target.showDebug();
     target.show();
   }

@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-23 · Tâche 8 · Circuit fermé
+
+- Ajout de `Path` : circuit fermé de 13 points avec ligne droite, virages et chicane, mis à l’échelle du canvas, piste blanche bordée de bleu clair et damier de départ.
+- Ajout de `follow(path)` dans `Vehicle` : prédiction à 25 px, projection scalaire sur le segment le plus proche, point visé pris modulo la longueur du circuit.
+- Ajout du scénario 4, du compteur de tours protégé contre les allers-retours sur la ligne et des curseurs du rayon de piste et du poids Follow.
+- Debug : ligne centrale en pointillés, positions prédites, points projetés et points visés.
+
 ## 2026-11-23 · Tâche 7 · Thème hiver, neige et ski
 
 - Piste enneigée pré-rendue et palette de debug lisible sur fond clair.

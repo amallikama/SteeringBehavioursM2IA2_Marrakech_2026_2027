@@ -29,6 +29,11 @@ class Vehicle {
     this.prediction = createVector();
     this.wanderCenter = createVector();
     this.wanderTarget = createVector();
+    this.followPrediction = createVector();
+    this.followProjection = createVector();
+    this.followTarget = createVector();
+    this.followInside = false;
+    this.followPath = null;
   }
 
   // Somme pondérée de Reynolds : force = Σ(poidsᵢ × forceᵢ), puis applyForce.
@@ -102,6 +107,30 @@ class Vehicle {
       const angle = random(TWO_PI);
       this.randomDirection.set(cos(angle), sin(angle));
     }
+  }
+
+  // Path following de Reynolds, comme l'exemple 5 du cours (5-*-PathFollowing) :
+  // 1. prédiction : q = p + unitaire(vel) × d, avec d = predictionDistance (25 px) ;
+  // 2. point normal : projection scalaire de q sur le segment le plus proche
+  //    du circuit (voir Path.projectOnSegment) ;
+  // 3. point visé : celui du circuit situé à s + lookAhead, où s est la distance
+  //    parcourue jusqu'au point normal. Le calcul se fait modulo la longueur du
+  //    circuit, ce qui relie le dernier segment au premier ;
+  // 4. si |q − point normal| < rayon, la prédiction reste sur la piste : la force
+  //    est faible, insideWeight × seek(point visé), juste assez pour garder le sens
+  //    de la course. Sinon, la force vaut seek(point visé).
+  // Écart annoncé : Reynolds renvoie une force nulle dans le couloir. Un skieur
+  // arrêté ou lancé à contresens y resterait alors indéfiniment ; la petite force
+  // le remet en mouvement dans le bon sens.
+  follow(path) {
+    const settings = CONFIG.path;
+    this.followPath = path;
+    this.followPrediction.set(this.vel).normalize().mult(settings.predictionDistance).add(this.pos);
+    const { distance, along } = path.closest(this.followPrediction, this.followProjection);
+    path.pointAt(along + settings.lookAhead, this.followTarget);
+    this.followInside = distance < path.radius;
+    const force = this.seek(this.followTarget);
+    return this.followInside ? force.mult(settings.insideWeight) : force;
   }
 
   // Wander : l'angle sur le cercle de Reynolds varie peu d'une image à l'autre.
@@ -214,8 +243,12 @@ class Vehicle {
     stroke(colors.force);
     line(x, y, x + this.lastForce.x * 150, y + this.lastForce.y * 150);
     noFill();
-    stroke(colors.detection);
-    circle(x, y, this.detectionRadius * 2);
+    // Le rayon de détection ne sert pas à suivre la souris (arrive) ni le circuit (follow).
+    const detecting = !this.activeBehaviors.some(({ name }) => name === "follow" || name === "arrive");
+    if (detecting) {
+      stroke(colors.detection);
+      circle(x, y, this.detectionRadius * 2);
+    }
     for (const { name } of this.activeBehaviors) {
       stroke(colors.behavior);
       if ((name === "pursue" || name === "evade") && this.predictionSource) {
@@ -230,6 +263,20 @@ class Vehicle {
         circle(this.arriveTarget.x, this.arriveTarget.y, this.brakingRadius * 2);
       } else if (name === "randomWalk") {
         line(x, y, x + this.randomDirection.x * 40, y + this.randomDirection.y * 40);
+      } else if (name === "follow") {
+        // Prédiction (rouge hors de la piste, verte dedans), point projeté et point visé.
+        const prediction = this.followPrediction;
+        const projection = this.followProjection;
+        line(x, y, prediction.x, prediction.y);
+        stroke(this.followInside ? colors.behavior : colors.velocity);
+        circle(prediction.x, prediction.y, 8);
+        line(prediction.x, prediction.y, projection.x, projection.y);
+        stroke(colors.detection);
+        fill(colors.detection);
+        circle(projection.x, projection.y, 5);
+        noFill();
+        stroke(colors.force);
+        circle(this.followTarget.x, this.followTarget.y, 10);
       } else if (name === "separation") {
         stroke(colors.separation);
         circle(x, y, this.separationRadius * 2);
