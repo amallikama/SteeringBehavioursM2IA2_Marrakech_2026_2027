@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-23 · Spécification 1
+
+- Ajout d’un accordéon semi-transparent pour régler la flotte et le halo arc-en-ciel.
+- Synchronisation de la case Debug avec la touche D et affichage des vecteurs de vitesse en rouge.
+- Vérification des interactions dans Chrome via Live Server sans erreur de console.
+
 ## 2026-11-23 · Étape 2
 
 - Ajout de p5.js 1.7.0 en local et du socle `Vehicle` avec calcul des forces et somme pondérée.

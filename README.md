@@ -6,7 +6,7 @@ La scène de test de l’étape 2 est disponible. Elle permet d’essayer `seek`
 
 ## Lancer le jeu
 
-Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Choisir un mode dans le menu. Dans `seek`, `arrive` et `flee`, déplacer la souris dans le canvas pour repositionner la cible. Dans `pursue` et `evade`, la cible se déplace et rebondit sur les bords. Dans `wander`, le véhicule avance seul. La touche `d` affiche la vitesse en cyan, la force en orange et les repères du comportement en vert.
+Ouvrir le dépôt dans VS Code et lancer Live Server depuis `projet/index.html`. Choisir un mode dans le menu. Dans `seek`, `arrive` et `flee`, déplacer la souris dans le canvas pour repositionner la cible. Dans `pursue` et `evade`, la cible se déplace et rebondit sur les bords. Dans `wander`, le véhicule avance seul. La case **Debug** et la touche `D` affichent la vitesse en rouge, la force en orange et les repères en vert. L’accordéon **Réglages** pilote le nombre de vaisseaux, leur vitesse et leur accélération maximales, ainsi que le halo arc-en-ciel qui suit la souris. Les plages sont détaillées dans [la spécification](1-Specification.md).
 
 Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/projet/). Le lien de la vidéo YouTube reste à renseigner après publication de la vidéo.
 

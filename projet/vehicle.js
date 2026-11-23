@@ -109,7 +109,7 @@ class Vehicle {
     push();
     const x = this.pos.x;
     const y = this.pos.y;
-    stroke("#5dd9ee");
+    stroke("#ff4545");
     line(x, y, x + this.vel.x * 12, y + this.vel.y * 12);
     stroke("#f8be65");
     line(x, y, x + this.lastForce.x * 150, y + this.lastForce.y * 150);

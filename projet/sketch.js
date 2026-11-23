@@ -1,24 +1,70 @@
-let vehicle;
+const vehicles = [];
 let target;
+let glow;
 let selector;
-let debug = false;
+let debugToggle;
+let shipSpeed = 4;
+let shipForce = 0.15;
 const selectedBehavior = { name: "seek", target: null, weight: 1 };
 const behaviors = [selectedBehavior];
 
 function setup() {
   createCanvas(820, 440).parent("scene");
   selector = document.getElementById("behavior");
-  vehicle = new Vehicle(width / 4, height / 2);
+  debugToggle = document.getElementById("debug");
   target = new Vehicle(width * 0.7, height / 2, "#a5ec9c");
   target.maxSpeed = 2.5;
+  glow = new RainbowGlow(width / 2, height / 2);
+
+  bindRange("ship-count", resizeFleet);
+  bindRange("ship-speed", value => {
+    shipSpeed = value;
+    for (const vehicle of vehicles) vehicle.maxSpeed = value;
+  });
+  bindRange("ship-force", value => {
+    shipForce = value;
+    for (const vehicle of vehicles) vehicle.maxForce = value;
+  });
+  bindRange("glow-radius", value => { glow.radius = value; });
+  bindRange("glow-opacity", value => { glow.opacity = value / 100; });
+  bindRange("glow-speed", value => { glow.colorSpeed = value; });
   selector.addEventListener("change", resetScene);
   resetScene();
 }
 
-function resetScene() {
-  vehicle.pos.set(width / 4, height / 2);
-  vehicle.vel.set(1, 0);
+function bindRange(id, applyValue) {
+  const slider = document.getElementById(id);
+  const output = document.querySelector(`output[for="${id}"]`);
+  function sync() {
+    output.value = slider.value;
+    applyValue(slider.valueAsNumber);
+  }
+  slider.addEventListener("input", sync);
+  sync();
+}
+
+function resizeFleet(count) {
+  if (count < vehicles.length) vehicles.length = count;
+
+  while (vehicles.length < count) {
+    const vehicle = new Vehicle(width / 4, height / 2);
+    vehicle.maxSpeed = shipSpeed;
+    vehicle.maxForce = shipForce;
+    placeVehicle(vehicle, vehicles.length);
+    vehicles.push(vehicle);
+  }
+}
+
+function placeVehicle(vehicle, index) {
+  vehicle.pos.set(index === 0 ? width / 4 : random(20, width - 20),
+    index === 0 ? height / 2 : random(20, height - 20));
+  vehicle.vel.set(index === 0 ? 1 : cos(index), index === 0 ? 0 : sin(index)).limit(shipSpeed);
+  vehicle.acc.set(0, 0);
   vehicle.wanderTheta = -Math.PI / 2;
+}
+
+function resetScene() {
+  vehicles.forEach(placeVehicle);
   target.pos.set(width * 0.7, height / 2);
   target.vel.set(2, -1);
 }
@@ -27,16 +73,22 @@ function draw() {
   background("#182634");
   const behavior = selector.value;
   const movingTarget = behavior === "pursue" || behavior === "evade";
-  if (!movingTarget && mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
-    target.pos.set(mouseX, mouseY);
+  if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
+    glow.pos.set(mouseX, mouseY);
+    if (!movingTarget) target.pos.set(mouseX, mouseY);
   }
+  glow.update();
+  glow.show();
 
   selectedBehavior.name = behavior;
   selectedBehavior.target = movingTarget ? target : target.pos;
-  vehicle.applyBehaviors(behaviors);
-  if (debug) vehicle.showDebug(behavior, selectedBehavior.target);
-  vehicle.update();
-  vehicle.edges();
+  for (const vehicle of vehicles) {
+    vehicle.applyBehaviors(behaviors);
+    if (debugToggle.checked) vehicle.showDebug(behavior, selectedBehavior.target);
+    vehicle.update();
+    vehicle.edges();
+    vehicle.show();
+  }
 
   if (movingTarget) {
     // La cible rebondit pour rester visible lors des essais de prédiction.
@@ -51,9 +103,10 @@ function draw() {
     circle(target.pos.x, target.pos.y, target.r);
     pop();
   }
-  vehicle.show();
 }
 
 function keyPressed(event) {
-  if (event.key.toLowerCase() === "d" && !event.repeat) debug = !debug;
+  if (event.key.toLowerCase() === "d" && !event.repeat && !event.ctrlKey && !event.metaKey) {
+    debugToggle.checked = !debugToggle.checked;
+  }
 }

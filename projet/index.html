@@ -9,28 +9,70 @@
     body { margin: 24px; background: #101923; color: #eef5fa; font: 16px system-ui, sans-serif; }
     main { max-width: 820px; margin: auto; }
     h1 { font-size: 1.5rem; }
-    label { display: inline-block; margin-bottom: 12px; }
+    :root { color-scheme: dark; accent-color: #5dd9ee; }
+    #stage { position: relative; }
+    details {
+      position: absolute; inset: 8px 8px auto; z-index: 1;
+      max-height: calc(100% - 16px); overflow: auto; padding: 10px 14px;
+      background: rgb(16 25 35 / 91%); border: 1px solid #4b6378; border-radius: 8px;
+    }
+    summary { cursor: pointer; font-weight: 650; }
+    .settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px 18px; margin: 12px 0 0; }
+    .settings label { display: block; font-size: .875rem; }
+    .settings output { float: right; color: #a9e6ef; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; margin: 5px 0 0; display: block; }
+    :focus-visible { outline: 2px solid #5dd9ee; outline-offset: 3px; }
+    .scene-options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
     select { font: inherit; }
     canvas { display: block; max-width: 100%; height: auto !important; }
   </style>
   <script defer src="libraries/p5.min.js"></script>
   <script defer src="vehicle.js"></script>
+  <script defer src="rainbowglow.js"></script>
   <script defer src="sketch.js"></script>
 </head>
 <body>
   <main>
     <h1>Scène de test des comportements</h1>
     <p>Place la souris dans le canvas pour déplacer la cible fixe. Appuie sur <kbd>d</kbd> pour afficher les repères.</p>
-    <label for="behavior">Comportement</label>
-    <select id="behavior">
-      <option value="seek">Seek</option>
-      <option value="arrive">Arrive</option>
-      <option value="flee">Flee</option>
-      <option value="pursue">Pursue</option>
-      <option value="evade">Evade</option>
-      <option value="wander">Wander</option>
-    </select>
-    <div id="scene"></div>
+      <div class="scene-options">
+      <label for="behavior">Comportement</label>
+      <select id="behavior">
+        <option value="seek">Seek</option>
+        <option value="arrive">Arrive</option>
+        <option value="flee">Flee</option>
+        <option value="pursue">Pursue</option>
+        <option value="evade">Evade</option>
+        <option value="wander">Wander</option>
+      </select>
+      <label><input id="debug" type="checkbox"> Debug</label>
+    </div>
+    <div id="stage">
+      <details>
+        <summary>Réglages</summary>
+        <div class="settings">
+          <label for="ship-count">Vaisseaux <output for="ship-count">1</output>
+            <input id="ship-count" type="range" min="1" max="200" step="1" value="1">
+          </label>
+          <label for="ship-speed">Vitesse max. <output for="ship-speed">4</output>
+            <input id="ship-speed" type="range" min="0" max="20" step="0.01" value="4">
+          </label>
+          <label for="ship-force">Accélération max. <output for="ship-force">0.15</output>
+            <input id="ship-force" type="range" min="0" max="10" step="0.01" value="0.15">
+          </label>
+          <label for="glow-radius">Rayon du halo <output for="glow-radius">150</output>
+            <input id="glow-radius" type="range" min="20" max="400" step="1" value="150">
+          </label>
+          <label for="glow-opacity">Intensité du halo <output for="glow-opacity">45</output>
+            <input id="glow-opacity" type="range" min="0" max="100" step="1" value="45">
+          </label>
+          <label for="glow-speed">Vitesse des couleurs <output for="glow-speed">30</output>
+            <input id="glow-speed" type="range" min="0" max="180" step="1" value="30">
+          </label>
+        </div>
+      </details>
+      <div id="scene"></div>
+    </div>
   </main>
 </body>
 </html>
