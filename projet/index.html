@@ -28,14 +28,15 @@
   </style>
   <script defer src="libraries/p5.min.js"></script>
   <script defer src="vehicle.js"></script>
+  <script defer src="target.js"></script>
   <script defer src="rainbowglow.js"></script>
   <script defer src="sketch.js"></script>
 </head>
 <body>
   <main>
     <h1>Scène de test des comportements</h1>
-    <p>Place la souris dans le canvas pour déplacer la cible fixe. Appuie sur <kbd>d</kbd> pour afficher les repères.</p>
-      <div class="scene-options">
+    <p>Suis la cible verte ou coche « Fuir la cible ». En mode Arrive, la souris guide la cible. Appuie sur <kbd>d</kbd> pour afficher les repères.</p>
+    <div class="scene-options">
       <label for="behavior">Comportement</label>
       <select id="behavior">
         <option value="seek">Seek</option>
@@ -45,6 +46,7 @@
         <option value="evade">Evade</option>
         <option value="wander">Wander</option>
       </select>
+      <label><input id="flee" type="checkbox"> Fuir la cible</label>
       <label><input id="debug" type="checkbox"> Debug</label>
     </div>
     <div id="stage">

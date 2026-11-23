@@ -3,6 +3,7 @@ let target;
 let glow;
 let selector;
 let debugToggle;
+let fleeToggle;
 let shipSpeed = 4;
 let shipForce = 0.15;
 const selectedBehavior = { name: "seek", target: null, weight: 1 };
@@ -12,8 +13,8 @@ function setup() {
   createCanvas(1600, 900).parent("scene");
   selector = document.getElementById("behavior");
   debugToggle = document.getElementById("debug");
-  target = new Vehicle(width * 0.7, height / 2, "#a5ec9c");
-  target.maxSpeed = 2.5;
+  fleeToggle = document.getElementById("flee");
+  target = new Target(width * 0.7, height / 2);
   glow = new RainbowGlow(width / 2, height / 2);
 
   bindRange("ship-count", resizeFleet);
@@ -28,7 +29,14 @@ function setup() {
   bindRange("glow-radius", value => { glow.radius = value; });
   bindRange("glow-opacity", value => { glow.opacity = value / 100; });
   bindRange("glow-speed", value => { glow.colorSpeed = value; });
-  selector.addEventListener("change", resetScene);
+  selector.addEventListener("change", () => {
+    fleeToggle.checked = selector.value === "flee";
+    resetScene();
+  });
+  fleeToggle.addEventListener("change", () => {
+    // Le changement de force se fait à la prochaine image, en conservant l'élan.
+    selector.value = fleeToggle.checked ? "flee" : "seek";
+  });
   resetScene();
 }
 
@@ -66,22 +74,23 @@ function placeVehicle(vehicle, index) {
 function resetScene() {
   vehicles.forEach(placeVehicle);
   target.pos.set(width * 0.7, height / 2);
-  target.vel.set(2, -1);
+  target.vel.set(p5.Vector.random2D()).mult(target.maxSpeed);
 }
 
 function draw() {
   background("#182634");
   const behavior = selector.value;
-  const movingTarget = behavior === "pursue" || behavior === "evade";
+  const movingTarget = behavior !== "arrive" && behavior !== "wander";
   if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) {
     glow.pos.set(mouseX, mouseY);
-    if (!movingTarget) target.pos.set(mouseX, mouseY);
+    if (behavior === "arrive") target.pos.set(mouseX, mouseY);
   }
   glow.update();
   glow.show();
 
+  if (movingTarget) target.update();
   selectedBehavior.name = behavior;
-  selectedBehavior.target = movingTarget ? target : target.pos;
+  selectedBehavior.target = behavior === "pursue" || behavior === "evade" ? target : target.pos;
   for (const vehicle of vehicles) {
     vehicle.applyBehaviors(behaviors);
     if (debugToggle.checked) vehicle.showDebug(behavior, selectedBehavior.target);
@@ -90,18 +99,15 @@ function draw() {
     vehicle.show();
   }
 
-  if (movingTarget) {
-    // La cible rebondit pour rester visible lors des essais de prédiction.
-    target.update();
-    if (target.pos.x < target.r || target.pos.x > width - target.r) target.vel.x *= -1;
-    if (target.pos.y < target.r || target.pos.y > height - target.r) target.vel.y *= -1;
+  // Une capture correspond au centre d'un vaisseau strictement dans le rayon
+  // de la cible. Tester après le déplacement de toute la flotte permet un seul
+  // repositionnement par image, même si plusieurs vaisseaux l'atteignent ensemble.
+  if (movingTarget && vehicles.some(vehicle => vehicle.pos.dist(target.pos) < target.r)) {
+    target.respawn();
+  }
+  if (behavior !== "wander") {
+    if (debugToggle.checked && movingTarget) target.showDebug();
     target.show();
-  } else if (behavior !== "wander") {
-    push();
-    noStroke();
-    fill(target.color);
-    circle(target.pos.x, target.pos.y, target.r);
-    pop();
   }
 }
 

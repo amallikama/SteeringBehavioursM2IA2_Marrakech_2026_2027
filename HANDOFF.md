@@ -4,7 +4,7 @@
 
 Étape 2 terminée. Ouvrir `projet/index.html` via Live Server pour tester les six modes. Le socle comprend `vehicle.js`, `sketch.js` et p5.js 1.7.0 en local. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
-Les tâches 1 et 2 de [la spécification](1-Specification.md) sont intégrées à cette scène. Les curseurs règlent jusqu’à 200 vaisseaux, leurs limites de mouvement et le dégradé radial. La case Debug sert d’état commun avec la touche D. La tâche 3 de la spécification reste à définir.
+Les tâches 1 à 3 de [la spécification](1-Specification.md) sont intégrées à cette scène. Les curseurs règlent jusqu’à 200 vaisseaux, leurs limites de mouvement et le dégradé radial. La case Debug sert d’état commun avec la touche D. `Target` est une cible circulaire mobile suivie par `seek` ou fuie avec la case **Fuir la cible**.
 
 ## Ce qui fonctionne
 
@@ -16,7 +16,7 @@ Aucun bug constaté pendant la vérification. La scène de test utilise `edges()
 
 ## Dernière opération
 
-Agrandissement de l’aire de simulation de 1 200 × 680 à 1 600 × 900 px, avec adaptation proportionnelle aux fenêtres étroites. Vérifié dans Chrome via Live Server à 1 920 et 390 px de largeur. Le canvas affiche 1 600 × 900 px sur grand écran et conserve ses proportions sur une fenêtre étroite, sans débordement horizontal. La console ne signale aucune erreur. La prochaine étape reste la validation de la scène.
+Ajout de `target.js` et de la case **Fuir la cible**. La cible choisit une direction aléatoire au démarrage et à chaque réinitialisation, traverse les bords avec `edges()` et se repositionne après une capture (distance < `target.r`). Elle conserve sa vitesse après capture. `flee` inverse explicitement la vitesse désirée et explique la formule dans un commentaire. Les modes `pursue` et `evade` utilisent aussi la cible mobile. `arrive` continue de viser la souris. Vérifié dans Chrome via Live Server avec la console sans erreur. Le contrôle a couvert les quatre bords pour les vaisseaux et la cible, la formule de fuite avec vitesse initiale non nulle, la synchronisation de la case et du menu, la limite stricte du rayon et une capture unique lorsque 200 vaisseaux arrivent simultanément. Les six modes et le debug ont aussi été exercés. Le rendu a été inspecté sur grand écran.
 
 ## Dernières décisions
 
@@ -27,6 +27,6 @@ Agrandissement de l’aire de simulation de 1 200 × 680 à 1 600 × 900 px, ave
 
 ## Prochaine étape
 
-Attendre la validation de l’étape 2. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite. Le pilotage du joueur devra utiliser `arrive` vers la souris via `applyBehaviors()`. Dans la scène actuelle, la souris repositionne une cible de test.
+Attendre la validation de la tâche 3 de la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite. Le pilotage du joueur devra utiliser `arrive` vers la souris via `applyBehaviors()`. Dans la scène actuelle, la souris repositionne la cible uniquement en mode `arrive`.
 
 L’étape 4 ajoutera les réglages et la vérification de la partie. L’étape 5 attachera un `BehaviorManager` à chaque véhicule. Chaque étape attend sa propre validation.

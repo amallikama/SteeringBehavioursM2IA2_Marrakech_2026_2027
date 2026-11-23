@@ -6,6 +6,7 @@ Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet
 
 ```mermaid
 classDiagram
+    Vehicle <|-- Target
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
@@ -40,6 +41,8 @@ Tout élément graphique animé ou susceptible de se déplacer hérite de `Vehic
 À chaque image, `applyBehaviors()` calcule la somme pondérée `Σ(poidsᵢ × forceᵢ)` et la transmet à `applyForce()`. Chaque comportement retourne sa force sans l’appliquer et chaque poids est réglable. `applyForce()` ajoute la force à `acc`. `update()` ajoute `acc` à `vel`, borne la vitesse à `maxSpeed`, avance `pos` et remet `acc` à zéro. Le joueur cible la souris par `arrive()`. Sa position évolue via `update()` pendant le pilotage.
 
 `edges()` désigne la réapparition au bord opposé telle qu’elle existe dans le cours. `boundaries()` désigne le **containment** de Reynolds et renvoie une force de rappel. La scène d’escorte utilise cette force pour garder les agents dans l’aire de jeu.
+
+Dans la scène de test, `Target` hérite de `Vehicle`, se dessine en cercle et appelle `edges()` après chaque déplacement. Elle avance à 2,5 px/image dans une direction aléatoire. Après le déplacement de la flotte, une distance centre à centre strictement inférieure à `target.r` déclenche au plus un repositionnement de la cible par image. La vitesse est conservée. La case **Fuir la cible** passe entre `seek` et `flee` en conservant la position et l’élan des vaisseaux.
 
 ## Formules de pilotage
 

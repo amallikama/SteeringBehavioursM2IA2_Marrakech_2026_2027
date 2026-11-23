@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-23 · Tâche 3 de la spécification
+
+- Ajout de `Target`, cible circulaire à direction aléatoire, traversée des bords et repositionnement après capture.
+- Ajout de la case **Fuir la cible**, synchronisée avec les modes `seek` et `flee`.
+- Explicitation de l’inversion de la vitesse désirée dans `flee` et de sa différence avec l’inversion de la force.
+
 ## 2026-11-23 · Nouvel agrandissement
 
 - Agrandissement du canvas et de son conteneur à 1 600 × 900 px, avec adaptation proportionnelle aux fenêtres étroites.
