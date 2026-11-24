@@ -37,7 +37,7 @@ Décisions validées avec le plan :
 - Menu pour changer de formation : V, ligne, cercle, carré. Les véhicules passent d'une formation à
   l'autre en douceur.
 
-## Tâche 4 : le texte [TODO]
+## Tâche 4 : le texte [DONE]
 - Fonction qui prend une chaîne de caractères et utilise font.textToPoints() pour créer une cible par
   point ; un véhicule rond fait arrive sur chaque point.
 - Champ de texte pour taper le mot à afficher. Les véhicules partent de positions aléatoires.

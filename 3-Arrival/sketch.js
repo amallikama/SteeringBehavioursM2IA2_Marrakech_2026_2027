@@ -8,6 +8,7 @@ let target; // La cible, ce sera la position de la souris.
 let vehicles = [];
 let snake; // Tâche 2.
 let formation; // Tâche 3.
+let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
 
 // La souris n'est prise en compte que lorsqu'elle survole le canvas :
 // sur le panneau, la cible garde sa dernière position.
@@ -127,6 +128,56 @@ const SCENARIOS = {
       return `Formation ${Formation.TYPES[formation.type]} · écart moyen des suiveurs à leur place : ${formation.ecartMoyen().toFixed(1)} px`;
     },
   },
+
+  // Tâche 4 : un véhicule rond par point du texte. Somme pondérée
+  //   poidsArrive × arrive(point) + poidsFuite × flee(souris, rayonFuite)
+  // flee est nulle loin de la souris : le véhicule revient alors à son point.
+  4: {
+    titre: "4 · Le texte",
+    aide: "Chaque véhicule rond fait arrive sur un point du texte. Approchez la souris : les véhicules proches fuient (flee) puis reviennent. Tapez un autre mot dans le champ Texte.",
+    demarrer() {
+      vehicles = [];
+      placerTexte();
+    },
+    redimensionner() {
+      placerTexte();
+    },
+    etape() {
+      for (let i = 0; i < vehicles.length; i++) {
+        const vehicle = vehicles[i];
+        vehicle.appliquerConfig();
+        const arrivee = vehicle.arrive(ciblesTexte[i], 0);
+        arrivee.mult(CONFIG.poidsArrive);
+        vehicle.applyForce(arrivee);
+        if (sourisSurCanvas) {
+          const fuite = vehicle.flee(target, CONFIG.rayonFuite);
+          fuite.mult(CONFIG.poidsFuite);
+          vehicle.applyForce(fuite);
+        }
+      }
+      for (const vehicle of vehicles) vehicle.update();
+    },
+    dessiner() {
+      // Les points du texte, discrets, sous les véhicules.
+      push();
+      noStroke();
+      fill(255, 255, 255, 40);
+      for (const cible of ciblesTexte) circle(cible.x, cible.y, 4);
+      pop();
+      vehicles.forEach(dessinerVehicule);
+      if (sourisSurCanvas) {
+        // Zone de fuite autour de la souris.
+        push();
+        noFill();
+        stroke(255, 80, 80, Vehicle.debug ? 200 : 70);
+        circle(target.x, target.y, CONFIG.rayonFuite * 2);
+        pop();
+      }
+    },
+    statut() {
+      return `« ${CONFIG.texte} » · ${ciblesTexte.length} points, ${vehicles.length} véhicules`;
+    },
+  },
 };
 
 // Appelée avant de démarrer l'animation
@@ -191,6 +242,17 @@ function creerPanneau() {
     menuFormation.elt.blur();
   });
   ajouterChamp(groupeFormation, "Formation", menuFormation);
+
+  const groupeTexte = creerGroupe("4");
+  const champTexte = createInput(CONFIG.texte);
+  champTexte.id("texte");
+  champTexte.attribute("maxlength", "24");
+  champTexte.input(() => {
+    CONFIG.texte = champTexte.value();
+    if (CONFIG.scenario === 4) placerTexte();
+  });
+  ajouterChamp(groupeTexte, "Texte", champTexte);
+  creerCurseur("Rayon de fuite", "rayonFuite", 20, 300, 1, groupeTexte);
 
   const caseDebug = select("#debug");
   caseDebug.elt.checked = Vehicle.debug;
@@ -262,6 +324,40 @@ function demarrerScenario(numero) {
   majPanneau();
   background(0);
   SCENARIOS[numero].demarrer();
+}
+
+// ---------------------------------------------------------------------------
+// Texte (tâche 4)
+// ---------------------------------------------------------------------------
+
+// Transforme une chaîne en cibles : font.textToPoints() donne les points du
+// contour des lettres. Le texte est centré et sa taille réduite s'il dépasse
+// 90 % de la largeur du canvas.
+function creerCiblesTexte(chaine) {
+  if (chaine.trim() === "") return [];
+  let taille = min(height * 0.45, 320);
+  let bornes = font.textBounds(chaine, 0, 0, taille);
+  if (bornes.w > width * 0.9) {
+    taille *= (width * 0.9) / bornes.w;
+    bornes = font.textBounds(chaine, 0, 0, taille);
+  }
+  // textBounds renvoie le rectangle englobant pour un texte posé en (0, 0) :
+  // on décale pour que ce rectangle soit centré (un peu sous le panneau).
+  const x = (width - bornes.w) / 2 - bornes.x;
+  const y = height * 0.58 - bornes.h / 2 - bornes.y;
+  let points = font.textToPoints(chaine, x, y, taille, { sampleFactor: CONFIG.densiteTexte });
+  if (points.length > CONFIG.maxPointsTexte) {
+    const pas = points.length / CONFIG.maxPointsTexte;
+    points = Array.from({ length: CONFIG.maxPointsTexte }, (_, i) => points[floor(i * pas)]);
+  }
+  return points.map(pt => createVector(pt.x, pt.y));
+}
+
+// Recalcule les cibles et ajuste le nombre de véhicules : les véhicules existants
+// rejoignent leur nouveau point, les nouveaux partent d'une position aléatoire.
+function placerTexte() {
+  ciblesTexte = creerCiblesTexte(CONFIG.texte);
+  ajusterNombre(vehicles, ciblesTexte.length, () => new RoundVehicle(random(width), random(height)));
 }
 
 // ---------------------------------------------------------------------------

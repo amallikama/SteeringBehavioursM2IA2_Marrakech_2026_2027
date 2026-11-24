@@ -217,3 +217,11 @@ Prochaine étape : tâche 3, les formations.
 Vérification Chrome headless via Live Server : décalages de chaque formation contrôlés ; en ligne droite à 4 px/image, écart moyen des suiveurs à leur place 4,7 px ; à l’arrêt 0,07 px ; transitions V → cercle → carré → ligne → V terminées en 3 s (écart ≤ 0,01 px) ; souris en cercle : 17 px d’écart moyen ; suiveurs alignés sur le cap du leader à l’arrêt. Captures inspectées (V, carré, debug). Aucune erreur de console.
 
 Prochaine étape : tâche 4, le texte.
+
+### Dernière opération : tâche 4 terminée
+
+`roundVehicle.js` (`RoundVehicle extends Vehicle`), fonctions `creerCiblesTexte` et `placerTexte` et scénario 4 dans `sketch.js`, champ **Texte** et curseur **Rayon de fuite** dans un groupe propre au scénario 4.
+
+Vérification Chrome headless via Live Server : « Arrival » → 297 points et 297 `RoundVehicle` (aussi des `Vehicle`), tous arrivés (écart max 0,00 px) ; souris au milieu du texte : aucun véhicule à moins de 0,9 × rayon de fuite, distance minimale 97 px pour 100, puis retour (écart max 0,00 px) ; « d » et « r » tapés dans le champ : texte « dr », ni debug ni relance ; « Bonjour M2 é! » → 355 points et véhicules, accent dessiné, arrivés à 0,56 px près en 7 s ; texte vide → 0 véhicule ; D refonctionne après la sortie du champ ; 61 images/s. Captures inspectées. Aucune erreur de console.
+
+Prochaine étape : tâche 5, la grille de 20 cibles.

@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 4 · Le texte
+
+- RoundVehicle ; creerCiblesTexte() avec font.textToPoints(), texte centré et adapté à la largeur.
+- Champ Texte, départ aléatoire, fuite près de la souris puis retour au point ; curseur Rayon de fuite.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 3 · Formations
 
 - Formation : leader en arrive sur la souris, 5 suiveurs en arrive anticipé sur des places tournant avec le leader.

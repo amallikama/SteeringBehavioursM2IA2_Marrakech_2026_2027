@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 3,
+  scenario: 4,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -30,6 +30,16 @@ const CONFIG = {
   vitesseTransition: 4, // Par seconde : ~98 % du chemin entre deux formations en 1 s.
   facteurSuiveurs: 1.5, // Vitesse et force des suiveurs = facteur × celles du leader.
   couleurLeader: [255, 170, 60],
+
+  // Texte (tâche 4).
+  texte: "Arrival",
+  densiteTexte: 0.06, // sampleFactor de textToPoints : plus grand = plus de points.
+  maxPointsTexte: 1500, // Au-delà, on garde un point sur k (performances).
+  rayonFuite: 100, // px : en dessous, les véhicules fuient la souris.
+  poidsArrive: 1,
+  poidsFuite: 5, // Comme dans l'exemple de Shiffman : la fuite l'emporte sur l'arrivée.
+  rayonVehiculeRond: 5,
+  couleurVehiculeRond: [70, 130, 255],
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],
