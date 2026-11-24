@@ -13,6 +13,10 @@ class Vehicle {
     // rayon du véhicule
     this.r = 16;
     this.rayonDetection = CONFIG.attackerDetection;
+    this.wanderAngle = 0;
+    this.wanderPhase = random(1000);
+    this.wanderHeading = random(TWO_PI);
+    this.wanderPoint = createVector();
     this.lastForce = createVector();
     this.interceptionPoint = createVector();
   }
@@ -83,6 +87,25 @@ class Vehicle {
     if (!Number.isFinite(prediction) || prediction < 0) return this.pursue(vehicle, fallbackFrames);
     this.interceptionPoint.set(vehicle.vel).setMag(prediction).add(vehicle.pos);
     return this.seek(this.interceptionPoint);
+  }
+
+  wander() {
+    // Wander de Reynolds : un point mobile sur un cercle projeté devant l’agent.
+    // Le bruit fait varier l’angle sans changements brusques, en temps réel.
+    const seconds = deltaTime / 1000;
+    this.wanderPhase += CONFIG.wanderNoiseSpeed * seconds;
+    this.wanderAngle += (noise(this.wanderPhase) * 2 - 1) * CONFIG.wanderTurnRate * seconds;
+    // À l’arrêt, conserver le dernier cap pour pouvoir repartir sans saut d’orientation.
+    if (this.vel.magSq() > 0.000001) this.wanderHeading = this.vel.heading();
+    // q = pos + distance × unitaire(cap) + rayon × unitaire(cap + angle).
+    this.wanderPoint.set(cos(this.wanderHeading), sin(this.wanderHeading))
+      .mult(CONFIG.wanderDistance).add(this.pos);
+    this.wanderPoint.add(
+      CONFIG.wanderRadius * cos(this.wanderHeading + this.wanderAngle),
+      CONFIG.wanderRadius * sin(this.wanderHeading + this.wanderAngle)
+    );
+    // F = limit(maxSpeed × unitaire(q − pos) − vel, maxForce).
+    return this.seek(this.wanderPoint);
   }
 
   applyBehaviors(target) {

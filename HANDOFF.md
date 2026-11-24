@@ -93,3 +93,11 @@ Vérifications : syntaxe JavaScript et test dans Chrome headless via Live Server
 La tâche 0 est marquée `[DONE]`. Les rayons sont affichés seulement : les automates de détection et la fuite restent à implémenter. Les méthodes flee/evade d’origine ne sont pas encore utilisées et leur inversion de force sera corrigée lors de la fuite. La comparaison avec le fantôme devra mesurer des conditions initiales identiques, sans promettre que pursuePerfect gagne toujours.
 
 Prochaine étape : attendre la validation du propriétaire avant la tâche 1 (PlaneTarget, dessin d’avion et wander). Commit local de la tâche 0 ; aucun push.
+
+### Dernière opération : tâche 1 terminée
+
+Validation reçue pour la tâche 1. Nouveau fichier `2-PursueEvade/planeTarget.js` : PlaneTarget extends Target, avion de ligne clair orienté selon la vitesse. Ajout du wander de Reynolds dans Vehicle : cercle projeté devant le véhicule, variation temporelle avec deltaTime, force retournée et pondérée dans applyBehaviors. Paramètres dans CONFIG ; chargement dans index.html et création des cibles mise à jour dans sketch.js. Aucun changement du chantier hiver.
+
+Vérification Chrome via Live Server : héritage PlaneTarget/Target, changement de cap, absence de déplacement dans applyBehaviors, limites de force/vitesse, passage aux quatre bords. Les contrôles de la tâche 0 passent aussi (sept curseurs, arrêt/reprise, debug D/checkbox, poursuites, accordéon). Largeur 390 px sans débordement, aucune erreur de console. Capture inspectée : avion et cercle de détection visibles. Syntaxe JavaScript vérifiée.
+
+README, architecture, changelog et spécification mis à jour ; tâche 1 `[DONE]`. Commit local sur `avions`, sans push. Prochaine étape : attendre la validation du propriétaire avant la tâche 2 (Attacker et états PATROUILLE/ATTAQUE).

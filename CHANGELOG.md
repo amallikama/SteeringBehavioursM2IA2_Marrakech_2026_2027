@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 1 terminée
+
+- PlaneTarget extends Target : avion de ligne clair, orienté selon la vitesse, avec ailes, dérive, réacteurs et hublots.
+- Wander dans Vehicle : cercle projeté, variation temporelle avec deltaTime, paramètres dans CONFIG, force pondérée.
+- Passage aux quatre bords hérité de edges et cercle de détection hérité du debug.
+- Vérification Chrome via Live Server : héritage, changement de cap, bornes de force/vitesse, quatre bords, réglages et debug ; aucune erreur de console. Tâche 1 DONE, tâche 2 en attente de validation.
+
 ## 2026-11-24 · Tâche 10 · Partie 1 · Le joueur et la course
 
 - Ajout des 6 parties « rendre le jeu amusant » dans la spécification (tâches 10 à 15).

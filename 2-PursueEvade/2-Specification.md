@@ -12,7 +12,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 - Debug : touche D en toggle + checkbox synchronisée.
 - Checkbox "Poursuite parfaite" pour passer de pursue() à pursuePerfect() en direct.
 
-## Tâche 1 : l'avion cible [TODO]
+## Tâche 1 : l'avion cible [DONE]
 - Classe PlaneTarget extends Target (planeTarget.js) : avion de ligne (fuselage, ailes, dérive),
   orienté selon vel.heading(), couleur claire.
 - Il se déplace avec wander et réapparaît de l'autre côté de l'écran (edges()).

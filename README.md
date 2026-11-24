@@ -72,10 +72,10 @@ IDE utilisé pour le projet — Visual Studio Code avec Live Server et l’exten
 
 ### Solutions
 
-## Chantier avions · tâche 0
+## Chantier avions · tâches 0 et 1
 
 Sur la branche `avions`, ouvrir `2-PursueEvade/index.html` avec Live Server. Le canvas suit la taille de la fenêtre. Le panneau translucide **Réglages des avions** se replie en cliquant sur son titre. Les sept curseurs règlent les vitesses, les forces maximales, les rayons de détection et le nombre de cibles (1 à 10), avec leurs valeurs affichées. Les paramètres sont regroupés dans `2-PursueEvade/config.js`.
 
 Tester la vitesse à zéro puis la remonter, changer le nombre de cibles, et basculer **Poursuite parfaite** pendant l’animation. La touche **D** et la case **Debug** restent synchronisées : cercles de détection, vitesses rouges, forces orange et point d’interception sont visibles seulement en debug. Un clic dans le canvas déplace l’attaquant.
 
-À cette étape, l’attaquant poursuit la cible la plus proche et les cibles conservent leur cap via une force `seek`. Les rayons sont visualisés ; les décisions de détection, les avions dessinés et `wander` arriveront dans les tâches suivantes. Voir [la spécification avions](2-PursueEvade/2-Specification.md).
+Les cibles sont des avions de ligne clairs (`PlaneTarget extends Target`), avec ailes, fuselage, réacteurs, hublots et dérive. Elles changent progressivement de direction avec `wander`, s’orientent selon leur vitesse et réapparaissent au bord opposé via `edges()`. Tester avec plusieurs cibles et activer D pour voir leurs cercles de détection. Les paramètres de wander (distance, rayon, variation angulaire, poids) sont dans CONFIG. L’attaquant poursuit encore la cible la plus proche ; les décisions de détection arriveront dans les tâches suivantes. Voir [la spécification avions](2-PursueEvade/2-Specification.md).

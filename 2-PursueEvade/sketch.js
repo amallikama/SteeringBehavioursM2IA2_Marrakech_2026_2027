@@ -43,7 +43,7 @@ function createControl(labelText, property, minimum, maximum, step) {
 function resizeTargets() {
   if (targets.length > CONFIG.targetCount) targets.length = CONFIG.targetCount;
   while (targets.length < CONFIG.targetCount) {
-    targets.push(new Target(random(width), random(height)));
+    targets.push(new PlaneTarget(random(width), random(height)));
   }
 }
 
