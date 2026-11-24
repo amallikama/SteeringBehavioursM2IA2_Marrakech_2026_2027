@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 2,
+  scenario: 3,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -22,6 +22,14 @@ const CONFIG = {
   couleurTete: [150, 230, 90],
   couleurQueue: [20, 95, 45],
   alphaLiens: 130, // Transparence des liens entre anneaux (0 à 255).
+
+  // Formation (tâche 3).
+  formation: "V", // "V", "ligne", "cercle" ou "carre" (menu du panneau).
+  nbSuiveurs: 5,
+  espacementFormation: 55, // px entre deux places voisines.
+  vitesseTransition: 4, // Par seconde : ~98 % du chemin entre deux formations en 1 s.
+  facteurSuiveurs: 1.5, // Vitesse et force des suiveurs = facteur × celles du leader.
+  couleurLeader: [255, 170, 60],
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

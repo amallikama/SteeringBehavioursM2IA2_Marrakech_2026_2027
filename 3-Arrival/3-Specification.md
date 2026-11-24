@@ -31,7 +31,7 @@ Décisions validées avec le plan :
   transparence et des bords arrondis (strokeCap(ROUND)). Anneaux de plus en plus petits vers la queue.
 - Tête du serpent avec des yeux qui regardent dans la direction du mouvement.
 
-## Tâche 3 : la formation en V [TODO]
+## Tâche 3 : la formation en V [DONE]
 - Un leader suit la souris (arrive). 5 cibles placées en V derrière lui (décalages calculés dans le repère
   du leader, donc qui tournent avec lui), et 5 véhicules qui font arrive sur ces cibles.
 - Menu pour changer de formation : V, ligne, cercle, carré. Les véhicules passent d'une formation à

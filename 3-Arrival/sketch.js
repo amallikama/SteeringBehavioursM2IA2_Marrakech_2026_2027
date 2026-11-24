@@ -7,6 +7,7 @@ let font;
 let target; // La cible, ce sera la position de la souris.
 let vehicles = [];
 let snake; // Tâche 2.
+let formation; // Tâche 3.
 
 // La souris n'est prise en compte que lorsqu'elle survole le canvas :
 // sur le panneau, la cible garde sa dernière position.
@@ -105,6 +106,27 @@ const SCENARIOS = {
       return `${snake.anneaux.length} anneaux · écart moyen ${snake.ecartMoyen().toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
     },
   },
+
+  // Tâche 3 : un leader et 5 suiveurs qui font arrive sur des places
+  // calculées dans le repère du leader.
+  3: {
+    titre: "3 · La formation",
+    aide: "Le leader orange suit la souris ; les 5 suiveurs font arrive sur leur place, qui tourne avec lui. Le menu Formation change la figure en douceur.",
+    demarrer() {
+      formation = new Formation(width / 2, height / 2);
+    },
+    etape() {
+      formation.applyBehaviors(target, min(deltaTime / 1000, 0.1));
+      formation.update();
+    },
+    dessiner() {
+      dessinerCibleSouris();
+      formation.show();
+    },
+    statut() {
+      return `Formation ${Formation.TYPES[formation.type]} · écart moyen des suiveurs à leur place : ${formation.ecartMoyen().toFixed(1)} px`;
+    },
+  },
 };
 
 // Appelée avant de démarrer l'animation
@@ -158,11 +180,41 @@ function creerPanneau() {
     creerCurseur(libelle, cle, min, max, pas, "sliders", scenarios);
   }
 
+  // Réglages propres à un scénario : un groupe affiché seulement dans ce scénario.
+  const groupeFormation = creerGroupe("3");
+  const menuFormation = createSelect();
+  for (const [valeur, libelle] of Object.entries(Formation.TYPES)) menuFormation.option(libelle, valeur);
+  menuFormation.selected(CONFIG.formation);
+  menuFormation.id("formation");
+  menuFormation.changed(() => {
+    CONFIG.formation = menuFormation.value();
+    menuFormation.elt.blur();
+  });
+  ajouterChamp(groupeFormation, "Formation", menuFormation);
+
   const caseDebug = select("#debug");
   caseDebug.elt.checked = Vehicle.debug;
   caseDebug.changed(() => { Vehicle.debug = caseDebug.elt.checked; });
 
   select("#restart").mousePressed(() => demarrerScenario(CONFIG.scenario));
+}
+
+// Crée un groupe de réglages visible seulement dans les scénarios listés ("3" ou "4,6").
+function creerGroupe(scenarios) {
+  const groupe = createDiv();
+  groupe.addClass("group");
+  groupe.attribute("data-scenario", scenarios);
+  groupe.parent("controls");
+  return groupe;
+}
+
+// Libellé + élément de formulaire, sur une ligne.
+function ajouterChamp(groupe, libelle, element) {
+  const label = createElement("label", libelle + " ");
+  label.addClass("inline");
+  label.parent(groupe);
+  element.parent(label);
+  return label;
 }
 
 // Curseur p5 avec libellé et valeur affichée, qui écrit dans CONFIG[cle].

@@ -209,3 +209,11 @@ Prochaine étape : tâche 2, le serpent.
 Vérification Chrome headless via Live Server : souris fixe, 19 écarts tous égaux à 30,00 px et vitesses nulles ; souris en cercle, écart moyen 44 px, cap de la tête égal au cap de sa vitesse ; curseur 200 → 3 → 1 anneaux (tableaux de diamètres cohérents) ; 200 anneaux à 60 images/s, avec ou sans debug ; `d = 0` et `d = 150` : positions finies. Captures inspectées (liens arrondis transparents, dégradé de taille, yeux ; debug avec 200 cercles de freinage et vecteurs). Aucune erreur de console.
 
 Prochaine étape : tâche 3, les formations.
+
+### Dernière opération : tâche 3 terminée
+
+`formation.js` (classe `Formation`) et scénario 3, menu **Formation** dans un groupe de réglages affiché seulement au scénario 3. Paramètres dans `CONFIG` : type, nombre de suiveurs, espacement, vitesse de transition, facteur des suiveurs, couleur du leader.
+
+Vérification Chrome headless via Live Server : décalages de chaque formation contrôlés ; en ligne droite à 4 px/image, écart moyen des suiveurs à leur place 4,7 px ; à l’arrêt 0,07 px ; transitions V → cercle → carré → ligne → V terminées en 3 s (écart ≤ 0,01 px) ; souris en cercle : 17 px d’écart moyen ; suiveurs alignés sur le cap du leader à l’arrêt. Captures inspectées (V, carré, debug). Aucune erreur de console.
+
+Prochaine étape : tâche 4, le texte.

@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 3 · Formations
+
+- Formation : leader en arrive sur la souris, 5 suiveurs en arrive anticipé sur des places tournant avec le leader.
+- Menu V, ligne, cercle, carré avec transition douce des places.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 2 · Le serpent
 
 - Snake : tableau de Vehicle, tête en arrive sur la souris, anneaux en arrive sur le précédent à la distance d.
