@@ -9,6 +9,9 @@ let vehicles = [];
 let snake; // Tâche 2.
 let formation; // Tâche 3.
 let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
+let ciblesGrille = []; // Tâche 5 : 20 Target.
+let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
+let minuteurLancement = null;
 
 // La souris n'est prise en compte que lorsqu'elle survole le canvas :
 // sur le panneau, la cible garde sa dernière position.
@@ -178,6 +181,75 @@ const SCENARIOS = {
       return `« ${CONFIG.texte} » · ${ciblesTexte.length} points, ${vehicles.length} véhicules`;
     },
   },
+
+  // Tâche 5 (travail à faire du cours) : 20 cibles en 4 lignes de 5 et 20
+  // véhicules ; le véhicule n°i fait arrive sur la cible n°i.
+  5: {
+    titre: "5 · La grille de 20 cibles",
+    aide: "Le véhicule n°i fait arrive sur la cible n°i (numéros en debug). Variante : 2 s après l'arrivée de tous (setTimeout), les cibles partent à vitesse aléatoire et les véhicules les suivent.",
+    demarrer() {
+      annulerLancement();
+      etatGrille = "ARRIVEE";
+      const n = CONFIG.colonnesGrille * CONFIG.lignesGrille;
+      ciblesGrille = [];
+      vehicles = [];
+      for (let i = 0; i < n; i++) {
+        const cible = new Target(0, 0);
+        cible.vel.set(0, 0); // Immobile tant qu'elle n'est pas lancée.
+        positionGrille(i, cible.pos);
+        ciblesGrille.push(cible);
+        vehicles.push(new Vehicle(random(width), random(height)));
+      }
+    },
+    arreter() {
+      annulerLancement();
+    },
+    redimensionner() {
+      if (etatGrille !== "LANCEES") ciblesGrille.forEach((cible, i) => positionGrille(i, cible.pos));
+    },
+    etape() {
+      vehicles.forEach((vehicle, i) => {
+        vehicle.appliquerConfig();
+        vehicle.applyForce(vehicle.arrive(ciblesGrille[i].pos, 0));
+      });
+      for (const vehicle of vehicles) vehicle.update();
+      for (const cible of ciblesGrille) {
+        cible.r = CONFIG.tailleCibles;
+        if (etatGrille === "LANCEES") cible.update();
+      }
+      // Variante : une fois tous arrivés, lancement différé de 2 s.
+      if (CONFIG.varianteLancement && etatGrille === "ARRIVEE" && tousArrives()) {
+        etatGrille = "ATTENTE";
+        minuteurLancement = setTimeout(lancerCibles, CONFIG.delaiLancement);
+      }
+    },
+    dessiner() {
+      for (const cible of ciblesGrille) cible.show();
+      vehicles.forEach(dessinerVehicule);
+      if (Vehicle.debug) {
+        // Numéros des cibles et lien véhicule n°i → cible n°i.
+        push();
+        textAlign(CENTER, BOTTOM);
+        textSize(12);
+        vehicles.forEach((vehicle, i) => {
+          const c = ciblesGrille[i].pos;
+          stroke(255, 255, 255, 50);
+          line(vehicle.pos.x, vehicle.pos.y, c.x, c.y);
+          noStroke();
+          fill(255, 220, 120);
+          text(i + 1, c.x, c.y - CONFIG.tailleCibles - 4);
+          text(i + 1, vehicle.pos.x, vehicle.pos.y - vehicle.r - 2);
+        });
+        pop();
+      }
+    },
+    statut() {
+      if (etatGrille === "ATTENTE") return "Tous arrivés : lancement des cibles dans 2 s…";
+      if (etatGrille === "LANCEES") return `Cibles lancées : ${ciblesALecran()} sur 20 encore à l'écran · R pour relancer`;
+      const arrives = vehicles.filter((v, i) => v.pos.dist(ciblesGrille[i].pos) < CONFIG.seuilArriveeDistance).length;
+      return `${arrives} véhicules sur 20 à leur cible`;
+    },
+  },
 };
 
 // Appelée avant de démarrer l'animation
@@ -253,6 +325,19 @@ function creerPanneau() {
   });
   ajouterChamp(groupeTexte, "Texte", champTexte);
   creerCurseur("Rayon de fuite", "rayonFuite", 20, 300, 1, groupeTexte);
+
+  const groupeGrille = creerGroupe("5");
+  creerCurseur("Taille des cibles (0 = invisibles)", "tailleCibles", 0, 30, 1, groupeGrille);
+  const caseVariante = createElement("input");
+  caseVariante.attribute("type", "checkbox");
+  caseVariante.id("variante");
+  caseVariante.elt.checked = CONFIG.varianteLancement;
+  caseVariante.changed(() => {
+    CONFIG.varianteLancement = caseVariante.elt.checked;
+    // Case décochée pendant l'attente : on annule le lancement prévu.
+    if (!CONFIG.varianteLancement && etatGrille === "ATTENTE") annulerLancement();
+  });
+  ajouterChamp(groupeGrille, "Variante : lancer les cibles 2 s après l'arrivée", caseVariante);
 
   const caseDebug = select("#debug");
   caseDebug.elt.checked = Vehicle.debug;
@@ -358,6 +443,46 @@ function creerCiblesTexte(chaine) {
 function placerTexte() {
   ciblesTexte = creerCiblesTexte(CONFIG.texte);
   ajusterNombre(vehicles, ciblesTexte.length, () => new RoundVehicle(random(width), random(height)));
+}
+
+// ---------------------------------------------------------------------------
+// Grille de cibles (tâche 5)
+// ---------------------------------------------------------------------------
+
+// Centre de la cible i : lignes de 5 cibles, de gauche à droite puis de haut en bas.
+function positionGrille(i, sortie) {
+  const colonnes = CONFIG.colonnesGrille;
+  const lignes = CONFIG.lignesGrille;
+  const pas = min((width * 0.7) / (colonnes - 1), (height * 0.5) / (lignes - 1));
+  const x0 = width / 2 - (pas * (colonnes - 1)) / 2;
+  const y0 = height * 0.6 - (pas * (lignes - 1)) / 2;
+  return sortie.set(x0 + (i % colonnes) * pas, y0 + floor(i / colonnes) * pas);
+}
+
+// Un véhicule est arrivé quand il est à la fois proche de sa cible et presque arrêté.
+function tousArrives() {
+  return vehicles.every((vehicle, i) =>
+    vehicle.pos.dist(ciblesGrille[i].pos) < CONFIG.seuilArriveeDistance
+    && vehicle.vel.mag() < CONFIG.seuilArriveeVitesse);
+}
+
+function annulerLancement() {
+  clearTimeout(minuteurLancement);
+  minuteurLancement = null;
+  if (etatGrille === "ATTENTE") etatGrille = "ARRIVEE";
+}
+
+function lancerCibles() {
+  minuteurLancement = null;
+  // Garde : le scénario a pu changer ou être relancé pendant l'attente.
+  if (CONFIG.scenario !== 5 || etatGrille !== "ATTENTE") return;
+  for (const cible of ciblesGrille) cible.launch();
+  etatGrille = "LANCEES";
+}
+
+function ciblesALecran() {
+  return ciblesGrille.filter(c => c.pos.x > -c.r && c.pos.x < width + c.r
+    && c.pos.y > -c.r && c.pos.y < height + c.r).length;
 }
 
 // ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 4,
+  scenario: 5,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -40,6 +40,17 @@ const CONFIG = {
   poidsFuite: 5, // Comme dans l'exemple de Shiffman : la fuite l'emporte sur l'arrivée.
   rayonVehiculeRond: 5,
   couleurVehiculeRond: [70, 130, 255],
+
+  // Grille de 20 cibles (tâche 5).
+  colonnesGrille: 5,
+  lignesGrille: 4,
+  tailleCibles: 8, // Rayon des cibles en px ; 0 = invisibles.
+  varianteLancement: false, // Case « Variante » : lancer les cibles une fois tous arrivés.
+  delaiLancement: 2000, // ms (setTimeout) entre l'arrivée de tous et le lancement.
+  seuilArriveeDistance: 2, // px : un véhicule est « arrivé » sous cette distance…
+  seuilArriveeVitesse: 0.1, // … et sous cette vitesse.
+  vitesseLancementMin: 1.5,
+  vitesseLancementMax: 4,
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

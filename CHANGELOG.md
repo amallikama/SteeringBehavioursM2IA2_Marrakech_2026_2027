@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 5 · Grille de 20 cibles
+
+- 20 Target en 4 lignes de 5, véhicule n°i en arrive sur la cible n°i, taille des cibles réglable jusqu’à invisible.
+- Variante : setTimeout de 2 s après l’arrivée de tous, puis Target.launch() ; minuteur annulé à la relance ou au changement de scénario.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 4 · Le texte
 
 - RoundVehicle ; creerCiblesTexte() avec font.textToPoints(), texte centré et adapté à la largeur.

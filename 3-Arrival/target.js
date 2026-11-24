@@ -7,6 +7,15 @@ class Target extends Vehicle {
     this.vel.mult(5);
   }
 
+  // Variante de la tâche 5 : la cible reçoit une vitesse aléatoire puis avance
+  // avec update(), sans force : mouvement rectiligne qui la fait sortir de l'écran.
+  launch() {
+    this.vel = p5.Vector.random2D();
+    this.vel.mult(random(CONFIG.vitesseLancementMin, CONFIG.vitesseLancementMax));
+    // update() borne la vitesse à maxSpeed : on la relève pour garder la vitesse tirée.
+    this.maxSpeed = CONFIG.vitesseLancementMax;
+  }
+
   show() {
     // Une taille nulle rend la cible invisible (tâche 5 : cibles « très petites ou invisibles »).
     if (this.r <= 0) return;

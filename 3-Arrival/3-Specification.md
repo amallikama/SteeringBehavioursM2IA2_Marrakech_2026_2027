@@ -43,7 +43,7 @@ Décisions validées avec le plan :
 - Champ de texte pour taper le mot à afficher. Les véhicules partent de positions aléatoires.
 - Quand la souris s'approche, les véhicules proches font flee puis reviennent à leur point (arrive).
 
-## Tâche 5 : la grille de 20 cibles (travail à faire du cours) [TODO]
+## Tâche 5 : la grille de 20 cibles (travail à faire du cours) [DONE]
 - 20 cibles alignées sur 4 lignes de 5, 20 véhicules à des positions aléatoires : le véhicule n°1 arrive
   sur la cible n°1, etc. Taille des cibles réglable (très petites ou invisibles).
 - Variante : une fois tous arrivés, attendre 2 s (setTimeout) puis donner une vitesse aléatoire à chaque

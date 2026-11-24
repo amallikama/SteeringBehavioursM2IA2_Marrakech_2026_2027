@@ -225,3 +225,11 @@ Prochaine étape : tâche 4, le texte.
 Vérification Chrome headless via Live Server : « Arrival » → 297 points et 297 `RoundVehicle` (aussi des `Vehicle`), tous arrivés (écart max 0,00 px) ; souris au milieu du texte : aucun véhicule à moins de 0,9 × rayon de fuite, distance minimale 97 px pour 100, puis retour (écart max 0,00 px) ; « d » et « r » tapés dans le champ : texte « dr », ni debug ni relance ; « Bonjour M2 é! » → 355 points et véhicules, accent dessiné, arrivés à 0,56 px près en 7 s ; texte vide → 0 véhicule ; D refonctionne après la sortie du champ ; 61 images/s. Captures inspectées. Aucune erreur de console.
 
 Prochaine étape : tâche 5, la grille de 20 cibles.
+
+### Dernière opération : tâche 5 terminée
+
+Scénario 5 dans `sketch.js` (grille, automate `ARRIVEE` / `ATTENTE` / `LANCEES`, `setTimeout`), `Target.launch()`, curseur **Taille des cibles** et case **Variante** dans un groupe propre au scénario 5.
+
+Vérification Chrome headless via Live Server : 20 `Target` immobiles en grille 5 × 4 ; 20 véhicules arrivés en 3,3 s, sans lancement quand la variante est décochée ; taille 0 → cibles invisibles ; variante cochée par un vrai clic → `ATTENTE`, lancement 2,04 s plus tard, vitesses de 1,7 à 3,9 ; 8 s après, plus aucune cible à l’écran ; R pendant l’attente, case décochée pendant l’attente, changement de scénario pendant l’attente : aucun lancement, minuteur annulé. Captures inspectées (debug numéroté, cibles lancées). Aucune erreur de console.
+
+Prochaine étape : tâche 6, les animations.
