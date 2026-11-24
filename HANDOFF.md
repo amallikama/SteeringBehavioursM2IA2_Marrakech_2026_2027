@@ -202,3 +202,10 @@ Vérification Chrome headless via Live Server : souris fixe, distance finale ég
 
 Prochaine étape : tâche 2, le serpent.
 
+### Dernière opération : tâche 2 terminée
+
+`snake.js` (classe `Snake`, coordinateur d’un tableau de `Vehicle`) et scénario 2. Paramètres ajoutés dans `CONFIG` : `facteurAnneaux`, tailles et couleurs de la tête et de la queue, transparence des liens.
+
+Vérification Chrome headless via Live Server : souris fixe, 19 écarts tous égaux à 30,00 px et vitesses nulles ; souris en cercle, écart moyen 44 px, cap de la tête égal au cap de sa vitesse ; curseur 200 → 3 → 1 anneaux (tableaux de diamètres cohérents) ; 200 anneaux à 60 images/s, avec ou sans debug ; `d = 0` et `d = 150` : positions finies. Captures inspectées (liens arrondis transparents, dégradé de taille, yeux ; debug avec 200 cercles de freinage et vecteurs). Aucune erreur de console.
+
+Prochaine étape : tâche 3, les formations.

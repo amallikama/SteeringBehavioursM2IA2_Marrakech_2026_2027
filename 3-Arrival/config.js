@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 1,
+  scenario: 2,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -14,6 +14,14 @@ const CONFIG = {
   // margeFreinage pixels au-delà de d, sinon map(distance, d, rayon, …)
   // divise par zéro (d = rayon) ou inverse le freinage (d > rayon).
   margeFreinage: 20,
+
+  // Serpent (tâche 2).
+  facteurAnneaux: 2.5, // Vitesse et force des anneaux = facteur × celles de la tête.
+  tailleTete: 34, // Diamètre de la tête, en px.
+  tailleQueue: 8, // Diamètre du dernier anneau.
+  couleurTete: [150, 230, 90],
+  couleurQueue: [20, 95, 45],
+  alphaLiens: 130, // Transparence des liens entre anneaux (0 à 255).
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

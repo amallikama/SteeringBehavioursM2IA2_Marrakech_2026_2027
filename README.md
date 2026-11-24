@@ -138,6 +138,7 @@ Sur la branche `arrival`, ouvrir `3-Arrival/index.html` avec Live Server (port 5
 
 - **0 · Départ du cours** : n véhicules font `arrive` sur la souris.
 - **1 · Deux véhicules** : le blanc fait `arrive` sur la souris, le bleu fait `arrive` sur le blanc à la distance `d` (curseur). Le statut affiche la distance qui les sépare.
+- **2 · Le serpent** : la tête suit la souris, chaque anneau fait `arrive` sur le précédent à la distance `d`. Le curseur **Nombre de véhicules** fixe le nombre d’anneaux sans relancer la scène. Liens transparents aux bouts arrondis, anneaux de plus en plus petits, yeux tournés vers la direction du mouvement, langue qui sort de temps en temps.
 
 Commandes : D ou la case **Debug** affichent la zone de freinage (cercle blanc) et le vecteur vitesse (flèche rouge, ×10) ; R ou **Relancer** recrée la scène. Le panneau se replie en cliquant sur son titre. Les curseurs règlent le nombre de véhicules (1 à 200), la vitesse max (0 à 20), la force max (0 à 10), le rayon de freinage (20 à 300) et la distance `d` du serpent (0 à 150) ; un curseur sans effet dans le scénario affiché est grisé. Les autres paramètres sont dans `3-Arrival/config.js`.
 

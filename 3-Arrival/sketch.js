@@ -6,6 +6,7 @@
 let font;
 let target; // La cible, ce sera la position de la souris.
 let vehicles = [];
+let snake; // Tâche 2.
 
 // La souris n'est prise en compte que lorsqu'elle survole le canvas :
 // sur le panneau, la cible garde sa dernière position.
@@ -16,11 +17,11 @@ let dernierStatut = "";
 // Réglages communs : [libellé, clé de CONFIG, min, max, pas, scénarios concernés].
 // null = utile dans tous les scénarios. Hors de ses scénarios, un curseur est grisé.
 const REGLAGES_COMMUNS = [
-  ["Nombre de véhicules", "nbVehicules", 1, 200, 1, [0]],
+  ["Nombre de véhicules", "nbVehicules", 1, 200, 1, [0, 2]],
   ["Vitesse max", "maxSpeed", 0, 20, 0.01, null],
   ["Force max", "maxForce", 0, 10, 0.01, null],
   ["Rayon de freinage", "rayonZoneDeFreinage", 20, 300, 1, null],
-  ["Distance d du serpent", "distanceSerpent", 0, 150, 1, [1]],
+  ["Distance d du serpent", "distanceSerpent", 0, 150, 1, [1, 2]],
 ];
 const controles = []; // { element, scenarios } pour le grisage.
 
@@ -79,6 +80,29 @@ const SCENARIOS = {
     statut() {
       const [premier, second] = vehicles;
       return `Distance entre les véhicules : ${premier.pos.dist(second.pos).toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
+    },
+  },
+
+  // Tâche 2 : un tableau de n véhicules (les anneaux), coordonnés par Snake.
+  2: {
+    titre: "2 · Le serpent",
+    aide: "La tête suit la souris ; chaque anneau fait arrive sur le précédent à la distance d. Le nombre de véhicules fixe le nombre d'anneaux.",
+    demarrer() {
+      snake = new Snake(width / 2, height / 2, CONFIG.nbVehicules);
+    },
+    surReglage(cle) {
+      if (cle === "nbVehicules") snake.setLongueur(CONFIG.nbVehicules);
+    },
+    etape() {
+      snake.applyBehaviors(target);
+      snake.update();
+    },
+    dessiner() {
+      dessinerCibleSouris();
+      snake.show();
+    },
+    statut() {
+      return `${snake.anneaux.length} anneaux · écart moyen ${snake.ecartMoyen().toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
     },
   },
 };

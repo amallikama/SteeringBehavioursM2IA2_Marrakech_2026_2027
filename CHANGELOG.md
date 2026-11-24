@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 2 · Le serpent
+
+- Snake : tableau de Vehicle, tête en arrive sur la souris, anneaux en arrive sur le précédent à la distance d.
+- Liens transparents arrondis de la largeur des anneaux, anneaux décroissants, yeux orientés, langue.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 1 · Deux véhicules
 
 - Scénario 1 : un véhicule fait arrive sur la souris, le second arrive sur le premier à la distance d.

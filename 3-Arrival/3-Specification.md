@@ -24,7 +24,7 @@ Décisions validées avec le plan :
 ## Tâche 1 : deux véhicules [DONE]
 - Un véhicule fait arrive sur la souris, le second fait arrive sur le premier.
 
-## Tâche 2 : le serpent [TODO]
+## Tâche 2 : le serpent [DONE]
 - Un tableau de n véhicules : le premier suit la souris, chacun des suivants fait arrive sur le précédent
   avec une distance d (paramètre d de arrive, réglable par curseur).
 - Dessine une ligne entre chaque anneau, de la même largeur que les anneaux (strokeWeight), avec de la
