@@ -259,6 +259,73 @@ Circuit, décor, obstacles, cibles qui fuient, contacts, points de vie, explosio
 | Poids Avoid | 0 | 6 | 0,1 | 2 |
 | Anticipation Avoid (images) | 5 | 60 | 1 | 15 |
 
+## Rendre le jeu amusant · règles communes
+
+Une classe par fichier. Tout élément animé est un `Vehicle` ou une sous-classe. Tous les déplacements viennent des steering behaviors, combinés par somme pondérée. Les temps sont mesurés avec `millis()` ou `deltaTime`. Les paramètres sont dans `CONFIG`, le code est commenté en français, et le mode debug comme les curseurs sont conservés. Les parties sont réalisées une par une, chacune validée par le propriétaire avant la suivante, avec un commit par partie.
+
+## Tâche 10 · Partie 1 · Le joueur et la course [CURRENT]
+
+- Classe `Player extends Vehicle`, de couleur unique et bien visible, avec une petite flèche au-dessus. Le joueur est piloté par `arrive` vers la position de la souris.
+- Hors de la piste, la `maxSpeed` est divisée par 2 (neige profonde), pour le joueur comme pour les skieurs IA.
+- Course de 3 tours (réglable) contre les skieurs IA. Départ arrêté sur la ligne en damier, avec un compte à rebours 3, 2, 1, GO.
+- Affichage du chronomètre, du tour actuel (par exemple 2/3) et de la position dans la course (1er, 2e…).
+- Écran de fin avec classement, temps et score. Le meilleur temps est sauvegardé dans `localStorage`.
+
+**Réalisation.** La course se joue au scénario 5, « Course contre les IA ».
+
+- `Player` (`player.js`) hérite de `Skier`, donc de `Vehicle`. Il partage ainsi le sprite, l’inclinaison, les traces et la gerbe des skieurs. Il porte une veste magenta absente de la palette des IA et une flèche flottante au-dessus de lui. Sa somme de forces se limite à `arrive` vers la souris.
+- `Race` (`race.js`) gère les états `COUNTDOWN`, `RUNNING` et `FINISHED`, le chronomètre en secondes (`deltaTime`), le classement, le score et le meilleur temps (`localStorage`, une clé par nombre de tours, accès protégés).
+- Départ arrêté : les coureurs sont placés sur la grille derrière le damier, vitesse nulle, et aucune force n’est appliquée avant le GO. Le joueur part en 5e place.
+- Neige profonde : hors de la piste (centre au-delà du rayon), `maxSpeed` est multipliée par 0,5 pour le joueur et pour les IA, aux scénarios 4 et 5.
+- Classement : les arrivés par ordre d’arrivée, puis les autres par distance de course (`tours × L + r`, ou `r − L` avant le premier passage de la ligne).
+- Score = (nombre de coureurs − position + 1) × 100 + 10 points par seconde d’avance sur `tours × 16 s`.
+- Affichage : chrono, tour actuel (« Tour 2/3 »), position (« 1er / 16 ») et meilleur temps en haut à gauche. Compte à rebours 3, 2, 1, GO au centre. Écran d’arrivée avec classement, temps, score détaillé et record.
+
+| Paramètre | Min. | Max. | Pas | Défaut |
+| --- | ---: | ---: | ---: | ---: |
+| Nombre de tours | 1 | 10 | 1 | 3 |
+| Vitesse max. du joueur (px/image) | 2 | 8 | 0,1 | 4,5 |
+| Accélération max. du joueur | 0,05 | 1 | 0,01 | 0,3 |
+
+## Tâche 11 · Partie 2 · Les balles qui rapportent [TODO]
+
+- Chaque balle touchée rapporte des points, davantage si elle était en fuite.
+- Combo : plusieurs balles touchées en moins de 2 s multiplient les points (×2, ×3…), avec affichage du multiplicateur.
+- Texte « +points » (`FloatingText extends Vehicle`) qui monte et s’efface.
+- Balle dorée rare (`GoldenBall extends Ball`) : plus rapide, meilleure endurance, rapporte ×10, avec un halo scintillant.
+
+## Tâche 12 · Partie 3 · Les bonus [TODO]
+
+- `PowerUp extends Vehicle`, posé sur la piste, qui tourne sur lui-même. Il réapparaît ailleurs quelques secondes après avoir été ramassé.
+- Turbo : `maxSpeed` × 1,5 pendant 3 s, avec une traînée colorée derrière le skieur.
+- Aimant : pendant 5 s, les balles proches font `seek` vers le joueur.
+- Bouclier : pendant 5 s, pas de chute contre les sapins (cercle bleu autour du joueur).
+- Gel : pendant 3 s, la `maxSpeed` des skieurs IA est divisée par 2 (ils deviennent bleutés).
+- Icône et barre de durée du bonus actif à l’écran.
+
+## Tâche 13 · Partie 4 · Les dangers [TODO]
+
+- Toucher un sapin fait tomber le skieur pendant 1 s (animation de chute, petite gerbe de neige).
+- Bonshommes de neige (`Snowman extends Vehicle`, fixes) au bord de la piste. De temps en temps, ils lancent une boule de neige (`Snowball extends Vehicle`) qui fait `pursue` sur le joueur, avec une durée de vie de 3 s. Touché, le joueur ralentit pendant 1 s.
+- Avalanche aléatoire annoncée 2 s avant par un message : une vague traverse l’écran, et pendant ce temps tous les skieurs font `flee` de la vague vers l’intérieur du circuit.
+
+## Tâche 14 · Partie 5 · Les adversaires [TODO]
+
+Sous-classes de `Skier`, chacune avec sa couleur et ses poids :
+
+- Champion : très rapide, poids de `follow` élevé, trajectoire propre.
+- Bourrin : fait `pursue` sur le joueur pour le bousculer quand il est proche.
+- Peloton : un leader et ses suiveurs, avec le suivi de leader du cours. Les suiveurs font `arrive` sur un point derrière le leader, `evade` si l’un d’eux entre dans un cercle devant le leader, et `separation` entre eux.
+- Tous gardent `avoid` des sapins et `separation`.
+- En debug, le type et le comportement dominant de chaque IA s’affichent au-dessus d’elle.
+
+## Tâche 15 · Partie 6 · La progression et la météo [TODO]
+
+- Écran d’accueil : titre, « Cliquer pour jouer » (qui active aussi le son) et choix du niveau.
+- 3 niveaux, facile, moyen et difficile, qui règlent le nombre d’IA, le nombre de sapins sur la piste, la largeur de la piste et la fréquence des boules de neige.
+- Météo changeante pendant la course : beau temps, puis neige, puis tempête. En tempête : plus de flocons, vent plus fort (légère force latérale sur les skieurs et les flocons), visibilité réduite.
+- Écran de fin avec classement, score, meilleur score et bouton « Rejouer » (touche R aussi).
+
 ## Règle de suivi
 
 Mettre à jour [HANDOFF.md](HANDOFF.md) après chaque opération sur le projet.

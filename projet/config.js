@@ -107,6 +107,33 @@ const CONFIG = {
     },
   },
 
+  // Joueur du scénario 5 : arrive vers la souris. Sa couleur magenta n'apparaît
+  // pas dans la palette des skieurs IA.
+  player: {
+    color: "#ff00d4",
+    maxSpeed: 4.5,
+    maxForce: 0.3,
+    r: 12,
+    brakingRadius: 60,
+    // Place sur la grille de départ (0 = première place).
+    gridSlot: 4,
+  },
+
+  // Course du scénario 5.
+  race: {
+    laps: 3,
+    // Compte à rebours en secondes (3, 2, 1), puis « GO » affiché goDuration s.
+    countdown: 3,
+    goDuration: 0.8,
+    // Hors de la piste (neige profonde), maxSpeed est multipliée par ce facteur.
+    offTrackFactor: 0.5,
+    // Score : points de place (dernier = 100, chaque place gagnée + 100) et bonus
+    // de temps de 10 points par seconde d'avance sur le temps de référence.
+    parLapTime: 16,
+    timeBonusPerSecond: 10,
+    storageKey: "courseSki.meilleurTemps",
+  },
+
   // Sapins-obstacles posés sur la piste (scénarios 4 et 5). Positions initiales au
   // milieu de segments droits, loin des virages et de la grille de départ :
   // segment, fraction t du segment, décalage latéral en part du rayon (le passage
@@ -188,8 +215,8 @@ const CONFIG = {
     // Les teintes du sprite remplacées : veste, bras, contour de la veste.
     spriteColors: { jacket: "#d62839", arms: "#b81f30", outline: "#8c1522" },
     palette: [
-      "#d62839", "#1f77d0", "#2a9d4b", "#f2a81d", "#8e44ad", "#e4572e", "#17a2b8", "#c2185b",
-      "#6d8b1e", "#ff7f50", "#3f51b5", "#00897b", "#b8860b", "#5d4037", "#e91e63",
+      "#d62839", "#1f77d0", "#2a9d4b", "#f2a81d", "#8e44ad", "#e4572e", "#17a2b8", "#9e9d24",
+      "#6d8b1e", "#ff7f50", "#3f51b5", "#00897b", "#b8860b", "#5d4037", "#455a64",
     ],
     // Taille du sprite relative au rayon r : longueur des skis et largeur.
     lengthFactor: 4,

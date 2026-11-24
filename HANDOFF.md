@@ -2,7 +2,7 @@
 
 ## État au 23 novembre 2026
 
-Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`) trois scénarios (tâche 6, `[CURRENT]`) thème hiver (tâche 7, `[CURRENT]`) circuit fermé (tâche 8, `[CURRENT]`) et corrections du circuit avec course complète (tâche 9, `[CURRENT]`). Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `snowflake.js`, `snowparticle.js`, `skier.js`, `path.js`, `obstacle.js`, `scenery.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
+Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`) trois scénarios (tâche 6, `[CURRENT]`) thème hiver (tâche 7, `[CURRENT]`) circuit fermé (tâche 8, `[CURRENT]`) corrections du circuit (tâche 9, `[CURRENT]`) et partie 1 du jeu, joueur et course (tâche 10, `[CURRENT]`). Les parties 2 à 6 (tâches 11 à 15) sont `[TODO]` et doivent être réalisées une par une, chacune après validation de la précédente. Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `snowflake.js`, `snowparticle.js`, `skier.js`, `path.js`, `obstacle.js`, `scenery.js`, `player.js`, `race.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
 Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur les cibles multiples sont intégrées, avec les précisions demandées par le propriétaire : `pursue`, `wander`, `separation`, `evade`, automate d’endurance, contact au rayon, invulnérabilité, `CONFIG` et bonus.
 
@@ -14,7 +14,7 @@ Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur
 - Contact quand la distance entre centres est inférieure au rayon de la cible : perte d’un point de vie, réapparition et 0,5 s d’invulnérabilité clignotante.
 - À la mort, explosion de particules, retrait de la cible et incrément du compteur de cibles tuées. La touche R relance la partie.
 - Son : invitation « Cliquez pour activer le son », musique en boucle après la première interaction, effets de touche, de mort et de début de fuite, volumes réglables et sourdine par case ou touche M.
-- Scénario 5 : course complète (circuit, sapins, cibles qui fuient, son). Décor des circuits : ciel, montagnes, sapins, fanions. 15 skieurs colorés.
+- Scénario 5 : course contre les IA. Joueur magenta à la souris, départ arrêté avec compte à rebours, neige profonde hors piste (vitesse ÷ 2), chrono, tour, position, écran d’arrivée avec score, meilleur temps dans `localStorage`. Cibles qui fuient et son toujours actifs. Décor des circuits : ciel, montagnes, sapins, fanions. 15 skieurs colorés.
 - Scénario 4 : les skieurs suivent le circuit fermé avec `follow` et `separation`. Le compteur Tours totalise les passages de la ligne. Les cibles sont en pause.
 - Thème hiver : piste enneigée, skieurs (sprite orienté, inclinaison, traces, gerbes) et neige en profondeur repoussée par la souris. La case « Effets d’hiver » coupe la neige, les traces et les gerbes.
 - Tous les poids sont réglables. Les curseurs lisent et écrivent `CONFIG`, que les agents relisent à chaque image.
@@ -25,18 +25,24 @@ La barre « Réglages » repliée recouvre les 45 px supérieurs du canvas. Les 
 
 ## Dernière opération
 
-Tâche 9. Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console :
+Partie 1, le joueur et la course. Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console. Un script pilotait la souris le long du circuit (2 tours) :
 
-- 15 skieurs, 15 couleurs distinctes, 15 variantes de sprite chargées ;
-- 3 obstacles, 90 sapins de décor (dont 67 à l’intérieur du circuit), 62 fanions ;
-- sapins : au moins 9,4 px au-delà du bord de la piste au rayon maximal. Fanions : base et sommet de hampe à au moins 46,5 px du centre, pour un bord à 41 px ;
-- scénario 4 avec 15 skieurs pendant 40 s : 0,30 % des positions hors piste, écart maximal de 41,6 px (bordure à 41), aucune superposition (distance minimale de 25 px), 30 tours ;
-- avec 30 skieurs : 1,16 % hors piste et 4 % d’images avec une superposition, à cause de la file d’attente devant les sapins ;
-- un clic ajoute un sapin sous le pointeur ;
-- scénario 5 en 25 s : 15 tours, cibles en fuite et sons de fuite joués. Aucune cible tuée sur cette durée : avec Follow à 2,5, les skieurs quittent peu la piste ;
-- historique des réglages : 1,99 % de sorties avec les sapins placés dans les virages, 0,31 % après déplacement des sapins sur des portions droites et Avoid à 2. Un renfort de `follow` hors piste a été essayé puis retiré, faute d’effet mesurable.
+- 16 coureurs, joueur magenta avec son sprite, 5e sur la grille. Pendant le décompte : vitesse nulle et positions inchangées ;
+- GO après 3 s, puis chrono en marche ;
+- neige profonde : souris écartée de 160 px pendant 2 s, le joueur hors piste n’a jamais dépassé 2,25 px/image (4,5 ÷ 2). Les 55 relevés d’IA hors piste étaient tous bornés à 2 ;
+- tour affiché 1/2 puis 2/2, positions vues de 11e à 1re, classement en cours toujours trié par distance ;
+- arrivée en 28,85 s, 1er sur 16 : score 1 632 (1 600 de place + 32 de bonus), record sauvegardé dans `localStorage` puis relu après rechargement de la page ;
+- la touche R relance une course en compte à rebours ;
+- captures inspectées : grille et compte à rebours, panneau de course, écran d’arrivée.
+
+Remarque : un premier essai a échoué parce que Live Server a rechargé la page juste après mes écritures de fichiers. Le second essai, identique, a réussi.
 
 ## Dernières décisions
+
+- La course se joue au scénario 5, renommé « Course contre les IA ». Les parties suivantes l’enrichiront.
+- `Player` hérite de `Skier`, sous-classe de `Vehicle`, pour réutiliser le rendu des skieurs. Écart de forme signalé au propriétaire.
+- Le joueur part en 5e place, à 4,5 px/image contre 4 pour les IA, pour compenser un pilotage à la souris moins régulier que `follow`.
+- Le meilleur temps est enregistré par nombre de tours.
 
 - Sapins-obstacles initiaux au milieu de segments droits : dans les virages, l’évitement poussait les skieurs hors de la piste.
 - Réglages retenus après comparaison de 7 variantes : Follow 2,5, Avoid 2, anticipation d’Avoid de 15 images, décalage des sapins de 0,55 rayon.
@@ -72,4 +78,16 @@ Tâche 9. Vérifié dans Chrome headless, piloté par le protocole DevTools, sur
 
 ## Prochaine étape
 
-Attendre la validation des tâches 5 à 9 par le propriétaire, puis passer leurs marqueurs à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.
+Attendre la validation de la partie 1 (tâche 10) avant de commencer la partie 2. Les tâches 5 à 9 attendent aussi leur validation, puis passer leurs marqueurs à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.
+
+## Chantier avions · 24 novembre 2026
+
+Lecture de ce handoff, de l’architecture et des sources de `2-PursueEvade`. Branche `avions` créée depuis la branche courante. Les modifications locales préexistantes du chantier hiver restent présentes dans `projet/`. Le nouveau périmètre autorisé est `2-PursueEvade/`, avec une spécification locale et les tâches 0 à 8 marquées `[TODO]`. Aucun code du chantier avions n’a encore été modifié.
+
+Le calcul `pursuePerfect` repose déjà sur la loi des sinus, mais doit traiter les cas dégénérés. `flee` et `evade` inversent actuellement la force et devront inverser la vitesse désirée. Les dessins sont encore mêlés au calcul des forces. La comparaison avec le fantôme devra mesurer les temps avec les mêmes conditions initiales, en tenant compte des limites de force et des changements de trajectoire.
+
+Prochaine étape du chantier avions — attendre la validation du plan, puis réaliser uniquement la tâche 0. Les documents de préparation sont en cours de modification et seront inclus dans le commit de cette tâche.
+
+### Avions · tâche 0 en cours
+
+Ajout de CONFIG, de sept curseurs p5, du panneau repliable et des bascules Debug/D et Poursuite parfaite. Le maintien du cap des cibles passe par seek pour permettre la reprise après arrêt. Le calcul par sinus reçoit des gardes contre les valeurs non finies et un repli sur pursue. Les dessins de diagnostic ont été déplacés dans showDebug. Vérification navigateur en cours.

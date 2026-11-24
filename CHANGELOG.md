@@ -1,5 +1,19 @@
 # Historique
 
+## 2026-11-24 · Tâche 10 · Partie 1 · Le joueur et la course
+
+- Ajout des 6 parties « rendre le jeu amusant » dans la spécification (tâches 10 à 15).
+- `Player` (magenta, flèche au-dessus) piloté par `arrive` vers la souris.
+- Neige profonde : vitesse maximale divisée par 2 hors de la piste, pour le joueur et les IA.
+- `Race` : départ arrêté avec compte à rebours 3, 2, 1, GO, chrono, tour actuel, position, écran d’arrivée avec classement, temps et score, meilleur temps dans `localStorage`.
+- Scénario 5 renommé « Course contre les IA ». Curseurs du nombre de tours et de la vitesse et de l’accélération du joueur.
+
+## 2026-11-24 · Préparation du chantier avions
+
+- Création de la branche `avions` et lecture de l’exemple `2-PursueEvade`.
+- Création de la spécification des tâches 0 à 8, toutes en attente de validation du plan.
+- Ajout de l’autorisation de travail dans ce dossier aux instructions communes.
+
 ## 2026-11-24 · Tâche 9 · Corrections du circuit, décor, obstacles, course complète
 
 - `follow` : prédiction proportionnelle à la vitesse, point visé à 50 px, force complète au-delà de 50 % du rayon, curseurs de prédiction, de distance visée et de poids.

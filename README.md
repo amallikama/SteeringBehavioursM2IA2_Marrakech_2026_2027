@@ -14,7 +14,7 @@ Le menu **Scénario** choisit la situation :
 2. Ils ignorent la souris, changent de direction au hasard toutes les 4 secondes et foncent avec `pursue` sur la première cible qu’ils voient.
 3. Comme au scénario 2, mais les cibles fuient.
 4. Les skieurs suivent un circuit fermé avec `follow` et évitent les sapins posés sur la piste avec `avoid`. Le compteur **Tours** s’incrémente à chaque passage de la ligne en damier. Un clic pose un nouveau sapin. Les cibles sont en pause.
-5. Course complète : circuit, sapins, cibles qui fuient et son. Les skieurs quittent un instant leur trajectoire pour foncer sur une cible proche.
+5. Course contre les IA : vous pilotez le skieur magenta (flèche au-dessus) à la souris, avec `arrive`. Après le compte à rebours 3, 2, 1, GO, bouclez les tours (3 par défaut) avant les 15 skieurs IA. Les IA suivent le circuit (`follow`), évitent les sapins (`avoid`), gardent leurs distances (`separation`) et foncent sur les cibles proches (`pursue`), qui fuient. Hors de la piste, la neige profonde divise la vitesse par 2, pour vous comme pour les IA. Le chrono, le tour et votre position s’affichent en haut à gauche. L’écran d’arrivée donne le classement, le temps et le score. Le meilleur temps est conservé dans le navigateur. R relance la course.
 
 Sur le circuit, le décor montre un ciel, des montagnes enneigées, des sapins hors de la piste et des fanions rouges et bleus. Chacun des 15 skieurs a sa couleur.
 
@@ -38,9 +38,9 @@ Le jeu sera publié sur [GitHub Pages](https://amallikama.github.io/SteeringBeha
 
 | Commande | Action |
 | --- | --- |
-| Souris | Guider le joueur. Il ralentit à l’approche du pointeur. |
+| Souris | Guider le joueur (scénario 5) ou les skieurs (scénario 1). Ils ralentissent à l’approche du pointeur. Un clic sur le circuit pose un sapin. |
 | `d` | Afficher ou masquer les vecteurs et les rayons de debug. |
-| `r` | Relancer la partie. |
+| `r` | Relancer la partie ou la course. |
 | `m` | Couper ou rétablir le son. |
 | Curseurs | Régler les vitesses, les forces, les poids, les rayons et les distances. |
 

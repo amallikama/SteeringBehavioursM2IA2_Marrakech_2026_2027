@@ -8,6 +8,11 @@ let piste;
 let skierSvg = null;
 let scenery;
 const obstacles = [];
+let player;
+let race;
+// Coureurs de l'image courante : les skieurs IA, plus le joueur au scénario 5.
+let racers = vehicles;
+let trackProbe;
 let effectsToggle;
 let mouseInCanvas = false;
 let path;
@@ -43,7 +48,7 @@ const SCENARIO_DESCRIPTIONS = {
   2: "Les vaisseaux ignorent la souris. Ils changent de direction au hasard à intervalle fixe (4 s par défaut) et foncent avec pursue sur la première cible qu’ils voient. Les cibles errent sans fuir.",
   3: "Comme le scénario 2, mais les cibles fuient avec evade tant que leur endurance le permet, jusqu’à la distance de sécurité.",
   4: "Les skieurs suivent le circuit fermé avec follow, évitent les sapins avec avoid et gardent leurs distances avec separation. Chaque passage de la ligne en damier ajoute un tour. Un clic pose un nouveau sapin. Les cibles sont mises en pause.",
-  5: "Course complète : les skieurs suivent le circuit en évitant les sapins et foncent avec pursue sur les cibles qu’ils voient, qui fuient avec evade. Tours, cibles tuées et sons sont comptés ensemble. Un clic pose un nouveau sapin.",
+  5: "Course : guidez votre skieur magenta à la souris (arrive) et bouclez les tours avant les skieurs IA. Hors de la piste, la neige profonde divise la vitesse par 2. Les IA suivent le circuit, évitent les sapins et foncent sur les cibles proches, qui fuient. R relance la course.",
 };
 
 // Les scénarios 4 et 5 se déroulent sur le circuit.
@@ -63,6 +68,7 @@ const SETTING_ACTIONS = {
   "targets.count": count => resizeTargets(count),
   "sound.musicVolume": () => sounds.applyVolumes(),
   "snow.count": count => resizeSnow(count),
+  "race.laps": () => { if (CONFIG.scenario === 5) startRace(); },
 };
 
 // Les fichiers audio et le sprite du skieur sont chargés avant setup().
@@ -78,7 +84,10 @@ function setup() {
   canvas.mousePressed(addObstacleAtMouse);
   debugToggle = document.getElementById("debug");
   muteToggle = document.getElementById("mute");
-  Skier.prepareSprites(skierSvg);
+  Skier.prepareSprites(skierSvg, [...CONFIG.skier.palette, CONFIG.player.color]);
+  player = new Player(0, 0);
+  race = new Race();
+  trackProbe = createVector();
   piste = createPiste();
   path = new Path(CONFIG.path.points, CONFIG.path.reference, CONFIG.path.radius);
   scenery = new Scenery(path);
@@ -134,8 +143,9 @@ function bindScenario() {
   function sync() {
     CONFIG.scenario = Number(scenarioSelect.value);
     // Sur le circuit, les skieurs partent de la grille et le comptage des tours
-    // repart de zéro.
-    vehicles.forEach((vehicle, index) => placeVehicle(vehicle, index));
+    // repart de zéro. Au scénario 5, une nouvelle course commence.
+    if (CONFIG.scenario === 5) startRace();
+    else vehicles.forEach((vehicle, index) => placeVehicle(vehicle, index));
     description.textContent = SCENARIO_DESCRIPTIONS[CONFIG.scenario];
   }
   scenarioSelect.value = CONFIG.scenario;
@@ -216,15 +226,23 @@ function syncCounters() {
 // skieur tous les 45 px au plus (moins s'il faut répartir toute la flotte sur le
 // circuit), lancé dans le sens de la course. Ailleurs, position
 // aléatoire (le premier au quart gauche du canvas).
+// Au scénario 5, départ arrêté : vitesse nulle, skieurs tournés vers la course,
+// et le joueur occupe la place CONFIG.player.gridSlot sur la grille.
 function placeVehicle(vehicle, index) {
   if (path && onCircuit()) {
-    const spacing = Math.min(45, (path.length - 80) / Math.max(1, CONFIG.ships.count));
-    const along = path.startDistance - 40 - index * spacing;
+    const racing = CONFIG.scenario === 5;
+    const count = CONFIG.ships.count + (racing ? 1 : 0);
+    const playerSlot = Math.min(CONFIG.player.gridSlot, vehicles.length);
+    let slot = index;
+    if (racing) slot = vehicle === player ? playerSlot : index + (index >= playerSlot ? 1 : 0);
+    const spacing = Math.min(45, (path.length - 80) / Math.max(1, count));
+    const along = path.startDistance - 40 - slot * spacing;
     path.pointAt(along, vehicle.pos);
     const tangent = path.tangentAt(along, createVector());
-    const lateral = (index % 2 === 0 ? 1 : -1) * path.radius * 0.4;
+    const lateral = (slot % 2 === 0 ? 1 : -1) * path.radius * 0.4;
     vehicle.pos.add(-tangent.y * lateral, tangent.x * lateral);
-    vehicle.vel.set(tangent).mult(2);
+    vehicle.vel.set(tangent).mult(racing ? 0 : 2);
+    vehicle.lastHeading = tangent.heading();
   } else {
     vehicle.pos.set(index === 0 ? width / 4 : random(vehicle.r, width - vehicle.r),
       index === 0 ? height / 2 : random(vehicle.r, height - vehicle.r));
@@ -235,6 +253,19 @@ function placeVehicle(vehicle, index) {
   vehicle.laps = 0;
   vehicle.lapProgress = null;
   vehicle.lapCheckpoint = false;
+  vehicle.passedStart = false;
+  vehicle.raceDistance = 0;
+  vehicle.finishTime = null;
+}
+
+// Nouvelle course : grille de départ, compte à rebours, tours remis à zéro.
+function startRace() {
+  totalLaps = 0;
+  vehicles.forEach((vehicle, index) => placeVehicle(vehicle, index));
+  player.applySettings();
+  placeVehicle(player, 0);
+  race.reset();
+  syncCounters();
 }
 
 // Touche R : remet la flotte en place et recrée la population de cibles demandée.
@@ -249,6 +280,7 @@ function restart() {
   resizeTargets(CONFIG.targets.count);
   resizeSnow(CONFIG.snow.count);
   resetObstacles();
+  if (CONFIG.scenario === 5) startRace();
 }
 
 // Trois sapins posés sur la piste, au milieu de segments droits, décalés sur le
@@ -289,6 +321,7 @@ function draw() {
   // Les durées (endurance, invulnérabilité, particules) sont en secondes.
   const dt = deltaTime / 1000;
   mouseInCanvas = mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height;
+  racers = CONFIG.scenario === 5 ? [player, ...vehicles] : vehicles;
   if (onCircuit()) scenery.showBackground();
   else image(piste, 0, 0);
   showGlow();
@@ -318,7 +351,7 @@ function decide(dt) {
   path.radius = CONFIG.path.radius;
   // Au scénario 4, les cibles sont en pause. Elles fuient aux scénarios 3 et 5.
   for (const target of scenario === 4 ? [] : targets) {
-    target.applyBehaviors(vehicles, dt, scenario === 3 || scenario === 5);
+    target.applyBehaviors(racers, dt, scenario === 3 || scenario === 5);
     if (target.startedFleeing) sounds.play("flee");
   }
   const weights = CONFIG.ships.weights;
@@ -328,13 +361,23 @@ function decide(dt) {
   pursueBehavior.weight = weights.pursue;
   randomWalkBehavior.weight = weights.randomWalk;
   separationBehavior.weight = weights.separation;
+  separationBehavior.target = racers;
+  // Départ arrêté : avant le GO, aucun coureur ne reçoit de force.
+  const frozen = scenario === 5 && !race.running;
+  if (scenario === 5 && !frozen) {
+    player.applySettings();
+    applyDeepSnow(player);
+    player.applyBehaviors(mouseTarget);
+  }
   for (const vehicle of vehicles) {
     applyShipSettings(vehicle);
+    if (frozen) continue;
     if (scenario === 1) {
       vehicle.applyBehaviors(followingBehaviors);
       continue;
     }
     if (racing) {
+      applyDeepSnow(vehicle);
       pursueBehavior.target = scenario === 5 ? vehicle.findNearest(targets) : null;
       vehicle.applyBehaviors(pursueBehavior.target ? racingHuntBehaviors : racingBehaviors);
       continue;
@@ -349,21 +392,30 @@ function decide(dt) {
   }
 }
 
+// Neige profonde : hors de la piste (centre du skieur au-delà du rayon), la
+// vitesse maximale est multipliée par offTrackFactor (½). update() borne alors
+// la vitesse à cette nouvelle limite.
+function applyDeepSnow(vehicle) {
+  vehicle.offTrack = path.closest(vehicle.pos, trackProbe).distance > path.radius;
+  if (vehicle.offTrack) vehicle.maxSpeed *= CONFIG.race.offTrackFactor;
+}
+
 // 2. Déplacements.
 function move(dt) {
-  for (const vehicle of vehicles) {
+  for (const vehicle of racers) {
     vehicle.update();
     vehicle.edges();
   }
-  if (onCircuit()) countLaps();
+  if (onCircuit()) countLaps(racers);
+  if (CONFIG.scenario === 5) race.update(dt, racers, player);
   if (CONFIG.scenario !== 4) for (const target of targets) target.update();
   for (const particle of particles) particle.update(dt);
-  for (const vehicle of vehicles) vehicle.updateSteeringComponents();
+  for (const vehicle of racers) vehicle.updateSteeringComponents();
   if (!CONFIG.winter.effects) return;
   for (const flake of snowflakes) flake.update();
   for (const grain of sprayParticles) grain.update(dt);
   // Gerbe : les skieurs en virage serré ou en freinage soulèvent de la neige.
-  for (const vehicle of vehicles) {
+  for (const vehicle of racers) {
     if (vehicle.carvingRatio > CONFIG.spray.threshold) vehicle.emitSpray(sprayParticles);
   }
 }
@@ -375,21 +427,27 @@ function move(dt) {
 // que si le skieur est passé par la mi-parcours (point de contrôle entre 0,4 L et
 // 0,6 L) depuis le dernier tour : des allers-retours sur la ligne ne comptent pas,
 // et le premier passage depuis la position de départ non plus.
-function countLaps() {
+// Distance de course (classement) : laps × L + r une fois la ligne franchie au
+// départ, r − L avant (le skieur est encore derrière la ligne, sur la grille).
+function countLaps(list) {
   const length = path.length;
-  for (const vehicle of vehicles) {
+  for (const vehicle of list) {
     const { along } = path.closest(vehicle.pos, lapProjection);
     const progress = (((along - path.startDistance) % length) + length) % length;
     if (vehicle.lapProgress === null) {
       vehicle.lapCheckpoint = false;
-    } else if (vehicle.lapProgress > 0.75 * length && progress < 0.25 * length && vehicle.lapCheckpoint) {
-      vehicle.laps++;
-      totalLaps++;
+    } else if (vehicle.lapProgress > 0.75 * length && progress < 0.25 * length) {
+      if (vehicle.lapCheckpoint) {
+        vehicle.laps++;
+        totalLaps++;
+        syncCounters();
+      }
+      vehicle.passedStart = true;
       vehicle.lapCheckpoint = false;
-      syncCounters();
     }
     if (progress > 0.4 * length && progress < 0.6 * length) vehicle.lapCheckpoint = true;
     vehicle.lapProgress = progress;
+    vehicle.raceDistance = vehicle.laps * length + (vehicle.passedStart ? progress : progress - length);
   }
 }
 
@@ -408,7 +466,7 @@ function resolveContacts() {
   const start = CONFIG.scenario === 4 ? -1 : targets.length - 1;
   for (let index = start; index >= 0; index--) {
     const target = targets[index];
-    if (target.invulnerable || !target.findNearest(vehicles, target.r)) continue;
+    if (target.invulnerable || !target.findNearest(racers, target.r)) continue;
     target.takeHit();
     if (target.health > 0) {
       sounds.play("hit");
@@ -437,7 +495,7 @@ function render() {
   }
   if (effects) {
     const now = millis() / 1000;
-    for (const vehicle of vehicles) vehicle.showTracks(now);
+    for (const vehicle of racers) vehicle.showTracks(now);
     for (const flake of snowflakes) if (flake.depth < 0.5) flake.show();
   }
   if (CONFIG.scenario === 1) {
@@ -461,11 +519,16 @@ function render() {
   }
   for (const particle of particles) particle.show();
   if (effects) for (const grain of sprayParticles) grain.show();
-  for (const vehicle of vehicles) {
+  for (const vehicle of racers) {
     if (debug) vehicle.showDebug();
     vehicle.show();
   }
   if (effects) for (const flake of snowflakes) if (flake.depth >= 0.5) flake.show();
+  if (CONFIG.scenario === 5) {
+    race.showHud(racers, player);
+    race.showCountdown();
+    race.showEndScreen(player);
+  }
 }
 
 function keyPressed(event) {

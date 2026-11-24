@@ -2,18 +2,19 @@
 // piloté par les steering behaviors ; seuls le dessin, l'inclinaison, les traces
 // et l'émission de la gerbe sont propres au skieur.
 class Skier extends Vehicle {
-  // Une variante rastérisée du sprite par couleur de la palette, préparée dans
-  // setup() (voir Skier.prepareSprites). Variante absente : forme géométrique.
-  static sprites = [];
+  // Une variante rastérisée du sprite par couleur de veste (clé : "#rrggbb"),
+  // préparée dans setup() (voir Skier.prepareSprites). Variante absente : forme
+  // géométrique.
+  static sprites = {};
 
   // Recolore la veste du SVG pour chaque couleur de la palette, puis rastérise
   // chaque variante une fois dans un p5.Graphics. Le chargement de chaque image
   // est asynchrone : en attendant, le skieur est dessiné en forme géométrique.
-  static prepareSprites(svgText) {
-    Skier.sprites = [];
+  static prepareSprites(svgText, tones) {
+    Skier.sprites = {};
     if (!svgText) return;
     const { jacket, arms, outline } = CONFIG.skier.spriteColors;
-    CONFIG.skier.palette.forEach((tone, index) => {
+    tones.forEach(tone => {
       const svg = svgText
         .replaceAll(jacket, tone)
         .replaceAll(arms, Skier.shade(tone, 0.85))
@@ -23,7 +24,7 @@ class Skier extends Vehicle {
         const buffer = createGraphics(256, 128);
         buffer.pixelDensity(1);
         buffer.drawingContext.drawImage(image, 0, 0, 256, 128);
-        Skier.sprites[index] = buffer;
+        Skier.sprites[tone] = buffer;
       };
       image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     });
@@ -182,7 +183,7 @@ class Skier extends Vehicle {
     translate(this.pos.x, this.pos.y);
     rotate(this.heading + this.lean);
     scale(1, 1 - Math.abs(this.lean) * 0.6);
-    const sprite = Skier.sprites[this.colorIndex];
+    const sprite = Skier.sprites[this.color];
     if (sprite) {
       imageMode(CENTER);
       image(sprite, 0, 0, length, breadth);

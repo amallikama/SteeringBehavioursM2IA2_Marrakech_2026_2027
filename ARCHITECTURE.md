@@ -13,12 +13,16 @@ classDiagram
     Vehicle <|-- Skier
     Vehicle ..> Path : follow
     Vehicle <|-- Obstacle
+    Skier <|-- Player
+    Race ..> Player
     Vehicle ..> Obstacle : avoid
     Scenery ..> Path
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
     Vehicle <|-- Obstacle
+    Skier <|-- Player
+    Race ..> Player
     Vehicle <|-- Beacon
     Vehicle *-- "0..1" BehaviorManager : étape 5
     class Vehicle {
@@ -64,6 +68,18 @@ classDiagram
         +closest(p, out)
         +pointAt(along, out)
         +show()
+    }
+    class Player {
+        +applyBehaviors(mouse)
+        +applySettings()
+    }
+    class Race {
+        +state
+        +elapsed
+        +laps
+        +update(dt, racers, player)
+        +ranking(racers)
+        +finish(racers, player)
     }
     class Skier {
         +lean
@@ -134,6 +150,15 @@ La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance d
 - `Obstacle.drawFir()` dessine le même sapin pour le décor et pour les obstacles.
 - `Skier.prepareSprites()` recolore la veste du SVG pour chaque couleur de la palette, puis rastérise chaque variante.
 - Au scénario 5, la somme vaut `wFollow × follow + wPursue × pursue (cible détectée) + wAvoid × avoid + wSep × separation`.
+
+**Partie 1 · Course.**
+
+- Au scénario 5, `racers = [player, ...vehicles]` sert à la séparation, aux contacts, aux tours, au rendu et au classement.
+- `Player` hérite de `Skier`. Il a été demandé comme sous-classe de `Vehicle`, ce qu’il reste par héritage. Ce choix évite de dupliquer le sprite, l’inclinaison, les traces et la gerbe.
+- `applyDeepSnow()` multiplie `maxSpeed` par `offTrackFactor` quand le centre du coureur est hors de la piste, et `update()` borne alors la vitesse.
+- `countLaps(list)` calcule aussi `passedStart` et `raceDistance = laps × L + (passedStart ? r : r − L)`.
+- `Race` lit ces valeurs, autorise les forces après le GO, chronomètre avec `dt`, enregistre les arrivées, calcule le score et sauvegarde le meilleur temps.
+- Le placement sur la grille de départ est une mise en position initiale, non un déplacement.
 
 **Écart signalé.** Les traces de skis ne sont pas des `Vehicle`. Ce sont des points immobiles qui appartiennent au dessin du skieur, comme la barre d’endurance appartient à celui de la cible. En faire des agents créerait jusqu’à 200 × 65 objets par image sans aucun comportement à piloter.
 
