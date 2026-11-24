@@ -1,5 +1,15 @@
 # Historique
 
+## 2026-11-24 · Berger des Saisons · Étape 0 · Socle
+
+- Nouveau dossier isolé `berger-des-saisons/` sur la branche `berger`, sans changement dans les exemples du professeur.
+- Vehicle réunit les méthodes des dossiers 1 à 7 ; seek principal de 3-Arrival, seekOriginal/flee de 1-Seek, Path/follow/projection de 5-3-PathFollowingComplex ; boundaries conservée à l’identique.
+- BehaviorManager : fonctions nommées, activation, poids, somme bornée, sauvegarde et restauration JSON via localStorage avec validation avant mutation.
+- Scène 1280 × 720 : arrivée vers la souris, panneau repliable, vision IA D/TAB/checkbox, pause P et reprise R.
+- Documentation française, diagramme Mermaid, spécification 0 à 9 et rubriques MON EXPERIENCE vides. Comparateur des sources et rapport : 21 éléments identiques, 11 adaptations explicitement documentées.
+- Syntaxe et tests Chrome headless via Live Server réussis : arrivée/arrêt, limites, 36 appels de comportements, commandes et persistance ; aucune erreur console ou HTTP. Captures et résultats conservés dans le nouveau dossier.
+- Étape 0 uniquement ; étapes 1 à 9 en attente. Aucun push.
+
 ## 2026-11-24 · Arrival · Tâche 16 · Mode jeu
 
 - PlayerFish extends Fish : poisson du joueur à la souris, chassé en priorité par les requins.

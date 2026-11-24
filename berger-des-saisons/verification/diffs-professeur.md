@@ -1,0 +1,412 @@
+# Comparaison avec prof-buffa
+
+Rapport reproductible : `python3 berger-des-saisons/tools/compare_sources.py --check`.
+
+Les commentaires de provenance placés au-dessus des méthodes sont exclus de la comparaison. Tous les autres écarts, y compris les commentaires MODIF, sont affichés.
+
+Bilan : **21 éléments identiques**, **11 éléments adaptés**.
+
+## seekOriginal
+
+Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `e8603ba614d3f4e30f1a050da5ff325d19d69c64faeea7dd653625ef4048407b`.
+
+```diff
+--- prof-buffa/1-Seek/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+-  seek(target) {
++  seekOriginal(target) { // MODIF : nom distinct pour conserver les deux versions.
+  
+     // on calcule la direction vers la cible : la vitesse DESIREE
+     // C'est l'ETAPE 1 (action : se diriger vers une cible)
+```
+
+## flee
+
+Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `840fba25fb3a0588d0f306e54d5094bd901df6acc693247530ddaa0a27bb7838`.
+
+```diff
+--- prof-buffa/1-Seek/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+   flee(target) {
+     // inverse de seek !
+-    return this.seek(target).mult(-1);
++    return this.seekOriginal(target).mult(-1); // MODIF : raccordement au seek original du dossier 1.
+   }
+```
+
+## arrive
+
+Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `8a80b539eaad34ec715a1326aed64710f381f46b4b3341f7a7f46a541db02105`.
+
+**Identique — diff vide.**
+
+## seek
+
+Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `4d7be4ddfe122a0b53c4448a334f07d56064c38ed44f28def2ab6ec8ec3fa51b`.
+
+**Identique — diff vide.**
+
+## pursue
+
+Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `f2567e1392c524b169b334fc75a923e3972e2530f9ba5503b292731b5a953244`.
+
+```diff
+--- prof-buffa/2-PursueEvade/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,7 +1,11 @@
+   pursue(target) {
+ 
+     // On dessine le vecteur vitesse de la target
+-    this.drawVector(target.pos, target.vel.copy().mult(10));
++    if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.
++      push();
++      this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.
++      pop();
++    }
+ 
+     // TODO
+     // 1 - calcul de la position future de la cible
+@@ -21,8 +25,12 @@
+     targetAhead.add(target.pos);
+ 
+     // 4 -dessin du point devant la target
+-    fill("green");
+-    circle(targetAhead.x, targetAhead.y, 16); 
++    if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.
++      push();
++      fill("green");
++      circle(targetAhead.x, targetAhead.y, 16);
++      pop();
++    }
+ 
+     // 6 - appel à seek avec ce point comme cible 
+     let force = this.seek(targetAhead);
+```
+
+## evade
+
+Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `a9ad9209d57bd107dffc84f252f90ee0bf31c4de78fc3ce509e0d4c27c689149`.
+
+**Identique — diff vide.**
+
+## computePerfectInterceptionPoint
+
+Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `d51ea79b2bb1b5cc57a73596d38d630e473fb6b5762a8b3bf380a34093dffd12`.
+
+**Identique — diff vide.**
+
+## pursuePerfect
+
+Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `cd69928985787677dc91f2a65b0d2a38a423803592f98ef623474c088ecafab0`.
+
+```diff
+--- prof-buffa/2-PursueEvade/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,7 +1,7 @@
+   pursuePerfect(vehicle, showInterception = true) {
+     const interception = this.computePerfectInterceptionPoint(vehicle);
+ 
+-    if (showInterception) {
++    if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.
+       push();
+       noFill();
+       if (Vehicle.debug) {
+```
+
+## evadePerfect
+
+Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `c4a967b0dae8e2b0e5e6340dcfca11e3b92a94035dbe229d9e52aa0bbc3ad047`.
+
+**Identique — diff vide.**
+
+## wander
+
+Source : `4-Wander/vehicle.js`. SHA-256 de l’extrait : `3564d5c6be45d28c4ffa8027f8ee04ddbb30d9fd7daa6d693ea0184c6bbe11e7`.
+
+**Identique — diff vide.**
+
+## drawWanderDebug
+
+Source : `4-Wander/vehicle.js`. SHA-256 de l’extrait : `8a7cc196bc28a118cfaef6acac133dd83061fa7587e180721b111000394e82dc`.
+
+**Identique — diff vide.**
+
+## drawArrow
+
+Source : `4-Wander/vehicle.js`. SHA-256 de l’extrait : `b1acd3e7ca6b256be0a6b94f9d822afc3f87a8ceaa808acc378d76c369109425`.
+
+**Identique — diff vide.**
+
+## follow
+
+Source : `5-3-PathFollowingComplex/vehicle.js`. SHA-256 de l’extrait : `ac29cc3139020335ff2f2ff1e25cfe2e994f1ef2b9082f9f72e3d280ff109c01`.
+
+```diff
+--- prof-buffa/5-3-PathFollowingComplex/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -66,7 +66,8 @@
+     }
+ 
+     // dessin des infos de debug
+-    if (debug) {
++    if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.
++      push(); // MODIF : isoler les styles du debug.
+       // future position devant le vaisseau
+       stroke(0);
+       fill(0);
+@@ -83,6 +84,7 @@
+       if (worldRecord > path.radius) fill(255, 0, 0);
+       noStroke();
+       ellipse(target.x, target.y, 8, 8);
++      pop(); // MODIF : restaurer les styles du debug.
+     }
+ 
+     // Si la distance entre le point projeté et le point normal est plus grande que le rayon du chemin
+```
+
+## avoid
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `913786a5362419950883fe7c7c4108182cdf7f7b940121c57e48197865ae15eb`.
+
+```diff
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+-  avoid(obstacles) {
++  avoid(obstacles, vehicules = []) { // MODIF : véhicules passés explicitement, sans globale.
+     // TODO
+ 
+ 
+```
+
+## avoidCorrige
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c0bd97d4b2feba829bcda415a84bed3ad9fbed700f8d99997f7b44518be0bd36`.
+
+```diff
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -8,7 +8,12 @@
+     ahead2.mult(0.5);
+ 
+     // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
+-    this.drawVector(this.pos, ahead, "yellow");
++    if (Vehicle.debug) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé.
++      push();
++      this.drawVector(this.pos, ahead, "yellow");
++      this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
++      pop();
++    }
+ 
+     // Calcul des coordonnées du point au bout de ahead
+     let pointAuBoutDeAhead = this.pos.copy().add(ahead);
+@@ -29,9 +34,11 @@
+ 
+ 
+     // On dessine le point au bout du vecteur ahead pour debugger
++    if (Vehicle.debug) { // MODIF : isoler les points et la zone du debug.
++      push();
+     fill("red");
+     circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
+-    fill("blue");
++    fill("lightblue"); // MODIF : adaptation visuelle demandée.
+     circle(pointAuBoutDeAhead2.x, pointAuBoutDeAhead2.y, 10);
+ 
+     // On dessine la zone d'évitement
+@@ -40,6 +47,8 @@
+     stroke(100, 100);
+     strokeWeight(this.largeurZoneEvitementDevantVaisseau);
+     line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
++      pop();
++    }
+ 
+     // si la distance est < rayon de l'obstacle
+     // il y a collision possible et on dessine l'obstacle en rouge
+@@ -57,7 +66,11 @@
+         force = p5.Vector.sub(pointAuBoutDeAhead2, obstacleLePlusProche.pos);
+       }
+       // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
+-      this.drawVector(obstacleLePlusProche.pos, force, "yellow");
++      if (Vehicle.debug) { // MODIF : force visible uniquement en vision IA.
++        push();
++        this.drawVector(obstacleLePlusProche.pos, force, "yellow");
++        pop();
++      }
+ 
+       // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
+       // on limite ce vecteur à la longueur maxSpeed
+```
+
+## boundaries
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `cebf52f77665cca285fde77ccdc9ecbbe2a739a6c1836ee2ff17c9fb51afd394`.
+
+**Identique — diff vide.**
+
+## getObstacleLePlusProche
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `19086317c9901472a4d167dfcea720b6f19dabbb74fb65c24c75c03bb60f0249`.
+
+**Identique — diff vide.**
+
+## getVehiculeLePlusProche
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `b21842796659d3fc05620feaa24e9b37b1f334185537e1d24899004f693e5e90`.
+
+**Identique — diff vide.**
+
+## getClosestObstacle
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c47f8c305045c4497541c4352410495dec96cb3225a8f4cb8de0204a0a313acc`.
+
+**Identique — diff vide.**
+
+## separate
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `3893d434af3aa4765af9ac31a337c5e47cd203094aa3e0e363b394ca397038cd`.
+
+```diff
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -24,10 +24,11 @@
+     // si la force de répulsion est supérieure à 0
+     if (steer.mag() > 0) {
+       // On implemente : Steering = Desired - Velocity
++      // MODIF : propriétés corrigées ci-dessous : maxspeed/velocity/maxforce → maxSpeed/vel/maxForce.
+       steer.normalize();
+-      steer.mult(this.maxspeed);
+-      steer.sub(this.velocity);
+-      steer.limit(this.maxforce);
++      steer.mult(this.maxSpeed);
++      steer.sub(this.vel);
++      steer.limit(this.maxForce);
+     }
+     return steer;
+   }
+```
+
+## drawVector
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `452f6619a5ce0d4e9006e118b5afd88ab09e6d8d3ce30c38dec1eb5648548a35`.
+
+**Identique — diff vide.**
+
+## align
+
+Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `ac9573087cf622786c682f011105657737c2babf74def78822f02453139452b7`.
+
+**Identique — diff vide.**
+
+## separation
+
+Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `025976f3f09614f8dfb2686d5c5ed88cb55148d764efdfff7815493f634fb1e1`.
+
+**Identique — diff vide.**
+
+## cohesion
+
+Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `59af249a9191bcaa4aff37ec126faf0d9d6dd22629f134e204fa2f22d9c98fc5`.
+
+**Identique — diff vide.**
+
+## flock
+
+Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `e5dc76965f6e37a0ae16742586fd37e49692336ba6bb8a8043fad6ccaade5e70`.
+
+```diff
+--- prof-buffa/7-Boids/boids.js
++++ berger-des-saisons/vehicle.js
+@@ -12,9 +12,6 @@
+     separation.mult(this.separationWeight);
+     boundaries.mult(this.boundariesWeight);
+ 
+-    this.applyForce(alignment);
+-    this.applyForce(cohesion);
+-    this.applyForce(separation);
+-    this.applyForce(boundaries);
+-    this.applyForce(avoid);
++    // MODIF : somme retournée, sans application ; orchestration par BehaviorManager.
++    return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce);
+   }
+```
+
+## applyForce
+
+Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `4d23e8e8afe21680c11692dcd8e2e418b972a97beab6217159cdab33c0b0a0c3`.
+
+**Identique — diff vide.**
+
+## update
+
+Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `6765568d15a39f8c803a15994fc5f40e41703c6846585eb93abd9c6f7f4c8e9c`.
+
+**Identique — diff vide.**
+
+## findProjection (fonction)
+
+Source : `5-3-PathFollowingComplex/vehicle.js`. SHA-256 de l’extrait : `45054ed0bcf990a00f7510de7122f8577af173d240b23f4563ed09842b7df27f`.
+
+**Identique — diff vide.**
+
+## findProjectionObstacle (fonction)
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `feaf35d8a5d98dc868cd8c97ec9a817ffb2ed7812b1cc8e3105f6be192647916`.
+
+```diff
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+-function findProjection(pos, a, b) {
++function findProjectionObstacle(pos, a, b) { // MODIF : nom distinct ; autre convention des arguments.
+   let v1 = p5.Vector.sub(a, pos);
+   let v2 = p5.Vector.sub(b, pos);
+   v2.normalize();
+```
+
+## constructor
+
+Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c135ac5b90e24dba6045eaf03988d59bc4a9df295ccc0b23f6a803bca8be8052`.
+
+```diff
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -25,4 +25,24 @@
+     this.pathMaxLength = 30;
+ 
+    
++    // MODIF : état commun nécessaire aux méthodes réunies et au gestionnaire.
++    this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius;
++    this.distanceCercle = 150;
++    this.wanderRadius = 50;
++    this.wanderTheta = 0;
++    this.displaceRange = 0.3;
++    this.perceptionRadius = 25;
++    this.alignWeight = 1.5;
++    this.cohesionWeight = 1;
++    this.separationWeight = 2;
++    this.boundariesWeight = CONFIG.weights.boundaries;
++    this.avoidWeight = CONFIG.weights.avoid;
++    this.boundariesX = 0;
++    this.boundariesY = 0;
++    this.boundariesWidth = width;
++    this.boundariesHeight = height;
++    this.boundariesDistance = CONFIG.boundariesDistance;
++    this.behaviors = new BehaviorManager(this);
++    this.maxSpeed = CONFIG.vehicle.maxSpeed;
++    this.maxForce = CONFIG.vehicle.maxForce;
+   }
+```
+
+## drawArrow (fonction)
+
+Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `e390314ac8e323f0aaebcdc4454508852f847e325b194fa70d279e1ad5764a62`.
+
+**Identique — diff vide.**
+
+## path.js
+
+Source : `5-3-PathFollowingComplex/path.js`. SHA-256 de l’extrait : `3f859584b75f9a7761d64a5affa840debf272f383b9a1f77e2b3d398b8d8dae5`.
+
+**Identique — diff vide.**

@@ -1,3 +1,23 @@
+## Berger des Saisons — étape 0 terminée le 24 novembre 2026
+
+- Plan et adaptations validés par le propriétaire. Décision finale : `Path`, `follow` et sa projection viennent de `prof-buffa/5-3-PathFollowingComplex/`, pas de 5-2 ; `boundaries` reste inchangée.
+- Branche `berger`. Socle créé exclusivement dans `berger-des-saisons/` : scripts, bibliothèques locales, dossiers réservés, documentation et preuves. À la racine, seuls HANDOFF et CHANGELOG sont mis à jour. Aucun exemple existant ni fichier de `prof-buffa/` modifié.
+- Scène : canvas 1280 × 720, un Vehicle en arrive vers la souris ; CONFIG, BehaviorManager complet, panneau accordéon, D/checkbox, TAB temporaire, P, R, sauvegarde/restauration JSON des poids et états.
+- Comparaison reproductible : `python3 berger-des-saisons/tools/compare_sources.py --check` ; 21 éléments identiques et 11 adaptations documentées, détails dans `berger-des-saisons/verification/diffs-professeur.md`. La projection du dossier 6 est conservée sous `findProjectionObstacle` pour ne pas remplacer celle du chemin complexe.
+- Vérifications : syntaxe de tous les scripts ; Chrome headless isolé via le Live Server existant, port 5501 (accès interactif indisponible). Arrivée et arrêt sur 2000 images, limites physiques, gestionnaire/JSON invalide sans mutation, 18 comportements avec/sans debug, souris, commandes, accordéon, sauvegarde après rechargement et affichage étroit. Zéro erreur console/HTTP. Résultats et captures dans `berger-des-saisons/verification/`.
+- Limites conservées et documentées : avoid requiert un obstacle ; flock appelle cette variante ; separation de 7 ne protège pas explicitement les centres confondus ; follow requiert un chemin valide. Ces méthodes ne sont pas actives dans la scène minimale. Aucun changement silencieux de leurs algorithmes.
+- Test manuel : ouvrir `http://127.0.0.1:5501/berger-des-saisons/`, déplacer la souris, régler le panneau, essayer D/TAB/P/R et Enregistrer/Restaurer.
+- Livraison : commit local de l’étape 0 avec README, spécification, architecture, HANDOFF et CHANGELOG. Aucun push. Prochaine action : attendre la validation de l’étape 0 avant toute implémentation de l’étape 1. Les classes des animaux et saisons ne sont pas encore créées.
+
+## Berger des Saisons — préparation du 24 novembre 2026
+
+- Demande : nouveau jeu isolé dans `berger-des-saisons/`, référence `../prof-buffa/` en lecture seule ; aucun changement dans les exemples existants.
+- Branche locale `berger` créée depuis `arrival`, initialement propre. Aucun code écrit, aucun push.
+- Lecture des consignes, de l'architecture, des pratiques p5.js et inspection des sources de comportements des dossiers 1 à 7. Les marqueurs de conflit préexistants dans la documentation restent inchangés.
+- Points relevés pour le plan : collision des signatures `seek` ; `flock` applique les forces ; `separate` utilise `maxspeed`, `velocity`, `maxforce` absents du constructeur ; `boundaries` retourne la vitesse désirée ; dessins inconditionnels dans `pursue`, `follow` et `avoidCorrige`. `Path` de 5-2 représente un segment.
+- Vérifications : état Git initial propre ; création de branche réussie. Aucun test navigateur nécessaire à ce stade sans code.
+- Prochaine étape : validation du plan et des adaptations minimales proposées, puis étape 0 seulement. Pour `boundaries`, conserver l'original sans accord explicite de correction. Un commit local et une vérification navigateur par étape ; validation entre étapes ; aucun push sans accord.
+
 <<<<<<< HEAD
 # Reprise du projet
 

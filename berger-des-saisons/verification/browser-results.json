@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-24",
+  "results": [
+    "Canvas 1280 × 720, scripts et bibliothèques chargés.",
+    {
+      "test": "Arrivée, arrêt et limites physiques sur 2000 images",
+      "distance": 1.016845989170083e-12,
+      "speed": 4.0673839566803334e-14,
+      "maxForce": 0.040000000000000015,
+      "maxSpeed": 3.999999999407144
+    },
+    {
+      "test": "BehaviorManager : somme, limite, états, JSON et erreur atomique",
+      "force": [
+        0.7071067811865475,
+        0.7071067811865475,
+        0.9999999999999999
+      ],
+      "single": [
+        0.3,
+        0
+      ],
+      "noApplication": true,
+      "save": true,
+      "load": true,
+      "restored": true,
+      "bad": true,
+      "unchanged": true,
+      "removed": true
+    },
+    "18 comportements exécutés avec et sans debug : 36 forces finies, bornées, aucune application prématurée.",
+    "Souris, D + checkbox, TAB maintenu/relâché, pause et reprise par R vérifiés.",
+    "Panneau : changement de poids, désactivation, sauvegarde puis restauration après rechargement.",
+    "D reste synchronisé après un clic sur la checkbox du panneau.",
+    "Accordéon, captures avec/sans debug et absence de débordement à 680 px."
+  ],
+  "errors": [],
+  "consoleMessages": [
+    {
+      "type": "log",
+      "text": "Live reload enabled."
+    }
+  ]
+}
