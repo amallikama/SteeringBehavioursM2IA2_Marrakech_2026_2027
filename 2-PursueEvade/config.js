@@ -1,5 +1,7 @@
 // Paramètres du chantier avions, modifiés directement par les contrôles.
 const CONFIG = {
+  comparison: false,
+  comparisonTimeout: 20000,
   particleCount: 26,
   particleLife: 900,
   shakeDuration: 220,

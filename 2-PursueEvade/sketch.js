@@ -6,6 +6,7 @@ let particles = [];
 let interceptions = 0;
 let interceptionTotal = 0;
 let shakeUntil = 0;
+let comparison = null;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -26,6 +27,10 @@ function setup() {
   perfectCheckbox.checked = CONFIG.perfectPursuit;
   perfectCheckbox.addEventListener("change", () => { CONFIG.perfectPursuit = perfectCheckbox.checked; });
   resizeTargets();
+  document.getElementById("compare").addEventListener("change", event => {
+    CONFIG.comparison = event.target.checked;
+    restartComparison();
+  });
 }
 
 function createControl(labelText, property, minimum, maximum, step) {
@@ -42,6 +47,7 @@ function createControl(labelText, property, minimum, maximum, step) {
     CONFIG[property] = Number(slider.value());
     output.html(String(CONFIG[property]));
     if (property === "targetCount") resizeTargets();
+    if (CONFIG.comparison) restartComparison();
   });
   return slider;
 }
@@ -60,11 +66,15 @@ function draw() {
   pursuer.maxSpeed = CONFIG.attackerSpeed;
   pursuer.maxForce = CONFIG.attackerForce;
   pursuer.rayonDetection = CONFIG.attackerDetection;
-  pursuer.applyBehaviors(targets);
-  for (const candidate of targets) candidate.applyBehaviors(pursuer);
+  if (comparison) comparison.applyBehaviors();
+  else pursuer.applyBehaviors(targets);
+  // Essai équitable : la cible erre sans fuir l’un des deux concurrents.
+  for (const candidate of targets) candidate.applyBehaviors(comparison ? null : pursuer);
 
-  pursuer.update();
-  pursuer.edges();
+  if (!comparison) {
+    pursuer.update();
+    pursuer.edges();
+  }
   pursuer.show();
   pursuer.showInterception();
   if (CONFIG.debug) pursuer.showDebug(pursuer.target);
@@ -74,7 +84,8 @@ function draw() {
     candidate.show();
     if (CONFIG.debug) candidate.showDebug();
   }
-  checkInterceptions();
+  if (comparison) { comparison.update(); comparison.show(); }
+  else checkInterceptions();
   particles = particles.filter(p => millis() - p.born < p.life);
   for (const particle of particles) {
     particle.applyBehaviors();
@@ -82,7 +93,7 @@ function draw() {
     particle.show();
   }
   pop();
-  document.getElementById("score").textContent = `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"}`;
+  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"}`;
 }
 
 function checkInterceptions() {
@@ -92,8 +103,7 @@ function checkInterceptions() {
     if (pursuer.pos.dist(target.pos) >= pursuer.r + target.r) continue;
     interceptions++;
     interceptionTotal += max(0, millis() - pursuer.attackStarted);
-    for (let j = 0; j < CONFIG.particleCount; j++) particles.push(new Particle(target.pos.x, target.pos.y));
-    shakeUntil = millis() + CONFIG.shakeDuration;
+    emitExplosion(target);
     // Nouvelle instance : apparition demandée, sans téléporter un véhicule en mouvement.
     targets[i] = spawnTarget();
     pursuer.target = null;
@@ -136,4 +146,16 @@ function mouseClicked(event) {
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
+}
+
+function emitExplosion(target) {
+  for (let j = 0; j < CONFIG.particleCount; j++) particles.push(new Particle(target.pos.x, target.pos.y));
+  shakeUntil = millis() + CONFIG.shakeDuration;
+}
+
+function restartComparison() {
+  comparison = CONFIG.comparison && targets.length ? new Comparison() : null;
+  const perfect = document.getElementById("perfect");
+  perfect.disabled = !!comparison;
+  perfect.checked = comparison ? true : CONFIG.perfectPursuit;
 }

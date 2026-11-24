@@ -42,7 +42,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
   qui s'éloignent et s'effacent), petit tremblement de l'écran, puis la cible réapparaît ailleurs.
 - Compteurs à l'écran : interceptions et temps moyen d'interception.
 
-## Tâche 6 : comparaison pursue / pursuePerfect [TODO]
+## Tâche 6 : comparaison pursue / pursuePerfect [DONE]
 - Second attaquant "fantôme" (semi-transparent, autre couleur) qui utilise pursue simple sur la même
   cible. Checkbox pour l'afficher ou le masquer. Affichage du temps d'interception de chacun, pour
   montrer que pursuePerfect intercepte plus vite.

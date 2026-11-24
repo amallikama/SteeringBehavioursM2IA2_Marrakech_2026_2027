@@ -9,12 +9,12 @@ class Attacker extends Vehicle {
     this.attackStarted = millis();
   }
 
-  applyBehaviors(candidates) {
+  applyBehaviors(candidates, forcedTarget = null, perfect = CONFIG.perfectPursuit) {
     this.maxSpeed = CONFIG.attackerSpeed;
     this.maxForce = CONFIG.attackerForce;
     this.rayonDetection = CONFIG.attackerDetection;
     const nearest = cibleLaPlusProche(this, candidates);
-    const detected = nearest && this.pos.dist(nearest.pos) <= this.rayonDetection ? nearest : null;
+    const detected = forcedTarget || (nearest && this.pos.dist(nearest.pos) <= this.rayonDetection ? nearest : null);
     if (detected !== this.target) {
       this.attackStarted = millis();
       this.lockUntil = millis() + CONFIG.lockDuration;
@@ -23,7 +23,7 @@ class Attacker extends Vehicle {
     this.state = detected ? "ATTAQUE" : "PATROUILLE";
     // F = poidsPoursuite × poursuite, ou poidsWander × wander en patrouille.
     const force = detected
-      ? (CONFIG.perfectPursuit ? this.pursuePerfect(detected) : this.pursue(detected))
+      ? (perfect ? this.pursuePerfect(detected) : this.pursue(detected))
       : this.wander();
     this.lastForce.set(force).mult(detected ? CONFIG.pursuitWeight : CONFIG.wanderWeight);
     this.applyForce(this.lastForce);
@@ -55,11 +55,12 @@ class Attacker extends Vehicle {
 
   show() {
     push();
+    if (this.isGhost) drawingContext.globalAlpha = 0.45;
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.magSq() ? this.vel.heading() : this.wanderHeading);
     stroke("#ffc5b7");
     strokeWeight(1);
-    fill("#872d40");
+    fill(this.isGhost ? "#65cfff" : "#872d40");
     // Ailes en flèche, fuselage et empennage du chasseur, nez vers +x.
     quad(7, 0, -16, -23, -20, -18, -8, 0);
     quad(7, 0, -16, 23, -20, 18, -8, 0);
