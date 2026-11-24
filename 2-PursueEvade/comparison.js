@@ -41,6 +41,7 @@ class Comparison {
   }
 
   show() {
+    this.ghost.showShadow();
     this.ghost.show();
     if (CONFIG.debug) this.ghost.showDebug(this.ghost.target);
   }

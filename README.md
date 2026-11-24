@@ -72,34 +72,28 @@ IDE utilisé pour le projet — Visual Studio Code avec Live Server et l’exten
 
 ### Solutions
 
-## Chantier avions · tâches 0 et 1
+## Combat aérien · Pursue / Evade
 
-Sur la branche `avions`, ouvrir `2-PursueEvade/index.html` avec Live Server. Le canvas suit la taille de la fenêtre. Le panneau translucide **Réglages des avions** se replie en cliquant sur son titre. Les sept curseurs règlent les vitesses, les forces maximales, les rayons de détection et le nombre de cibles (1 à 10), avec leurs valeurs affichées. Les paramètres sont regroupés dans `2-PursueEvade/config.js`.
+Sur la branche `avions`, ouvrir `2-PursueEvade/index.html` avec Live Server. Les tâches 0 à 8 de [la spécification avions](2-PursueEvade/2-Specification.md) sont implémentées. Le canvas suit la fenêtre et le panneau **Réglages des avions** se replie avec son titre.
 
-Tester la vitesse à zéro puis la remonter, changer le nombre de cibles, et basculer **Poursuite parfaite** pendant l’animation. La touche **D** et la case **Debug** restent synchronisées : cercles de détection, vitesses rouges, forces orange et point d’interception sont visibles seulement en debug. Un clic dans le canvas déplace l’attaquant.
+Le chasseur rouge patrouille avec wander. Dès qu’une cible entre dans son rayon, il poursuit la plus proche. Les avions de ligne fuient la position future du chasseur avec evade et des limites de vitesse/force temporairement augmentées. Au contact, une explosion apparaît, la cible est remplacée et les compteurs sont mis à jour. Le temps moyen mesure le délai depuis la dernière acquisition de cible jusqu’au contact, avec une nouvelle acquisition si la cible suivie change.
 
-Les cibles sont des avions de ligne clairs (`PlaneTarget extends Target`), avec ailes, fuselage, réacteurs, hublots et dérive. Elles changent progressivement de direction avec `wander`, s’orientent selon leur vitesse et réapparaissent au bord opposé via `edges()`. Tester avec plusieurs cibles et activer D pour voir leurs cercles de détection. Les paramètres de wander (distance, rayon, variation angulaire, poids) sont dans CONFIG. L’attaquant poursuit encore la cible la plus proche ; les décisions de détection arriveront dans les tâches suivantes. Voir [la spécification avions](2-PursueEvade/2-Specification.md).
+- **D** ou la case Debug : états, rayons, vitesses rouges, forces orange et repères de wander/fuite.
+- **Clic sur le canvas** : placer le chasseur ; les clics dans les réglages ne le déplacent pas.
+- **R** : relancer la simulation, remettre les compteurs à zéro et conserver les réglages.
+- **Poursuite parfaite** : basculer entre pursue et pursuePerfect. Le point prédit pulse et LOCK ON apparaît à l’acquisition.
+- **Comparer avec le fantôme** : lancer un essai du chasseur parfait contre un fantôme bleu en poursuite simple, depuis la même position et vitesse, sur la même cible. Celle-ci garde wander sans fuite durant l’essai, pour ne favoriser aucun chasseur. Les temps sont figés aux premiers contacts ; chaque chasseur s’immobilise une fois sa mesure prise. Après 20 s, un concurrent sans contact est marqué « non interceptée ». R ou un changement de réglage relance l’essai. La case de poursuite est verrouillée sur parfaite pendant la comparaison, puis retrouve son choix précédent.
 
-### Tâche 2 · Avion attaquant
+Les treize curseurs règlent les vitesses, forces, rayons, nombre de cibles, horizon de prédiction, poids et boosts. Les paramètres complémentaires (durées, particules, nuages et wander) sont dans `2-PursueEvade/config.js`. Le ciel comporte des nuages mobiles, les avions des ombres et traînées ; la post-combustion s’allonge en attaque et le radar balaie en patrouille.
 
-Attacker dans attacker.js : chasseur rouge sombre, PATROUILLE avec wander et ATTAQUE sur la cible détectée la plus proche. Poursuite parfaite activée par défaut, bascule simple conservée. Vérification Live Server/Chrome : acquisition et perte de cible, aucune erreur. Tester en augmentant le rayon de détection. Autorisation reçue pour enchaîner toutes les tâches ; prochaine tâche : point d’interception.
+La poursuite parfaite suppose une cible à vitesse constante pour sa prédiction. Les accélérations, virages et passages aux bords peuvent favoriser l’une ou l’autre méthode : les temps affichés sont mesurés, sans victoire prédéterminée.
 
-### Tâche 3 · Interception prédite
+### Vérifier le scénario
 
-pursuePerfect commentée ligne par ligne avec la loi des sinus, gardes et repli T = distance/maxSpeed. Viseur pulsant, ligne verte, flèche rouge et LOCK ON temporisé avec millis. Chrome : vitesses nulles, cible plus rapide, plusieurs directions et dessin testés sans erreur. Tester près d’une cible en mode poursuite parfaite. Prochaine tâche : fuite.
+1. Régler 10 cibles, réduire leur vitesse à zéro puis la remonter ; vérifier qu’elles repartent.
+2. Cliquer près d’une cible : observer ATTAQUE/FUITE en debug, le viseur et une interception.
+3. Vérifier explosion, compteur, réapparition ; appuyer sur R et vérifier la remise à zéro.
+4. Activer le fantôme et observer les deux chronos ; relancer avec R ou un curseur.
+5. Replier les réglages et redimensionner la fenêtre. D et la checkbox doivent rester synchronisés.
 
-### Tâche 4 · Fuite des cibles
-
-flee et evade inversent désormais la vitesse désirée avant de soustraire vel. Les cibles fuient la position future du chasseur, puis retrouvent leurs paramètres de croisière au-delà de 1,6 rayon. Deux curseurs règlent les multiplicateurs de vitesse et de force. Chrome : formule flee, entrée en fuite et retour croisière vérifiés sans erreur. Tester en cliquant près d’un avion cible. Prochaine tâche : collisions et particules.
-
-### Tâche 5 · Interceptions et explosions
-
-Particle extends Vehicle : explosion avec freinage et disparition temporelle. Collision à la somme des rayons, nouvelle cible aléatoire, grâce de 700 ms, secousse de 220 ms. Compteur et temps moyen depuis acquisition affichés. Chrome : collision, remplacement, score et particules vérifiés sans erreur. Tester en cliquant sur une cible après sa période de grâce. Prochaine tâche : comparaison des poursuites.
-
-### Tâche 6 · Comparaison des poursuites
-
-Comparison lance un essai : chasseur parfait et fantôme bleu transparent en pursue simple, même position/vitesse et même cible. La cible conserve wander sans fuite pour ne favoriser aucun concurrent ; détection forcée pendant cet essai. Chaque temps est figé au premier contact, la cible est conservée ; délai maximal 20 s avec non interceptée. Un changement de réglage relance la mesure. Chrome : égalité initiale, deux chronos et désactivation vérifiés sans erreur. Activer Comparer avec le fantôme ; R sera ajouté aux finitions. Les résultats mesurés peuvent favoriser chaque méthode. Prochaine tâche : animations.
-
-### Tâche 7 · Animations aériennes
-
-Ciel bleu et Cloud extends Vehicle pour les nuages entraînés par une force de vent. Vapor extends Particle pour des traînées qui dérivent, s’effacent et restent plafonnées à 500 fragments. Ombres, flamme de post-combustion amplifiée en attaque et balayage radar en patrouille, animations basées sur millis. Chrome : héritage des effets, émission et rendu sans erreur. Observer les avions quelques secondes, puis activer le fantôme. Prochaine tâche : finitions et validation globale.
+Validation effectuée via Chrome et Live Server : états, formules flee et sinus, collisions, relance, comparaison, délai maximal, dix cibles, limites des effets, absence d’erreur de console et interface à 390 px.

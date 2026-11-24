@@ -21,6 +21,10 @@ function setup() {
   createControl("Rayon de détection cible (px)", "targetDetection", 20, 300, 1);
   createControl("Rayon de détection attaquant (px)", "attackerDetection", 50, 500, 1);
   createControl("Nombre de cibles", "targetCount", 1, 10, 1);
+  createControl("Prédiction simple (images)", "predictionFrames", 0, 100, 1);
+  createControl("Poids poursuite", "pursuitWeight", 0, 3, 0.01);
+  createControl("Poids fuite", "evadeWeight", 0, 3, 0.01);
+  createControl("Poids wander", "wanderWeight", 0, 3, 0.01);
   createControl("Boost vitesse fuite", "escapeSpeedBoost", 1, 3, 0.1);
   createControl("Boost force fuite", "escapeForceBoost", 1, 4, 0.1);
   debugCheckbox = document.getElementById("debug");
@@ -63,46 +67,41 @@ function resizeTargets() {
 }
 
 function draw() {
+  // 1. Toutes les décisions lisent les positions de la même image.
+  if (comparison) comparison.applyBehaviors();
+  else pursuer.applyBehaviors(targets);
+  for (const candidate of targets) candidate.applyBehaviors(comparison ? null : pursuer);
+  // 2. Intégration, puis contacts. Aucune force ne dépend de l’ordre des dessins.
+  for (const candidate of targets) { candidate.update(); candidate.edges(); }
+  if (comparison) comparison.update();
+  else { pursuer.update(); pursuer.edges(); checkInterceptions(); }
+
+  // 3. Décor, effets et avions dans un repère commun pour la secousse.
   background(76, 137, 178);
+  push();
+  if (millis() < shakeUntil) translate(random(-CONFIG.shakeStrength, CONFIG.shakeStrength), random(-CONFIG.shakeStrength, CONFIG.shakeStrength));
   for (const cloud of clouds) { cloud.applyBehaviors(); cloud.update(); cloud.edges(); cloud.show(); }
   vapors = vapors.filter(v => millis() - v.born < v.life);
   for (const vapor of vapors) { vapor.applyBehaviors(); vapor.update(); vapor.show(); }
-  push();
-  if (millis() < shakeUntil) translate(random(-CONFIG.shakeStrength, CONFIG.shakeStrength), random(-CONFIG.shakeStrength, CONFIG.shakeStrength));
-  pursuer.maxSpeed = CONFIG.attackerSpeed;
-  pursuer.maxForce = CONFIG.attackerForce;
-  pursuer.rayonDetection = CONFIG.attackerDetection;
-  if (comparison) comparison.applyBehaviors();
-  else pursuer.applyBehaviors(targets);
-  // Essai équitable : la cible erre sans fuir l’un des deux concurrents.
-  for (const candidate of targets) candidate.applyBehaviors(comparison ? null : pursuer);
-
-  if (!comparison) {
-    pursuer.update();
-    pursuer.edges();
-  }
-  pursuer.showShadow();
-  pursuer.showRadar();
-  pursuer.show();
-  pursuer.showInterception();
-  if (CONFIG.debug) pursuer.showDebug(pursuer.target);
   for (const candidate of targets) {
-    candidate.update();
-    candidate.edges();
     candidate.showShadow();
     candidate.show();
     if (CONFIG.debug) candidate.showDebug();
   }
-  if (comparison) { comparison.update(); comparison.show(); }
-  else checkInterceptions();
+  pursuer.showShadow();
+  pursuer.showRadar();
+  pursuer.show();
+  if (!comparison || comparison.perfectTime === null) pursuer.showInterception();
+  if (CONFIG.debug) pursuer.showDebug(pursuer.target);
+  if (comparison) comparison.show();
   particles = particles.filter(p => millis() - p.born < p.life);
-  for (const particle of particles) {
-    particle.applyBehaviors();
-    particle.update();
-    particle.show();
-  }
+  for (const particle of particles) { particle.applyBehaviors(); particle.update(); particle.show(); }
   pop();
-  const planes = [pursuer, ...targets, ...(comparison ? [comparison.ghost] : [])];
+
+  // Les agents figés après leur mesure n’émettent plus de condensation.
+  const planes = [...targets];
+  if (!comparison || (!comparison.ended && comparison.perfectTime === null)) planes.push(pursuer);
+  if (comparison && !comparison.ended && comparison.simpleTime === null) planes.push(comparison.ghost);
   for (const plane of planes) {
     if (plane.vel.magSq() > 0.1 && millis() - plane.lastTrail >= CONFIG.trailInterval) {
       vapors.push(new Vapor(plane));
@@ -110,7 +109,7 @@ function draw() {
     }
   }
   if (vapors.length > CONFIG.trailLimit) vapors.splice(0, vapors.length - CONFIG.trailLimit);
-  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"}`;
+  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"} · D : debug · R : relancer`;
 }
 
 function checkInterceptions() {
@@ -124,6 +123,8 @@ function checkInterceptions() {
     // Nouvelle instance : apparition demandée, sans téléporter un véhicule en mouvement.
     targets[i] = spawnTarget();
     pursuer.target = null;
+    pursuer.state = "PATROUILLE";
+    pursuer.lockUntil = 0;
   }
 }
 
@@ -150,15 +151,36 @@ function cibleLaPlusProche(vehicle, targets) {
 }
 
 function keyPressed(event) {
-  if (event.key.toLowerCase() === "d" && !event.repeat && !event.ctrlKey && !event.metaKey) {
+  if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+  const pressed = event.key.toLowerCase();
+  if (pressed === "d") {
     CONFIG.debug = !CONFIG.debug;
     debugCheckbox.checked = CONFIG.debug;
   }
+  if (pressed === "r") restartSimulation();
+}
+
+function restartSimulation() {
+  // Relance par création d’agents : les réglages et les cases restent inchangés.
+  pursuer = new Attacker(width * 0.25, height * 0.6);
+  targets = [];
+  resizeTargets();
+  clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));
+  particles = [];
+  vapors = [];
+  interceptions = 0;
+  interceptionTotal = 0;
+  shakeUntil = 0;
+  restartComparison();
 }
 
 function mouseClicked(event) {
-  // Le clic du cours déplace l'attaquant uniquement dans le canvas.
-  if (event.target.tagName === "CANVAS") pursuer.pos.set(mouseX, mouseY);
+  // Le clic du cours est autorisé sur le canvas ; le panneau ne téléporte pas l’agent.
+  if (event.target.tagName === "CANVAS") {
+    pursuer.pos.set(mouseX, mouseY);
+    pursuer.attackStarted = millis();
+    if (CONFIG.comparison) restartComparison();
+  }
 }
 
 function windowResized() {
@@ -175,4 +197,5 @@ function restartComparison() {
   const perfect = document.getElementById("perfect");
   perfect.disabled = !!comparison;
   perfect.checked = comparison ? true : CONFIG.perfectPursuit;
+  document.getElementById("comparison-help").hidden = !comparison;
 }

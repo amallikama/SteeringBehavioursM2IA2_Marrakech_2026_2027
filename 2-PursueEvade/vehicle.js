@@ -41,7 +41,7 @@ class Vehicle {
     return force;
   }
 
-  // inverse de seek !
+  // Fuite : direction désirée opposée à celle de seek.
   flee(target, distanceDeDetection = Infinity) {
     const point = target.pos || target;
     if (this.pos.dist(point) > distanceDeDetection) return createVector();
@@ -158,6 +158,29 @@ class Vehicle {
       stroke("green");
       line(this.pos.x, this.pos.y, this.interceptionPoint.x, this.interceptionPoint.y);
       circle(this.interceptionPoint.x, this.interceptionPoint.y, 8);
+    }
+    // État de l’automate, lisible sur les nuages comme sur le ciel.
+    if (this.state) {
+      textAlign(CENTER);
+      textSize(12);
+      stroke("#17364c");
+      strokeWeight(3);
+      fill("white");
+      text(this.state, this.pos.x, this.pos.y - this.r - 24);
+    }
+    noFill();
+    if (this.state === "PATROUILLE" || this.state === "CROISIERE") {
+      const center = p5.Vector.fromAngle(this.wanderHeading).mult(CONFIG.wanderDistance).add(this.pos);
+      stroke("#b6f0ff");
+      strokeWeight(1);
+      circle(center.x, center.y, CONFIG.wanderRadius * 2);
+      line(this.pos.x, this.pos.y, this.wanderPoint.x, this.wanderPoint.y);
+      circle(this.wanderPoint.x, this.wanderPoint.y, 6);
+    }
+    if (this.state === "FUITE") {
+      stroke("#ffca7d");
+      circle(this.interceptionPoint.x, this.interceptionPoint.y, 12);
+      line(this.pos.x, this.pos.y, this.interceptionPoint.x, this.interceptionPoint.y);
     }
     pop();
   }

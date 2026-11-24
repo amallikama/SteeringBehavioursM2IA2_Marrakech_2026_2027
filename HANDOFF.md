@@ -125,3 +125,13 @@ Comparison lance un essai : chasseur parfait et fantôme bleu transparent en pur
 ### Dernière opération : Tâche 7 · Animations aériennes
 
 Ciel bleu et Cloud extends Vehicle pour les nuages entraînés par une force de vent. Vapor extends Particle pour des traînées qui dérivent, s’effacent et restent plafonnées à 500 fragments. Ombres, flamme de post-combustion amplifiée en attaque et balayage radar en patrouille, animations basées sur millis. Chrome : héritage des effets, émission et rendu sans erreur. Observer les avions quelques secondes, puis activer le fantôme. Prochaine tâche : finitions et validation globale.
+
+### Tâche 8 en cours
+
+Relance R, clic protégé, états et repères debug, poids des forces et horizon de prédiction ajoutés. Ordre de simulation harmonisé (forces, intégration, contacts, rendu). Vérification globale navigateur en cours.
+
+### Dernière opération : Tâche 8 · Finitions et validation globale
+
+R recrée les agents, remet les compteurs et effets à zéro et conserve CONFIG. D/checkbox synchronisés ; clic limité au canvas, essai comparatif réaligné après un clic. États, cercles de wander/détection, points de fuite et vecteurs visibles en debug. Treize curseurs avec poids et horizon. Tests Chrome/Live Server : classes, curseurs, zéro/reprise, plus proche cible, perte, flee, égalité des temps géométriques de la loi des sinus, contact, explosion, relance, comparaison, timeout, dix cibles pendant cinq secondes puis fantôme pendant cinq secondes, positions finies et effets bornés. Captures desktop 1280×800 et mobile 390×844 inspectées ; aucune erreur de console. Toutes les tâches 0 à 8 sont DONE. Travail terminé localement sur avions ; aucun push. Pour tester : ouvrir 2-PursueEvade/index.html avec Live Server, utiliser D, R, clic et case fantôme.
+
+Dernier ajustement : retour immédiat à PATROUILLE et extinction de LOCK ON lors du remplacement d’une cible touchée. Test de contact et du clic de placement vérifié dans Chrome avant commit final.

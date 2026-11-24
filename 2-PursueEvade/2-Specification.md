@@ -1,6 +1,6 @@
 # Combat aérien · PursueEvade
 
-Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 novembre 2026. Une tâche à la fois, avec vérification navigateur et commit local, puis validation avant la suivante.
+Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 novembre 2026. Réalisation par tâche avec vérification navigateur et commit local. Le propriétaire a autorisé ensuite la réalisation de toutes les tâches restantes.
 
 ## Tâche 0 : réglages [DONE]
 - Utilise la variable sliderVitesseMaxCible déjà déclarée dans sketch.js pour le curseur
@@ -53,8 +53,10 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 - Ombre des avions au sol, balayage radar autour de l'attaquant en mode PATROUILLE.
 - Fond : ciel avec des nuages qui défilent.
 
-## Tâche 8 : finitions [TODO]
+## Tâche 8 : finitions [DONE]
 - En debug : état de l'automate affiché au-dessus de chaque avion, tous les cercles et vecteurs.
 - Clic souris : place l'attaquant à la position de la souris (comme le code actuel).
 - Touche R : relancer. Aucune erreur dans la console.
 
+
+Note de réalisation : le propriétaire autorise désormais toutes les tâches sans validation intermédiaire. La comparaison mesure les temps réels ; elle ne suppose pas que la poursuite parfaite gagne toujours.
