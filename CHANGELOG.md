@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 9 · Texte qui se transforme
+
+- Mots qui défilent toutes les 5 s en réutilisant les véhicules ; case Défilement.
+- Option arc-en-ciel selon la position x du point ; explosion au clic avec impulsion, vitesse max ×3 puis retour.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 8 · Snake
 
 - Apple extends Vehicle : pommes qui pulsent, apparition au hasard, clic pour en poser une.

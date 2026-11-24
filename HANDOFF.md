@@ -263,3 +263,11 @@ Prochaine étape : tâche 8, Snake.
 Vérification Chrome headless via Live Server : 2 pommes au départ, toutes des `Vehicle` ; souris amenée sur 3 pommes → score 3, 26 anneaux, curseur et valeur affichée à 26 ; pommes retirées → nouvelle apparition après 2,5 s ; 79 anneaux + 1 pomme → 12 anneaux et curseur à 12 ; le clic pose une pomme sous la souris, que la tête mange aussitôt puisqu’elle suit la souris. Captures inspectées. Aucune erreur de console.
 
 Prochaine étape : tâche 9, texte qui se transforme.
+
+### Dernière opération : tâche 9 terminée
+
+Défilement des mots, arc-en-ciel et explosion au scénario 4 (`motSuivant`, `calculerArcEnCiel`, `exploser`), `shockwave.js` (`Shockwave extends Vehicle`), cases **Défilement des mots** et **Arc-en-ciel**.
+
+Vérification Chrome headless via Live Server : « Arrival » → « IA2 » → « MIAGE » à 4,9 s d’intervalle, champ de texte mis à jour ; passage de 152 à 293 points : les 152 véhicules existants sont conservés ; teintes de 0° (gauche) à 300° (droite) ; clic au centre du texte : 66 véhicules projetés, vitesse jusqu’à 10,2 px/image (maxSpeed 4 × 3), onde créée puis retirée, retour de tous les véhicules à leur point (0,00 px) ; saisie « Salut » : défilement décoché. Captures inspectées. Aucune erreur de console.
+
+Prochaine étape : tâche 10, formes enchaînées.

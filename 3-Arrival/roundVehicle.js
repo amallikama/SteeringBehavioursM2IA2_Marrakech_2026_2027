@@ -6,6 +6,7 @@ class RoundVehicle extends Vehicle {
     super(x, y);
     this.r = CONFIG.rayonVehiculeRond;
     this.couleur = color(CONFIG.couleurVehiculeRond);
+    this.couleurBase = this.couleur; // Couleur rendue quand l'arc-en-ciel est coupé.
   }
 
   show() {

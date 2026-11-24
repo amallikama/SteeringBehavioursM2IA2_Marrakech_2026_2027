@@ -70,7 +70,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
   touche une : +1 au score et 2 anneaux de plus (maximum 80, puis on repart à 12). Clic = poser une pomme.
 - Affiche le score et la longueur.
 
-## Tâche 9 : texte qui se transforme [TODO]
+## Tâche 9 : texte qui se transforme [DONE]
 - Dans le scénario 4, les mots défilent toutes les 5 s (IA2, MIAGE, EMSI, ARRIVE, P5.JS) ; les véhicules
   existants reçoivent les nouveaux points (on en ajoute ou on en retire si besoin) au lieu d'être recréés.
   Checkbox "Défilement" pour l'arrêter.

@@ -14,6 +14,9 @@ let score = 0;
 let prochainePomme = 0;
 let formation; // Tâche 3.
 let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
+let indexMot = -1; // Tâche 9 : mot courant de CONFIG.mots (−1 : texte du champ).
+let prochainMot = 0;
+let ondes = []; // Tâche 9 : Shockwave des explosions.
 let ciblesGrille = []; // Tâche 5 : 20 Target.
 let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
 let minuteurLancement = null;
@@ -190,21 +193,33 @@ const SCENARIOS = {
   // Tâche 4 : un véhicule rond par point du texte. Somme pondérée
   //   poidsArrive × arrive(point) + poidsFuite × flee(souris, rayonFuite)
   // flee est nulle loin de la souris : le véhicule revient alors à son point.
+  // Tâche 9 : mots qui défilent, arc-en-ciel, explosion au clic.
   4: {
     titre: "4 · Le texte",
     vehicules: () => vehicles,
-    aide: "Chaque véhicule rond fait arrive sur un point du texte. Approchez la souris : les véhicules proches fuient (flee) puis reviennent. Tapez un autre mot dans le champ Texte.",
+    aide: "Chaque véhicule rond fait arrive sur un point du texte ; la souris les fait fuir. Les mots défilent toutes les 5 s (case Défilement) ; écrire dans le champ Texte arrête le défilement. Clic : explosion.",
     demarrer() {
       vehicles = [];
+      ondes = [];
       placerTexte();
+      prochainMot = millis() + CONFIG.periodeMots;
     },
     redimensionner() {
       placerTexte();
     },
+    clic() {
+      exploser(mouseX, mouseY);
+    },
     etape() {
+      if (CONFIG.defilement && millis() >= prochainMot) motSuivant();
+      const maintenant = millis();
       for (let i = 0; i < vehicles.length; i++) {
         const vehicle = vehicles[i];
         vehicle.appliquerConfig();
+        // Explosion récente : vitesse max temporairement multipliée.
+        if (vehicle.boostJusqua > maintenant) vehicle.maxSpeed *= CONFIG.facteurExplosion;
+        vehicle.couleur = CONFIG.arcEnCiel && vehicle.couleurArcEnCiel
+          ? vehicle.couleurArcEnCiel : vehicle.couleurBase;
         const arrivee = vehicle.arrive(ciblesTexte[i], 0);
         arrivee.mult(CONFIG.poidsArrive);
         vehicle.applyForce(arrivee);
@@ -215,6 +230,7 @@ const SCENARIOS = {
         }
       }
       for (const vehicle of vehicles) vehicle.update();
+      ondes = ondes.filter(onde => !onde.finie);
     },
     dessiner() {
       // Les points du texte, discrets, sous les véhicules.
@@ -230,11 +246,21 @@ const SCENARIOS = {
         noFill();
         stroke(255, 80, 80, Vehicle.debug ? 200 : 70);
         circle(target.x, target.y, CONFIG.rayonFuite * 2);
+        if (Vehicle.debug) {
+          // Rayon d'action d'un clic (explosion), en pointillés.
+          stroke(255, 210, 120, 160);
+          drawingContext.setLineDash([6, 6]);
+          circle(target.x, target.y, CONFIG.rayonExplosion * 2);
+        }
         pop();
       }
+      for (const onde of ondes) onde.show();
     },
     statut() {
-      return `« ${CONFIG.texte} » · ${ciblesTexte.length} points, ${vehicles.length} véhicules`;
+      const suite = CONFIG.defilement
+        ? ` · mot suivant dans ${max(0, (prochainMot - millis()) / 1000).toFixed(1)} s`
+        : "";
+      return `« ${CONFIG.texte} » · ${ciblesTexte.length} points, ${vehicles.length} véhicules${suite}`;
     },
   },
 
@@ -469,10 +495,17 @@ function creerPanneau() {
   champTexte.attribute("maxlength", "24");
   champTexte.input(() => {
     CONFIG.texte = champTexte.value();
+    // Écrire un mot arrête le défilement, sinon il serait remplacé dans 5 s.
+    CONFIG.defilement = false;
+    select("#defilement").elt.checked = false;
     if (CONFIG.scenario === 4) placerTexte();
   });
   ajouterChamp(groupeTexte, "Texte", champTexte);
   creerCurseur("Rayon de fuite", "rayonFuite", 20, 300, 1, groupeTexte);
+  creerCase(groupeTexte, "Défilement des mots", "defilement", () => {
+    prochainMot = millis() + CONFIG.periodeMots;
+  });
+  creerCase(groupeTexte, "Arc-en-ciel", "arcEnCiel");
 
   const groupeGrille = creerGroupe("5");
   creerCurseur("Taille des cibles (0 = invisibles)", "tailleCibles", 0, 30, 1, groupeGrille);
@@ -503,12 +536,17 @@ function creerPanneau() {
 }
 
 // Case à cocher liée à un booléen de CONFIG.
-function creerCase(groupe, libelle, cle) {
+// (p5 ne garde qu'un écouteur "change" par élément : le rappel optionnel
+// `apres` est appelé après la mise à jour de CONFIG.)
+function creerCase(groupe, libelle, cle, apres = null) {
   const boite = createElement("input");
   boite.attribute("type", "checkbox");
   boite.id(cle);
   boite.elt.checked = CONFIG[cle];
-  boite.changed(() => { CONFIG[cle] = boite.elt.checked; });
+  boite.changed(() => {
+    CONFIG[cle] = boite.elt.checked;
+    if (apres) apres();
+  });
   const label = createElement("label");
   label.addClass("inline");
   label.parent(groupe);
@@ -623,6 +661,57 @@ function creerCiblesTexte(chaine) {
 function placerTexte() {
   ciblesTexte = creerCiblesTexte(CONFIG.texte);
   ajusterNombre(vehicles, ciblesTexte.length, () => new RoundVehicle(random(width), random(height)));
+  calculerArcEnCiel();
+}
+
+// Tâche 9 : couleur arc-en-ciel de chaque véhicule, selon la position x de son
+// point dans le texte (teinte de 0 à 300° de la gauche vers la droite).
+function calculerArcEnCiel() {
+  if (ciblesTexte.length === 0) return;
+  let xMin = Infinity;
+  let xMax = -Infinity;
+  for (const cible of ciblesTexte) {
+    xMin = min(xMin, cible.x);
+    xMax = max(xMax, cible.x);
+  }
+  push();
+  colorMode(HSB, 360, 100, 100);
+  vehicles.forEach((vehicle, i) => {
+    const teinte = xMax > xMin ? map(ciblesTexte[i].x, xMin, xMax, 0, 300) : 0;
+    vehicle.couleurArcEnCiel = color(teinte, 75, 100);
+  });
+  pop();
+}
+
+// Tâche 9 : mot suivant de CONFIG.mots. Les véhicules existants reçoivent les
+// nouveaux points (placerTexte en ajoute ou en retire si besoin).
+function motSuivant() {
+  indexMot = (indexMot + 1) % CONFIG.mots.length;
+  CONFIG.texte = CONFIG.mots[indexMot];
+  select("#texte").value(CONFIG.texte);
+  placerTexte();
+  prochainMot = millis() + CONFIG.periodeMots;
+}
+
+// Tâche 9 : explosion au clic. Chaque véhicule à moins de rayonExplosion reçoit
+// une impulsion qui l'éloigne du clic, d'autant plus forte qu'il est proche :
+//   impulsion = unitaire(pos − clic) × facteur × maxSpeed × (1 − distance / rayon)
+// C'est une force appliquée une seule fois, volontairement non bornée par
+// maxForce. Pendant dureeExplosion ms, maxSpeed est multipliée par 3 pour que
+// l'impulsion ne soit pas aussitôt rabotée par update() ; ensuite arrive
+// ramène le véhicule à son point.
+function exploser(x, y) {
+  const centre = createVector(x, y);
+  const R = CONFIG.rayonExplosion;
+  for (const vehicle of vehicles) {
+    const d = vehicle.pos.dist(centre);
+    if (d >= R) continue;
+    const impulsion = d > 0.001 ? p5.Vector.sub(vehicle.pos, centre) : p5.Vector.random2D();
+    impulsion.setMag(CONFIG.facteurExplosion * CONFIG.maxSpeed * (1 - d / R));
+    vehicle.applyForce(impulsion);
+    vehicle.boostJusqua = millis() + CONFIG.dureeExplosion;
+  }
+  ondes.push(new Shockwave(x, y, R, 500));
 }
 
 // ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 2,
+  scenario: 4,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -82,6 +82,15 @@ const CONFIG = {
   anneauxParPomme: 2,
   longueurMaxSnake: 80, // Au-delà, le serpent repart à longueurDepartSnake anneaux.
   longueurDepartSnake: 12,
+
+  // Texte qui se transforme (tâche 9).
+  defilement: true, // Case « Défilement » : un nouveau mot toutes les periodeMots ms.
+  mots: ["IA2", "MIAGE", "EMSI", "ARRIVE", "P5.JS"],
+  periodeMots: 5000,
+  arcEnCiel: false, // Case « Arc-en-ciel » : teinte selon la position x du point.
+  rayonExplosion: 160, // px autour du clic.
+  dureeExplosion: 900, // ms pendant lesquelles maxSpeed est multipliée.
+  facteurExplosion: 3, // maxSpeed × 3 pendant l'explosion.
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],
