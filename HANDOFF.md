@@ -1,3 +1,11 @@
+## Berger des Saisons — retouches du début de l’étape 3, le 24 novembre 2026
+
+- (1) Bouton « Effacer le record » (`HerdRound.clearBest()`) : le record de 0,5 s venait d’une victoire faussée (bélier entré par un mur). Prévu dans le plan de l’étape 3 : nouvelle clé localStorage quand la clôture solide sera en place, pour repartir de zéro automatiquement.
+- (2) Vision IA : contributions de force dessinées à ×80 au lieu de ×240, curseur « Longueur des vecteurs » (20 à 300).
+- (3) Panneau compact : 6 colonnes, libellé et valeur sur une ligne, marges et boutons réduits ; toujours en haut, à 70 % d’opacité, repliable ; ouvert, il couvre 23 % de la hauteur du pré (environ 45 % avant).
+- Vérifications : test Chrome headless via Live Server, 24 groupes réussis (dont ces trois retouches), 0 erreur console, page ou HTTP ; compare-prof.sh inchangé et OK. Captures inspectées.
+- Commit local séparé, sans push. Prochaine étape : plan de l’étape 3 présenté au propriétaire, pas de code avant sa validation.
+
 ## Berger des Saisons — étape 2 terminée le 24 novembre 2026
 
 - Décisions du propriétaire : (1) sources ajoutées `prof-buffa/3-Arrival/cockroachLeader.js` et `cockroachSoldier.js`, copiées à l’identique ; (2) suivi du leader version (a), place unique `getFormationSlot(0, 1.5)` ; (3) 0 à 10 agneaux, 4 par défaut, d = 20 px réglable ; (4) Enclosure classe simple ; (5) meilleur temps dans localStorage.
@@ -6,7 +14,7 @@
 - **Limite connue de l’étape 2 :** les murs de l’enclos ne sont pas solides ; un animal compte comme rentré dès qu’il est dans le rectangle, et le bélier peut entrer seul en errant, entraînant le troupeau (victoires parfois très rapides). **À l’étape 3, la clôture sera faite d’Obstacle (Vehicle) avec la porte comme seule entrée.**
 - Vérifications : `scripts/compare-prof.sh` OK (23 identiques, 13 adaptations, audit MODIF OK) ; syntaxe de tous les scripts ; test Chrome headless via Live Server, deux passages complets réussis : 23 groupes de vérifications (suivi du bélier, cercle avant, agneaux, commutation, victoire, record après rechargement, curseurs), 0 erreur console, 0 erreur de page, 0 HTTP ≥ 400, 60 moutons à 60 images/s ; jouabilité indicative avec un chien scripté : 3 victoires sur 3 (15 à 86 s), et 12 sur 12 pendant la mise au point. Captures inspectées.
 - Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, pousser le bélier vers la porte (côté gauche de l’enclos), regarder le compteur et le chronomètre, D pour la vision IA (cercle avant, place derrière le bélier, trait agneau → mère), R pour rejouer.
-- Commit local de l’étape 2 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 3.
+- Commit local de l’étape 2 sur `berger` (`8f45a65`), sans push. **Étape 2 validée par le propriétaire.** Il demande trois retouches au début de l’étape 3 (effacer le record faussé, vecteurs plus courts, panneau plus compact), puis le plan de l’étape 3 avant tout code.
 
 ## Berger des Saisons — étape 1 terminée le 24 novembre 2026
 

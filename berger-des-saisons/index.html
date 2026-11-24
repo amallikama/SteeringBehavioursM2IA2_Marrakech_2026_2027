@@ -18,7 +18,7 @@
     .stage { position: relative; }
     details { position: absolute; z-index: 2; top: 12px; left: 12px; right: 12px;
       background: #fffdf2b3; backdrop-filter: blur(4px); border: 1px solid #d3d8c5; border-radius: 10px;
-      max-height: 65%; overflow: auto; }
+      max-height: 48%; overflow: auto; }
     .hud { position: absolute; bottom: 18px; left: 20px; right: 20px; display: flex;
       justify-content: space-between; gap: 14px; pointer-events: none; font-size: 12px; }
     .hud > span { background: #fffdf2d9; padding: 10px 14px; border-radius: 6px; }
@@ -29,15 +29,19 @@
     #victory[hidden] { display: none; }
     #victory h2 { font: 30px/1.1 Georgia, serif; margin: 0 0 8px; }
     #victory p { margin: 4px 0; font-size: 14px; }
-    summary { padding: 14px 20px; cursor: pointer; font-size: 13px; font-weight: 650; }
-    .settings { padding: 0 20px 18px; }
-    #sliders { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 26px; }
-    #sliders label { display: grid; grid-template-columns: 1fr auto; font-size: 12px; gap: 8px; }
+    summary { padding: 8px 14px; cursor: pointer; font-size: 12px; font-weight: 650; }
+    .settings { padding: 0 14px 8px; }
+    /* Panneau compact : 6 colonnes, libellé et valeur sur une ligne, curseur fin dessous. */
+    #sliders { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px 16px; }
+    #sliders label { display: grid; grid-template-columns: 1fr auto; font-size: 11px; gap: 0 6px; line-height: 1.2; }
+    #sliders label > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 1100px) { #sliders { grid-template-columns: repeat(4, 1fr); } }
+    @media (max-width: 760px) { #sliders { grid-template-columns: repeat(2, 1fr); } }
     output { color: #6b765d; font-variant-numeric: tabular-nums; }
-    input[type=range] { width: 100%; grid-column: 1 / -1; accent-color: #45724a; }
-    .actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 15px; font-size: 12px; }
+    input[type=range] { width: 100%; height: 14px; margin: 1px 0 3px; grid-column: 1 / -1; accent-color: #45724a; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 6px; font-size: 11px; }
     input[type=checkbox] { accent-color: #45724a; }
-    button { background: transparent; color: inherit; border: 1px solid #aab89b; border-radius: 5px; padding: 7px 12px; cursor: pointer; }
+    button { background: transparent; color: inherit; border: 1px solid #aab89b; border-radius: 5px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
     button:hover { background: #e4ecd8; }
     :focus-visible { outline: 2px solid #97671d; outline-offset: 4px; }
     #status { color: #61764f; font-size: 12px; }
@@ -67,6 +71,7 @@
           <label><input id="debug" type="checkbox"> Vision IA · D</label>
           <button id="save" type="button">Enregistrer les réglages</button>
           <button id="load" type="button">Restaurer les réglages</button>
+          <button id="clear-best" type="button">Effacer le record</button>
           <span id="status" role="status" aria-live="polite"></span>
         </div>
       </div>

@@ -30,6 +30,8 @@ class UI {
       () => CONFIG.lamb.count, v => setLambCount(v));
     this.slider('Distance agneau', 'd px', 0, 60, 1,
       () => CONFIG.lamb.distance, v => CONFIG.lamb.distance = v);
+    this.slider('Longueur des vecteurs', '×', 20, 300, 10,
+      () => CONFIG.debug.scale, v => CONFIG.debug.scale = v);
     this.slider('Rayon de peur', 'px', 50, 280, 5,
       () => CONFIG.sheep.fearRadius, v => CONFIG.sheep.fearRadius = v);
     this.slider('Voisinage', 'px', 25, 120, 5,
@@ -79,6 +81,11 @@ class UI {
       }
       this.status.textContent = `Chien : ${chien.message} Troupeau : ${troupeau.message}`;
       this.refresh();
+    });
+    // Efface le meilleur temps enregistré (par exemple un record obtenu avant la clôture solide).
+    document.getElementById('clear-best').addEventListener('click', () => {
+      round.clearBest();
+      this.status.textContent = 'Record effacé.';
     });
     this.refresh();
   }

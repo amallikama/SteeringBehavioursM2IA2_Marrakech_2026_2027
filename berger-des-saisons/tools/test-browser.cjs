@@ -500,6 +500,19 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('#debug').check();
     for (let i = 0; i < 40; i++) await page.waitForTimeout(25);
     results.push('Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.');
+    // Retouches du début de l’étape 3 : effacer le record, longueur des vecteurs, panneau compact.
+    await page.locator('#clear-best').click();
+    assert(await page.evaluate(() => round.best === null && localStorage.getItem(CONFIG.bestTimeKey) === null));
+    await page.getByRole('slider', { name: 'Longueur des vecteurs', exact: true }).fill('120');
+    assert.equal(await page.evaluate(() => CONFIG.debug.scale), 120);
+    await page.getByRole('slider', { name: 'Longueur des vecteurs', exact: true }).fill('80');
+    const panel = await page.evaluate(() => {
+      const c = document.querySelector('#terrain').getBoundingClientRect();
+      const p = document.querySelector('#controls').getBoundingClientRect();
+      return { ratio: +(p.height / c.height).toFixed(2), background: getComputedStyle(document.querySelector('#controls')).backgroundColor };
+    });
+    assert(panel.ratio < 0.5, JSON.stringify(panel));
+    results.push({ test: 'Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact', ...panel });
     await page.screenshot({ path: path.join(__dirname, '../verification/etape-2-debug.png'), fullPage: true });
     await page.locator('#debug').uncheck();
     await page.locator('summary').click();

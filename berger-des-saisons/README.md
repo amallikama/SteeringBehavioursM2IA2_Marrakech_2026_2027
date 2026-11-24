@@ -26,7 +26,7 @@ Depuis la racine du dépôt, ouvrir `berger-des-saisons/index.html` avec **Live 
 | P | Pause / reprise |
 | R | Nouvelle manche : chien replacé, réserve rechargée, troupeau recréé, chronomètre remis à zéro |
 
-Le HUD indique les animaux rentrés, les animaux alertés, le temps, le record et l’endurance. En vision IA, un mouton n’a pas d’étiquette tant qu’il suit le troupeau ; « fuite » (chien) ou « écart » (cercle devant le bélier) s’affiche seulement quand cette force devient dominante. Le chien affiche « arrive » et « bords » lorsque le confinement agit. Chaque force reste dessinée séparément. Les couleurs violet/chemin et évitement anticipent des étapes futures.
+Le HUD indique les animaux rentrés, les animaux alertés, le temps, le record et l’endurance. Le bouton « Effacer le record » du panneau oublie le meilleur temps ; le curseur « Longueur des vecteurs » règle la taille des forces dessinées en vision IA (×80 par défaut). En vision IA, un mouton n’a pas d’étiquette tant qu’il suit le troupeau ; « fuite » (chien) ou « écart » (cercle devant le bélier) s’affiche seulement quand cette force devient dominante. Le chien affiche « arrive » et « bords » lorsque le confinement agit. Chaque force reste dessinée séparément. Les couleurs violet/chemin et évitement anticipent des étapes futures.
 
 La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, puis le poids du BehaviorManager est appliqué. Les trois méthodes de groupe sont copiées à l’identique ; toutes les forces sont calculées avant le déplacement du premier animal. Les moutons démarrent à 1,8 px/image maximum et maxForce 0,2. Le confinement est une force, pas un mur : ses limites aux coins restent celles du code original.
 

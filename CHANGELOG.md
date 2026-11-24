@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Berger des Saisons · Retouches avant l’étape 3
+
+- Bouton « Effacer le record ».
+- Vecteurs de la vision IA plus courts (×80) et curseur « Longueur des vecteurs ».
+- Panneau compact sur 6 colonnes : il couvre 23 % du pré une fois ouvert.
+
 ## 2026-11-24 · Berger des Saisons · Étape 2 · Le bélier et l’enclos
 
 - Ram extends Sheep : wander, fuite du chien ; zone avant, place de formation et update copiés de cockroachLeader.js.

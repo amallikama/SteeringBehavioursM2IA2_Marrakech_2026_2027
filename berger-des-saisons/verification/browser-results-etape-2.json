@@ -96,7 +96,7 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 98,
+      "moyenneAuBelier": 99,
       "suiveurs": 30,
       "libres": 30,
       "ramOutside": 0,
@@ -118,7 +118,7 @@
     {
       "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
       "agneaux": 4,
-      "mediane": 26,
+      "mediane": 28,
       "d": 20
     },
     {
@@ -128,27 +128,27 @@
         "place"
       ],
       "distancePlace": 0,
-      "compteur": 4,
-      "hud": "4 / 35 dans l’enclos · 0 alertés"
+      "compteur": 2,
+      "hud": "2 / 35 dans l’enclos · 0 alertés"
     },
     {
       "test": "Jouabilité (mesure indicative, chien scripté, 3 manches de 180 s au plus)",
       "manches": [
         {
           "gagne": true,
-          "secondes": 86,
+          "secondes": 17,
           "rentres": 35,
           "total": 35
         },
         {
           "gagne": true,
-          "secondes": 15,
+          "secondes": 51,
           "rentres": 35,
           "total": 35
         },
         {
           "gagne": true,
-          "secondes": 29,
+          "secondes": 12,
           "rentres": 35,
           "total": 35
         }
@@ -161,6 +161,11 @@
       "bestAfterReload": 0.5166666666666666
     },
     "Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.",
+    {
+      "test": "Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact",
+      "ratio": 0.23,
+      "background": "rgba(255, 253, 242, 0.7)"
+    },
     "Accordéon, captures avec/sans debug et absence de débordement à 680 px."
   ],
   "errors": [],

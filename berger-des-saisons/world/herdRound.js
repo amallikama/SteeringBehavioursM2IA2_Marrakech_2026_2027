@@ -27,6 +27,13 @@ class HerdRound {
     }
   }
 
+  // Oublie le meilleur temps, dans la page et dans le navigateur.
+  clearBest() {
+    this.best = null;
+    this.newRecord = false;
+    try { localStorage.removeItem(this.storageKey); } catch { /* stockage refusé : rien à effacer */ }
+  }
+
   // Lecture prudente : une valeur absente ou invalide ne donne pas de record.
   readBest() {
     try {

@@ -161,7 +161,7 @@ Les dessins de Dog et Sheep sont composés de formes simples. Ils utilisent un c
 
 ## Panneau et lecture du debug
 
-Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
+Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
 
 Un agent peut fournir ses étiquettes par `debugLabels()`. Le mouton n’en affiche aucune tant qu’il suit le troupeau, son état par défaut ; il affiche « fuite » seulement quand la force de fuite pondérée est la plus grande de ses contributions (changement de comportement dominant). Le chien utilise les étiquettes par défaut de `DebugView.activeLabels()` : ses comportements actifs, « bords » seulement lorsque le confinement produit une force non nulle. Les contributions restent dessinées individuellement, en bleu pour le trio, rouge pour flee, vert pour arrive et orange pour boundaries.
 

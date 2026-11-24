@@ -25,7 +25,7 @@ const CONFIG = {
   enclosure: { x: 1050, y: 190, w: 202, h: 340, gateWidth: 100, spacing: 22 },
   bestTimeKey: 'berger-des-saisons.meilleur-temps.etape-2',
   boundariesDistance: 25,
-  debug: { scale: 240, colors: {
+  debug: { scale: 80, colors: { // scale : longueur des vecteurs de force en vision IA (curseur).
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',
     followLeader: '#397e48', followMother: '#397e48', place: '#397e48', evadeFront: '#c2410c',
