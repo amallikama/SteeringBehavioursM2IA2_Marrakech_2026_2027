@@ -115,3 +115,7 @@ Les bombardiers larguent maintenant de vrais missiles guidés. Chaque missile h�
 ### Tâche 11 · Défense de la cible
 
 Les cibles se défendent. Poursuivies par un missile, elles clignotent en rouge avec « ⚠ MISSILE », fuient la position future du missile (evade) et lâchent 3 leurres lumineux quand il approche à moins de 150 px (recharge de 5 s). Un missile qui voit un leurre plus proche que sa cible le suit et explose dessus. Chaque cible encaisse 3 missiles (barre de vie) ; au troisième, elle part en vrille, fume et s’écrase. Compteurs : leurres lâchés et cibles abattues.
+
+### Tâche 12 · Explosions et effets
+
+Les explosions sont en couches : éclair blanc, onde de choc, boule de feu, fumée et débris, avec une secousse de l’écran proportionnelle à leur taille (petite pour un missile, forte pour un avion qui s’écrase). La case **Nuit** assombrit le ciel, allume les étoiles et fait briller réacteurs, missiles, leurres et feux de navigation.

@@ -87,11 +87,13 @@ Réalisation : Missile extends Vehicle (missile.js), automate GUIDAGE → CHUTE 
 
 Réalisation : PlaneTarget gagne les états ALERTE et VRILLE (priorité VRILLE > ALERTE > FUITE > CROISIERE). Un missile en GUIDAGE qui la vise déclenche ALERTE : voile rouge et « ⚠ MISSILE » clignotant toutes les 125 ms, evade sur le missile le plus proche (inversion de la vitesse désirée, poids 1,5) avec les boosts de fuite. Flare extends Vehicle (flare.js) : salve de 3 leurres si le missile est à moins de 150 px, recharge de 5 s ; éjection latérale puis chute en arc par une force vers (0, 2,5), lueur radiale pulsée, combustion de 2,5 s. Un missile qui voit un leurre dans son rayon (220 px), plus proche que sa cible, passe en LEURRE (seek vers le leurre) ; s’il l’atteint, il explose sans dégât (compté esquivé) ; si le leurre s’éteint, il reprend sa cible. Trois points de vie avec barre (vert, orange, rouge) ; à zéro, VRILLE : direction désirée tournant à 7 rad/s avec piqué, fumée noire, rotation et rétrécissement du dessin, puis écrasement après 2,5 s, grosse explosion et nouvelle cible. Debug : cercle de déclenchement des leurres, lien cible → missile, ligne pointillée missile → leurre.
 
-## Tâche 12 : explosions et effets [CURRENT]
+## Tâche 12 : explosions et effets [DONE]
 - Couches de Particle extends Vehicle : flash blanc, feu orange, fumée et débris ; onde de choc grandissante et secousse proportionnelle à la taille.
 - Option jour/nuit : ciel sombre et lueurs des réacteurs, missiles et leurres la nuit.
 
-## Tâche 13 : escadrille et escorte [TODO]
+Réalisation : emitExplosion(source, taille) superpose Flash (éclair blanc de 160 ms), Shockwave (anneau qui grandit jusqu’à 90 px × taille en 450 ms), Fireball (18 × taille particules jaune → orange → rouge), Debris (10 × taille éclats qui tournent et retombent par une force vers (0, 3)) et Smoke (10 × taille bouffées sombres), tous Particle extends Vehicle, une classe par fichier. Tailles : missile 0,6, missile à sec 0,5, interception 1, écrasement 1,6. Secousse d’amplitude 6 px × taille pendant 160 + 140 × taille ms ; une explosion plus faible ne réduit pas une secousse en cours. Case Nuit : ciel bleu nuit avec étoiles fixes, nuages assombris, lueurs additives (drawGlow, mode lighter) sur la post-combustion du chasseur, les moteurs du bombardier, les missiles, les leurres, les boules de feu et les feux de navigation des avions de ligne.
+
+## Tâche 13 : escadrille et escorte [CURRENT]
 - Trois à cinq chasseurs en V derrière un leader : arrive sur des points décalés, puis séparation de la formation pour attaquer une cible détectée.
 - Optionnel : escorte alliée bleue protégeant la cible et poursuivant les missiles.
 

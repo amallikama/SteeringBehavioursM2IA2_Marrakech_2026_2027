@@ -18,11 +18,14 @@ let missilesDodged = 0;
 let flares = [];
 let flaresLaunched = 0;
 let crashes = 0;
+let stars = [];
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));
   pursuer = new Attacker(random(width), random(height));
+  // Étoiles fixes du ciel de nuit, en fractions de l'écran (elles ne bougent pas).
+  stars = Array.from({length: CONFIG.starCount}, () => ({ x: random(), y: random(), r: random(0.6, 1.8), a: random(90, 230) }));
   bombers = [new Bomber(width * 0.55, height * 0.6)];
   sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
   createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
@@ -45,6 +48,9 @@ function setup() {
   debugCheckbox = document.getElementById("debug");
   debugCheckbox.checked = CONFIG.debug;
   debugCheckbox.addEventListener("change", () => { CONFIG.debug = debugCheckbox.checked; });
+  const nightCheckbox = document.getElementById("night");
+  nightCheckbox.checked = CONFIG.night;
+  nightCheckbox.addEventListener("change", () => { CONFIG.night = nightCheckbox.checked; });
   const perfectCheckbox = document.getElementById("perfect");
   perfectCheckbox.checked = CONFIG.perfectPursuit;
   perfectCheckbox.addEventListener("change", () => { CONFIG.perfectPursuit = perfectCheckbox.checked; });
@@ -118,7 +124,7 @@ function draw() {
   for (const missile of missiles) {
     if (missile.exploded && !missile.hit) {
       missilesDodged++;
-      emitExplosion(missile, CONFIG.missileShake);
+      emitExplosion(missile, CONFIG.explosionSizes.dud);
     }
     missile.emitSmoke(smokes);
   }
@@ -128,7 +134,7 @@ function draw() {
   if (smokes.length > CONFIG.smokeLimit) smokes.splice(0, smokes.length - CONFIG.smokeLimit);
 
   // 3. Décor, effets et avions dans un repère commun pour la secousse.
-  background(76, 137, 178);
+  drawSky();
   push();
   if (millis() < shakeUntil) translate(random(-shakeStrength, shakeStrength), random(-shakeStrength, shakeStrength));
   for (const cloud of clouds) { cloud.applyBehaviors(); cloud.update(); cloud.edges(); cloud.show(); }
@@ -181,7 +187,7 @@ function checkInterceptions() {
     if (pursuer.pos.dist(target.pos) >= pursuer.r + target.r) continue;
     interceptions++;
     interceptionTotal += max(0, millis() - pursuer.attackStarted);
-    emitExplosion(target);
+    emitExplosion(target, CONFIG.explosionSizes.interception);
     // Nouvelle instance : apparition demandée, sans téléporter un véhicule en mouvement.
     targets[i] = spawnTarget();
     pursuer.target = null;
@@ -206,7 +212,7 @@ function checkMissileHits() {
       missile.explode(true);
       missileHits++;
       target.takeMissileHit();
-      emitExplosion(missile, CONFIG.missileShake);
+      emitExplosion(missile, CONFIG.explosionSizes.missile);
       break;
     }
   }
@@ -218,7 +224,7 @@ function checkCrashes() {
     const target = targets[i];
     if (!target.crashed) continue;
     crashes++;
-    emitExplosion(target);
+    emitExplosion(target, CONFIG.explosionSizes.crash);
     targets[i] = spawnTarget();
     if (pursuer.target === target) {
       pursuer.target = null;
@@ -295,10 +301,60 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
-function emitExplosion(target, strength = CONFIG.shakeStrength) {
-  for (let j = 0; j < CONFIG.particleCount; j++) particles.push(new Particle(target.pos.x, target.pos.y));
-  shakeUntil = millis() + CONFIG.shakeDuration;
-  shakeStrength = strength;
+// Explosion en couches autour de source.pos, de taille t :
+//   flash blanc, onde de choc (rayon ∝ t), boule de feu, fumée et débris
+//   (nombres ∝ t), tous des Particle → Vehicle ;
+//   secousse d'amplitude shakePerSize × t pendant shakeBase + 140 × t ms.
+// Une explosion plus forte qu'une secousse en cours la remplace.
+function emitExplosion(source, size = 1) {
+  const { x, y } = source.pos;
+  particles.push(new Flash(x, y, size), new Shockwave(x, y, size));
+  for (let j = 0; j < Math.round(CONFIG.fireballCount * size); j++) particles.push(new Fireball(x, y, size));
+  for (let j = 0; j < Math.round(CONFIG.debrisCount * size); j++) particles.push(new Debris(x, y, size));
+  for (let j = 0; j < Math.round(CONFIG.smokeBurstCount * size); j++) {
+    const puff = new Smoke(x, y, p5.Vector.random2D().mult(-random(4, 12) * size));
+    puff.r *= 1 + size;
+    puff.life *= 1.6;
+    puff.grey = random(70, 130);
+    smokes.push(puff);
+  }
+  const strength = CONFIG.shakePerSize * size;
+  if (millis() >= shakeUntil || strength >= shakeStrength) {
+    shakeStrength = strength;
+    shakeUntil = millis() + CONFIG.shakeBase + 140 * size;
+  }
+}
+
+// Ciel : bleu de jour ; de nuit, bleu nuit et étoiles fixes.
+function drawSky() {
+  if (!CONFIG.night) {
+    background(76, 137, 178);
+    return;
+  }
+  background(11, 22, 48);
+  push();
+  noStroke();
+  for (const star of stars) {
+    fill(235, 240, 255, star.a);
+    circle(star.x * width, star.y * height, star.r * 2);
+  }
+  pop();
+}
+
+// Lueur additive (mode « lighter ») : dégradé radial de la couleur rgb vers le
+// transparent. Les coordonnées suivent le repère courant (translate/rotate).
+function drawGlow(x, y, radius, rgb, alpha = 0.6) {
+  const context = drawingContext;
+  context.save();
+  context.globalCompositeOperation = "lighter";
+  const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+  gradient.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha})`);
+  gradient.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+  context.fillStyle = gradient;
+  context.beginPath();
+  context.arc(x, y, radius, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
 }
 
 function restartComparison() {

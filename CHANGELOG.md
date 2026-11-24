@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 12 · Explosions et effets
+
+- Explosion en couches : Flash, Shockwave, Fireball, Debris et Smoke, tous Particle extends Vehicle.
+- Secousse proportionnelle à la taille de l’explosion.
+- Option Nuit : ciel étoilé, nuages sombres, lueurs des réacteurs, missiles, leurres et feux de navigation.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 11 · Défense de la cible
 
 - Alerte missile : clignotement rouge, « ⚠ MISSILE », evade sur le missile le plus proche.

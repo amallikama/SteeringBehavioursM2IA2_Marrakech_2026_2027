@@ -78,6 +78,8 @@ class Attacker extends Vehicle {
     triangle(-20, -4, -20 - flame, 0, -20, 4);
     fill("#fff3be");
     triangle(-20, -2, -20 - flame * 0.6, 0, -20, 2);
+    // De nuit, la post-combustion éclaire le ciel.
+    if (CONFIG.night) drawGlow(-20 - flame * 0.5, 0, 18 + flame, [255, 160, 60], 0.55);
     stroke("#ffc5b7");
     strokeWeight(1);
     fill(this.isGhost ? "#65cfff" : "#872d40");

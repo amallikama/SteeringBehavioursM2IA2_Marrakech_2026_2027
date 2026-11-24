@@ -44,5 +44,7 @@ class Flare extends Vehicle {
     fill(255, 255, 235, 255 * life);
     circle(this.pos.x, this.pos.y, this.r * 1.4);
     pop();
+    // De nuit, le leurre éclaire largement autour de lui.
+    if (CONFIG.night) drawGlow(this.pos.x, this.pos.y, 60 * pulse, [255, 200, 110], 0.5 * life);
   }
 }

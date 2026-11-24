@@ -74,6 +74,8 @@ class Bomber extends Vehicle {
       // Les hélices font partie du Vehicle dessiné, animation temporelle.
       const blade = 5 + 3 * abs(sin(millis() / 45 + y));
       line(15, y - blade, 15, y + blade);
+      // De nuit, chaque moteur rougeoie à l'arrière de sa nacelle.
+      if (CONFIG.night) drawGlow(-10, y, 16, [255, 130, 60], 0.5);
     }
     fill("#84958b");
     ellipse(0, 0, 96, 17);

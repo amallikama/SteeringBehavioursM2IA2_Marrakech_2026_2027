@@ -237,3 +237,7 @@ La trappe est un dessin du Vehicle, interpolé sur 220 ms avant et après le tir
 ### Tâche 11 · Défense de la cible
 
 `PlaneTarget.applyBehaviors(threat, missiles, dt)` filtre les missiles en GUIDAGE qui la visent, prend le plus proche et applique `evade`. `releaseFlares()` renvoie les nouveaux `Flare`, ajoutés par sketch.js. `Flare extends Vehicle` : `limit((0, vChute) − vel, forceLeurre)` puis update, `dead` après `flareLife`. `Missile.applyBehaviors(candidates, dt, flares)` choisit le leurre le plus proche dans `missileDecoyDetection` s’il est plus proche que la cible : état LEURRE et `seek(leurre)`. `checkMissileHits` traite d’abord le contact missile–leurre (explosion sans dégât), puis le contact missile–cible (`takeMissileHit`). `checkCrashes` remplace les cibles dont la vrille est terminée. Les cibles en VRILLE sont exclues des candidats du chasseur, des bombardiers et des missiles.
+
+### Tâche 12 · Explosions et effets
+
+Flash, Fireball, Debris et Shockwave héritent de Particle (donc de Vehicle) et vivent dans `particles` ; les bouffées d’explosion sont des Smoke dans `smokes`. `emitExplosion(source, size)` calcule les nombres, le rayon d’onde et la secousse (`shakeStrength`, `shakeUntil`). `drawSky()` dessine le jour ou la nuit ; `drawGlow(x, y, rayon, rgb, alpha)` dessine un dégradé radial en `globalCompositeOperation = "lighter"` dans le repère courant, appelé depuis les show de chaque classe quand `CONFIG.night` est vrai. Les étoiles sont des positions fixes, non animées.

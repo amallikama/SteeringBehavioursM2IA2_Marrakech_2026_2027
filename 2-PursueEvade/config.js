@@ -14,7 +14,6 @@ const CONFIG = {
   missileFallDuration: 1.2, // Secondes de chute avant l’explosion, carburant épuisé.
   missileFallSpeed: 3, // Vitesse désirée vers le bas pendant la chute.
   missileFallForce: 0.15,
-  missileShake: 2, // Secousse d’un impact de missile.
   // Défense de la cible (tâche 11).
   targetHealth: 3, // Missiles encaissés avant la vrille.
   missileEvadeWeight: 1.5,
@@ -37,10 +36,22 @@ const CONFIG = {
   trailLimit: 500,
   comparison: false,
   comparisonTimeout: 20000,
-  particleCount: 26,
   particleLife: 900,
-  shakeDuration: 220,
-  shakeStrength: 4,
+  // Explosions en couches (tâche 12). La taille t multiplie le nombre de
+  // particules, le rayon de l'onde de choc et la secousse.
+  explosionSizes: { missile: 0.6, dud: 0.5, interception: 1, crash: 1.6 },
+  fireballCount: 18,
+  smokeBurstCount: 10,
+  debrisCount: 10,
+  flashLife: 160,
+  fireballLife: 700,
+  debrisLife: 1300,
+  shockwaveLife: 450,
+  shockwaveRadius: 90, // px pour une taille 1.
+  shakePerSize: 6, // Amplitude en px pour une taille 1.
+  shakeBase: 160, // Durée en ms : shakeBase + 140 × taille.
+  night: false,
+  starCount: 140,
   respawnGrace: 700,
   lockDuration: 1000,
   evadeWeight: 1,

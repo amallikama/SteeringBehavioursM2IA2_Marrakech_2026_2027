@@ -131,6 +131,12 @@ class PlaneTarget extends Target {
       circle(x, -3, 1.8);
       circle(x, 3, 1.8);
     }
+    // De nuit : feux de navigation, rouge à gauche, vert à droite, blanc à l'arrière.
+    if (CONFIG.night) {
+      drawGlow(-14, -31, 10, [255, 60, 60], 0.9);
+      drawGlow(-14, 31, 10, [60, 255, 120], 0.9);
+      drawGlow(-31, 0, 8, [255, 255, 255], 0.7);
+    }
     // Alerte missile ou impact : voile rouge clignotant (période de 250 ms).
     const blinking = this.state === "ALERTE" && Math.floor(millis() / 125) % 2 === 0;
     if (blinking || millis() < this.hitFlashUntil || this.state === "VRILLE") {

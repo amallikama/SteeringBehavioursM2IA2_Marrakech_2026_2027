@@ -15,7 +15,9 @@ class Cloud extends Vehicle {
   show() {
     push();
     noStroke();
-    fill(245, 251, 255, 65);
+    // Nuages plus sombres et plus discrets la nuit.
+    if (CONFIG.night) fill(120, 140, 175, 40);
+    else fill(245, 251, 255, 65);
     ellipse(this.pos.x, this.pos.y, this.r * 2, this.r * 0.65);
     ellipse(this.pos.x - this.r * 0.3, this.pos.y - this.r * 0.2, this.r, this.r * 0.75);
     ellipse(this.pos.x + this.r * 0.25, this.pos.y - this.r * 0.1, this.r * 1.1, this.r * 0.65);

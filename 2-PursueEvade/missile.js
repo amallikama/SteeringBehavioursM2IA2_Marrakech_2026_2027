@@ -87,6 +87,7 @@ class Missile extends Vehicle {
       fill("#ffb347");
       const flame = 7 + 3 * sin(millis() / 40);
       triangle(-9, -2, -9 - flame, 0, -9, 2);
+      if (CONFIG.night) drawGlow(-9 - flame * 0.5, 0, 16 + flame, [255, 170, 70], 0.6);
     }
     stroke("#33454f");
     strokeWeight(1);

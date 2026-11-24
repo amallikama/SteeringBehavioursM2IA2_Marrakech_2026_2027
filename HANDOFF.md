@@ -165,3 +165,7 @@ Missile et Smoke ajoutés, largage provisoire remplacé. Vérification Chrome he
 ### Dernière opération : tâche 11 · Défense de la cible
 
 Défense de la cible ajoutée. Vérification Chrome headless via Live Server, sans erreur de console : evade sur un missile immobile à 100 px donne (3, 0) pour maxSpeed 5 et vel (2, 0), soit la vitesse désirée inversée ; salve de 3 Flare, aucune à 4,9 s, nouvelle salve à 5 s ; leurre combustion 2,52 s avec vitesse verticale tendant vers 2,5 ; missile attiré par un leurre plus proche (état LEURRE) ; points de vie 3 → 2 → 0, VRILLE, écrasement après 2,52 s. Simulation de 20 s : états CROISIERE, ALERTE, FUITE et missiles GUIDAGE, LEURRE, CHUTE observés, 12 leurres, 3 missiles au but et 10 esquivés. Captures inspectées : leurres lumineux, voile rouge d’impact, « ⚠ MISSILE » et barre de vie. Tâche 11 DONE ; tâche 12 en cours.
+
+### Dernière opération : tâche 12 · Explosions et effets
+
+Explosions en couches et option nuit. Vérification Chrome headless via Live Server, sans erreur de console : taille 0,6 → 1 flash, 1 onde, 11 boules de feu, 6 débris, 6 fumées, secousse 3,6 px pendant 244 ms ; taille 1 → 18/10/10, 6 px, 300 ms ; taille 1,6 → 29/16/16, 9,6 px, 384 ms ; toutes les couches sont des Particle et des Vehicle ; une explosion de 0,5 pendant une secousse de 9,6 px la conserve ; onde 0 → 67,5 → 90 px. Six explosions de taille 1,6 simultanées : 60 images/s. Captures jour et nuit inspectées (boule de feu, anneau, débris ; étoiles, feux de navigation, lueurs). Tâche 12 DONE ; tâche 13 en cours.
