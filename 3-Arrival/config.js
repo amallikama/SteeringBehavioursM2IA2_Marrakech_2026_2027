@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 0,
+  scenario: 1,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.

@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 1 · Deux véhicules
+
+- Scénario 1 : un véhicule fait arrive sur la souris, le second arrive sur le premier à la distance d.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 0 · Corrections et réglages
 
 - Cercle de freinage dessiné avec son diamètre, `flee` qui inverse la vitesse désirée, garde de `arrive` quand `d` atteint le rayon.

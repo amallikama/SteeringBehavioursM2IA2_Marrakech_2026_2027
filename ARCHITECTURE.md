@@ -266,3 +266,5 @@ Flash, Fireball, Debris et Shockwave héritent de Particle (donc de Vehicle) et 
 - `show()` encadre ses styles dans `push()/pop()` et conserve le dernier cap valide à l’arrêt. `showDebug()` dessine le vecteur vitesse en rouge.
 - `Target` est déplacée sans changement de comportement dans `target.js` ; une taille nulle la rend invisible.
 
+**Tâche 1.** Les deux forces `arrive(souris, 0)` et `arrive(premier.pos, d)` sont calculées avant les deux `update()`. Le second utilise lui aussi la distance `d` : avec `d = 0`, il se superposerait au premier à l’arrêt.
+

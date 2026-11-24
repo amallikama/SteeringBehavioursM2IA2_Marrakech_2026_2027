@@ -194,3 +194,11 @@ Vérification Chrome headless via Live Server (port 5501), avec de vrais événe
 
 Prochaine étape : tâche 1, deux véhicules.
 
+### Dernière opération : tâche 1 terminée
+
+Scénario 1 dans `sketch.js` : le blanc fait `arrive(souris, 0)`, le bleu `arrive(blanc.pos, d)`. Le statut affiche la distance. Le curseur `d` est actif, le nombre de véhicules grisé.
+
+Vérification Chrome headless via Live Server : souris fixe, distance finale égale à `d` pour 0, 30, 80 et 150 px, vitesses nulles ; `d = 150` avec un rayon de 20 (garde) : 150 px, positions finies ; capture debug inspectée (deux cercles de freinage, deux vecteurs rouges). Aucune erreur de console.
+
+Prochaine étape : tâche 2, le serpent.
+

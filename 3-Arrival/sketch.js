@@ -20,7 +20,7 @@ const REGLAGES_COMMUNS = [
   ["Vitesse max", "maxSpeed", 0, 20, 0.01, null],
   ["Force max", "maxForce", 0, 10, 0.01, null],
   ["Rayon de freinage", "rayonZoneDeFreinage", 20, 300, 1, null],
-  ["Distance d du serpent", "distanceSerpent", 0, 150, 1, []],
+  ["Distance d du serpent", "distanceSerpent", 0, 150, 1, [1]],
 ];
 const controles = []; // { element, scenarios } pour le grisage.
 
@@ -48,6 +48,37 @@ const SCENARIOS = {
     dessiner() {
       dessinerCibleSouris();
       vehicles.forEach(dessinerVehicule);
+    },
+  },
+
+  // Tâche 1 : le premier véhicule arrive sur la souris, le second arrive sur
+  // le premier, à la distance d (sinon il se superposerait au premier à l'arrêt).
+  1: {
+    titre: "1 · Deux véhicules",
+    aide: "Le blanc fait arrive sur la souris ; le bleu fait arrive sur le blanc, à la distance d.",
+    demarrer() {
+      const premier = new Vehicle(width * 0.3, height * 0.6);
+      const second = new Vehicle(width * 0.2, height * 0.7);
+      second.couleur = color(140, 215, 244);
+      vehicles = [premier, second];
+    },
+    etape() {
+      const [premier, second] = vehicles;
+      premier.appliquerConfig();
+      second.appliquerConfig();
+      // Les deux forces sont calculées avant tout déplacement.
+      premier.applyForce(premier.arrive(target, 0));
+      second.applyForce(second.arrive(premier.pos, CONFIG.distanceSerpent));
+      premier.update();
+      second.update();
+    },
+    dessiner() {
+      dessinerCibleSouris();
+      vehicles.forEach(dessinerVehicule);
+    },
+    statut() {
+      const [premier, second] = vehicles;
+      return `Distance entre les véhicules : ${premier.pos.dist(second.pos).toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
     },
   },
 };

@@ -21,7 +21,7 @@ Décisions validées avec le plan :
 - Debug : touche D en toggle + checkbox synchronisée (zone de freinage, vecteurs vitesse rouges).
 - Sélecteur de scénario (menu déroulant) pour passer d'une démo à l'autre (tâches 1 à 6).
 
-## Tâche 1 : deux véhicules [TODO]
+## Tâche 1 : deux véhicules [DONE]
 - Un véhicule fait arrive sur la souris, le second fait arrive sur le premier.
 
 ## Tâche 2 : le serpent [TODO]
