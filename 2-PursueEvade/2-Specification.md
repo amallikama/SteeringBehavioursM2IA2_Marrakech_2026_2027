@@ -62,3 +62,37 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 Note de réalisation : le propriétaire autorise désormais toutes les tâches sans validation intermédiaire. La comparaison mesure les temps réels ; elle ne suppose pas que la poursuite parfaite gagne toujours.
 
 Correction après validation : wander utilise un angle de cercle en repère monde pour éviter les rotations serrées ; tâches 1 et 8 revérifiées, marqueurs DONE conservés.
+
+## Nouvelle série : tâches 9 à 14
+
+Consigne actuelle : une tâche à la fois, validation du propriétaire entre chaque tâche, un commit par tâche sur `avions`. Debug D, commentaires français, HANDOFF et CHANGELOG à jour, console sans erreur.
+
+## Tâche 9 : le bombardier [DONE]
+- Bomber extends Vehicle dans bomber.js : gros avion lent à quatre moteurs, wander en PATROUILLE.
+- Rayon de détection réglable. Une cible détectée déclenche BOMBARDEMENT et un largage toutes les 1,5 s (cadence réglable).
+- Petite animation d’ouverture de trappe.
+
+## Tâche 10 : les missiles à tête chercheuse [TODO]
+- Missile extends Vehicle dans missile.js : vitesse initiale du bombardier, puis pursuePerfect sur la cible, repli pursue si nécessaire.
+- Plus rapide mais moins maniable (maxForce faible), carburant limité à 3 s (réglable). À sec, cesse la poursuite, tombe et explose, puis est retiré du tableau.
+- Fumée grise qui grossit et s’efface. Curseurs vitesse, force, carburant et cadence de tir.
+
+## Tâche 11 : la défense de la cible [TODO]
+- Cible poursuivie par un missile : clignotement rouge, texte « ⚠ MISSILE », evade sur le missile le plus proche (inversion de la vitesse désirée).
+- Flare extends Vehicle : trois leurres si missile à moins de 150 px, recharge de 5 s ; chute en arc et lueur.
+- Un missile détectant un leurre plus proche que sa cible fait seek vers lui.
+- Trois points de vie avec barre. À zéro : vrille, fumée et écrasement.
+
+## Tâche 12 : explosions et effets [TODO]
+- Couches de Particle extends Vehicle : flash blanc, feu orange, fumée et débris ; onde de choc grandissante et secousse proportionnelle à la taille.
+- Option jour/nuit : ciel sombre et lueurs des réacteurs, missiles et leurres la nuit.
+
+## Tâche 13 : escadrille et escorte [TODO]
+- Trois à cinq chasseurs en V derrière un leader : arrive sur des points décalés, puis séparation de la formation pour attaquer une cible détectée.
+- Optionnel : escorte alliée bleue protégeant la cible et poursuivant les missiles.
+
+## Tâche 14 : mode jeu [TODO]
+- Accueil : Mode démo / Mode survie.
+- Survie : cible pilotée avec arrive vers la souris ; clic droit ou espace pour les leurres.
+- Nombre de bombardiers croissant avec le temps. Score : durée de survie + missiles esquivés.
+- Meilleur score dans localStorage, fin de partie avec bouton Rejouer et touche R.

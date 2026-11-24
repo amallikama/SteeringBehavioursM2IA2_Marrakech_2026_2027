@@ -1,5 +1,14 @@
 // Paramètres du chantier avions, modifiés directement par les contrôles.
 const CONFIG = {
+  bomberSpeed: 1.8,
+  bomberForce: 0.04,
+  bomberRadius: 60,
+  bomberDetection: 320,
+  bomberFireInterval: 1.5, // Secondes entre deux largages.
+  bomberHatchDuration: 220, // Durée d’ouverture/fermeture, en ms.
+  dropSpeed: 5,
+  dropForce: 0.035,
+  dropLifetime: 2500, // Aperçu du largage avant les missiles guidés de la tâche 10.
   cloudCount: 7,
   trailLife: 1500,
   trailInterval: 55,

@@ -84,7 +84,7 @@ Le chasseur rouge patrouille avec wander. Dès qu’une cible entre dans son ray
 - **Poursuite parfaite** : basculer entre pursue et pursuePerfect. Le point prédit pulse et LOCK ON apparaît à l’acquisition.
 - **Comparer avec le fantôme** : lancer un essai du chasseur parfait contre un fantôme bleu en poursuite simple, depuis la même position et vitesse, sur la même cible. Celle-ci garde wander sans fuite durant l’essai, pour ne favoriser aucun chasseur. Les temps sont figés aux premiers contacts ; chaque chasseur s’immobilise une fois sa mesure prise. Après 20 s, un concurrent sans contact est marqué « non interceptée ». R ou un changement de réglage relance l’essai. La case de poursuite est verrouillée sur parfaite pendant la comparaison, puis retrouve son choix précédent.
 
-Les treize curseurs règlent les vitesses, forces, rayons, nombre de cibles, horizon de prédiction, poids et boosts. Les paramètres complémentaires (durées, particules, nuages et wander) sont dans `2-PursueEvade/config.js`. Le ciel comporte des nuages mobiles, les avions des ombres et traînées ; la post-combustion s’allonge en attaque et le radar balaie en patrouille.
+Les curseurs règlent les vitesses, forces, rayons, nombre de cibles, horizon de prédiction, poids et boosts. Les paramètres complémentaires (durées, particules, nuages et wander) sont dans `2-PursueEvade/config.js`. Le ciel comporte des nuages mobiles, les avions des ombres et traînées ; la post-combustion s’allonge en attaque et le radar balaie en patrouille.
 
 La poursuite parfaite suppose une cible à vitesse constante pour sa prédiction. Les accélérations, virages et passages aux bords peuvent favoriser l’une ou l’autre méthode : les temps affichés sont mesurés, sans victoire prédéterminée.
 
@@ -101,3 +101,9 @@ Validation effectuée via Chrome et Live Server : états, formules flee et sinus
 ### Correction : virages des cibles
 
 Wander utilisait un angle cumulé relatif au cap, ce qui entretenait des rotations serrées. Le point du cercle utilise maintenant un angle en repère monde, initialisé selon la vitesse, et une variation plus douce (0,6 rad/s). Les trajectoires deviennent de larges virages ; evade reste inchangé.
+
+### Tâche 9 · Bombardier
+
+Un gros bombardier à quatre moteurs patrouille lentement avec wander. Il conserve sa route lorsqu’une cible entre dans son cercle et passe à BOMBARDEMENT. Sa trappe s’ouvre avant chaque largage, puis se referme. Les réglages **Détection bombardier (px)** et **Intervalle des largages (s)** contrôlent le rayon (50–700 px) et l’intervalle (0,3–5 s, défaut 1,5 s). D affiche son état, son cercle et ses vecteurs ; R recrée le bombardier et efface les projectiles.
+
+Pour tester, ouvrir `2-PursueEvade/index.html` dans Live Server, augmenter le nombre de cibles et le rayon du bombardier, puis activer D. Observer PATROUILLE → BOMBARDEMENT et la trappe. À cette étape, les projectiles sont des Vehicle non guidés qui héritent de la vitesse du bombardier, descendent par une force de pilotage et disparaissent après 2,5 s. Ils ne causent pas encore de dégâts. La classe Missile, sa poursuite, son carburant et son explosion sont réservés à la tâche 10. Le mode comparatif désactive la détection du bombardier pour préserver l’essai des chasseurs.

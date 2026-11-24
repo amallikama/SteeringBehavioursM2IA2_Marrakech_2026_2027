@@ -145,3 +145,15 @@ Cause isolée dans wander : angle cumulé relatif au cap, puis cap réinjecté d
 Wander utilisait un angle cumulé relatif au cap, ce qui entretenait des rotations serrées. Le point du cercle utilise maintenant un angle en repère monde, initialisé selon la vitesse, et une variation plus douce (0,6 rad/s). Les trajectoires deviennent de larges virages ; evade reste inchangé.
 
 Vérification Chrome/Live Server : cinq trajectoires avec les mêmes graines aléatoires, 1 200 intégrations à deltaTime = 1/60 s, sans bords ni attaquant. Rotation cumulée avant : 43,65–49,68 tours ; après : 0,38–0,52 tour. Dix cibles, vitesse nulle puis reprise et entrée en fuite testées ; aucune erreur de console. Correction terminée, commit local sans push.
+
+### Tâches 9 à 14 : préparation
+
+Nouvelle série ajoutée à la spécification avec TODO. Branche avions vérifiée. Le propriétaire demande une validation entre chaque tâche ; seule la tâche 9 est en cours. Le largage de cette étape utilisera provisoirement des Vehicle non guidés, avec vitesse initiale du bombardier ; Missile, guidage, carburant et collisions sont réservés à la tâche 10.
+
+### Dernière opération : tâche 9 terminée
+
+Création de `2-PursueEvade/bomber.js`, chargement HTML et intégration d’un bombardier dans la simulation, R et les traînées. CONFIG regroupe vitesse lente, force, rayon, cadence et trappe. Deux curseurs ajoutés. États et cercle visibles en debug ; quatre moteurs et trappe animée. Les largages sont des Vehicle non guidés temporaires dans missiles ; Missile et ses fonctionnalités restent à la tâche 10.
+
+Validation Chrome via Live Server : acquisition/perte, absence de tir en patrouille, premier tir après 1,5 s, changement de cadence en direct, pas de rafale de rattrapage, trappe avant/après, copie exacte de la vitesse initiale, émission réelle après 1,8 s, nettoyage des projectiles, R et patrouille en mode comparaison. Capture du bombardier inspectée ; interface à 390 px sans débordement, aucune erreur de console. Syntaxe JS et diff vérifiés.
+
+Tâche 9 DONE, tâches 10 à 14 TODO. README, architecture, spécification et changelog mis à jour. Un commit local sur avions, sans push. Attendre maintenant la validation du propriétaire avant la tâche 10.

@@ -156,3 +156,15 @@ R recrée les agents, remet les compteurs et effets à zéro et conserve CONFIG.
 Wander utilisait un angle cumulé relatif au cap, ce qui entretenait des rotations serrées. Le point du cercle utilise maintenant un angle en repère monde, initialisé selon la vitesse, et une variation plus douce (0,6 rad/s). Les trajectoires deviennent de larges virages ; evade reste inchangé.
 
 Vérification Chrome/Live Server : cinq trajectoires avec les mêmes graines aléatoires, 1 200 intégrations à deltaTime = 1/60 s, sans bords ni attaquant. Rotation cumulée avant : 43,65–49,68 tours ; après : 0,38–0,52 tour. Dix cibles, vitesse nulle puis reprise et entrée en fuite testées ; aucune erreur de console. Correction terminée, commit local sans push.
+
+## Avions · Préparation de la tâche 9
+
+- Spécification des tâches 9 à 14 ajoutée ; retour à une validation entre chaque tâche.
+- Bomber, détection, cadence et trappe en cours. Les projectiles provisoires seront remplacés par Missile à la tâche 10.
+
+## Avions · Tâche 9 terminée
+
+- Bomber extends Vehicle, quatre moteurs, wander lent, PATROUILLE/BOMBARDEMENT.
+- Rayon réglable, intervalle de largage de 1,5 s par défaut, trappe temporisée et projectiles Vehicle provisoires non guidés.
+- Debug, R, nettoyage et intégration à la simulation ; tâche 10 laissée TODO.
+- Tests navigateur de détection, cadence, trappe, vitesse héritée, nettoyage et relance réussis ; aucune erreur de console.

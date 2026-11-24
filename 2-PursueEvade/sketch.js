@@ -9,11 +9,14 @@ let shakeUntil = 0;
 let comparison = null;
 let clouds = [];
 let vapors = [];
+let bombers = [];
+let missiles = [];
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
   clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));
   pursuer = new Attacker(random(width), random(height));
+  bombers = [new Bomber(width * 0.55, height * 0.6)];
   sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
   createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
   createControl("Force max attaquant", "attackerForce", 0, 2, 0.01);
@@ -27,6 +30,8 @@ function setup() {
   createControl("Poids wander", "wanderWeight", 0, 3, 0.01);
   createControl("Boost vitesse fuite", "escapeSpeedBoost", 1, 3, 0.1);
   createControl("Boost force fuite", "escapeForceBoost", 1, 4, 0.1);
+  createControl("Détection bombardier (px)", "bomberDetection", 50, 700, 1);
+  createControl("Intervalle des largages (s)", "bomberFireInterval", 0.3, 5, 0.1);
   debugCheckbox = document.getElementById("debug");
   debugCheckbox.checked = CONFIG.debug;
   debugCheckbox.addEventListener("change", () => { CONFIG.debug = debugCheckbox.checked; });
@@ -71,10 +76,24 @@ function draw() {
   if (comparison) comparison.applyBehaviors();
   else pursuer.applyBehaviors(targets);
   for (const candidate of targets) candidate.applyBehaviors(comparison ? null : pursuer);
+  for (const bomber of bombers) {
+    bomber.applyBehaviors(comparison ? [] : targets);
+    const drop = bomber.releaseIfReady();
+    if (drop) missiles.push(drop);
+  }
+  // Aperçu non guidé : F = limit(vitesseDésiréeVersLeBas − vel, maxForce).
+  for (const drop of missiles) {
+    drop.lastForce.set(0, drop.maxSpeed).sub(drop.vel).limit(drop.maxForce);
+    drop.applyForce(drop.lastForce);
+  }
   // 2. Intégration, puis contacts. Aucune force ne dépend de l’ordre des dessins.
   for (const candidate of targets) { candidate.update(); candidate.edges(); }
   if (comparison) comparison.update();
   else { pursuer.update(); pursuer.edges(); checkInterceptions(); }
+
+  for (const bomber of bombers) { bomber.update(); bomber.edges(); }
+  for (const drop of missiles) drop.update();
+  missiles = missiles.filter(drop => millis() - drop.born < CONFIG.dropLifetime && drop.pos.y < height + drop.r);
 
   // 3. Décor, effets et avions dans un repère commun pour la secousse.
   background(76, 137, 178);
@@ -88,6 +107,12 @@ function draw() {
     candidate.show();
     if (CONFIG.debug) candidate.showDebug();
   }
+  for (const bomber of bombers) {
+    bomber.showShadow();
+    bomber.show();
+    if (CONFIG.debug) bomber.showDebug();
+  }
+  for (const drop of missiles) showDroppedMissile(drop);
   pursuer.showShadow();
   pursuer.showRadar();
   pursuer.show();
@@ -99,7 +124,7 @@ function draw() {
   pop();
 
   // Les agents figés après leur mesure n’émettent plus de condensation.
-  const planes = [...targets];
+  const planes = [...targets, ...bombers];
   if (!comparison || (!comparison.ended && comparison.perfectTime === null)) planes.push(pursuer);
   if (comparison && !comparison.ended && comparison.simpleTime === null) planes.push(comparison.ghost);
   for (const plane of planes) {
@@ -163,6 +188,8 @@ function keyPressed(event) {
 function restartSimulation() {
   // Relance par création d’agents : les réglages et les cases restent inchangés.
   pursuer = new Attacker(width * 0.25, height * 0.6);
+  bombers = [new Bomber(width * 0.55, height * 0.6)];
+  missiles = [];
   targets = [];
   resizeTargets();
   clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));
@@ -198,4 +225,19 @@ function restartComparison() {
   perfect.disabled = !!comparison;
   perfect.checked = comparison ? true : CONFIG.perfectPursuit;
   document.getElementById("comparison-help").hidden = !comparison;
+}
+
+// Dessin provisoire des largages Vehicle ; remplacé par Missile.show à la tâche 10.
+function showDroppedMissile(drop) {
+  push();
+  translate(drop.pos.x, drop.pos.y);
+  rotate(drop.vel.heading());
+  stroke("#263e47");
+  fill("#edf2e7");
+  rect(-8, -3, 13, 6, 2);
+  triangle(5, -3, 10, 0, 5, 3);
+  fill("#d48254");
+  triangle(-5, 0, -9, -6, -9, 6);
+  pop();
+  if (CONFIG.debug) drop.showDebug();
 }
