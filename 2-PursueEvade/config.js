@@ -1,5 +1,9 @@
 // Paramètres du chantier avions, modifiés directement par les contrôles.
 const CONFIG = {
+  cloudCount: 7,
+  trailLife: 1500,
+  trailInterval: 55,
+  trailLimit: 500,
   comparison: false,
   comparisonTimeout: 20000,
   particleCount: 26,

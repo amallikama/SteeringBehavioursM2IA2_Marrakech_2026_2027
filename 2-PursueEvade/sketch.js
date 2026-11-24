@@ -7,9 +7,12 @@ let interceptions = 0;
 let interceptionTotal = 0;
 let shakeUntil = 0;
 let comparison = null;
+let clouds = [];
+let vapors = [];
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
+  clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));
   pursuer = new Attacker(random(width), random(height));
   sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
   createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
@@ -60,7 +63,10 @@ function resizeTargets() {
 }
 
 function draw() {
-  background(0);
+  background(76, 137, 178);
+  for (const cloud of clouds) { cloud.applyBehaviors(); cloud.update(); cloud.edges(); cloud.show(); }
+  vapors = vapors.filter(v => millis() - v.born < v.life);
+  for (const vapor of vapors) { vapor.applyBehaviors(); vapor.update(); vapor.show(); }
   push();
   if (millis() < shakeUntil) translate(random(-CONFIG.shakeStrength, CONFIG.shakeStrength), random(-CONFIG.shakeStrength, CONFIG.shakeStrength));
   pursuer.maxSpeed = CONFIG.attackerSpeed;
@@ -75,12 +81,15 @@ function draw() {
     pursuer.update();
     pursuer.edges();
   }
+  pursuer.showShadow();
+  pursuer.showRadar();
   pursuer.show();
   pursuer.showInterception();
   if (CONFIG.debug) pursuer.showDebug(pursuer.target);
   for (const candidate of targets) {
     candidate.update();
     candidate.edges();
+    candidate.showShadow();
     candidate.show();
     if (CONFIG.debug) candidate.showDebug();
   }
@@ -93,6 +102,14 @@ function draw() {
     particle.show();
   }
   pop();
+  const planes = [pursuer, ...targets, ...(comparison ? [comparison.ghost] : [])];
+  for (const plane of planes) {
+    if (plane.vel.magSq() > 0.1 && millis() - plane.lastTrail >= CONFIG.trailInterval) {
+      vapors.push(new Vapor(plane));
+      plane.lastTrail = millis();
+    }
+  }
+  if (vapors.length > CONFIG.trailLimit) vapors.splice(0, vapors.length - CONFIG.trailLimit);
   document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"}`;
 }
 

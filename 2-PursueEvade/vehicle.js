@@ -13,6 +13,7 @@ class Vehicle {
     // rayon du véhicule
     this.r = 16;
     this.rayonDetection = CONFIG.attackerDetection;
+    this.lastTrail = 0;
     this.wanderAngle = 0;
     this.wanderPhase = random(1000);
     this.wanderHeading = random(TWO_PI);
@@ -132,6 +133,17 @@ class Vehicle {
     const force = CONFIG.perfectPursuit ? this.pursuePerfect(target) : this.pursue(target);
     this.lastForce.set(force).mult(CONFIG.pursuitWeight);
     this.applyForce(this.lastForce);
+  }
+
+  showShadow() {
+    push();
+    translate(this.pos.x + 16, this.pos.y + 22);
+    rotate(this.vel.magSq() ? this.vel.heading() : this.wanderHeading);
+    noStroke();
+    fill(16, 50, 80, 35);
+    ellipse(0, 0, this.r * 2, 9);
+    triangle(5, 0, -this.r * 0.5, -this.r, -this.r * 0.5, this.r);
+    pop();
   }
 
   showDebug(target) {

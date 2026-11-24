@@ -29,6 +29,19 @@ class Attacker extends Vehicle {
     this.applyForce(this.lastForce);
   }
 
+  showRadar() {
+    if (this.state !== "PATROUILLE") return;
+    push();
+    translate(this.pos.x, this.pos.y);
+    noFill();
+    stroke(120, 255, 210, 65);
+    circle(0, 0, this.rayonDetection * 2);
+    rotate(millis() / 900);
+    stroke(120, 255, 210, 150);
+    line(0, 0, this.rayonDetection, 0);
+    pop();
+  }
+
   showInterception() {
     if (!this.target) return;
     push();
@@ -58,6 +71,13 @@ class Attacker extends Vehicle {
     if (this.isGhost) drawingContext.globalAlpha = 0.45;
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.magSq() ? this.vel.heading() : this.wanderHeading);
+    // Post-combustion pulsante : plus longue en attaque, temps basé sur millis.
+    noStroke();
+    fill("#ffae45");
+    const flame = (this.state === "ATTAQUE" ? 22 : 9) + 3 * sin(millis() / 70);
+    triangle(-20, -4, -20 - flame, 0, -20, 4);
+    fill("#fff3be");
+    triangle(-20, -2, -20 - flame * 0.6, 0, -20, 2);
     stroke("#ffc5b7");
     strokeWeight(1);
     fill(this.isGhost ? "#65cfff" : "#872d40");

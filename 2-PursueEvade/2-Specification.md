@@ -47,7 +47,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
   cible. Checkbox pour l'afficher ou le masquer. Affichage du temps d'interception de chacun, pour
   montrer que pursuePerfect intercepte plus vite.
 
-## Tâche 7 : animations [TODO]
+## Tâche 7 : animations [DONE]
 - Traînées de condensation derrière les avions (longueur limitée, qui s'effacent).
 - Flamme de post-combustion de l'attaquant, plus longue en mode ATTAQUE.
 - Ombre des avions au sol, balayage radar autour de l'attaquant en mode PATROUILLE.
