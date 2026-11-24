@@ -334,6 +334,7 @@ class Vehicle {
     return this.seek(target, true, d);
   }
 
+<<<<<<< HEAD
   // Fuite de Reynolds : c'est la VITESSE DÉSIRÉE qu'on inverse, pas la force.
   //   vitesseDésirée = maxSpeed × unitaire(pos − cible)   (au lieu de cible − pos)
   //   force = limiter(vitesseDésirée − vel, maxForce)
@@ -494,6 +495,10 @@ class Vehicle {
     }
     if (n === 0) return createVector(0, 0);
     return this.seek(createVector(cx / n, cy / n));
+=======
+  flee(target) {
+    return this.seek(target).mult(-1);
+>>>>>>> upstream/main
   }
 
   seek(target, arrival = false, d=0) {

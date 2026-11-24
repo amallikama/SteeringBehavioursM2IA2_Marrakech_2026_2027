@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Instructions du dépôt
 
 Ce fichier est la référence commune de tous les assistants. Consulter aussi [l’architecture](ARCHITECTURE.md), [les pratiques p5.js](P5_BEST_PRACTICES.md) et [l’état de reprise](HANDOFF.md).
@@ -27,3 +28,25 @@ La consigne du propriétaire du 24 novembre 2026 autorise le travail directement
 Pour la série d’améliorations 7 à 11 (même dossier, même branche), le propriétaire demande une validation entre chaque tâche : ne commencer une tâche qu’après validation de la précédente. La dérogation précédente ne concernait que les tâches 0 à 6. Le propriétaire a ensuite demandé de réaliser toutes les tâches 7 à 11 à la suite, sans validation intermédiaire, en conservant une vérification navigateur et un commit par tâche.
 
 Pour la série 12 à 16 (améliorations du scénario 7), le propriétaire demande de nouveau une validation entre chaque tâche : ne pas commencer la tâche suivante sans son accord. Exigences supplémentaires : README.md à jour à chaque tâche et 60 images/s avec 150 poissons. Après la tâche 12, le propriétaire a demandé de réaliser les tâches 13 à 16 à la suite, sans validation intermédiaire, avec une vérification et un commit par tâche.
+=======
+# AGENTS.md — Instructions pour agents IA (Codex & agents autonomes)
+
+Ce dépôt contient des applications **p5.js** basées sur les **Steering Behaviors** de Craig Reynolds (GDC 1999).
+
+## Contexte obligatoire
+Avant d'écrire ou de modifier du code, lire :
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — Règles d'architecture et catalogue des steering behaviors
+- [P5JS_BEST_PRACTICES.md](./P5JS_BEST_PRACTICES.md) — Optimisation et conventions p5.js
+- [HANDOFF.md](./HANDOFF.md) — État courant et historique de passation
+
+## Règles non négociables
+1. **1 classe maximum par fichier** (sauf classe interne).
+2. **Tout élément graphique animé ou potentiellement mobile** (y compris les obstacles, cibles, bonus) doit être un `Vehicle` ou une **sous-classe de `Vehicle`** (`extends Vehicle`) et utiliser les steering behaviors.
+3. **Tout objet spécialisé** (joueur, ennemi, vaisseau spatial, score animé, missile, etc.) doit hériter de `Vehicle`.
+4. **Comportements purs** : chaque comportement retourne une force `p5.Vector` bornée par `maxForce` ; l'application effective passe par `applyBehaviors()` → `applyForce()` → `update()`.
+5. **Performance p5.js** : encapsuler `show()` avec `push()`/`pop()`, éviter `dist()` et `p5.Vector.copy()` dans les boucles $O(n^2)$ (utiliser `magSq()` / distances au carré), mettre en cache les appels DOM dans `setup()`.
+
+## Mise à jour automatique obligatoire
+- Mettre à jour [README.md](./README.md) après chaque ajout ou modification significative de sketch ou de classe (et/ou lancer `./scripts/update-readme.sh`).
+- Mettre à jour [HANDOFF.md](./HANDOFF.md) avant de terminer la session.
+>>>>>>> upstream/main
