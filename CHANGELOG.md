@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 14 · Écosystème proies / prédateurs
+
+- Poissons qui grandissent en mangeant et pondent 2 petits au seuil de taille ; population maximale réglable.
+- Miettes qui tombent seules (fréquence réglable) ; option 2 requins.
+- Graphique population / faim des requins sur 30 s (SpeedGraph avec titre et étiquette).
+- Vérification Chrome via Live Server sans erreur de console, 60 images/s avec 150 poissons.
+
 ## 2026-11-24 · Arrival · Tâche 13 · Requin et poissons plus malins
 
 - Requin : pursue en CHASSE, état DIGESTION de 3 s, barre de faim qui accélère la chasse.

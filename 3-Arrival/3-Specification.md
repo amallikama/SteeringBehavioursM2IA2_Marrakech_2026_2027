@@ -117,7 +117,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
   à RODE. Barre de faim au-dessus du requin : plus il a faim, plus il chasse vite.
 - Checkbox « Comparer » : affiche le taux de capture (poissons mangés / minute) pour arrive vs pursue.
 
-## Tâche 14 : écosystème proies / prédateurs [TODO]
+## Tâche 14 : écosystème proies / prédateurs [DONE]
 - Les poissons qui mangent des miettes grandissent (r augmente) ; à une taille seuil, ils se
   reproduisent (2 petits poissons) et reviennent à leur taille normale. Population maximale réglable.
 - Les miettes tombent aussi toutes seules (fréquence réglable).

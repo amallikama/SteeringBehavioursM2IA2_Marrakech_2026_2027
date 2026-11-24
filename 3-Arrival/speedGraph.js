@@ -4,9 +4,12 @@
 // une courbe par série (temps en abscisse, vitesse en ordonnée).
 class SpeedGraph {
   // series : [{ nom, couleur: [r, g, b, a?] }]
-  constructor(series, duree) {
+  // options (tâche 14) : titre, et etiquetteMax pour remplacer la valeur de vMax.
+  constructor(series, duree, options = {}) {
     this.series = series;
     this.duree = duree;
+    this.titre = options.titre ?? "Vitesse (3 dernières secondes)";
+    this.etiquetteMax = options.etiquetteMax ?? null;
     this.temps = []; // Instants des mesures (millis).
     this.valeurs = series.map(() => []); // Une liste de vitesses par série.
   }
@@ -47,10 +50,10 @@ class SpeedGraph {
     fill(182, 194, 209);
     textSize(11);
     textAlign(LEFT, TOP);
-    text("Vitesse (3 dernières secondes)", x + marge, y + 5);
+    text(this.titre, x + marge, y + 5);
     textAlign(RIGHT, CENTER);
     text("0", gx - 4, gy + gh);
-    text(vMax.toFixed(1), gx - 4, gy);
+    text(this.etiquetteMax ?? vMax.toFixed(1), gx - 4, gy);
     stroke(100, 116, 139, 160);
     line(gx, gy + gh, gx + gl, gy + gh);
     drawingContext.setLineDash([3, 4]);

@@ -9,8 +9,17 @@ class Aquarium {
     this.miettes = [];
     this.bulles = [];
     this.manges = 0;
+    this.naissances = 0; // Tâche 14.
+    this.miettesMangees = 0;
     this.selection = null; // Poisson suivi en debug (tâche 12).
     this.prochaineRenaissance = 0;
+    // Tâche 14 : population (rapportée au maximum) et faim moyenne des requins,
+    // sur les 30 dernières secondes.
+    this.graphique = new SpeedGraph([
+      { nom: "poissons / population max", couleur: [255, 190, 70] },
+      { nom: "faim des requins", couleur: [240, 80, 70] },
+    ], CONFIG.dureeGraphiqueEcosysteme, { titre: "Proies et prédateurs (30 dernières secondes)", etiquetteMax: "100 %" });
+    this.prochaineMesure = 0;
     this.ocean = null;
     this.creerOcean();
     this.ajusterPoissons();
@@ -27,15 +36,24 @@ class Aquarium {
     ajusterNombre(this.poissons, CONFIG.nbPoissons, () => new Fish(random(width), random(height * 0.3, height)));
   }
 
-  // Requin principal (pursue) toujours présent ; en mode « Comparer », un requin
-  // de comparaison qui chasse avec arrive. Les requins existants sont conservés.
+  // Requin principal (pursue) toujours présent ; case « 2 requins » : un second
+  // requin pursue (tâche 14) ; case « Comparer » : un requin qui chasse avec
+  // arrive (tâche 13). Les requins existants sont conservés.
   majRequins() {
-    const comparaison = this.requins.find(r => r.modeChasse === "arrive");
-    if (CONFIG.comparer && !comparaison) {
-      this.requins.push(new Shark(width * 0.85, height * 0.75, "arrive"));
-    } else if (!CONFIG.comparer && comparaison) {
-      this.requins.splice(this.requins.indexOf(comparaison), 1);
-    }
+    this.basculerRequin(r => r.modeChasse === "arrive", CONFIG.comparer,
+      () => new Shark(width * 0.85, height * 0.75, "arrive"));
+    this.basculerRequin(r => r.secondaire, CONFIG.deuxRequins, () => {
+      const requin = new Shark(width * 0.5, height * 0.4, "pursue");
+      requin.secondaire = true;
+      return requin;
+    });
+  }
+
+  // Ajoute (fabrique) ou retire le requin qui vérifie `test`, selon `voulu`.
+  basculerRequin(test, voulu, fabrique) {
+    const present = this.requins.find(test);
+    if (voulu && !present) this.requins.push(fabrique());
+    else if (!voulu && present) this.requins.splice(this.requins.indexOf(present), 1);
   }
 
   // Nouvelle mesure : compteurs remis à zéro (case Comparer cochée ou décochée).
@@ -135,10 +153,20 @@ class Aquarium {
     for (const miette of this.miettes) miette.update();
     for (const bulle of this.bulles) bulle.update();
 
-    // 3. Contacts.
+    // 3. Contacts : les requins mangent, puis les poissons mangent les miettes.
     this.repasDesRequins();
-    this.miettes = this.miettes.filter(miette => !miette.sortie
-      && !this.poissons.some(p => p.pos.dist(miette.pos) < p.r + miette.r));
+    this.miettes = this.miettes.filter(miette => {
+      if (miette.sortie) return false;
+      const mangeur = this.poissons.find(p => p.pos.dist(miette.pos) < p.r + miette.r);
+      if (!mangeur) return true;
+      this.nourrir(mangeur);
+      return false;
+    });
+
+    // Tâche 14 : des miettes tombent toutes seules depuis la surface.
+    if (this.miettes.length < CONFIG.maxMiettes && random() < CONFIG.frequenceMiettes * dt) {
+      this.miettes.push(new Crumb(random(20, width - 20), -5));
+    }
 
     // 4. Bulles d'ambiance qui montent du fond ; bulles arrivées en surface retirées.
     if (random() < CONFIG.bullesParSeconde * dt) {
@@ -146,13 +174,42 @@ class Aquarium {
     }
     this.bulles = this.bulles.filter(bulle => !bulle.sortie);
 
-    // 5. Un nouveau poisson entre par un bord après chaque repas.
-    if (this.poissons.length < CONFIG.nbPoissons && millis() >= this.prochaineRenaissance) {
+    // 5. Secours : sous populationMin, un poisson entre par un bord (pas d'extinction).
+    // Au-dessus, la population n'évolue que par les naissances et la prédation.
+    if (this.poissons.length < CONFIG.populationMin && millis() >= this.prochaineRenaissance) {
       const gauche = random() < 0.5;
       const poisson = new Fish(gauche ? -10 : width + 10, random(height * 0.3, height - 20));
       poisson.vel.set(gauche ? 2 : -2, 0);
       this.poissons.push(poisson);
       this.prochaineRenaissance = millis() + CONFIG.delaiRenaissance;
+    }
+
+    // 6. Mesure pour le graphique, toutes les periodeGraphique ms.
+    if (millis() >= this.prochaineMesure) {
+      const faim = this.requins.reduce((s, r) => s + r.faim, 0) / this.requins.length;
+      this.graphique.ajouter(millis(), [this.poissons.length / CONFIG.populationMax, faim]);
+      this.prochaineMesure = millis() + CONFIG.periodeGraphique;
+    }
+  }
+
+  // Tâche 14 : un poisson qui mange une miette grandit ; au seuil de
+  // reproduction, il pond 2 petits (si la population maximale le permet) et
+  // revient à sa taille adulte. Sinon il reste à la taille seuil.
+  nourrir(poisson) {
+    this.miettesMangees++;
+    poisson.r += CONFIG.croissanceParMiette;
+    if (poisson.r < CONFIG.tailleReproduction) return;
+    if (this.poissons.length + 2 <= CONFIG.populationMax) {
+      for (let k = 0; k < 2; k++) {
+        const petit = new Fish(poisson.pos.x + random(-8, 8), poisson.pos.y + random(-8, 8));
+        petit.r = CONFIG.tailleBebe;
+        petit.vel.set(poisson.vel);
+        this.poissons.push(petit);
+      }
+      this.naissances += 2;
+      poisson.r = poisson.rNormal;
+    } else {
+      poisson.r = CONFIG.tailleReproduction;
     }
   }
 
@@ -165,7 +222,6 @@ class Aquarium {
         this.poissons.splice(i, 1);
         this.manges++;
         requin.manger();
-        this.prochaineRenaissance = millis() + CONFIG.delaiRenaissance;
         for (let k = 0; k < 8; k++) {
           const v = p5.Vector.random2D().mult(random(0.5, 2));
           this.ajouterBulle(new Bubble(mange.pos.x, mange.pos.y, random(2, 5), v));
@@ -233,11 +289,14 @@ class Aquarium {
       pop();
     }
     this.dessinerTableau();
+    // Graphique proies / prédateurs en haut à droite, sous le panneau.
+    const l = 340;
+    this.graphique.show(width - l - 10, basPanneau() + 10, l, 160, 1, millis());
   }
 
   // Compteurs sous le panneau, en haut à gauche.
   dessinerTableau() {
-    const lignes = [`Poissons mangés : ${this.manges}`];
+    const lignes = [`Poissons : ${this.poissons.length}  ·  mangés ${this.manges}  ·  nés ${this.naissances}`];
     if (CONFIG.comparer) {
       const p = this.tauxCapture("pursue");
       const a = this.tauxCapture("arrive");
@@ -281,6 +340,6 @@ class Aquarium {
   statut() {
     const banc = this.miettes.length > 0 ? "miettes" : sourisSurCanvas ? "souris" : "wander";
     const etats = this.requins.map(r => `${r.modeChasse} ${r.etat} (faim ${(r.faim * 100).toFixed(0)} %)`).join(", ");
-    return `${this.poissons.length} poissons (nourriture : ${banc}) · ${this.manges} mangés · requins : ${etats} · ${this.miettes.length} miettes`;
+    return `${this.poissons.length} poissons (nourriture : ${banc}) · ${this.manges} mangés · ${this.naissances} nés · requins : ${etats} · ${this.miettes.length} miettes`;
   }
 }

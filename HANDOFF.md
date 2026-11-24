@@ -309,3 +309,11 @@ Le propriétaire a demandé de réaliser les tâches 13 à 16 à la suite (AGENT
 Vérification Chrome headless via Live Server : `evade` d’un requin en (150, 100), vitesse (−2, 0), horizon 15 → `(−4, 0)`, identique à `flee` du point (120, 100) ; `pursue` identique à `seek` de la position prédite ; facteur de chasse 1,4 (rassasié) à 2,4 (affamé) ; en 30 s, transitions RODE → CHASSE → DIGESTION → RODE / CHASSE, digestions de 3,00 à 3,02 s ; Comparer ajoute puis retire le requin `arrive` ; 150 poissons et 2 requins à 60 images/s, avec ou sans debug. Bug trouvé et corrigé : le cap du requin n’était mis à jour que dans `show()`. Mesures longues de la comparaison dans ARCHITECTURE.md. Captures inspectées. Aucune erreur de console.
 
 Prochaine étape : tâche 14, écosystème proies / prédateurs.
+
+### Dernière opération : tâche 14 terminée
+
+Croissance et reproduction des poissons (`Aquarium.nourrir`, `Fish.rNormal`, `grandirNaturellement`), miettes automatiques, graphique proies / prédateurs (`SpeedGraph` avec titre et étiquette), case **2 requins**, curseurs **Population maximale** et **Miettes par seconde**.
+
+Vérification Chrome headless via Live Server : ponte forcée → 2 petits de rayon 4, parent revenu à sa taille adulte ; à la population maximale, pas de ponte et parent à 12 px ; en 15 s, 13 miettes mangées, 2 naissances, 165 mesures dans le graphique ; case 2 requins → second requin `pursue` ; 150 poissons et 3 requins (2 requins + comparaison) : 60 images/s, avec ou sans debug. Simulation de 6 min hors affichage : voir la limite décrite dans ARCHITECTURE.md (pas d’oscillation de Lotka-Volterra sans population de requins variable). Capture inspectée. Aucune erreur de console.
+
+Prochaine étape : tâche 15, rochers, algues et containment.

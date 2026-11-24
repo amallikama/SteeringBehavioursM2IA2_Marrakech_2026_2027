@@ -129,10 +129,21 @@ const CONFIG = {
   poidsWanderPoissons: 1, // Sans nourriture, le banc nage en wander.
   wanderPoisson: { distance: 50, rayon: 22, variation: 0.25 },
   ondulationQueue: 0.18, // Radians de phase de queue par px parcouru.
-  delaiRenaissance: 2500, // ms entre deux arrivées de poissons après un repas du requin.
+  delaiRenaissance: 2500, // ms entre deux arrivées de secours (population sous populationMin).
   vitesseChuteMiette: 0.6,
   forceMiette: 0.02,
-  maxMiettes: 20,
+  maxMiettes: 60,
+  // Écosystème (tâche 14).
+  populationMax: 150, // Curseur 10 à 200 : pas de naissance au-delà.
+  populationMin: 5, // Sous ce seuil, un poisson de secours arrive par un bord (pas d'extinction).
+  frequenceMiettes: 1.5, // Curseur 0 à 5 : miettes tombant toutes seules, par seconde.
+  croissanceParMiette: 0.8, // px de rayon gagnés par miette mangée.
+  tailleReproduction: 12, // Rayon à partir duquel un poisson pond 2 petits.
+  tailleBebe: 4,
+  croissanceNaturelle: 0.01, // px par image : un bébé rejoint sa taille adulte en ~5 s.
+  periodeGraphique: 100, // ms entre deux mesures du graphique.
+  dureeGraphiqueEcosysteme: 30000, // ms affichées.
+  deuxRequins: false, // Case « 2 requins ».
   bullesParSeconde: 5,
   maxBulles: 200,
 

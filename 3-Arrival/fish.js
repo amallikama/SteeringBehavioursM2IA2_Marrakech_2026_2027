@@ -15,6 +15,7 @@ class Fish extends Vehicle {
   constructor(x, y) {
     super(x, y);
     this.r = random(6, 9);
+    this.rNormal = this.r; // Taille adulte (tâche 14) : après la ponte, retour à cette taille.
     this.couleur = color(random(Fish.COULEURS));
     this.vel = p5.Vector.random2D();
     this.dernierCap = this.vel.heading();
@@ -84,8 +85,15 @@ class Fish extends Vehicle {
     }
   }
 
+  // Tâche 14 : un bébé grandit doucement jusqu'à sa taille adulte.
+  // (La croissance due aux miettes est gérée par l'Aquarium.)
+  grandirNaturellement() {
+    if (this.r < this.rNormal) this.r = min(this.rNormal, this.r + CONFIG.croissanceNaturelle);
+  }
+
   update() {
     super.update();
+    this.grandirNaturellement();
     // La queue ondule d'autant plus vite que le poisson nage vite.
     this.phaseQueue += CONFIG.ondulationQueue * this.vel.mag();
   }

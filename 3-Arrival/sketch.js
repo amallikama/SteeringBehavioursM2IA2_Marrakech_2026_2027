@@ -602,6 +602,11 @@ function creerPanneau() {
   creerCurseur("Poids alignement", "poidsAlignement", 0, 3, 0.1, groupePoissons);
   creerCurseur("Poids cohésion", "poidsCohesion", 0, 3, 0.1, groupePoissons);
   creerCurseur("Rayon de voisinage", "rayonVoisinage", 20, 200, 1, groupePoissons);
+  creerCurseur("Population maximale", "populationMax", 10, 200, 1, groupePoissons);
+  creerCurseur("Miettes par seconde", "frequenceMiettes", 0, 5, 0.1, groupePoissons);
+  creerCase(groupePoissons, "2 requins", "deuxRequins", () => {
+    if (CONFIG.scenario === 7) aquarium.majRequins();
+  });
   creerCase(groupePoissons, "Comparer pursue / arrive", "comparer", () => {
     if (CONFIG.scenario !== 7) return;
     aquarium.majRequins();
