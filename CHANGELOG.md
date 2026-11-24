@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 15 · Physique d’avion réaliste
+
+- Roulis selon la force latérale (produit vectoriel), lissé par lerp, dessin aplati sur l’axe des ailes.
+- Altitude simulée par type d’avion et par état ; ombre décalée et réduite avec l’altitude.
+- Décrochage sous une vitesse minimale (force réduite) et perte de vitesse en virage serré ; deux curseurs.
+- Tâches 15 à 21 ajoutées à la spécification. Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 14 · Mode jeu
 
 - Écran d’accueil Mode démo / Mode survie.

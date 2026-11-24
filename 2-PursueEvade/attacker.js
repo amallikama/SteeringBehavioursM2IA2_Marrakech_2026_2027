@@ -8,6 +8,14 @@ class Attacker extends Vehicle {
     this.lockUntil = 0;
     this.attackStarted = millis();
     this.bodyColor = "#872d40";
+    this.isAircraft = true;
+    this.cruiseAltitude = CONFIG.altitudes.attacker;
+    this.altitude = this.cruiseAltitude;
+  }
+
+  // En attaque, le chasseur pique vers sa cible : altitude visée plus basse.
+  targetAltitude() {
+    return this.state === "ATTAQUE" ? CONFIG.altitudes.attackerDive : this.cruiseAltitude;
   }
 
   applyBehaviors(candidates, forcedTarget = null, perfect = CONFIG.perfectPursuit) {
@@ -72,6 +80,7 @@ class Attacker extends Vehicle {
     if (this.isGhost) drawingContext.globalAlpha = 0.45;
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.magSq() ? this.vel.heading() : this.wanderHeading);
+    this.applyAttitude();
     // Post-combustion pulsante : plus longue en attaque, temps basé sur millis.
     noStroke();
     fill("#ffae45");

@@ -13,6 +13,12 @@ class SquadronFighter extends Attacker {
     this.bodyColor = this.isLeader ? "#3c2f73" : "#5a4a9c";
     this.slotPoint = createVector();
     this.state = "FORMATION";
+    this.cruiseAltitude = CONFIG.altitudes.squadron;
+    this.altitude = this.cruiseAltitude;
+  }
+
+  targetAltitude() {
+    return this.state === "ATTAQUE" ? CONFIG.altitudes.attackerDive : this.cruiseAltitude;
   }
 
   applyBehaviors(squadron, candidates) {

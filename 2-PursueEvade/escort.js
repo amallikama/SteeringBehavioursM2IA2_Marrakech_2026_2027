@@ -10,6 +10,8 @@ class Escort extends Attacker {
     this.bodyColor = "#2f6fd6";
     this.guardPoint = createVector();
     this.state = "PROTECTION";
+    this.cruiseAltitude = CONFIG.altitudes.escort;
+    this.altitude = this.cruiseAltitude;
   }
 
   applyBehaviors(protectedTarget, missiles) {

@@ -106,3 +106,45 @@ Réalisation : Vehicle reçoit arrive (cours 3-Arrival : vitesse désirée propo
 - Meilleur score dans localStorage, fin de partie avec bouton Rejouer et touche R.
 
 Réalisation : Écran d’accueil (la démo tourne derrière) avec Mode démo et Mode survie, et le meilleur score. Mode survie : PlayerPlane extends PlaneTarget (playerPlane.js), seul avion en vol, anneau doré ; états PILOTE et ALERTE avec arrive vers la souris (rayon de freinage 90 px, 5,5 px/image), VRILLE héritée. Leurres à la demande, clic droit (menu contextuel bloqué) ou Espace, avec la recharge de 5 s. Ni chasseur, ni escadrille, ni escorte ; un bombardier au départ puis un de plus toutes les 20 s, apparu sur un bord loin du joueur, jusqu’à 6. Score = 10 points par seconde de survie (deltaTime) + 50 par missile esquivé. À l’écrasement : écran « Abattu ! » avec durée, missiles esquivés, score, meilleur score (localStorage, accès protégés), boutons Rejouer et Menu ; R relance la survie. Bandeau : temps, score, PV, recharge des leurres, bombardiers, esquivés, record.
+
+## Série « rendu professionnel » : tâches 15 à 21
+
+Consigne : même dossier, branche `avions`, mêmes règles. Une tâche à la fois, validation du propriétaire entre chaque, un commit par tâche, commentaires en français, debug D à jour, HANDOFF et CHANGELOG à jour, console sans erreur. La tâche 9 était déjà terminée (avec les tâches 10 à 14) quand cette série a été ajoutée.
+
+## Tâche 15 : physique d’avion réaliste [DONE]
+- Roulis : chaque avion s’incline dans les virages selon la force latérale (produit vectoriel entre la direction et la force appliquée) ; le dessin est aplati sur l’axe des ailes selon l’angle de roulis, lissé avec lerp.
+- Altitude simulée : propriété altitude ; l’ombre s’écarte et rétrécit quand l’avion monte.
+- Décrochage : sous une vitesse minimale, maxForce est réduite. Un virage serré fait perdre de la vitesse.
+
+Réalisation : Les avions (PlaneTarget et PlayerPlane, Attacker et ses sous-classes, Bomber) ont isAircraft. Dans Vehicle.applyForce : force latérale = produit vectoriel u × F = ux·Fy − uy·Fx (u = unitaire(vel)), accumulée sur l’image ; traînée de virage −u × turnDrag × |u × F| (0,25 par défaut, curseur) ; décrochage sous stallSpeedRatio × maxSpeed (0,35, curseur) avec force bornée à maxForce × 0,3. Dans update : roulis visé = maxRoll (60°) × latérale / maxForce borné, lissé par lerp avec k = 1 − (1 − 0,12)^(dt × 60) ; altitude lissée vers une altitude visée (cible 90, chasseur 70 puis 30 en piqué d’attaque, bombardier 150, escadrille 80, escorte 85, joueur 100, 0 en vrille). applyAttitude() dans chaque show : échelle 1 + 0,0015 × altitude puis aplatissement cos(roulis) (≥ 0,2) sur l’axe des ailes. Ombre décalée de (8 + 0,25 alt, 10 + 0,35 alt), réduite par 1 / (1 + alt / 150), plus pâle en altitude. Debug : roulis, altitude, vitesse et « DÉCROCHAGE » sous chaque avion.
+
+## Tâche 16 : navigation proportionnelle des missiles [TODO]
+- Vehicle.proportionalNavigation(target, N) retourne une force : accélération latérale = N × vitesse de rapprochement × vitesse de rotation de la ligne de visée (N réglable de 2 à 5), formule commentée.
+- Choix du guidage des missiles : pursue / pursuePerfect / navigation proportionnelle, avec le taux de réussite de chacun à l’écran.
+
+## Tâche 17 : caméra et profondeur [TODO]
+- Caméra qui suit l’action avec lerp (translate/scale avant le monde), zoom pendant les combats, dézoom au calme ; touche C pour l’activer ou la désactiver.
+- Parallaxe : sol, nuages bas et nuages hauts à des vitesses différentes.
+- Fond dessiné une seule fois avec createGraphics().
+
+## Tâche 18 : effets visuels de jeu vidéo [TODO]
+- blendMode(ADD) pour flammes, explosions, leurres et traînées des missiles.
+- Fumée réaliste : particules qui grossissent, s’effacent et dérivent avec un bruit de Perlin.
+- Tremblement « trauma » par bruit de Perlin, décroissant avec le temps.
+- Hit stop de 50 ms à chaque impact, ralenti de 0,5 s à chaque interception.
+- Sprites d’avions vus de dessus (assets/images/, libres de droits, crédits dans le README), repli sur les formes géométriques.
+
+## Tâche 19 : HUD de cockpit [TODO]
+- Réticule de verrouillage qui se resserre et passe du jaune au rouge (« LOCKED »).
+- Mini-radar avec balayage circulaire (ennemis en rouge, alliés en vert).
+- Flèches au bord de l’écran vers les avions hors champ.
+- Barres de vie animées (la partie perdue diminue en douceur).
+
+## Tâche 20 : son spatialisé [TODO]
+- p5.sound : pan() selon la position, volume selon la distance, Doppler sur les missiles (rate() selon la vitesse relative), moteur en boucle, sirène d’alerte, explosions.
+- Démarrage au premier clic (userStartAudio()), mute par la touche M et une case synchronisée.
+
+## Tâche 21 : optimisation [TODO]
+- Pools d’objets pour les particules et les missiles.
+- Mouvement basé sur deltaTime ; compteur FPS en debug.
+- Au moins 50 FPS avec 10 cibles, 3 bombardiers et 200 particules.

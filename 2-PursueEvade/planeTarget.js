@@ -5,6 +5,9 @@ class PlaneTarget extends Target {
     this.r = CONFIG.planeRadius;
     this.spawnedAt = millis();
     this.state = "CROISIERE";
+    this.isAircraft = true;
+    this.cruiseAltitude = CONFIG.altitudes.target;
+    this.altitude = this.cruiseAltitude;
     this.health = CONFIG.targetHealth;
     this.lastFlares = -Infinity;
     this.lastSmoke = 0;
@@ -77,6 +80,11 @@ class PlaneTarget extends Target {
     this.applyForce(this.lastForce);
   }
 
+  // En vrille, l'avion tombe : son altitude visée devient nulle.
+  targetAltitude() {
+    return this.state === "VRILLE" ? 0 : this.cruiseAltitude;
+  }
+
   get crashed() {
     return this.state === "VRILLE" && this.crashTime >= CONFIG.crashDuration;
   }
@@ -104,6 +112,7 @@ class PlaneTarget extends Target {
     } else {
       rotate(heading);
     }
+    this.applyAttitude();
     scale(this.r / 32);
     stroke("#7893a4");
     strokeWeight(1);

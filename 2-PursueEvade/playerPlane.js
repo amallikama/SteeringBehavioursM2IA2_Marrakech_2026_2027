@@ -9,6 +9,8 @@ class PlayerPlane extends PlaneTarget {
     super(x, y);
     this.vel.set(0, 0);
     this.state = "PILOTE";
+    this.cruiseAltitude = CONFIG.altitudes.player;
+    this.altitude = this.cruiseAltitude;
     this.flareRequested = false;
   }
 

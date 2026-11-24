@@ -51,6 +51,15 @@ const CONFIG = {
   shakePerSize: 6, // Amplitude en px pour une taille 1.
   shakeBase: 160, // Durée en ms : shakeBase + 140 × taille.
   night: false,
+  // Physique de vol (tâche 15).
+  maxRoll: Math.PI / 3, // Roulis maximal (60°) quand la force latérale vaut maxForce.
+  rollSmoothing: 0.12, // Part de l’écart rattrapée à chaque image de 1/60 s (lerp).
+  altitudeSmoothing: 0.03,
+  altitudeScale: 0.0015, // Le dessin grossit de 0,15 % par unité d’altitude.
+  altitudes: { target: 90, attacker: 70, attackerDive: 30, bomber: 150, squadron: 80, escort: 85, player: 100 },
+  stallSpeedRatio: 0.35, // Décrochage sous 35 % de la vitesse maximale.
+  stallForceFactor: 0.3, // maxForce × 0,3 pendant le décrochage.
+  turnDrag: 0.25, // Traînée de virage : −unitaire(vel) × turnDrag × |force latérale|.
   // Mode survie (tâche 14) : le joueur pilote la cible.
   playerSpeed: 5.5,
   playerForce: 0.5,

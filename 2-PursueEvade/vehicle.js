@@ -20,6 +20,13 @@ class Vehicle {
     this.wanderPoint = createVector();
     this.lastForce = createVector();
     this.interceptionPoint = createVector();
+    // Physique de vol (tâche 15), active seulement pour les avions (isAircraft).
+    this.isAircraft = false;
+    this.roll = 0;
+    this.altitude = 0;
+    this.cruiseAltitude = 0;
+    this.frameLateral = 0;
+    this.stalled = false;
   }
 
   /*
@@ -164,12 +171,17 @@ class Vehicle {
     this.applyForce(this.lastForce);
   }
 
+  // Ombre au sol : plus l'avion est haut, plus elle s'écarte (décalage
+  // 8 + 0,25 × alt, 10 + 0,35 × alt), rétrécit (1 / (1 + alt / 150)) et pâlit.
   showShadow() {
+    const altitude = this.altitude;
     push();
-    translate(this.pos.x + 16, this.pos.y + 22);
+    translate(this.pos.x + 8 + altitude * 0.25, this.pos.y + 10 + altitude * 0.35);
     rotate(this.vel.magSq() ? this.vel.heading() : this.wanderHeading);
+    scale(1 / (1 + altitude / 150));
+    scale(1, Math.max(0.2, Math.cos(this.roll)));
     noStroke();
-    fill(16, 50, 80, 35);
+    fill(16, 50, 80, 45 - Math.min(25, altitude * 0.12));
     ellipse(0, 0, this.r * 2, 9);
     triangle(5, 0, -this.r * 0.5, -this.r, -this.r * 0.5, this.r);
     pop();
@@ -197,6 +209,16 @@ class Vehicle {
       fill("white");
       text(this.state, this.pos.x, this.pos.y - this.r - 24);
     }
+    // Physique de vol : roulis, altitude, vitesse, et alerte de décrochage.
+    if (this.isAircraft) {
+      textAlign(CENTER);
+      textSize(10);
+      stroke("#17364c");
+      strokeWeight(3);
+      fill(this.stalled ? "#ff6b6b" : "#d7f3ff");
+      const flight = `roulis ${Math.round(degrees(this.roll))}° · alt ${Math.round(this.altitude)} · v ${this.vel.mag().toFixed(1)}`;
+      text(flight + (this.stalled ? " · DÉCROCHAGE" : ""), this.pos.x, this.pos.y + this.r + 22);
+    }
     noFill();
     if (this.state === "PATROUILLE" || this.state === "CROISIERE") {
       const center = p5.Vector.fromAngle(this.wanderHeading).mult(CONFIG.wanderDistance).add(this.pos);
@@ -216,11 +238,56 @@ class Vehicle {
 
   // applyForce est une méthode qui permet d'appliquer une force au véhicule
   // en fait on additionne le vecteurr force au vecteur accélération
+  // Pour un avion, trois effets de vol s'ajoutent (tâche 15) :
+  //  - décrochage : sous stallSpeedRatio × maxSpeed, la force est bornée à
+  //    maxForce × stallForceFactor (les gouvernes n'ont plus assez d'air) ;
+  //  - force latérale : composante de F perpendiculaire à la direction u,
+  //    donnée par le produit vectoriel (2D) u × F = ux·Fy − uy·Fx. Positive
+  //    pour un virage à droite (y vers le bas), négative à gauche ;
+  //  - traînée de virage : −u × turnDrag × |u × F|. Plus le virage est serré,
+  //    plus l'avion perd de vitesse.
   applyForce(force) {
+    if (this.isAircraft) {
+      const speed = this.vel.mag();
+      this.stalled = speed < CONFIG.stallSpeedRatio * this.maxSpeed;
+      if (this.stalled) force.limit(this.maxForce * CONFIG.stallForceFactor);
+      if (speed > 0.000001) {
+        const ux = this.vel.x / speed;
+        const uy = this.vel.y / speed;
+        const lateral = ux * force.y - uy * force.x;
+        this.frameLateral += lateral;
+        const drag = CONFIG.turnDrag * Math.abs(lateral);
+        this.acc.add(-ux * drag, -uy * drag);
+      }
+    }
     this.acc.add(force);
   }
 
+  // Roulis et altitude, lissés avec lerp à un taux indépendant des images :
+  // k = 1 − (1 − taux)^(dt × 60). Roulis visé = maxRoll × latérale / maxForce,
+  // borné à ±maxRoll.
+  updateAttitude(dt) {
+    const ratio = this.maxForce > 0 ? constrain(this.frameLateral / this.maxForce, -1, 1) : 0;
+    this.roll = lerp(this.roll, ratio * CONFIG.maxRoll, 1 - Math.pow(1 - CONFIG.rollSmoothing, dt * 60));
+    this.frameLateral = 0;
+    this.altitude = lerp(this.altitude, this.targetAltitude(), 1 - Math.pow(1 - CONFIG.altitudeSmoothing, dt * 60));
+  }
+
+  // Altitude de croisière ; les sous-classes la modifient selon leur état.
+  targetAltitude() {
+    return this.cruiseAltitude;
+  }
+
+  // À appeler dans show() après rotate(cap) : un avion plus haut paraît un peu
+  // plus grand, et le roulis aplatit le dessin sur l'axe des ailes (y local)
+  // d'un facteur cos(roulis), borné à 0,2 pour ne jamais disparaître.
+  applyAttitude() {
+    scale(1 + this.altitude * CONFIG.altitudeScale);
+    scale(1, Math.max(0.2, Math.cos(this.roll)));
+  }
+
   update() {
+    if (this.isAircraft) this.updateAttitude(deltaTime / 1000);
     // on ajoute l'accélération à la vitesse. L'accélération est un incrément de vitesse
     // (accélératiion = dérivée de la vitesse)
     this.vel.add(this.acc);

@@ -62,6 +62,8 @@ function setup() {
   createControl("Force max missile", "missileForce", 0.01, 1, 0.01);
   createControl("Carburant missile (s)", "missileFuel", 0.5, 8, 0.1);
   createControl("Taille de l'escadrille", "squadronSize", 3, 5, 1);
+  createControl("Vitesse de décrochage (× vitesse max)", "stallSpeedRatio", 0, 0.8, 0.01);
+  createControl("Perte de vitesse en virage", "turnDrag", 0, 1.5, 0.01);
   debugCheckbox = document.getElementById("debug");
   debugCheckbox.checked = CONFIG.debug;
   debugCheckbox.addEventListener("change", () => { CONFIG.debug = debugCheckbox.checked; });

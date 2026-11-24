@@ -127,3 +127,7 @@ La case **Escadrille** ajoute 3 à 5 chasseurs violets (curseur) qui volent en V
 ### Tâche 14 · Mode jeu
 
 Au lancement, l’écran d’accueil propose **Mode démo** (la simulation complète, avec tous les réglages) ou **Mode survie**. En survie, votre avion (cerclé d’or) suit la souris avec arrive ; clic droit ou Espace lâche 3 leurres (recharge de 5 s). Un bombardier de plus arrive toutes les 20 s, jusqu’à 6. Le score vaut 10 points par seconde de survie plus 50 par missile esquivé ; le meilleur score est conservé dans le navigateur. Après trois missiles, l’avion part en vrille : l’écran de fin propose Rejouer (ou R) et Menu.
+
+### Tâche 15 · Physique d’avion réaliste
+
+Les avions ont maintenant une physique de vol : ils s’inclinent dans les virages (le dessin s’aplatit sur l’axe des ailes), perdent de la vitesse dans les virages serrés et décrochent sous une vitesse minimale (leur force de pilotage est alors réduite). Chaque avion a une altitude : le bombardier vole haut, le chasseur pique en attaque, l’avion abattu tombe ; l’ombre s’écarte et rétrécit avec l’altitude. Deux curseurs règlent la vitesse de décrochage et la perte de vitesse en virage. En debug, roulis, altitude, vitesse et décrochage s’affichent sous chaque avion.

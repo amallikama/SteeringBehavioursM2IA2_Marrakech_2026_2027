@@ -249,3 +249,7 @@ Flash, Fireball, Debris et Shockwave héritent de Particle (donc de Vehicle) et 
 ### Tâche 14 · Mode jeu
 
 `PlayerPlane extends PlaneTarget` remplace `applyBehaviors` par `arrive(souris)` (états PILOTE/ALERTE) et `releaseFlares` par une salve à la demande (`flareRequested`). sketch.js distingue `session` (demo ou survival) et `mode` (MENU, DEMO, SURVIE, FIN) : en survie, le chasseur, l’escadrille et l’escorte ne décident ni ne bougent ; `updateSurvival(dt)` chronomètre et ajoute des bombardiers (`spawnBomber`) ; `checkCrashes` termine la partie quand le joueur s’écrase (`endSurvival`, score, localStorage). Les écrans d’accueil et de fin sont des sections HTML superposées au canvas ; le clic gauche ne déplace plus le chasseur hors de la démo.
+
+### Tâche 15 · Physique d’avion réaliste
+
+`Vehicle.applyForce` applique, pour les avions, le décrochage (`force.limit(maxForce × stallForceFactor)`), accumule la force latérale `u × F` dans `frameLateral` et ajoute la traînée de virage. `Vehicle.update` appelle `updateAttitude(dt)` (roulis et altitude par lerp à taux indépendant des images). `targetAltitude()` est redéfinie par Attacker (piqué en ATTAQUE), SquadronFighter et PlaneTarget (0 en VRILLE). `applyAttitude()` est appelée après `rotate(cap)` dans les show de PlaneTarget, Attacker et Bomber ; `showShadow` utilise l’altitude et le roulis. Les forces restent toutes des forces : la traînée et le décrochage modifient l’accélération, jamais la position.

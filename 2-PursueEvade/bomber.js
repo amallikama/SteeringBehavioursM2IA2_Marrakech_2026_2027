@@ -9,6 +9,9 @@ class Bomber extends Vehicle {
     this.lastDropAt = null;
     this.nextDropAt = null;
     this.hatch = 0;
+    this.isAircraft = true;
+    this.cruiseAltitude = CONFIG.altitudes.bomber;
+    this.altitude = this.cruiseAltitude;
   }
 
   applyBehaviors(candidates, now = millis()) {
@@ -58,6 +61,7 @@ class Bomber extends Vehicle {
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.magSq() > 0.000001 ? this.vel.heading() : this.wanderHeading);
+    this.applyAttitude();
     scale(this.r / 60);
     stroke("#c0cec4");
     strokeWeight(1.2);
