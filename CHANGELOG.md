@@ -8,6 +8,13 @@
 - `Race` : départ arrêté avec compte à rebours 3, 2, 1, GO, chrono, tour actuel, position, écran d’arrivée avec classement, temps et score, meilleur temps dans `localStorage`.
 - Scénario 5 renommé « Course contre les IA ». Curseurs du nombre de tours et de la vitesse et de l’accélération du joueur.
 
+## 2026-11-24 · Avions · Tâche 0 terminée
+
+- CONFIG, sept curseurs avec valeurs, panneau translucide repliable, Debug/D synchronisés et bascule pursue/pursuePerfect.
+- Cap des cibles maintenu par seek ; gardes du calcul de poursuite pour les valeurs limites ; dessin de diagnostic séparé des forces.
+- Vérification Chrome via Live Server : curseurs, arrêt/reprise, 1–10 cibles, poursuite, debug, accordéon et fenêtre de 390 px ; aucune erreur de console.
+- Tâche 0 marquée DONE ; attente de validation avant la tâche 1.
+
 ## 2026-11-24 · Préparation du chantier avions
 
 - Création de la branche `avions` et lecture de l’exemple `2-PursueEvade`.

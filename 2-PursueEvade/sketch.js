@@ -1,76 +1,99 @@
 let pursuer;
 let targets = [];
 let sliderVitesseMaxCible;
+let debugCheckbox;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
-
-  // Poursuiveur
   pursuer = new Vehicle(random(width), random(height));
-  //pursuer.maxSpeed = 10;
-  //pursuer.maxForce = 0.4;
-  //pursuer.vel = createVector(2, 4)
-
-  // Cible
-  target = new Target(random(width), random(height));
-  target.maxSpeed = 3;
-  target.maxForce = 1;
-
-  // on ajoute la cible au tableau des cibles
-  targets.push(target);
-
+  sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
+  createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
+  createControl("Force max attaquant", "attackerForce", 0, 2, 0.01);
+  createControl("Force max cible", "targetForce", 0, 2, 0.01);
+  createControl("Rayon de détection cible (px)", "targetDetection", 20, 300, 1);
+  createControl("Rayon de détection attaquant (px)", "attackerDetection", 50, 500, 1);
+  createControl("Nombre de cibles", "targetCount", 1, 10, 1);
+  debugCheckbox = document.getElementById("debug");
+  debugCheckbox.checked = CONFIG.debug;
+  debugCheckbox.addEventListener("change", () => { CONFIG.debug = debugCheckbox.checked; });
+  const perfectCheckbox = document.getElementById("perfect");
+  perfectCheckbox.checked = CONFIG.perfectPursuit;
+  perfectCheckbox.addEventListener("change", () => { CONFIG.perfectPursuit = perfectCheckbox.checked; });
+  resizeTargets();
 }
 
-let oldMousePos;
+function createControl(labelText, property, minimum, maximum, step) {
+  const label = createElement("label", labelText);
+  label.parent("sliders");
+  label.attribute("for", property);
+  const output = createElement("output", String(CONFIG[property]));
+  output.attribute("for", property);
+  output.parent(label);
+  const slider = createSlider(minimum, maximum, CONFIG[property], step);
+  slider.id(property);
+  slider.parent(label);
+  slider.input(() => {
+    CONFIG[property] = Number(slider.value());
+    output.html(String(CONFIG[property]));
+    if (property === "targetCount") resizeTargets();
+  });
+  return slider;
+}
+
+function resizeTargets() {
+  if (targets.length > CONFIG.targetCount) targets.length = CONFIG.targetCount;
+  while (targets.length < CONFIG.targetCount) {
+    targets.push(new Target(random(width), random(height)));
+  }
+}
 
 function draw() {
   background(0);
+  pursuer.maxSpeed = CONFIG.attackerSpeed;
+  pursuer.maxForce = CONFIG.attackerForce;
+  pursuer.rayonDetection = CONFIG.attackerDetection;
+  const target = cibleLaPlusProche(pursuer, targets);
+  pursuer.applyBehaviors(target);
+  for (const candidate of targets) candidate.applyBehaviors();
 
-  // pursuer = le véhicule poursuiveur, il vise un point devant la cible
-  target = cibleLaPlusProche(pursuer, targets);
-
-  //let force = pursuer.pursuePerfect(target);
-  let force = pursuer.pursue(target);
-  pursuer.applyForce(force);
-
-  // déplacement et dessin du véhicule et de la target
   pursuer.update();
   pursuer.edges();
   pursuer.show();
-
-  // on déplace et on dessine toutes les targets
-  targets.forEach(target => {
-    // lorsque la target atteint un bord du canvas elle ré-apparait de l'autre côté
-    target.edges();
-
-    // TODO : si le poursuiveur est à moins de target.rayonDetection
-    // alors la target s'évade (evade = fuite avec prédiction) du
-    // poursuiveur
-
-    // mettre en commentaire la ligne suivante
-    // si cible controlée à la souris
-    target.update();
-    target.show();
-  });
+  if (CONFIG.debug) pursuer.showDebug(target);
+  for (const candidate of targets) {
+    // TODO tâche 4 : evade quand l'attaquant entre dans le cercle de détection.
+    candidate.update();
+    candidate.edges();
+    candidate.show();
+    if (CONFIG.debug) candidate.showDebug();
+  }
 }
 
 function cibleLaPlusProche(vehicle, targets) {
   let cibleProche = null;
   let distanceMin = Infinity;
-
-  targets.forEach(target => {
-    let d = p5.Vector.dist(vehicle.pos, target.pos);
-    if (d < distanceMin) {
-      distanceMin = d;
+  for (const target of targets) {
+    const distance = p5.Vector.dist(vehicle.pos, target.pos);
+    if (distance < distanceMin) {
+      distanceMin = distance;
       cibleProche = target;
     }
-  });
-
+  }
   return cibleProche;
 }
 
-// detection click souris
-function mouseClicked() {
- // on déplace le poursuiveur à la position de la souris
-  pursuer.pos = createVector(mouseX, mouseY);
+function keyPressed(event) {
+  if (event.key.toLowerCase() === "d" && !event.repeat && !event.ctrlKey && !event.metaKey) {
+    CONFIG.debug = !CONFIG.debug;
+    debugCheckbox.checked = CONFIG.debug;
+  }
+}
+
+function mouseClicked(event) {
+  // Le clic du cours déplace l'attaquant uniquement dans le canvas.
+  if (event.target.tagName === "CANVAS") pursuer.pos.set(mouseX, mouseY);
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
 }

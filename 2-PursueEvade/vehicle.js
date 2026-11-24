@@ -12,6 +12,9 @@ class Vehicle {
     this.maxForce = 0.25;
     // rayon du véhicule
     this.r = 16;
+    this.rayonDetection = CONFIG.attackerDetection;
+    this.lastForce = createVector();
+    this.interceptionPoint = createVector();
   }
 
   /*
@@ -41,37 +44,10 @@ class Vehicle {
   /* Poursuite d'un point devant la target !
      cette methode renvoie la force à appliquer au véhicule
   */
-  pursue(target) {
-
-    // On dessine le vecteur vitesse de la target
-    this.drawVector(target.pos, target.vel.copy().mult(10));
-
-    // TODO
-    // 1 - calcul de la position future de la cible
-    // on fait une copie de la vitesse de la target
-    // (pour ne pas modifier la vitesse de la target)
-    let targetAhead = target.vel.copy();
-
-    // et on le multiplie par 10 (10 frames)
-    // 2 - prediction dans 10 frames = 10 fois la longueur du vecteur
-    // (on multiplie le vecteur vitesse par 10)
-    // TODO
-    targetAhead.mult(20);
-
-    // 3 - on positionne  la target au bout de ce vecteur
-    // (on ajoute ce vecteur à la position de la target)
-    // TODO
-    targetAhead.add(target.pos);
-
-    // 4 -dessin du point devant la target
-    fill("green");
-    circle(targetAhead.x, targetAhead.y, 16); 
-
-    // 6 - appel à seek avec ce point comme cible 
-    let force = this.seek(targetAhead);
-
-    // n'oubliez pas, on renvoie la force à appliquer au véhicule !
-    return force;
+  pursue(target, predictionFrames = CONFIG.predictionFrames) {
+    // Projection linéaire du cours : q = posCible + velCible × n images.
+    this.interceptionPoint.set(target.vel).mult(predictionFrames).add(target.pos);
+    return this.seek(this.interceptionPoint);
   }
 
   /* inverse de pursue
@@ -87,23 +63,50 @@ class Vehicle {
   target qui se rapproche quand le poursuiveur se rapproche)
   */
   pursuePerfect(vehicle) {
-    // Use the Law of Sines (https://en.wikipedia.org/wiki/Law_of_sines)
-    // to predict the right collision point
+    // Les contrôles autorisent une vitesse nulle. La prédiction de secours reste finie.
+    const dist = this.pos.dist(vehicle.pos);
+    const fallbackFrames = this.maxSpeed > 0 ? dist / this.maxSpeed : 0;
+    if (this.maxSpeed === 0 || vehicle.vel.mag() === 0 || dist === 0) {
+      return this.pursue(vehicle, fallbackFrames);
+    }
+    // Loi des sinus du cours, conservée pour les cas non dégénérés.
     const speed_ratio = vehicle.vel.mag() / this.maxSpeed;
     const target_angle = vehicle.vel.angleBetween(p5.Vector.sub(this.pos, vehicle.pos));
-    const my_angle = asin(sin(target_angle) * speed_ratio);
-    const dist = this.pos.dist(vehicle.pos);
-    const prediction = dist * sin(my_angle) / sin(PI - my_angle - target_angle);
-    const target = vehicle.vel.copy().setMag(prediction).add(vehicle.pos);
-    
-    drawArrow(vehicle.pos, p5.Vector.mult(vehicle.vel, 20), 'red');
-    drawArrow(this.pos, p5.Vector.sub(target, this.pos), 'green');
-    
-    fill(0, 255, 0);
-    circle(target.x, target.y, 8);
-    return this.seek(target);
+    const sine = sin(target_angle) * speed_ratio;
+    if (speed_ratio > 1 || !Number.isFinite(sine) || Math.abs(sine) > 1) {
+      return this.pursue(vehicle, fallbackFrames);
+    }
+    const my_angle = asin(sine);
+    const denominator = sin(PI - my_angle - target_angle);
+    if (Math.abs(denominator) < 0.000001) return this.pursue(vehicle, fallbackFrames);
+    const prediction = dist * sin(my_angle) / denominator;
+    if (!Number.isFinite(prediction) || prediction < 0) return this.pursue(vehicle, fallbackFrames);
+    this.interceptionPoint.set(vehicle.vel).setMag(prediction).add(vehicle.pos);
+    return this.seek(this.interceptionPoint);
   }
 
+  applyBehaviors(target) {
+    // Somme pondérée à un terme pour la tâche 0 : F = poids × poursuite.
+    const force = CONFIG.perfectPursuit ? this.pursuePerfect(target) : this.pursue(target);
+    this.lastForce.set(force).mult(CONFIG.pursuitWeight);
+    this.applyForce(this.lastForce);
+  }
+
+  showDebug(target) {
+    push();
+    noFill();
+    stroke("white");
+    circle(this.pos.x, this.pos.y, this.rayonDetection * 2);
+    this.drawVector(this.pos, this.vel.copy().mult(10));
+    drawArrow(this.pos, this.lastForce.copy().mult(100), "orange");
+    if (target) {
+      drawArrow(target.pos, target.vel.copy().mult(20), "red");
+      stroke("green");
+      line(this.pos.x, this.pos.y, this.interceptionPoint.x, this.interceptionPoint.y);
+      circle(this.interceptionPoint.x, this.interceptionPoint.y, 8);
+    }
+    pop();
+  }
 
   // applyForce est une méthode qui permet d'appliquer une force au véhicule
   // en fait on additionne le vecteurr force au vecteur accélération
@@ -127,6 +130,7 @@ class Vehicle {
 
   // On dessine le véhicule
   show() {
+    push();
     // formes fil de fer en blanc
     stroke(255);
     // épaisseur du trait = 2
@@ -150,7 +154,7 @@ class Vehicle {
 
     // draw velocity vector
     pop();
-    this.drawVector(this.pos, this.vel.copy().mult(10));
+    pop();
   }
 
   drawVector(pos, v) {

@@ -82,12 +82,14 @@ Attendre la validation de la partie 1 (tâche 10) avant de commencer la partie 2
 
 ## Chantier avions · 24 novembre 2026
 
-Lecture de ce handoff, de l’architecture et des sources de `2-PursueEvade`. Branche `avions` créée depuis la branche courante. Les modifications locales préexistantes du chantier hiver restent présentes dans `projet/`. Le nouveau périmètre autorisé est `2-PursueEvade/`, avec une spécification locale et les tâches 0 à 8 marquées `[TODO]`. Aucun code du chantier avions n’a encore été modifié.
+Plan validé par le propriétaire. Travail directement dans `2-PursueEvade/` sur la branche `avions`, selon la nouvelle autorisation inscrite dans AGENTS.md. Les modifications préexistantes et concurrentes du chantier hiver dans `projet/`, `1-Specification.md` et `.vscode/` sont conservées hors du commit avions.
 
-Le calcul `pursuePerfect` repose déjà sur la loi des sinus, mais doit traiter les cas dégénérés. `flee` et `evade` inversent actuellement la force et devront inverser la vitesse désirée. Les dessins sont encore mêlés au calcul des forces. La comparaison avec le fantôme devra mesurer les temps avec les mêmes conditions initiales, en tenant compte des limites de force et des changements de trajectoire.
+### Dernière opération : tâche 0 terminée
 
-Prochaine étape du chantier avions — attendre la validation du plan, puis réaliser uniquement la tâche 0. Les documents de préparation sont en cours de modification et seront inclus dans le commit de cette tâche.
+Ajout de CONFIG, de sept curseurs p5, du panneau repliable et des bascules Debug/D et Poursuite parfaite. Le maintien du cap des cibles passe par seek pour permettre la reprise après arrêt. Le calcul par sinus reçoit des gardes contre les valeurs non finies et un repli sur pursue. Les dessins de diagnostic ont été déplacés dans showDebug. README, architecture, changelog et spécification mis à jour dans le même lot.
 
-### Avions · tâche 0 en cours
+Vérifications : syntaxe JavaScript et test dans Chrome headless via Live Server (port 5501). Les sept curseurs et valeurs, les populations 1 et 10, les vitesses et forces nulles puis maximales, la reprise après arrêt, les cas dégénérés de poursuite, Debug/D, le repli du panneau sans téléportation ont été vérifiés. Capture de l’interface inspectée. À 390 px, canvas et largeur du document égaux à la fenêtre. Aucune erreur de console.
 
-Ajout de CONFIG, de sept curseurs p5, du panneau repliable et des bascules Debug/D et Poursuite parfaite. Le maintien du cap des cibles passe par seek pour permettre la reprise après arrêt. Le calcul par sinus reçoit des gardes contre les valeurs non finies et un repli sur pursue. Les dessins de diagnostic ont été déplacés dans showDebug. Vérification navigateur en cours.
+La tâche 0 est marquée `[DONE]`. Les rayons sont affichés seulement : les automates de détection et la fuite restent à implémenter. Les méthodes flee/evade d’origine ne sont pas encore utilisées et leur inversion de force sera corrigée lors de la fuite. La comparaison avec le fantôme devra mesurer des conditions initiales identiques, sans promettre que pursuePerfect gagne toujours.
+
+Prochaine étape : attendre la validation du propriétaire avant la tâche 1 (PlaneTarget, dessin d’avion et wander). Commit local de la tâche 0 ; aucun push.

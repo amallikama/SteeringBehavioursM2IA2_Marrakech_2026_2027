@@ -203,3 +203,9 @@ Reynolds décrit aussi la poursuite décalée (`seek(position prédite + décala
 La touche `d` bascule le dessin de la vitesse, de la force appliquée, des rayons de détection et de séparation, des points prédits et des cercles Wander, puis plus tard de `ahead` et `ahead2`. La touche `r` relance la partie. Les sliders p5 pilotent `maxSpeed`, `maxForce`, les poids, les rayons et les distances pertinentes.
 
 À l’étape 5, chaque véhicule recevra un `BehaviorManager` défini dans `behaviormanager.js`. `add` inscrit un comportement et son poids, `remove` le retire, `activate` et `deactivate` contrôlent sa participation, `changeWeight` ajuste son poids et `getSteeringForce` retourne la somme pondérée active. `applyBehaviors()` reste le point d’entrée qui applique cette somme.
+
+## Chantier avions : socle des réglages
+
+`2-PursueEvade/` possède son propre CONFIG. Les comportements retournent une force, appliquée avant update ; `showDebug` porte les dessins de diagnostic séparément des calculs. Le curseur de nombre conserve les cibles existantes tant que possible.
+
+Écart nécessaire pour les réglages : Target maintient son cap avec `seek(pos + direction)`, soit `limit(maxSpeed × direction − vel, maxForce)`, pour que le curseur de force agisse et que la cible reparte après une vitesse nulle. Le wander viendra à la tâche 1. Les gardes de pursuePerfect anticipent une partie de la tâche 3 : les curseurs autorisent une vitesse nulle et une cible plus rapide. Le repli utilise `pursue` avec un horizon distance/maxSpeed, ou zéro lorsque maxSpeed est nul. Les rayons sont seulement visualisés à la tâche 0.

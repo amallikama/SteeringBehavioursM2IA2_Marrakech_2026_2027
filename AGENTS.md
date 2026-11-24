@@ -11,3 +11,7 @@ Ce fichier est la référence commune de tous les assistants. Consulter aussi [l
 - Après **chaque modification de code**, mettre à jour `README.md`, `HANDOFF.md` et `CHANGELOG.md` **dans le même commit**. Laisser les rubriques de `MON EXPERIENCE` au propriétaire.
 - Avancer par étapes testables, avec un commit local clair à chaque étape. À la fin de chacune, résumer le travail et les fichiers créés, indiquer comment tester, puis attendre la validation du propriétaire. Demander son accord avant tout push.
 - Pour une étape jouable, vérifier le scénario concerné via Live Server et contrôler la console du navigateur avant d’annoncer la fin de l’étape.
+
+## Travail sur les avions
+
+La consigne du propriétaire du 24 novembre 2026 autorise le travail directement dans `2-PursueEvade/`, sur la branche `avions`. Pour ce chantier, la spécification est `2-PursueEvade/2-Specification.md`. Conserver les noms des classes et méthodes du cours. Attendre la validation du plan avant le code, puis la validation de chaque tâche avant la suivante.

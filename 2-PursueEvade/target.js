@@ -2,30 +2,31 @@ class Target extends Vehicle {
   constructor(x, y) {
     super(x, y);
     this.vel = p5.Vector.random2D();
-    this.vel.mult(6);
+    this.vel.mult(CONFIG.targetSpeed);
+    this.direction = this.vel.copy();
+    if (this.direction.magSq() === 0) this.direction = p5.Vector.random2D();
+    this.direction.normalize();
+    this.cruisePoint = createVector();
+    this.rayonDetection = CONFIG.targetDetection;
+  }
 
-    // propriété de la target
-    this.rayonDetection = 100;
+  applyBehaviors() {
+    this.maxSpeed = CONFIG.targetSpeed;
+    this.maxForce = CONFIG.targetForce;
+    this.rayonDetection = CONFIG.targetDetection;
+    // Seek vers un point devant la cible maintient son cap. Le pilotage
+    // F = vitesse désirée - vel permet aussi de repartir après une vitesse à zéro.
+    this.cruisePoint.set(this.pos).add(this.direction);
+    this.lastForce.set(this.seek(this.cruisePoint));
+    this.applyForce(this.lastForce);
   }
 
   show() {
-
     push();
-
-    // On dessine un cercle de detection
-    push();
-    noFill();
-    stroke("white");
-    circle(this.pos.x, this.pos.y, this.rayonDetection * 2);
-    pop();
-
-    // on dessine la target
     stroke("white");
     strokeWeight(2);
     fill("pink");
-    translate(this.pos.x, this.pos.y);
-    circle(0, 0, this.r * 2);
-
+    circle(this.pos.x, this.pos.y, this.r * 2);
     pop();
   }
 }
