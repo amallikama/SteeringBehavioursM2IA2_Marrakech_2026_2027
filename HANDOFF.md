@@ -293,3 +293,11 @@ Tâches 0 à 11 terminées sur la branche `arrival`, commits locaux, sans push.
 ### Dernière opération : tâches 12 à 16 inscrites
 
 Nouvelle série pour le scénario 7 : flocking de Reynolds (12), requin et poissons plus malins (13), écosystème proies / prédateurs (14), décor qui compte (15), mode jeu (16). Inscrites en `[TODO]` dans la spécification. Une validation du propriétaire est requise entre chaque tâche (AGENTS.md).
+
+### Dernière opération : tâche 12 terminée
+
+`alignment()`, `cohesion()` et le drapeau `dessinerWander` dans `Vehicle` ; nouvelle somme pondérée de `Fish` avec `wander` quand il n’y a pas de nourriture ; quatre curseurs (poids de séparation, d’alignement, de cohésion, rayon de voisinage) ; sélection d’un poisson au clic en debug et `dessinerVoisinage()`.
+
+Vérification Chrome headless via Live Server : alignement avec des voisins de vitesses (0, 2) et (2, 0) → `(2,83 ; 2,83)` ; cohésion vers (115, 120) depuis (100, 100) → `(2,4 ; 3,2)` ; forces nulles sans voisin ; souris jamais entrée dans le canvas : vitesse moyenne 3,9 px/image (le banc nage) ; orientation commune (norme de la moyenne des caps unitaires) 0,27 sans alignement ni cohésion, 0,70 six secondes après leur rétablissement ; souris sur le canvas : distance moyenne au pointeur 52 px ; 150 poissons : 62 images/s, 61 avec le debug ; clic sur un poisson isolé → sélectionné, clic hors des poissons → miette. Capture debug inspectée. Aucune erreur de console.
+
+Prochaine étape : attendre la validation du propriétaire avant la tâche 13 (pursue, evade, digestion, faim, comparaison).

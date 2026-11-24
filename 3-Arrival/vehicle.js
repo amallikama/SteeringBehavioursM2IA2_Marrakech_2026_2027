@@ -35,6 +35,9 @@ class Vehicle {
     this.traineeNb = 0;
     this.estArrive = false;
     this.debutPulsation = -Infinity;
+    // Tâche 12 : les repères de debug de wander() (cercle, point vert) peuvent
+    // être coupés par véhicule, par exemple pour 150 poissons.
+    this.dessinerWander = true;
   }
 
   // ---------------------------------------------------------------------------
@@ -222,7 +225,7 @@ class Vehicle {
     pointDevant.add(this.pos);
 
     push();
-    if (Vehicle.debug) {
+    if (Vehicle.debug && this.dessinerWander) {
       // on dessine le cercle en rouge
       // on le dessine sous la forme d'une petit cercle rouge
       fill("red");
@@ -258,7 +261,7 @@ class Vehicle {
     // on rajoute ces distances au point rouge au centre du cercle
     pointSurLeCercle.add(pointDevant);
 
-    if (Vehicle.debug) {
+    if (Vehicle.debug && this.dessinerWander) {
       // on le dessine sous la forme d'un cercle vert
       fill("green");
       noStroke();
@@ -364,6 +367,54 @@ class Vehicle {
     const force = p5.Vector.sub(desiredSpeed, this.vel);
     force.limit(this.maxForce);
     return force;
+  }
+
+  // Alignement de Reynolds (tâche 12) : le véhicule cherche à prendre la
+  // vitesse moyenne de ses voisins à moins de `rayon` :
+  //   force = limiter(maxSpeed × unitaire(moyenne des vel voisines) − vel, maxForce)
+  // Force nulle sans voisin (ou si les vitesses voisines s'annulent).
+  alignment(voisins, rayon) {
+    let vx = 0;
+    let vy = 0;
+    let n = 0;
+    const r2 = rayon * rayon;
+    for (const voisin of voisins) {
+      if (voisin === this) continue;
+      const dx = voisin.pos.x - this.pos.x;
+      const dy = voisin.pos.y - this.pos.y;
+      if (dx * dx + dy * dy >= r2) continue;
+      vx += voisin.vel.x;
+      vy += voisin.vel.y;
+      n++;
+    }
+    if (n === 0 || vx * vx + vy * vy < 1e-8) return createVector(0, 0);
+    const desiredSpeed = createVector(vx / n, vy / n);
+    desiredSpeed.setMag(this.maxSpeed);
+    const force = p5.Vector.sub(desiredSpeed, this.vel);
+    force.limit(this.maxForce);
+    return force;
+  }
+
+  // Cohésion de Reynolds (tâche 12) : le véhicule va vers le centre (position
+  // moyenne) de ses voisins à moins de `rayon`, avec le seek du cours :
+  //   force = seek(moyenne des positions voisines)
+  // Force nulle sans voisin.
+  cohesion(voisins, rayon) {
+    let cx = 0;
+    let cy = 0;
+    let n = 0;
+    const r2 = rayon * rayon;
+    for (const voisin of voisins) {
+      if (voisin === this) continue;
+      const dx = voisin.pos.x - this.pos.x;
+      const dy = voisin.pos.y - this.pos.y;
+      if (dx * dx + dy * dy >= r2) continue;
+      cx += voisin.pos.x;
+      cy += voisin.pos.y;
+      n++;
+    }
+    if (n === 0) return createVector(0, 0);
+    return this.seek(createVector(cx / n, cy / n));
   }
 
   seek(target, arrival = false, d=0) {

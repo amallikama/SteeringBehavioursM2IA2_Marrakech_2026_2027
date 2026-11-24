@@ -109,8 +109,14 @@ const CONFIG = {
   couleurRequin: [110, 135, 160], // Gris bleuté.
   poidsArrivePoissons: 1, // Curseur 0 à 3.
   poidsFuitePoissons: 4, // Curseur 0 à 10.
-  poidsSeparation: 1.5,
-  rayonSeparation: 18,
+  poidsSeparation: 1.5, // Curseur 0 à 5 (tâche 12).
+  rayonSeparation: 18, // Plus petit que le rayon de voisinage : on ne repousse que les très proches.
+  // Flocking (tâche 12).
+  poidsAlignement: 1, // Curseur 0 à 3.
+  poidsCohesion: 0.8, // Curseur 0 à 3.
+  rayonVoisinage: 60, // Curseur 20 à 200 : rayon de l'alignement et de la cohésion.
+  poidsWanderPoissons: 1, // Sans nourriture, le banc nage en wander.
+  wanderPoisson: { distance: 50, rayon: 22, variation: 0.25 },
   ondulationQueue: 0.18, // Radians de phase de queue par px parcouru.
   delaiRenaissance: 2500, // ms entre deux arrivées de poissons après un repas du requin.
   vitesseChuteMiette: 0.6,

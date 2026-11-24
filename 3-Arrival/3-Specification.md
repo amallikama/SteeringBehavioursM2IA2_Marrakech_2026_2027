@@ -102,7 +102,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
 
 Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque : ne pas commencer la tâche suivante sans son accord. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md, README.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console, 60 images/s avec 150 poissons.
 
-## Tâche 12 : un vrai banc (flocking de Reynolds) [TODO]
+## Tâche 12 : un vrai banc (flocking de Reynolds) [DONE]
 - Ajoute alignment() et cohesion() dans Vehicle (rayon de voisinage réglable), en plus de separation().
 - Poissons : wSep × separation + wAlign × alignment + wCoh × cohesion + wArrive × arrive(nourriture)
   + wFlee × flee(requin). Curseurs pour les trois nouveaux poids et le rayon de voisinage.

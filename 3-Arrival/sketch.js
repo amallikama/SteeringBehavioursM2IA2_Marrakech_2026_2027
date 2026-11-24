@@ -25,6 +25,7 @@ let bulles = [];
 let poissonsManges = 0;
 let prochaineRenaissance = 0;
 let ocean = null; // p5.Graphics : fond pré-rendu (dégradé et rayons de lumière).
+let poissonSelectionne = null; // Tâche 12 : poisson suivi en debug (clic).
 let ciblesGrille = []; // Tâche 5 : 20 Target.
 let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
 let minuteurLancement = null;
@@ -413,7 +414,7 @@ const SCENARIOS = {
   7: {
     titre: "7 · Banc de poissons",
     vehicules: () => poissons,
-    aide: "Les poissons font arrive sur la nourriture : la souris, ou les miettes posées au clic, qui coulent. Ils fuient le requin dans leur rayon de peur. Le requin rôde (wander) puis chasse (arrive) le poisson le plus proche dans son rayon de détection.",
+    aide: "Banc de Reynolds : séparation, alignement, cohésion. Les poissons font arrive sur la nourriture (la souris, ou les miettes posées au clic, qui coulent) ; sans nourriture, le banc nage en wander. Ils fuient le requin dans leur rayon de peur. Le requin rôde (wander) puis chasse (arrive). En debug, un clic sur un poisson le sélectionne.",
     demarrer() {
       creerOcean();
       poissons = [];
@@ -422,6 +423,7 @@ const SCENARIOS = {
       miettes = [];
       bulles = [];
       poissonsManges = 0;
+      poissonSelectionne = null;
     },
     surReglage(cle) {
       if (cle === "nbPoissons") {
@@ -432,6 +434,22 @@ const SCENARIOS = {
       creerOcean();
     },
     clic(x, y) {
+      // En debug, un clic sur un poisson (le plus proche à moins de 30 px) le sélectionne.
+      if (Vehicle.debug) {
+        let proche = null;
+        let dMin = 30;
+        for (const p of poissons) {
+          const d = dist(x, y, p.pos.x, p.pos.y);
+          if (d < dMin) {
+            dMin = d;
+            proche = p;
+          }
+        }
+        if (proche) {
+          poissonSelectionne = proche;
+          return;
+        }
+      }
       if (miettes.length < CONFIG.maxMiettes) miettes.push(new Crumb(x, y));
     },
     fond() {
@@ -492,6 +510,7 @@ const SCENARIOS = {
       for (const poisson of poissons) dessinerVehicule(poisson);
       dessinerVehicule(requin);
       for (const bulle of bulles) bulle.show();
+      if (Vehicle.debug) dessinerVoisinage();
       if (sourisSurCanvas && miettes.length === 0) {
         // La souris est la nourriture tant qu'il n'y a pas de miette.
         push();
@@ -509,7 +528,8 @@ const SCENARIOS = {
       pop();
     },
     statut() {
-      return `${poissons.length} poissons · ${poissonsManges} mangés · requin ${requin.etat} · ${miettes.length} miettes`;
+      const banc = miettes.length > 0 ? "miettes" : sourisSurCanvas ? "souris" : "wander";
+      return `${poissons.length} poissons (nourriture : ${banc}) · ${poissonsManges} mangés · requin ${requin.etat} · ${miettes.length} miettes`;
     },
   },
 };
@@ -551,9 +571,10 @@ function mangerPommes() {
 // Banc de poissons (tâche 11)
 // ---------------------------------------------------------------------------
 
-// Nourriture d'un poisson : la miette la plus proche s'il y en a, sinon la souris.
+// Nourriture d'un poisson : la miette la plus proche s'il y en a, sinon la
+// souris si elle survole le canvas, sinon rien (null : le banc nage en wander).
 function nourriturePour(poisson) {
-  if (miettes.length === 0) return target;
+  if (miettes.length === 0) return sourisSurCanvas ? target : null;
   let meilleure = miettes[0];
   let d2Min = Infinity;
   for (const miette of miettes) {
@@ -566,6 +587,27 @@ function nourriturePour(poisson) {
     }
   }
   return meilleure.pos;
+}
+
+// Debug (tâche 12) : rayon de voisinage du poisson sélectionné (le premier par
+// défaut) et lignes vers les voisins qui comptent pour l'alignement et la cohésion.
+function dessinerVoisinage() {
+  if (!poissons.includes(poissonSelectionne)) poissonSelectionne = poissons[0] ?? null;
+  const p = poissonSelectionne;
+  if (!p) return;
+  const R = CONFIG.rayonVoisinage;
+  push();
+  stroke(255, 255, 120, 170);
+  strokeWeight(1);
+  for (const voisin of poissons) {
+    if (voisin !== p && p.pos.dist(voisin.pos) < R) line(p.pos.x, p.pos.y, voisin.pos.x, voisin.pos.y);
+  }
+  noFill();
+  stroke(255, 255, 120, 220);
+  strokeWeight(2);
+  circle(p.pos.x, p.pos.y, R * 2);
+  circle(p.pos.x, p.pos.y, p.r * 4); // Repère du poisson sélectionné.
+  pop();
 }
 
 function ajouterBulle(bulle) {
@@ -735,6 +777,10 @@ function creerPanneau() {
   creerCurseur("Vitesse du requin", "vitesseRequin", 0.5, 8, 0.1, groupePoissons);
   creerCurseur("Poids arrive (nourriture)", "poidsArrivePoissons", 0, 3, 0.1, groupePoissons);
   creerCurseur("Poids flee (requin)", "poidsFuitePoissons", 0, 10, 0.1, groupePoissons);
+  creerCurseur("Poids séparation", "poidsSeparation", 0, 5, 0.1, groupePoissons);
+  creerCurseur("Poids alignement", "poidsAlignement", 0, 3, 0.1, groupePoissons);
+  creerCurseur("Poids cohésion", "poidsCohesion", 0, 3, 0.1, groupePoissons);
+  creerCurseur("Rayon de voisinage", "rayonVoisinage", 20, 200, 1, groupePoissons);
 
   // Animations (tâche 6) : visibles et actives dans tous les scénarios.
   const groupeAnimations = creerGroupe(Object.keys(SCENARIOS).join(","));

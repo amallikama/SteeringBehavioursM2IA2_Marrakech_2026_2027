@@ -1,7 +1,13 @@
-// Poisson du banc (tâche 11). Somme pondérée de trois comportements :
-//   wArrive × arrive(nourriture)
-// + wFlee   × flee(requin)          seulement si le requin est dans le rayon de peur
-// + wSep    × separation(banc)      légère, pour que les poissons ne se superposent pas
+// Poisson du banc (tâches 11 et 12). Somme pondérée (flocking de Reynolds
+// + nourriture + peur) :
+//   wSep    × separation(banc, rayonSeparation)   ne pas se superposer
+// + wAlign  × alignment(banc, rayonVoisinage)     nager dans le même sens
+// + wCoh    × cohesion(banc, rayonVoisinage)      rester groupés
+// + wArrive × arrive(nourriture)                  s'il y a de la nourriture,
+//   sinon wWander × wander()                      le banc continue de nager
+// + wFlee   × flee(requin)                        si le requin est dans le rayon de peur
+// Chaque force est bornée à maxForce avant pondération ; la somme ne l'est pas
+// (comme dans les exemples de Shiffman).
 class Fish extends Vehicle {
   static COULEURS = [[255, 160, 40], [255, 210, 60], [255, 120, 80], [120, 220, 255], [250, 250, 250]];
 
@@ -12,24 +18,35 @@ class Fish extends Vehicle {
     this.vel = p5.Vector.random2D();
     this.dernierCap = this.vel.heading();
     this.phaseQueue = random(TWO_PI);
+    // Wander du cours à l'échelle d'un poisson (cercle plus proche et plus
+    // petit que pour un véhicule), sans ses repères de debug (150 poissons).
+    this.distanceCercle = CONFIG.wanderPoisson.distance;
+    this.wanderRadius = CONFIG.wanderPoisson.rayon;
+    this.displaceRange = CONFIG.wanderPoisson.variation;
+    this.dessinerWander = false;
+  }
+
+  // Applique poids × force.
+  appliquerPonderee(force, poids) {
+    force.mult(poids);
+    this.applyForce(force);
   }
 
   applyBehaviors(nourriture, requin, banc) {
     this.appliquerConfig();
+    const R = CONFIG.rayonVoisinage;
+    this.appliquerPonderee(this.separation(banc, CONFIG.rayonSeparation), CONFIG.poidsSeparation);
+    this.appliquerPonderee(this.alignment(banc, R), CONFIG.poidsAlignement);
+    this.appliquerPonderee(this.cohesion(banc, R), CONFIG.poidsCohesion);
     if (nourriture) {
-      const arrivee = this.arrive(nourriture, 0);
-      arrivee.mult(CONFIG.poidsArrivePoissons);
-      this.applyForce(arrivee);
+      this.appliquerPonderee(this.arrive(nourriture, 0), CONFIG.poidsArrivePoissons);
+    } else {
+      this.appliquerPonderee(this.wander(), CONFIG.poidsWanderPoissons);
     }
     if (requin) {
       // flee renvoie une force nulle au-delà du rayon de peur.
-      const fuite = this.flee(requin.pos, CONFIG.rayonPeur);
-      fuite.mult(CONFIG.poidsFuitePoissons);
-      this.applyForce(fuite);
+      this.appliquerPonderee(this.flee(requin.pos, CONFIG.rayonPeur), CONFIG.poidsFuitePoissons);
     }
-    const separation = this.separation(banc, CONFIG.rayonSeparation);
-    separation.mult(CONFIG.poidsSeparation);
-    this.applyForce(separation);
   }
 
   update() {

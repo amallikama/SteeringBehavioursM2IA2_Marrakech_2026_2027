@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 12 · Flocking de Reynolds
+
+- Vehicle : alignment() et cohesion() en plus de separation().
+- Poissons : séparation + alignement + cohésion + arrive (ou wander sans nourriture) + flee ; 4 curseurs.
+- Debug : rayon de voisinage et voisins du poisson sélectionné au clic.
+- Vérification Chrome via Live Server sans erreur de console, 60 images/s avec 150 poissons.
+
 ## 2026-11-24 · Arrival · Tâches 12 à 16 inscrites
 
 - Spécification complétée : flocking, pursue / evade et digestion, écosystème, décor, mode jeu, toutes `[TODO]`.
