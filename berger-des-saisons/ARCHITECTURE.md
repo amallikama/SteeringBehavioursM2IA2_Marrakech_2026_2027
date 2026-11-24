@@ -2,16 +2,22 @@
 
 ## Périmètre et moteur
 
-Étape 1 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Sheep, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. Le dossier `entities/` contient Dog et Sheep ; `world/` et `assets/` restent réservés.
+Étape 2 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
 
-Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog et Sheep héritent de Vehicle ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, UI et le gestionnaire de saison, ne sont pas des véhicules.
+Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
 ```mermaid
 classDiagram
     Vehicle <|-- Dog
     Vehicle <|-- Sheep
+    Sheep <|-- Ram
+    Sheep <|-- Lamb
     Sheep ..> Dog : perception de peur
     Sheep ..> Sheep : voisins du troupeau
+    Sheep ..> Ram : suit sa place, évite son cercle avant
+    Lamb ..> Sheep : arrive(mère.pos, d)
+    Sheep ..> Enclosure : place attribuée
+    HerdRound ..> Enclosure : animaux rentrés
     Vehicle *-- BehaviorManager : behaviors
     Vehicle ..> Path : follow
     UI ..> Vehicle : réglages
@@ -48,7 +54,7 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 1** : Wolf, Bee, Obstacle, Flower héritent de Vehicle ; Ram et Lamb héritent de Sheep. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Classes prévues, **non implémentées à l’étape 2** : Wolf, Bee, Obstacle, Flower héritent de Vehicle. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
@@ -91,6 +97,10 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 | cohesion | 7-Boids/boids.js | Piloter vers la position moyenne dans 2 × perceptionRadius |
 | flock | 7-Boids/boids.js | Somme pondérée align, cohesion, separation, boundaries, avoid ; retour limité à F |
 | applyForce, update | 3-Arrival/vehicle.js | Accumulation et intégration d’Euler, masse 1 |
+| Ram.getFrontExclusionCenter | 3-Arrival/cockroachLeader.js | Centre du cercle avant = p + 85 × (cos a, sin a), a = direction du dernier déplacement |
+| Ram.getFormationSlot | 3-Arrival/cockroachLeader.js | p − (48 + 30 × rang) × avant + (colonne − 1,5) × 34 × droite ; appelée avec (0, 1.5) : 48 px derrière |
+| Ram.update | 3-Arrival/cockroachLeader.js | update de Vehicle, puis direction a = atan2 du déplacement s’il dépasse 0,2 px |
+| Sheep.leaderFollowing | 3-Arrival/cockroachSoldier.js (applyBehaviors) | Dans le cercle avant : flee(centre) × 1,6 ; sinon arrive(place, 0). Forces mémorisées et commutation evadeFront / followLeader |
 | drawArrow (fonction globale) | 2-PursueEvade/vehicle.js | Dépendance graphique exacte de pursuePerfect ; distincte de this.drawArrow |
 
 ## Choix entre versions
@@ -138,6 +148,16 @@ Sheep compose **separation, align, cohesion** copiés de 7-Boids, `flee` de 1-Se
 `setSheepCount` maintient le tableau partagé et ajoute/retire en fin de tableau, de 10 à 60. Les agents existants gardent leurs positions. Les poids du panneau sont appliqués à tous les moutons existants et repris par les suivants. La sauvegarde UI concerne explicitement le chien ; chaque mouton dispose aussi de save/load via son propre gestionnaire.
 
 Les dessins de Dog et Sheep sont composés de formes simples. Ils utilisent un cap calculé après l’intégration ; show() ne modifie ni position ni vitesse. Les barres d’endurance appartiennent au dessin du chien et au HUD, sans agent mobile supplémentaire.
+
+## Bélier, agneaux, enclos et manche (étape 2)
+
+**Suivi du leader (Reynolds, GDC 1999).** Le bélier (Ram) erre avec `wander` du dossier 4, fuit le chien et garde `boundaries` ; il n’a ni `align`, ni `cohesion`, ni `separation`, et ne suit personne : ce sont les suiveurs qui gardent leurs distances avec lui (avec `separation`, le troupeau massé derrière lui pouvait le pousser hors du pré malgré `boundaries` ; mesuré : 0 sortie sur 12 manches de 30 s sans elle). Ses méthodes `getFrontExclusionCenter`, `getFormationSlot` et `update` sont copiées à l’identique de `prof-buffa/3-Arrival/cockroachLeader.js`. Chaque mouton adulte appelle dans `prepare()` la règle du soldat copiée de `cockroachSoldier.js` (`leaderFollowing`) : dans le cercle avant (85 px devant, rayon 75), il active `evadeFront` (= `flee(centre) × 1,6`) ; sinon `followLeader` (= `arrive(getFormationSlot(0, 1.5), 0)`, la place unique 48 px derrière le bélier). Les deux forces sont calculées une fois par image, mémorisées, puis lues par le BehaviorManager qui les pondère avec `separation`, `align`, `cohesion`, la fuite du chien et `boundaries` : c’est le flocking qui répartit le troupeau autour de la place. Les branches serpent et arrêt du leader de la méthode copiée restent présentes et inchangées, mais ne s’exécutent jamais (pas de serpent, `isHalted` toujours faux).
+
+**Agneaux.** Lamb suit sa mère, tirée au hasard parmi les adultes, comme un anneau de serpent suit le précédent dans `3-Arrival_correction/snake.js` : `arrive(mère.pos, d)`, d = 20 px par défaut (curseur). Il garde `separation`, la fuite du chien et `boundaries`, sans `align` ni `cohesion`. Son rayon de freinage est de 30 px : derrière une mère qui marche à 1,8 px/image, `arrive` se stabilise où `map(distance, d, R, 0, 2,2) = 1,8`, soit d + 0,82 (R − d) ; avec R = 60 l’agneau restait vers 53 px, avec R = 30 il reste vers 28 px (médiane mesurée : 26 px).
+
+**Enclos et commutation.** Enclosure est une classe simple, pas un Vehicle, comme Path : un rectangle fixe avec une porte au milieu du côté gauche et une grille de places (22 px). Son fond touche la bordure du pré, pour qu’aucun animal ne se coince dans un couloir derrière lui. À chaque image, un animal libre dont la position est dans le rectangle reçoit une place (colonne libre la plus au fond, puis la plus proche en hauteur) ; `enterEnclosure()` désactive tous ses comportements et active `place` = `arrive(place, 0)`. Il ne ressort plus. **Limite de l’étape 2 :** les murs sont dessinés mais pas solides ; un animal compte comme rentré même s’il passe par un mur, et le bélier peut entrer seul en errant, entraînant le troupeau. **À l’étape 3**, la clôture sera faite d’Obstacle (sous-classes de Vehicle) avec la porte comme seule entrée.
+
+**Manche.** HerdRound compte le temps hors pause et déclare la victoire quand tous les animaux (bélier, moutons, agneaux) occupent une place. Le meilleur temps est conservé dans localStorage (`CONFIG.bestTimeKey`) et affiché avec le temps de la manche dans le bandeau de victoire. R relance la manche ; changer le nombre de moutons ou d’agneaux reconstruit le troupeau et relance aussi la manche. Enregistrer/Restaurer prend un mouton encore libre (un mouton rentré n’a plus que `place` d’actif) ; les poids restaurés s’appliquent à tout le troupeau, les états actifs seulement aux moutons libres.
 
 ## Panneau et lecture du debug
 
@@ -223,4 +243,9 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:858` — `steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.`
 - `vehicle.js:972` — `// MODIF : somme retournée, sans application ; orchestration par BehaviorManager.`
 - `vehicle.js:973` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
-- `entities/sheep.js:40` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:65` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:72` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:104` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:105` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:123` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:124` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`

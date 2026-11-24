@@ -4,7 +4,7 @@ Rapport reproductible : `python3 berger-des-saisons/tools/compare_sources.py --c
 
 Les commentaires de provenance placés au-dessus des méthodes sont exclus de la comparaison. Tous les autres écarts, y compris les commentaires MODIF, sont affichés.
 
-Bilan : **20 éléments identiques**, **12 éléments adaptés**.
+Bilan : **23 éléments identiques**, **13 éléments adaptés**.
 
 ## seekOriginal
 
@@ -423,8 +423,64 @@ Source : `5-3-PathFollowingComplex/path.js`. SHA-256 de l’extrait : `3f859584b
 
 **Identique — diff vide.**
 
+## getFrontExclusionCenter
+
+Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `e06983f0c3d9fd4d0248b606d521f24235460258aecceeb390680f7e2289291a`.
+
+**Identique — diff vide.**
+
+## getFormationSlot
+
+Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `737b14c2e5e8fd80b29aab965754c4c3abac6298a35ed98c4ca1cf6e287e752f`.
+
+**Identique — diff vide.**
+
+## update
+
+Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `c3d252530ee0c737218a79d853d3fe594c798fbd15d83bb1f022654edebc9aab`.
+
+**Identique — diff vide.**
+
+## leaderFollowing
+
+Source : `3-Arrival/cockroachSoldier.js`. SHA-256 de l’extrait : `ee803e1b52a9a86649e25ae1916d4fb0f40b478be89c09c575a7392a640e9743`.
+
+```diff
+--- prof-buffa/3-Arrival/cockroachSoldier.js
++++ berger-des-saisons/entities/sheep.js
+@@ -1,4 +1,4 @@
+-  applyBehaviors(leader, snakeHead = null) {
++  leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.
+     if (!leader) {
+       return;
+     }
+@@ -30,7 +30,8 @@
+     if (dx * dx + dy * dy < frontRadiusSq) {
+       const fleeForce = this.flee(frontCenter);
+       fleeForce.mult(1.6);
+-      this.applyForce(fleeForce);
++      this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.
++      this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.
+       return;
+     }
+ 
+@@ -48,5 +49,6 @@
+     }
+ 
+     const arriveForce = this.arrive(slotPos, 0);
+-    this.applyForce(arriveForce);
++    this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.
++    this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.
+   }
+```
+
 ## Écarts au cours hors des méthodes copiées
 
 Lignes `// MODIF` des sous-classes de `entities/` (calculs absents du code du professeur).
 
-- `entities/sheep.js:40` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:65` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:72` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:104` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:105` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:123` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:124` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`

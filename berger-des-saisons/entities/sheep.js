@@ -1,9 +1,11 @@
 // Le mouton choisit et combine les méthodes de Vehicle, sans réécrire le flocking.
+// Étape 2 : il suit le bélier (leader following de Reynolds) et rejoint une place dans l’enclos.
 class Sheep extends Vehicle {
-  constructor(x, y, dog, flock) {
+  constructor(x, y, dog, flock, leader = null) {
     super(x, y);
     this.dog = dog;
-    this.flock = flock; // Référence au tableau conservée quand l’effectif change.
+    this.flock = flock; // Référence au tableau de tout le troupeau, conservée quand l’effectif change.
+    this.leader = leader; // Le bélier suivi ; null pour le bélier lui-même et les agneaux.
     this.r_pourDessin = CONFIG.sheep.radius;
     this.r = this.r_pourDessin * 3;
     this.largeurZoneEvitementDevantVaisseau = this.r / 2;
@@ -13,25 +15,48 @@ class Sheep extends Vehicle {
     this.vel = p5.Vector.random2D().mult(CONFIG.sheep.initialSpeed);
     this.heading = this.vel.heading();
     this.fear = 0;
-    this.behaviors.add('separation', () => this.separation(this.flock), CONFIG.flockWeights.separation);
-    this.behaviors.add('align', () => this.align(this.flock), CONFIG.flockWeights.align);
-    this.behaviors.add('cohesion', () => this.cohesion(this.flock), CONFIG.flockWeights.cohesion);
-    this.behaviors.add('flee', () => this.fleeDog(), CONFIG.flockWeights.flee);
+    // Case visée dans la formation du leader : getFormationSlot(0, 1.5) est la place unique
+    // juste derrière le bélier (rang 0, colonne centrale des 4 colonnes du professeur).
+    this.row = 0;
+    this.col = 1.5;
+    // Forces calculées une fois par image par la règle du soldat, lues par le gestionnaire.
+    this.followLeaderForce = createVector(0, 0);
+    this.evadeFrontForce = createVector(0, 0);
+    this.penned = false; // Vrai une fois l’animal entré dans l’enclos.
+    this.place = null; // Place attribuée dans l’enclos (p5.Vector).
+    const w = CONFIG.flockWeights;
+    this.behaviors.add('separation', () => this.separation(this.flock), w.separation);
+    this.behaviors.add('align', () => this.align(this.flock), w.align);
+    this.behaviors.add('cohesion', () => this.cohesion(this.flock), w.cohesion);
+    this.behaviors.add('flee', () => this.fleeDog(), w.flee);
     this.behaviors.add('boundaries',
-      () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), CONFIG.flockWeights.boundaries);
+      () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), w.boundaries);
+    this.behaviors.add('followLeader', () => this.followLeaderForce, w.followLeader);
+    this.behaviors.add('evadeFront', () => this.evadeFrontForce, w.evadeFront);
+    this.behaviors.add('place', () => this.arrive(this.place, 0), w.place);
     this.behaviors.deactivate('flee');
+    this.behaviors.deactivate('evadeFront');
+    this.behaviors.deactivate('place');
+    if (!leader) this.behaviors.deactivate('followLeader');
   }
 
-  // Sélection d’action de Reynolds : menace dans R => activer flee, sinon le couper.
+  // Paramètres de l’espèce ; le bélier et l’agneau renvoient les leurs.
+  settings() { return CONFIG.sheep; }
+
+  // Sélection d’action de Reynolds, avant tout calcul de force de l’image :
+  // menace dans R => activer flee ; puis règle du suivi du leader.
   prepare() {
-    this.maxSpeed = CONFIG.sheep.maxSpeed;
-    this.maxForce = CONFIG.sheep.maxForce;
+    const s = this.settings();
+    this.maxSpeed = s.maxSpeed;
+    this.maxForce = s.maxForce;
     this.perceptionRadius = CONFIG.sheep.perceptionRadius;
+    if (this.penned) return; // Dans l’enclos, seul le comportement « place » reste actif.
     const dx = this.pos.x - this.dog.pos.x;
     const dy = this.pos.y - this.dog.pos.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
     this.fear = Math.max(0, 1 - distance / CONFIG.sheep.fearRadius);
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
+    if (this.leader) this.leaderFollowing(this.leader);
   }
 
   // flee du dossier 1, inchangé, multiplié par la peur = 1 − distance / R.
@@ -40,15 +65,87 @@ class Sheep extends Vehicle {
     return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.
   }
 
-  // Vision IA : le troupeau est l’état par défaut, sans étiquette. On écrit « fuite »
-  // seulement quand la force de fuite pondérée devient la plus grande contribution.
-  debugLabels() {
-    const fuite = this.behaviors.lastForces.get('flee');
-    if (!fuite) return [];
-    for (const [name, force] of this.behaviors.lastForces) {
-      if (name !== 'flee' && force.magSq() > fuite.magSq()) return [];
+  // copié de prof-buffa/3-Arrival/cockroachSoldier.js (applyBehaviors)
+  // Reynolds, leader following : fuir le cercle devant le leader si on y est, sinon arrive
+  // sur la place derrière lui. Les branches serpent et arrêt du leader ne servent pas ici
+  // (pas de serpent, le bélier ne s’arrête jamais) mais restent identiques au cours.
+  leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.
+    if (!leader) {
+      return;
     }
-    return ['fuite'];
+
+    // Priorité 1 : fuir la tête du serpent si elle s'approche dans le rayon de détection (sans changer maxSpeed)
+    if (snakeHead) {
+      const sdx = snakeHead.pos.x - this.pos.x;
+      const sdy = snakeHead.pos.y - this.pos.y;
+      if (sdx * sdx + sdy * sdy <= this.snakeDetectionRadius * this.snakeDetectionRadius) {
+        const fleeSnakeForce = this.flee(snakeHead.pos);
+        this.applyForce(fleeSnakeForce);
+        return;
+      }
+    }
+
+    // Si le leader s'arrête, toute la formation s'arrête
+    if (leader.isHalted) {
+      this.vel.set(0, 0);
+      this.acc.set(0, 0);
+      return;
+    }
+
+    // Règle Leader Following : fuir la zone devant le leader si on s'y trouve
+    const frontCenter = leader.getFrontExclusionCenter();
+    const dx = this.pos.x - frontCenter.x;
+    const dy = this.pos.y - frontCenter.y;
+    const frontRadiusSq = leader.frontZoneRadius * leader.frontZoneRadius;
+
+    if (dx * dx + dy * dy < frontRadiusSq) {
+      const fleeForce = this.flee(frontCenter);
+      fleeForce.mult(1.6);
+      this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.
+      this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.
+      return;
+    }
+
+    // Sinon, rejoindre sa case dans la formation 4x4 derrière le leader
+    const slotPos = leader.getFormationSlot(this.row, this.col);
+    if (
+      Math.abs(slotPos.x - this.pos.x) < 1.5 &&
+      Math.abs(slotPos.y - this.pos.y) < 1.5 &&
+      leader.isHalted &&
+      this.vel.magSq() < 0.04
+    ) {
+      this.vel.set(0, 0);
+      this.acc.set(0, 0);
+      return;
+    }
+
+    const arriveForce = this.arrive(slotPos, 0);
+    this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.
+    this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.
+  }
+
+  // Commutation à l’entrée de l’enclos : tous les comportements s’éteignent sauf « place »,
+  // un arrive (dossier 3) vers la place attribuée. L’animal ne ressort plus.
+  enterEnclosure(place) {
+    this.penned = true;
+    this.place = place;
+    this.fear = 0;
+    for (const behavior of this.behaviors.entries.values()) {
+      if (behavior.name === 'place') this.behaviors.activate('place');
+      else if (behavior.active) this.behaviors.deactivate(behavior.name);
+    }
+  }
+
+  // Vision IA : le troupeau est l’état par défaut, sans étiquette. On écrit « fuite » (chien)
+  // ou « écart » (cercle devant le bélier) seulement quand cette force pondérée domine.
+  debugLabels() {
+    let dominant = null;
+    let best = 0;
+    for (const [name, force] of this.behaviors.lastForces) {
+      if (force.magSq() > best) { best = force.magSq(); dominant = name; }
+    }
+    const label = { flee: 'fuite', evadeFront: 'écart' }[dominant];
+    return label ? [label] : [];
   }
 
   // Formes simples vues du dessus ; le cap provient de la simulation uniquement.

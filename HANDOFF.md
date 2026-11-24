@@ -1,3 +1,13 @@
+## Berger des Saisons — étape 2 terminée le 24 novembre 2026
+
+- Décisions du propriétaire : (1) sources ajoutées `prof-buffa/3-Arrival/cockroachLeader.js` et `cockroachSoldier.js`, copiées à l’identique ; (2) suivi du leader version (a), place unique `getFormationSlot(0, 1.5)` ; (3) 0 à 10 agneaux, 4 par défaut, d = 20 px réglable ; (4) Enclosure classe simple ; (5) meilleur temps dans localStorage.
+- Code : `entities/ram.js` (Ram extends Sheep : wander, fuite du chien, boundaries ; getFrontExclusionCenter, getFormationSlot et update identiques au professeur), `entities/lamb.js` (Lamb extends Sheep : arrive(mère.pos, d)), `entities/sheep.js` (règle du soldat `leaderFollowing`, 5 lignes MODIF : nom, forces mémorisées, commutation evadeFront / followLeader ; `enterEnclosure`), `world/enclosure.js`, `world/herdRound.js`, `sketch.js` (troupeau, commutation, manche), `ui.js` (curseurs, HUD, bandeau, sauvegarde depuis un mouton libre), `index.html`, `config.js`.
+- Réglages issus des mesures : fond de l’enclos aligné sur la bordure du pré (le bélier se coinçait dans un couloir de 50 px derrière l’enclos) ; rayon de freinage de l’agneau à 30 px (avec 60 px, arrive derrière une mère en marche se stabilisait vers 53 px ; médiane mesurée maintenant 26 px) ; le bélier n’a pas `separation` (le troupeau massé derrière lui le poussait parfois hors du pré ; 0 sortie sur 12 manches de 30 s sans elle).
+- **Limite connue de l’étape 2 :** les murs de l’enclos ne sont pas solides ; un animal compte comme rentré dès qu’il est dans le rectangle, et le bélier peut entrer seul en errant, entraînant le troupeau (victoires parfois très rapides). **À l’étape 3, la clôture sera faite d’Obstacle (Vehicle) avec la porte comme seule entrée.**
+- Vérifications : `scripts/compare-prof.sh` OK (23 identiques, 13 adaptations, audit MODIF OK) ; syntaxe de tous les scripts ; test Chrome headless via Live Server, deux passages complets réussis : 23 groupes de vérifications (suivi du bélier, cercle avant, agneaux, commutation, victoire, record après rechargement, curseurs), 0 erreur console, 0 erreur de page, 0 HTTP ≥ 400, 60 moutons à 60 images/s ; jouabilité indicative avec un chien scripté : 3 victoires sur 3 (15 à 86 s), et 12 sur 12 pendant la mise au point. Captures inspectées.
+- Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, pousser le bélier vers la porte (côté gauche de l’enclos), regarder le compteur et le chronomètre, D pour la vision IA (cercle avant, place derrière le bélier, trait agneau → mère), R pour rejouer.
+- Commit local de l’étape 2 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 3.
+
 ## Berger des Saisons — étape 1 terminée le 24 novembre 2026
 
 - Reprise du travail de Codex : après le commit `30d378d`, `git stash pop` l’a restauré à l’identique (patch identique octet pour octet, empreintes SHA-256 conformes pour 12 fichiers modifiés et 7 non suivis). Copie de secours conservée dans `.git/secours-berger/`.
@@ -6,7 +16,7 @@
 - Vérifications : `scripts/compare-prof.sh` OK (20 identiques, 12 adaptations, audit MODIF OK, sortie dans `verification/compare-prof.txt`) ; syntaxe de tous les scripts ; test Chrome headless via Live Server (port 5501), étendu à la sauvegarde du troupeau et aux étiquettes : 16 groupes de vérifications réussis, 0 erreur console, 0 erreur de page, 0 HTTP ≥ 400, 60 moutons à 60 images/s. Captures inspectées.
 - Branche `arrival` réparée (décision F) : `git cherry-pick 30d378d` dans un worktree temporaire, HANDOFF/CHANGELOG sans les entrées berger, commit `f5a133a` ; syntaxe et Chrome headless sans erreur sur 2-PursueEvade et 3-Arrival ; worktree supprimé. Aucun push.
 - Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, déplacer la souris vers le troupeau, Maj pour sprinter, ouvrir le panneau, Enregistrer/Restaurer, D/TAB/P/R.
-- Commit local de l’étape 1 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 2.
+- Commit local de l’étape 1 sur `berger` (`162b575`), sans push. **Étape 1 validée par le propriétaire.** Prochaine étape : plan de l’étape 2 présenté au propriétaire avant tout code.
 
 ## Réparation du merge upstream — terminée le 24 novembre 2026
 

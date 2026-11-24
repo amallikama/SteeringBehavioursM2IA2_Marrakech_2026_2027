@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-24 · Berger des Saisons · Étape 2 · Le bélier et l’enclos
+
+- Ram extends Sheep : wander, fuite du chien ; zone avant, place de formation et update copiés de cockroachLeader.js.
+- Suivi du leader : règle du soldat de cockroachSoldier.js (`Sheep.leaderFollowing`, MODIF annotées) ; tous les moutons visent la place 48 px derrière le bélier, le flocking les répartit, flee × 1,6 dans le cercle avant.
+- Lamb extends Sheep : arrive(mère.pos, d), d = 20 px réglable, 0 à 10 agneaux.
+- Enclosure (classe simple) : porte, places en grille, commutation vers « place » à l’entrée. HerdRound : compteur, chronomètre, victoire, meilleur temps dans localStorage.
+- compare-prof.sh OK (23 identiques, 13 adaptations) ; Chrome headless sans erreur, 60 images/s. Murs solides prévus à l’étape 3. Aucun push.
+
 ## 2026-11-24 · Berger des Saisons · Étape 1 · Le chien et le troupeau
 
 - Dog extends Vehicle : arrive vers la souris, sprint Maj, endurance et repos, barre d’endurance ; garde boundaries.

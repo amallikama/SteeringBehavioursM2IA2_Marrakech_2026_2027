@@ -1,193 +1,221 @@
 [
-  {
-    "source": "1-Seek/vehicle.js",
-    "original": "seek",
-    "game": "seekOriginal",
-    "kind": "method"
-  },
-  {
-    "source": "1-Seek/vehicle.js",
-    "original": "flee",
-    "game": "flee",
-    "kind": "method"
-  },
-  {
-    "source": "3-Arrival/vehicle.js",
-    "original": "arrive",
-    "game": "arrive",
-    "kind": "method"
-  },
-  {
-    "source": "3-Arrival/vehicle.js",
-    "original": "seek",
-    "game": "seek",
-    "kind": "method"
-  },
-  {
-    "source": "2-PursueEvade/vehicle.js",
-    "original": "pursue",
-    "game": "pursue",
-    "kind": "method"
-  },
-  {
-    "source": "2-PursueEvade/vehicle.js",
-    "original": "evade",
-    "game": "evade",
-    "kind": "method"
-  },
-  {
-    "source": "2-PursueEvade/vehicle.js",
-    "original": "computePerfectInterceptionPoint",
-    "game": "computePerfectInterceptionPoint",
-    "kind": "method"
-  },
-  {
-    "source": "2-PursueEvade/vehicle.js",
-    "original": "pursuePerfect",
-    "game": "pursuePerfect",
-    "kind": "method"
-  },
-  {
-    "source": "2-PursueEvade/vehicle.js",
-    "original": "evadePerfect",
-    "game": "evadePerfect",
-    "kind": "method"
-  },
-  {
-    "source": "4-Wander/vehicle.js",
-    "original": "wander",
-    "game": "wander",
-    "kind": "method"
-  },
-  {
-    "source": "4-Wander/vehicle.js",
-    "original": "drawWanderDebug",
-    "game": "drawWanderDebug",
-    "kind": "method"
-  },
-  {
-    "source": "4-Wander/vehicle.js",
-    "original": "drawArrow",
-    "game": "drawArrow",
-    "kind": "method"
-  },
-  {
-    "source": "5-3-PathFollowingComplex/vehicle.js",
-    "original": "follow",
-    "game": "follow",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "avoid",
-    "game": "avoid",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "avoidCorrige",
-    "game": "avoidCorrige",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "boundaries",
-    "game": "boundaries",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "getObstacleLePlusProche",
-    "game": "getObstacleLePlusProche",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "getVehiculeLePlusProche",
-    "game": "getVehiculeLePlusProche",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "getClosestObstacle",
-    "game": "getClosestObstacle",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "separate",
-    "game": "separate",
-    "kind": "method"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "drawVector",
-    "game": "drawVector",
-    "kind": "method"
-  },
-  {
-    "source": "7-Boids/boids.js",
-    "original": "align",
-    "game": "align",
-    "kind": "method"
-  },
-  {
-    "source": "7-Boids/boids.js",
-    "original": "separation",
-    "game": "separation",
-    "kind": "method"
-  },
-  {
-    "source": "7-Boids/boids.js",
-    "original": "cohesion",
-    "game": "cohesion",
-    "kind": "method"
-  },
-  {
-    "source": "7-Boids/boids.js",
-    "original": "flock",
-    "game": "flock",
-    "kind": "method"
-  },
-  {
-    "source": "3-Arrival/vehicle.js",
-    "original": "applyForce",
-    "game": "applyForce",
-    "kind": "method"
-  },
-  {
-    "source": "3-Arrival/vehicle.js",
-    "original": "update",
-    "game": "update",
-    "kind": "method"
-  },
-  {
-    "source": "5-3-PathFollowingComplex/vehicle.js",
-    "original": "findProjection",
-    "game": "findProjection",
-    "kind": "function"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "findProjection",
-    "game": "findProjectionObstacle",
-    "kind": "function"
-  },
-  {
-    "source": "6-ObstacleAvoidance/vehicle.js",
-    "original": "constructor",
-    "game": "constructor",
-    "kind": "method"
-  },
-  {
-    "source": "2-PursueEvade/vehicle.js",
-    "original": "drawArrow",
-    "game": "drawArrow",
-    "kind": "function"
-  },
-  {
-    "source": "5-3-PathFollowingComplex/path.js",
-    "kind": "file",
-    "gameFile": "path.js"
-  }
+ {
+  "source": "1-Seek/vehicle.js",
+  "original": "seek",
+  "game": "seekOriginal",
+  "kind": "method"
+ },
+ {
+  "source": "1-Seek/vehicle.js",
+  "original": "flee",
+  "game": "flee",
+  "kind": "method"
+ },
+ {
+  "source": "3-Arrival/vehicle.js",
+  "original": "arrive",
+  "game": "arrive",
+  "kind": "method"
+ },
+ {
+  "source": "3-Arrival/vehicle.js",
+  "original": "seek",
+  "game": "seek",
+  "kind": "method"
+ },
+ {
+  "source": "2-PursueEvade/vehicle.js",
+  "original": "pursue",
+  "game": "pursue",
+  "kind": "method"
+ },
+ {
+  "source": "2-PursueEvade/vehicle.js",
+  "original": "evade",
+  "game": "evade",
+  "kind": "method"
+ },
+ {
+  "source": "2-PursueEvade/vehicle.js",
+  "original": "computePerfectInterceptionPoint",
+  "game": "computePerfectInterceptionPoint",
+  "kind": "method"
+ },
+ {
+  "source": "2-PursueEvade/vehicle.js",
+  "original": "pursuePerfect",
+  "game": "pursuePerfect",
+  "kind": "method"
+ },
+ {
+  "source": "2-PursueEvade/vehicle.js",
+  "original": "evadePerfect",
+  "game": "evadePerfect",
+  "kind": "method"
+ },
+ {
+  "source": "4-Wander/vehicle.js",
+  "original": "wander",
+  "game": "wander",
+  "kind": "method"
+ },
+ {
+  "source": "4-Wander/vehicle.js",
+  "original": "drawWanderDebug",
+  "game": "drawWanderDebug",
+  "kind": "method"
+ },
+ {
+  "source": "4-Wander/vehicle.js",
+  "original": "drawArrow",
+  "game": "drawArrow",
+  "kind": "method"
+ },
+ {
+  "source": "5-3-PathFollowingComplex/vehicle.js",
+  "original": "follow",
+  "game": "follow",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "avoid",
+  "game": "avoid",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "avoidCorrige",
+  "game": "avoidCorrige",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "boundaries",
+  "game": "boundaries",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "getObstacleLePlusProche",
+  "game": "getObstacleLePlusProche",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "getVehiculeLePlusProche",
+  "game": "getVehiculeLePlusProche",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "getClosestObstacle",
+  "game": "getClosestObstacle",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "separate",
+  "game": "separate",
+  "kind": "method"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "drawVector",
+  "game": "drawVector",
+  "kind": "method"
+ },
+ {
+  "source": "7-Boids/boids.js",
+  "original": "align",
+  "game": "align",
+  "kind": "method"
+ },
+ {
+  "source": "7-Boids/boids.js",
+  "original": "separation",
+  "game": "separation",
+  "kind": "method"
+ },
+ {
+  "source": "7-Boids/boids.js",
+  "original": "cohesion",
+  "game": "cohesion",
+  "kind": "method"
+ },
+ {
+  "source": "7-Boids/boids.js",
+  "original": "flock",
+  "game": "flock",
+  "kind": "method"
+ },
+ {
+  "source": "3-Arrival/vehicle.js",
+  "original": "applyForce",
+  "game": "applyForce",
+  "kind": "method"
+ },
+ {
+  "source": "3-Arrival/vehicle.js",
+  "original": "update",
+  "game": "update",
+  "kind": "method"
+ },
+ {
+  "source": "5-3-PathFollowingComplex/vehicle.js",
+  "original": "findProjection",
+  "game": "findProjection",
+  "kind": "function"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "findProjection",
+  "game": "findProjectionObstacle",
+  "kind": "function"
+ },
+ {
+  "source": "6-ObstacleAvoidance/vehicle.js",
+  "original": "constructor",
+  "game": "constructor",
+  "kind": "method"
+ },
+ {
+  "source": "2-PursueEvade/vehicle.js",
+  "original": "drawArrow",
+  "game": "drawArrow",
+  "kind": "function"
+ },
+ {
+  "source": "5-3-PathFollowingComplex/path.js",
+  "kind": "file",
+  "gameFile": "path.js"
+ },
+ {
+  "source": "3-Arrival/cockroachLeader.js",
+  "original": "getFrontExclusionCenter",
+  "game": "getFrontExclusionCenter",
+  "kind": "method",
+  "gameFile": "entities/ram.js"
+ },
+ {
+  "source": "3-Arrival/cockroachLeader.js",
+  "original": "getFormationSlot",
+  "game": "getFormationSlot",
+  "kind": "method",
+  "gameFile": "entities/ram.js"
+ },
+ {
+  "source": "3-Arrival/cockroachLeader.js",
+  "original": "update",
+  "game": "update",
+  "kind": "method",
+  "gameFile": "entities/ram.js"
+ },
+ {
+  "source": "3-Arrival/cockroachSoldier.js",
+  "original": "applyBehaviors",
+  "game": "leaderFollowing",
+  "kind": "method",
+  "gameFile": "entities/sheep.js"
+ }
 ]

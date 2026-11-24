@@ -275,5 +275,39 @@ IDENTIQUE (diff vide)
 IDENTIQUE (diff vide)
 === path.js ===
 IDENTIQUE (diff vide)
+=== getFrontExclusionCenter ===
+IDENTIQUE (diff vide)
+=== getFormationSlot ===
+IDENTIQUE (diff vide)
+=== update ===
+IDENTIQUE (diff vide)
+=== leaderFollowing ===
+--- prof-buffa/3-Arrival/cockroachSoldier.js
++++ berger-des-saisons/entities/sheep.js
+@@ -1,4 +1,4 @@
+-  applyBehaviors(leader, snakeHead = null) {
++  leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.
+     if (!leader) {
+       return;
+     }
+@@ -30,7 +30,8 @@
+     if (dx * dx + dy * dy < frontRadiusSq) {
+       const fleeForce = this.flee(frontCenter);
+       fleeForce.mult(1.6);
+-      this.applyForce(fleeForce);
++      this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.
++      this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.
+       return;
+     }
+ 
+@@ -48,5 +49,6 @@
+     }
+ 
+     const arriveForce = this.arrive(slotPos, 0);
+-    this.applyForce(arriveForce);
++    this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.
++    this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.
+   }
+
 AUDIT OK : chaque ligne ajoutée/remplacée est marquée // MODIF ; aucune suppression isolée.
-OK : 20 identiques, 12 adaptations conformes au rapport enregistré.
+OK : 23 identiques, 13 adaptations conformes au rapport enregistré.

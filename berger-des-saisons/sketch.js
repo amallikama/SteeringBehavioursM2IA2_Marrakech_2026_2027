@@ -1,6 +1,8 @@
-// Étape 1 : chien piloté à la souris et troupeau autonome, simulation plane.
-let dog, target, debugView, ui, field, gameCanvas;
-const sheep = []; // Tableau stable partagé par tous les moutons.
+// Étape 2 : chien piloté à la souris, troupeau mené par le bélier, enclos et manche chronométrée.
+let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round;
+const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
+const sheep = []; // Moutons adultes, suiveurs du bélier et mères possibles des agneaux.
+const lambs = [];
 let paused = false;
 let sprintRequested = false;
 
@@ -11,7 +13,9 @@ function setup() {
   frameRate(60);
   target = createVector(310, height * 0.58);
   dog = new Dog(210, height * 0.58, target);
-  setSheepCount(CONFIG.sheep.count);
+  enclosure = new Enclosure(CONFIG.enclosure);
+  round = new HerdRound(CONFIG.bestTimeKey);
+  buildHerd();
   debugView = new DebugView();
   ui = new UI(dog, debugView);
   // Décor immobile pré-rendu, indépendant des agents et de leurs forces.
@@ -27,7 +31,7 @@ function setup() {
   field.noStroke();
   field.fill('#61764f');
   field.textSize(12);
-  field.text('LE PRÉ COMMUN  /  APPROCHEZ LE TROUPEAU EN DOUCEUR', 48, height - 72);
+  field.text('LE PRÉ COMMUN  /  RAMENEZ TOUT LE TROUPEAU DANS L’ENCLOS', 48, height - 72);
   // Une perte de focus ne doit laisser ni TAB ni Maj dans un état maintenu.
   window.addEventListener('blur', () => {
     sprintRequested = false;
@@ -36,35 +40,74 @@ function setup() {
   });
 }
 
-// Ajout/retrait en fin de tableau : les moutons existants gardent leur état.
+// Position de départ tirée dans le pré, à l’écart des animaux déjà placés et de l’enclos.
+// Échantillonnage du placement initial seulement, pas un algorithme de pilotage.
+function freeSpot(minX, maxX, minY, maxY) {
+  let x, y;
+  for (let attempt = 0; attempt < 200; attempt++) {
+    x = random(minX, maxX);
+    y = random(minY, maxY);
+    if (!herd.some(a => (a.pos.x - x) ** 2 + (a.pos.y - y) ** 2 < 24 ** 2)) break;
+  }
+  return [x, y];
+}
+
+// Nouvelle manche : le bélier, les moutons, puis les agneaux près de leur mère tirée au hasard.
+// Changer l’effectif reconstruit le troupeau et relance la manche (places et chronomètre).
+function buildHerd() {
+  herd.length = 0;
+  sheep.length = 0;
+  lambs.length = 0;
+  enclosure.reset();
+  round.reset();
+  ram = new Ram(...freeSpot(width * 0.45, width * 0.55, height * 0.45, height * 0.6), dog, herd);
+  herd.push(ram);
+  for (let i = 0; i < CONFIG.sheep.count; i++) {
+    const animal = new Sheep(...freeSpot(width * 0.3, width * 0.7, height * 0.3, height * 0.78), dog, herd, ram);
+    sheep.push(animal);
+    herd.push(animal);
+  }
+  for (let i = 0; i < CONFIG.lamb.count; i++) {
+    const mother = random(sheep);
+    const lamb = new Lamb(...freeSpot(mother.pos.x - 40, mother.pos.x + 40, mother.pos.y - 40, mother.pos.y + 40),
+      dog, herd, mother);
+    lambs.push(lamb);
+    herd.push(lamb);
+  }
+}
+
 function setSheepCount(count) {
   CONFIG.sheep.count = Math.max(CONFIG.sheep.minCount, Math.min(CONFIG.sheep.maxCount, Math.round(count)));
-  if (sheep.length > CONFIG.sheep.count) sheep.length = CONFIG.sheep.count;
-  while (sheep.length < CONFIG.sheep.count) {
-    // Échantillonnage du placement initial seulement, pas un nouvel algorithme de pilotage.
-    let x, y;
-    for (let attempt = 0; attempt < 200; attempt++) {
-      x = random(width * 0.45, width * 0.85);
-      y = random(height * 0.30, height * 0.78);
-      if (!sheep.some(s => (s.pos.x - x) ** 2 + (s.pos.y - y) ** 2 < 24 ** 2)) break;
-    }
-    sheep.push(new Sheep(x, y, dog, sheep));
-  }
+  buildHerd();
+}
+
+function setLambCount(count) {
+  CONFIG.lamb.count = Math.max(CONFIG.lamb.minCount, Math.min(CONFIG.lamb.maxCount, Math.round(count)));
+  buildHerd();
 }
 
 function stepWorld(dt) {
   dog.prepare(dt, sprintRequested);
-  for (const animal of sheep) animal.prepare();
+  // Le bélier se prépare d’abord : les suiveurs lisent ensuite sa zone avant et sa place.
+  for (const animal of herd) animal.prepare();
   // Toutes les forces sont calculées AVANT le déplacement du moindre agent.
   // Ainsi chaque mouton voit le même état du troupeau et la même position du chien.
   dog.applyBehaviors();
-  for (const animal of sheep) animal.applyBehaviors();
+  for (const animal of herd) animal.applyBehaviors();
   dog.update();
-  for (const animal of sheep) animal.update();
+  for (const animal of herd) animal.update();
   // Le cap est un état de simulation, le rendu ne le modifie pas.
-  for (const animal of [dog, ...sheep]) {
+  for (const animal of [dog, ...herd]) {
     if (animal.vel.magSq() > 0.001) animal.heading = animal.vel.heading();
   }
+  // Commutation : un animal entré dans l’enclos reçoit une place et n’en ressort plus.
+  for (const animal of herd) {
+    if (!animal.penned && enclosure.contains(animal.pos)) {
+      const place = enclosure.assignPlace(animal);
+      if (place) animal.enterEnclosure(place);
+    }
+  }
+  round.tick(dt, enclosure.pennedCount(), herd.length);
 }
 
 function draw() {
@@ -80,9 +123,10 @@ function draw() {
   line(target.x - 15, target.y, target.x + 15, target.y);
   line(target.x, target.y - 15, target.x, target.y + 15);
   pop();
-  for (const animal of sheep) animal.show();
+  enclosure.show();
+  for (const animal of herd) animal.show();
   dog.show();
-  for (const animal of sheep) debugView.show(animal);
+  for (const animal of herd) debugView.show(animal);
   debugView.show(dog);
   ui.update(paused);
 }
@@ -106,8 +150,7 @@ function restart() {
   sprintRequested = false;
   target.set(310, height * 0.58);
   dog.behaviors.lastForces.clear();
-  sheep.length = 0;
-  setSheepCount(CONFIG.sheep.count);
+  buildHerd();
   paused = false;
 }
 

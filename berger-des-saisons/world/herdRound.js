@@ -1,0 +1,47 @@
+// Une manche : chronomètre, victoire quand tout le troupeau est rentré, meilleur temps
+// conservé dans le navigateur (localStorage). Aucune force ni déplacement ici.
+class HerdRound {
+  constructor(storageKey) {
+    this.storageKey = storageKey;
+    this.best = this.readBest();
+    this.reset();
+  }
+
+  reset() {
+    this.elapsed = 0; // Secondes de jeu, hors pause.
+    this.won = false;
+    this.newRecord = false;
+  }
+
+  // Appelée à chaque image non figée : avance le chronomètre, puis détecte la victoire.
+  tick(dt, penned, total) {
+    if (this.won) return;
+    this.elapsed += dt;
+    if (total > 0 && penned >= total) {
+      this.won = true;
+      if (this.best === null || this.elapsed < this.best) {
+        this.best = this.elapsed;
+        this.newRecord = true;
+        try { localStorage.setItem(this.storageKey, String(this.best)); } catch { /* stockage refusé : record de session */ }
+      }
+    }
+  }
+
+  // Lecture prudente : une valeur absente ou invalide ne donne pas de record.
+  readBest() {
+    try {
+      const value = Number.parseFloat(localStorage.getItem(this.storageKey));
+      return Number.isFinite(value) && value > 0 ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // 83.4 s → « 01:23.4 ».
+  static format(seconds) {
+    if (seconds === null) return '—';
+    const minutes = Math.floor(seconds / 60);
+    const rest = seconds - minutes * 60;
+    return `${String(minutes).padStart(2, '0')}:${rest.toFixed(1).padStart(4, '0')}`;
+  }
+}

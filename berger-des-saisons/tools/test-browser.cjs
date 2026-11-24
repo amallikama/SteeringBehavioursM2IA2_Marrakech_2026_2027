@@ -322,26 +322,194 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       dog.pos.set(s.pos.x + 12, s.pos.y);
       s.prepare(); s.behaviors.getSteeringForce();
       const near = s.debugLabels();
+      // Loin du chien ET hors du cercle avant du bélier : sur la place derrière lui.
+      const savedPos = s.pos.copy();
+      const slot = ram.getFormationSlot(0, 1.5);
+      s.pos.set(slot.x, slot.y);
       dog.pos.set(s.pos.x + CONFIG.sheep.fearRadius + 50, s.pos.y);
       s.prepare(); s.behaviors.getSteeringForce();
       const far = s.debugLabels();
       dog.pos.set(savedDog.x, savedDog.y);
+      s.pos.set(savedPos.x, savedPos.y);
       return { near, far, dogLabels: debugView.activeLabels(dog) };
     });
     assert.deepEqual(labels.near, ['fuite']);
     assert.deepEqual(labels.far, []);
     assert(labels.dogLabels.includes('arrive'));
     results.push({ test: 'Étiquettes de la vision IA : mouton seulement en fuite dominante, chien inchangé', ...labels });
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-1-debug.png'), fullPage: true });
+
+    // ---------------- Étape 2 : bélier, agneaux, enclos, manche ----------------
+    const follow = await page.evaluate(() => {
+      restart();
+      dog.pos.set(40, 40); target.set(40, 40);
+      // Les murs ne sont pas solides avant l’étape 3 : le bélier peut entrer seul dans l’enclos en
+      // errant et y entraîner le troupeau. Pour isoler le suivi, la détection est coupée 20 s.
+      const contains = enclosure.contains;
+      enclosure.contains = () => false;
+      let ramOutside = 0;
+      for (let i = 0; i < 1200; i++) {
+        stepWorld(1 / 60);
+        if (ram.pos.x < 0 || ram.pos.x > width || ram.pos.y < 0 || ram.pos.y > height) ramOutside++;
+      }
+      enclosure.contains = contains;
+      const free = sheep.filter(s => !s.penned);
+      const d = free.map(s => s.pos.dist(ram.pos));
+      return {
+        moyenneAuBelier: Math.round(d.reduce((a, b) => a + b, 0) / d.length),
+        suiveurs: free.filter(s => s.behaviors.getBehavior('followLeader').active ||
+          s.behaviors.getBehavior('evadeFront').active).length,
+        libres: free.length, ramOutside,
+        belierSansSuivi: !ram.behaviors.getBehavior('followLeader') && !!ram.behaviors.getBehavior('wander')
+      };
+    });
+    assert.equal(follow.suiveurs, follow.libres);
+    assert(follow.moyenneAuBelier < 160, JSON.stringify(follow));
+    assert.equal(follow.ramOutside, 0);
+    assert(follow.belierSansSuivi);
+    results.push({ test: 'Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent', ...follow });
+
+    const front = await page.evaluate(() => {
+      // Règle du soldat copiée : dans le cercle avant => evadeFront, sinon followLeader.
+      const s = sheep[1];
+      const center = ram.getFrontExclusionCenter();
+      const side = createVector(-Math.sin(ram.moveDirectionAngle), Math.cos(ram.moveDirectionAngle)).mult(20);
+      s.pos.set(center.x + side.x, center.y + side.y);
+      s.prepare();
+      const inFront = { evade: s.behaviors.getBehavior('evadeFront').active,
+        follow: s.behaviors.getBehavior('followLeader').active,
+        awayFromCenter: s.evadeFrontForce.dot(p5.Vector.sub(s.pos, center)) > 0 };
+      const slot = ram.getFormationSlot(0, 1.5);
+      s.pos.set(slot.x + 30, slot.y);
+      s.prepare();
+      const behind = { evade: s.behaviors.getBehavior('evadeFront').active,
+        follow: s.behaviors.getBehavior('followLeader').active };
+      return { inFront, behind, slotDistance: Math.round(ram.pos.dist(slot)) };
+    });
+    assert.deepEqual(front.inFront, { evade: true, follow: false, awayFromCenter: true });
+    assert.deepEqual(front.behind, { evade: false, follow: true });
+    assert.equal(front.slotDistance, 48);
+    results.push({ test: 'Cercle avant du bélier : commutation evadeFront / followLeader, place à 48 px derrière lui', ...front });
+
+    const lambCheck = await page.evaluate(() => {
+      restart();
+      dog.pos.set(40, 40); target.set(40, 40);
+      const ds = [];
+      const contains = enclosure.contains;
+      enclosure.contains = () => false;
+      for (let i = 0; i < 900; i++) {
+        stepWorld(1 / 60);
+        if (i > 300 && i % 30 === 0) for (const l of lambs) ds.push(l.pos.dist(l.mother.pos));
+      }
+      enclosure.contains = contains;
+      ds.sort((a, b) => a - b);
+      return { agneaux: lambs.length, mediane: Math.round(ds[ds.length >> 1]), d: CONFIG.lamb.distance };
+    });
+    assert.equal(lambCheck.agneaux, 4);
+    assert(lambCheck.mediane < 40, JSON.stringify(lambCheck));
+    results.push({ test: 'Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère', ...lambCheck });
+
+    const pen = await page.evaluate(() => {
+      restart();
+      dog.pos.set(40, 40); target.set(40, 40);
+      const s = sheep[0];
+      s.pos.set(enclosure.x + enclosure.w / 2, enclosure.y + enclosure.h / 2);
+      stepWorld(1 / 60);
+      const actifs = [...s.behaviors.entries.values()].filter(b => b.active).map(b => b.name);
+      for (let i = 0; i < 900; i++) stepWorld(1 / 60);
+      ui.update(false); // Le HUD est rafraîchi par draw() ; ici la simulation tourne hors de draw.
+      return { penned: s.penned, actifs, distancePlace: +s.pos.dist(s.place).toFixed(2),
+        compteur: enclosure.pennedCount(), hud: document.getElementById('count').textContent };
+    });
+    assert(pen.penned);
+    assert.deepEqual(pen.actifs, ['place']);
+    assert(pen.distancePlace < 3, JSON.stringify(pen));
+    assert(pen.compteur >= 1);
+    results.push({ test: 'Commutation à l’entrée de l’enclos : seul « place » reste actif, l’animal rejoint sa place', ...pen });
+
+    // Mesure indicative, sans assertion (issue aléatoire) : un chien piloté par script se place
+    // derrière l’animal libre le plus éloigné de la porte, par rapport à la porte.
+    const jouabilite = await page.evaluate(() => {
+      const manches = [];
+      for (let t = 0; t < 3; t++) {
+        restart(); dog.pos.set(150, 400);
+        const gate = createVector(enclosure.x + 30, enclosure.y + enclosure.h / 2);
+        for (let i = 0; i < 60 * 180 && !round.won; i++) {
+          let far = null;
+          for (const a of herd) if (!a.penned && (!far || a.pos.dist(gate) > far.pos.dist(gate))) far = a;
+          if (far) {
+            const away = p5.Vector.sub(far.pos, gate).setMag(70);
+            target.set(constrain(far.pos.x + away.x, 30, width - 30), constrain(far.pos.y + away.y, 30, height - 30));
+          }
+          stepWorld(1 / 60);
+        }
+        manches.push({ gagne: round.won, secondes: Math.round(round.elapsed), rentres: enclosure.pennedCount(), total: herd.length });
+      }
+      restart();
+      return manches;
+    });
+    results.push({ test: 'Jouabilité (mesure indicative, chien scripté, 3 manches de 180 s au plus)', manches: jouabilite });
+
+    // Un mouton rentré n’a plus que « place » d’actif : Enregistrer prend un mouton libre.
+    await page.locator('#save').click();
+    assert.match(await page.locator('#status').textContent(), /Troupeau : Combinaison enregistrée/);
+
+    const victory = await page.evaluate(() => {
+      localStorage.removeItem(CONFIG.bestTimeKey);
+      round.best = null;
+      restart();
+      for (let i = 0; i < 30; i++) stepWorld(1 / 60);
+      // On pose tout le troupeau dans l’enclos : la manche doit être gagnée à l’image suivante.
+      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20));
+      stepWorld(1 / 60);
+      ui.update(false);
+      return { won: round.won, newRecord: round.newRecord, total: herd.length, penned: enclosure.pennedCount(),
+        stored: Number(localStorage.getItem(CONFIG.bestTimeKey)), elapsed: round.elapsed,
+        banner: !document.getElementById('victory').hidden,
+        bannerText: document.getElementById('victory').textContent.replace(/\s+/g, ' ').trim() };
+    });
+    assert(victory.won && victory.newRecord && victory.banner);
+    assert.equal(victory.penned, victory.total);
+    assert(Math.abs(victory.stored - victory.elapsed) < 1e-9);
+    assert.match(victory.bannerText, /Nouveau record/);
+    await page.screenshot({ path: path.join(__dirname, '../verification/etape-2-victoire.png'), fullPage: true });
+    await page.keyboard.press('r');
+    await page.waitForTimeout(100);
+    const afterR = await page.evaluate(() => ({ won: round.won, penned: enclosure.pennedCount(),
+      banner: !document.getElementById('victory').hidden, best: round.best }));
+    assert.deepEqual([afterR.won, afterR.penned, afterR.banner], [false, 0, false]);
+    assert(Math.abs(afterR.best - victory.stored) < 1e-9);
+    await page.reload();
+    await page.waitForFunction(() => typeof ui !== 'undefined' && ui && frameCount > 2);
+    const bestAfterReload = await page.evaluate(() => round.best);
+    assert(Math.abs(bestAfterReload - victory.stored) < 1e-9);
+    results.push({ test: 'Victoire : bandeau avec temps et record, R relance, meilleur temps relu après rechargement',
+      total: victory.total, bannerText: victory.bannerText, bestAfterReload });
+
+    await page.locator('summary').click();
+    await page.getByRole('slider', { name: 'Agneaux', exact: true }).fill('0');
+    assert(await page.evaluate(() => lambs.length === 0 && herd.length === CONFIG.sheep.count + 1));
+    await page.getByRole('slider', { name: 'Agneaux', exact: true }).fill('10');
+    assert.equal(await page.evaluate(() => lambs.length), 10);
+    await page.getByRole('slider', { name: 'Distance agneau', exact: true }).fill('35');
+    assert.equal(await page.evaluate(() => CONFIG.lamb.distance), 35);
+    await page.getByRole('slider', { name: 'Suivi du bélier', exact: true }).fill('2.5');
+    assert(await page.evaluate(() => sheep.every(s => s.behaviors.getBehavior('followLeader').weight === 2.5)));
+    await page.getByRole('slider', { name: 'Agneaux', exact: true }).fill('4');
+    await page.getByRole('slider', { name: 'Distance agneau', exact: true }).fill('20');
+    await page.getByRole('slider', { name: 'Suivi du bélier', exact: true }).fill('1.2');
+    await page.locator('#debug').check();
+    for (let i = 0; i < 40; i++) await page.waitForTimeout(25);
+    results.push('Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.');
+    await page.screenshot({ path: path.join(__dirname, '../verification/etape-2-debug.png'), fullPage: true });
     await page.locator('#debug').uncheck();
     await page.locator('summary').click();
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-1.png'), fullPage: true });
+    await page.screenshot({ path: path.join(__dirname, '../verification/etape-2.png'), fullPage: true });
     await page.setViewportSize({ width: 680, height: 1000 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     results.push('Accordéon, captures avec/sans debug et absence de débordement à 680 px.');
     assert.deepEqual(errors, []);
     const report = { date: '2026-11-24', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-1.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-2.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

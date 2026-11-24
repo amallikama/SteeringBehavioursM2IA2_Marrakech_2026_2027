@@ -7,9 +7,9 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 ## Progression
 
 - [DONE] Étape 0 — arborescence, bibliothèques p5 locales, bibliothèque Vehicle copiée, BehaviorManager, panneau et vision IA, scène minimale arrive vers la souris, documentation et comparaisons. Vérifiée dans Chrome headless via Live Server le 24 novembre 2026. Validée par le propriétaire avant l’étape 1.
-- [DONE] Étape 1 — Dog piloté à la souris, sprint Maj et endurance ; Sheep : separation, align, cohesion, flee proportionnel à la proximité et boundaries. Nombre de moutons 10 à 60 et poids réglables. Commencée par Codex, finalisée le 24 novembre 2026 (MODIF de fleeDog, sauvegarde du troupeau, panneau à 70 %, étiquettes de fuite). Vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
-- [TODO] Étape 2 — Ram en wander, suivi derrière le leader avec évitement du cercle avant ; Lamb en arrive derrière sa mère ; Enclosure, places, commutation des comportements, compteur, chronomètre et victoire.
-- [TODO] Étape 3 — Obstacle extends Vehicle, show du professeur, évitement corrigé, rayons propres à chaque espèce, poids 0.2/3/0.2/3, clic droit (rayon 20 à 100), fleurs et renforcement du confinement dans les coins.
+- [DONE] Étape 1 — Dog piloté à la souris, sprint Maj et endurance ; Sheep : separation, align, cohesion, flee proportionnel à la proximité et boundaries. Nombre de moutons 10 à 60 et poids réglables. Commencée par Codex, finalisée le 24 novembre 2026 (MODIF de fleeDog, sauvegarde du troupeau, panneau à 70 %, étiquettes de fuite). Vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 24 novembre 2026.
+- [DONE] Étape 2 — Ram en wander, suivi derrière le leader avec évitement du cercle avant ; Lamb en arrive derrière sa mère ; Enclosure, places, commutation des comportements, compteur, chronomètre et victoire. Faite le 24 novembre 2026, vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
+- [TODO] Étape 3 — Clôture de l’enclos faite d’Obstacle (Vehicle), la porte comme seule entrée, pour que les animaux ne traversent plus les murs ; Obstacle extends Vehicle, show du professeur, évitement corrigé, rayons propres à chaque espèce, poids 0.2/3/0.2/3, clic droit (rayon 20 à 100), fleurs et renforcement du confinement dans les coins.
 - [TODO] Étape 4 — aboiement clic gauche/Espace, fuite 1 s, recharge 3 s, personnalités courageux/peureux/paresseux et propagation de la peur.
 - [TODO] Étape 5 — Spring : rentrer tout le troupeau, pré fleuri et pétales.
 - [TODO] Étape 6 — Summer : transhumance, Path et follow de 5-3, pont en file indienne, courant et abeilles en wander.
@@ -17,7 +17,7 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [TODO] Étape 8 — Winter : vent, vision limitée, congères et approche de la bergerie.
 - [TODO] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
 
-L’étape 1 est terminée et attend la validation du propriétaire. Les étapes 2 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog et Sheep. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
+Les étapes 0 et 1 sont validées ; l’étape 2 est terminée et attend la validation du propriétaire. Les étapes 3 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -52,6 +52,16 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - `fleeDog` : la multiplication par `(1 − d/R)`, absente du code du professeur, porte `// MODIF` ; elle figure dans l’inventaire de ARCHITECTURE.md et dans la section « Écarts au cours hors des méthodes copiées » du rapport généré.
 - Enregistrer/Restaurer : combinaison du chien (`socle`) et du troupeau (`troupeau`) par `BehaviorManager.save`/`load`, appliquée à tous les moutons et aux moutons ajoutés ensuite.
 - Panneau à environ 70 % d’opacité. Vision IA : pas d’étiquette « troupeau » ; « fuite » au-dessus d’un mouton seulement quand la fuite devient sa force dominante.
+
+## Recette de l’étape 2
+
+- Sources ajoutées sur décision du propriétaire : `prof-buffa/3-Arrival/cockroachLeader.js` (getFrontExclusionCenter, getFormationSlot, update) et `cockroachSoldier.js` (règle du soldat, devenue `Sheep.leaderFollowing`), copiés à l’identique, déclarés dans `verification/sources.json` et vérifiés par `scripts/compare-prof.sh`. Adaptations `// MODIF` : nom distinct, forces mémorisées et retournées au BehaviorManager au lieu de applyForce, commutation evadeFront / followLeader au lieu d’appliquer la force.
+- Ram extends Sheep : wander (dossier 4), fuite du chien, boundaries ; ni align, ni cohesion, ni separation (ses suiveurs s’écartent de lui).
+- Suivi du leader (a) : tous les moutons adultes visent la place unique `getFormationSlot(0, 1.5)`, appelée sans modification (48 px derrière le bélier) ; le flocking les répartit ; dans le cercle avant (85 px, rayon 75), flee(centre) × 1,6.
+- Lamb extends Sheep : `arrive(mère.pos, d)`, d = 20 px par défaut (valeur de la correction du professeur), curseur ; 0 à 10 agneaux, 4 par défaut.
+- Enclosure : classe simple (pas un Vehicle), comme Path ; porte à gauche, places en grille. Entrée dans le rectangle → place attribuée, seul `place` (arrive) actif, l’animal ne ressort plus.
+- **Étape 3 :** la clôture sera faite d’Obstacle (Vehicle) avec la porte comme seule entrée, pour que les animaux ne traversent plus les murs. D’ici là, les murs ne sont pas solides et le bélier peut entrer seul en errant.
+- HerdRound : compteur, chronomètre hors pause, victoire quand tout le troupeau est rentré ; meilleur temps dans localStorage, affiché avec le temps de la manche dans le bandeau de victoire. R relance.
 
 ## [TODO] Étape 10 — bonus vue 3D, seulement après l’étape 9
 

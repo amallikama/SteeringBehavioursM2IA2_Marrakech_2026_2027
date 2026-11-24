@@ -1,0 +1,173 @@
+{
+  "date": "2026-11-24",
+  "results": [
+    "Canvas 1280 × 720, scripts et bibliothèques chargés.",
+    {
+      "test": "Arrivée, arrêt et limites physiques sur 2000 images",
+      "distance": 1.016845989170083e-12,
+      "speed": 4.0673839566803334e-14,
+      "maxForce": 0.040000000000000015,
+      "maxSpeed": 3.999999999407144
+    },
+    {
+      "test": "BehaviorManager : somme, limite, états, JSON et erreur atomique",
+      "force": [
+        0.7071067811865475,
+        0.7071067811865475,
+        0.9999999999999999
+      ],
+      "single": [
+        0.3,
+        0
+      ],
+      "noApplication": true,
+      "save": true,
+      "load": true,
+      "restored": true,
+      "bad": true,
+      "unchanged": true,
+      "removed": true
+    },
+    "Cercle de freinage : diamètre mesuré = 2 × rayon, calcul de force conservé.",
+    "18 comportements exécutés avec et sans debug : 36 forces finies, bornées, aucune application prématurée.",
+    "Souris, D + checkbox, TAB maintenu/relâché, pause et reprise par R vérifiés.",
+    {
+      "test": "Sprint : déplacement réel plus rapide, vitesses bornées",
+      "distances": [
+        222,
+        370.79999999999956
+      ],
+      "speeds": [
+        4,
+        7.2
+      ]
+    },
+    {
+      "test": "Sprint réel Maj, pause de la réserve, épuisement, récupération et réarmement",
+      "sprintSpeed": 7.2,
+      "afterOneSecond": 0.75,
+      "exhausted": true,
+      "staysLocked": true,
+      "rearmed": true
+    },
+    {
+      "test": "Fuite proportionnelle, activation par distance et éloignement du chien",
+      "near": 0.15000000000000002,
+      "far": 0.05,
+      "nearActive": true,
+      "off": true,
+      "away": true
+    },
+    {
+      "test": "60 moutons × 3600 images : stabilité, proximité, limites et confinement original",
+      "outside": 0,
+      "maxExcursion": 0,
+      "finalOutside": 0,
+      "maxSpeed": 1.8000000000000003,
+      "minPairDistance": 15.599840011298483,
+      "boundary": [
+        0.2,
+        0
+      ]
+    },
+    {
+      "test": "Panneau superposé, population 10/40/60, poids et rayon en direct, souris isolée",
+      "inside": true,
+      "position": "absolute",
+      "background": "rgba(255, 253, 242, 0.7)"
+    },
+    "Panneau : poids du chien et du troupeau enregistrés, restaurés, y compris après rechargement et pour les moutons ajoutés.",
+    {
+      "test": "Mesure du rendu normal à 60 moutons (headless)",
+      "sheep": 60,
+      "fps": 60.00240009600384,
+      "frames": 100
+    },
+    "D reste synchronisé après un clic sur la checkbox du panneau.",
+    {
+      "test": "Étiquettes de la vision IA : mouton seulement en fuite dominante, chien inchangé",
+      "near": [
+        "fuite"
+      ],
+      "far": [],
+      "dogLabels": [
+        "arrive"
+      ]
+    },
+    {
+      "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
+      "moyenneAuBelier": 98,
+      "suiveurs": 30,
+      "libres": 30,
+      "ramOutside": 0,
+      "belierSansSuivi": true
+    },
+    {
+      "test": "Cercle avant du bélier : commutation evadeFront / followLeader, place à 48 px derrière lui",
+      "inFront": {
+        "evade": true,
+        "follow": false,
+        "awayFromCenter": true
+      },
+      "behind": {
+        "evade": false,
+        "follow": true
+      },
+      "slotDistance": 48
+    },
+    {
+      "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
+      "agneaux": 4,
+      "mediane": 26,
+      "d": 20
+    },
+    {
+      "test": "Commutation à l’entrée de l’enclos : seul « place » reste actif, l’animal rejoint sa place",
+      "penned": true,
+      "actifs": [
+        "place"
+      ],
+      "distancePlace": 0,
+      "compteur": 4,
+      "hud": "4 / 35 dans l’enclos · 0 alertés"
+    },
+    {
+      "test": "Jouabilité (mesure indicative, chien scripté, 3 manches de 180 s au plus)",
+      "manches": [
+        {
+          "gagne": true,
+          "secondes": 86,
+          "rentres": 35,
+          "total": 35
+        },
+        {
+          "gagne": true,
+          "secondes": 15,
+          "rentres": 35,
+          "total": 35
+        },
+        {
+          "gagne": true,
+          "secondes": 29,
+          "rentres": 35,
+          "total": 35
+        }
+      ]
+    },
+    {
+      "test": "Victoire : bandeau avec temps et record, R relance, meilleur temps relu après rechargement",
+      "total": 35,
+      "bannerText": "Troupeau rentré ! Temps : 00:00.5 Nouveau record ! R pour rejouer",
+      "bestAfterReload": 0.5166666666666666
+    },
+    "Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.",
+    "Accordéon, captures avec/sans debug et absence de débordement à 680 px."
+  ],
+  "errors": [],
+  "consoleMessages": [
+    {
+      "type": "log",
+      "text": "Live reload enabled."
+    }
+  ]
+}
