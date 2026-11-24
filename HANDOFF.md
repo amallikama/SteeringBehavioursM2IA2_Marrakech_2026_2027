@@ -255,3 +255,11 @@ Le propriétaire a demandé de réaliser toutes les tâches 7 à 11 à la suite 
 Vérification Chrome headless via Live Server : 181 mesures couvrant 3 000 ms ; souris fixe : sur la dernière seconde, vitesse du véhicule `arrive` au plus 0,000 alors que le fantôme `seek` passe de 0 à 4 (moyenne 2,03) et s’éloigne jusqu’à 41,8 px de la cible ; graphique sous le panneau ouvert, puis remonté à 49 px quand le panneau est replié. Captures inspectées (dents de scie de seek, palier à 0 d’arrive). Aucune erreur de console.
 
 Prochaine étape : tâche 8, Snake.
+
+### Dernière opération : tâche 8 terminée
+
+`apple.js` (`Apple extends Vehicle`), jeu Snake au scénario 2 (`ajouterPomme`, `mangerPommes`, score et longueur affichés), `majCurseur(cle)` pour synchroniser un curseur modifié par le programme.
+
+Vérification Chrome headless via Live Server : 2 pommes au départ, toutes des `Vehicle` ; souris amenée sur 3 pommes → score 3, 26 anneaux, curseur et valeur affichée à 26 ; pommes retirées → nouvelle apparition après 2,5 s ; 79 anneaux + 1 pomme → 12 anneaux et curseur à 12 ; le clic pose une pomme sous la souris, que la tête mange aussitôt puisqu’elle suit la souris. Captures inspectées. Aucune erreur de console.
+
+Prochaine étape : tâche 9, texte qui se transforme.

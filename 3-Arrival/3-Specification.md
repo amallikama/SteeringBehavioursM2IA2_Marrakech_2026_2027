@@ -65,7 +65,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
 - Petit graphique en direct (coin supérieur droit) : vitesse du véhicule arrive et du fantôme seek sur
   les 3 dernières secondes, pour montrer que arrive freine jusqu'à 0 alors que seek dépasse et oscille.
 
-## Tâche 8 : Snake [TODO]
+## Tâche 8 : Snake [DONE]
 - Dans le scénario 2, des pommes (cercles rouges qui pulsent) apparaissent au hasard. Quand la tête en
   touche une : +1 au score et 2 anneaux de plus (maximum 80, puis on repart à 12). Clic = poser une pomme.
 - Affiche le score et la longueur.

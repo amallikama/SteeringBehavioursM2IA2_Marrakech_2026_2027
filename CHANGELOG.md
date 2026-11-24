@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 8 · Snake
+
+- Apple extends Vehicle : pommes qui pulsent, apparition au hasard, clic pour en poser une.
+- +1 point et 2 anneaux par pomme, retour à 12 anneaux au-delà de 80 ; score et longueur affichés.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 7 · Comparaison arrive / seek
 
 - Fantôme gris « seek » au scénario 1, même départ et mêmes limites que le véhicule arrive.

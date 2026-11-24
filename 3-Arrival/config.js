@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 1,
+  scenario: 2,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -73,6 +73,15 @@ const CONFIG = {
   dureeGraphique: 3000, // ms affichées par le graphique de vitesse.
   largeurGraphique: 300,
   hauteurGraphique: 150,
+
+  // Jeu Snake (tâche 8).
+  rayonPomme: 11,
+  maxPommes: 4, // Pommes apparues au hasard en même temps (les clics peuvent en ajouter).
+  maxPommesTotal: 20,
+  intervallePommes: 2500, // ms entre deux apparitions au hasard.
+  anneauxParPomme: 2,
+  longueurMaxSnake: 80, // Au-delà, le serpent repart à longueurDepartSnake anneaux.
+  longueurDepartSnake: 12,
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

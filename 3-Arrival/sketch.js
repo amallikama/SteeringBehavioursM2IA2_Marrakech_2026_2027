@@ -9,6 +9,9 @@ let vehicles = [];
 let fantome; // Tâche 7 : véhicule qui fait seek, sans freinage.
 let graphiqueVitesse; // Tâche 7.
 let snake; // Tâche 2.
+let pommes = []; // Tâche 8 : Apple du jeu Snake.
+let score = 0;
+let prochainePomme = 0;
 let formation; // Tâche 3.
 let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
 let ciblesGrille = []; // Tâche 5 : 20 Target.
@@ -115,26 +118,50 @@ const SCENARIOS = {
   },
 
   // Tâche 2 : un tableau de n véhicules (les anneaux), coordonnés par Snake.
+  // Tâche 8 : jeu Snake, des pommes à manger pour grandir.
   2: {
-    titre: "2 · Le serpent",
+    titre: "2 · Le serpent (Snake)",
     vehicules: () => snake.anneaux,
-    aide: "La tête suit la souris ; chaque anneau fait arrive sur le précédent à la distance d. Le nombre de véhicules fixe le nombre d'anneaux.",
+    aide: "La tête suit la souris ; chaque anneau fait arrive sur le précédent à la distance d. Mangez les pommes : +1 point et 2 anneaux (80 au plus, puis retour à 12). Clic : poser une pomme.",
     demarrer() {
       snake = new Snake(width / 2, height / 2, CONFIG.nbVehicules);
+      pommes = [];
+      score = 0;
+      ajouterPomme();
+      ajouterPomme();
+      prochainePomme = millis() + CONFIG.intervallePommes;
     },
     surReglage(cle) {
       if (cle === "nbVehicules") snake.setLongueur(CONFIG.nbVehicules);
     },
+    clic() {
+      if (pommes.length < CONFIG.maxPommesTotal) ajouterPomme(mouseX, mouseY);
+    },
     etape() {
       snake.applyBehaviors(target);
       snake.update();
+      // Apparition au hasard, sans dépasser maxPommes.
+      if (millis() >= prochainePomme) {
+        if (pommes.length < CONFIG.maxPommes) ajouterPomme();
+        prochainePomme = millis() + CONFIG.intervallePommes;
+      }
+      mangerPommes();
     },
     dessiner() {
       dessinerCibleSouris();
+      for (const pomme of pommes) pomme.show();
       snake.show();
+      // Score et longueur sous le panneau, en haut à gauche.
+      push();
+      noStroke();
+      fill(255);
+      textSize(20);
+      textAlign(LEFT, TOP);
+      text(`Score ${score}   ·   Longueur ${snake.anneaux.length}`, 16, basPanneau() + 12);
+      pop();
     },
     statut() {
-      return `${snake.anneaux.length} anneaux · écart moyen ${snake.ecartMoyen().toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
+      return `Score ${score} · ${snake.anneaux.length} anneaux · écart moyen ${snake.ecartMoyen().toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
     },
   },
 
@@ -327,6 +354,39 @@ const SCENARIOS = {
   },
 };
 
+// ---------------------------------------------------------------------------
+// Jeu Snake (tâche 8)
+// ---------------------------------------------------------------------------
+
+// Nouvelle pomme en (x, y), ou au hasard sous le panneau.
+function ajouterPomme(x, y) {
+  if (x === undefined) {
+    const p = pointAleatoire(createVector());
+    x = p.x;
+    y = p.y;
+  }
+  pommes.push(new Apple(x, y));
+}
+
+// La tête mange les pommes qu'elle touche : +1 au score, 2 anneaux de plus.
+// Au-delà de longueurMaxSnake, le serpent repart à longueurDepartSnake anneaux.
+function mangerPommes() {
+  const tete = snake.tete;
+  const rayonTete = snake.diametres[0] / 2;
+  for (let i = pommes.length - 1; i >= 0; i--) {
+    if (!pommes[i].touche(tete, rayonTete)) continue;
+    pommes.splice(i, 1);
+    score++;
+    let longueur = snake.anneaux.length + CONFIG.anneauxParPomme;
+    if (longueur > CONFIG.longueurMaxSnake) longueur = CONFIG.longueurDepartSnake;
+    snake.setLongueur(longueur);
+    // Le curseur « Nombre de véhicules » suit la longueur réelle du serpent.
+    CONFIG.nbVehicules = longueur;
+    majCurseur("nbVehicules");
+    tete.debutPulsation = millis(); // Onde autour de la tête (pulsation de la tâche 6).
+  }
+}
+
 // Point aléatoire du canvas, en évitant les bords et le haut couvert par le panneau.
 function pointAleatoire(sortie) {
   return sortie.set(random(40, width - 40), random(height * 0.3, height - 40));
@@ -494,8 +554,17 @@ function creerCurseur(libelle, cle, min, max, pas, parent, scenarios = null) {
     // Le scénario courant peut réagir tout de suite (nombre de véhicules…).
     SCENARIOS[CONFIG.scenario].surReglage?.(cle);
   });
-  controles.push({ label, curseur, scenarios });
+  controles.push({ label, curseur, scenarios, cle, sortie, decimales });
   return curseur;
+}
+
+// Recopie CONFIG[cle] dans son curseur et dans la valeur affichée, quand le
+// programme modifie lui-même un réglage (par exemple le serpent qui grandit).
+function majCurseur(cle) {
+  const controle = controles.find(c => c.cle === cle);
+  if (!controle) return;
+  controle.curseur.value(CONFIG[cle]);
+  controle.sortie.html(CONFIG[cle].toFixed(controle.decimales));
 }
 
 // Grise les curseurs sans effet dans le scénario courant et n'affiche que
