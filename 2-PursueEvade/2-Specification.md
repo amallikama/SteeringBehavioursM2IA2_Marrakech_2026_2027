@@ -72,12 +72,14 @@ Consigne actuelle : une tâche à la fois, validation du propriétaire entre cha
 - Rayon de détection réglable. Une cible détectée déclenche BOMBARDEMENT et un largage toutes les 1,5 s (cadence réglable).
 - Petite animation d’ouverture de trappe.
 
-## Tâche 10 : les missiles à tête chercheuse [TODO]
+## Tâche 10 : les missiles à tête chercheuse [DONE]
 - Missile extends Vehicle dans missile.js : vitesse initiale du bombardier, puis pursuePerfect sur la cible, repli pursue si nécessaire.
 - Plus rapide mais moins maniable (maxForce faible), carburant limité à 3 s (réglable). À sec, cesse la poursuite, tombe et explose, puis est retiré du tableau.
 - Fumée grise qui grossit et s’efface. Curseurs vitesse, force, carburant et cadence de tir.
 
-## Tâche 11 : la défense de la cible [TODO]
+Réalisation : Missile extends Vehicle (missile.js), automate GUIDAGE → CHUTE → EXPLOSE. Le missile part avec la vitesse du bombardier, poursuit sa cible avec pursuePerfect (repli interne sur pursue avec T = distance / maxSpeed) et reprend la cible la plus proche si la sienne disparaît. Carburant de 3 s mesuré avec deltaTime ; à sec, vitesse désirée verticale (chute) pendant 1,2 s puis explosion. Smoke extends Particle : fumée grise qui grossit et s’efface. Les missiles explosés sont retirés du tableau. Curseurs : vitesse max (7), force max (0,12), carburant (3 s), cadence de tir (1,5 s). Debug : état, jauge de carburant, ligne et point d’interception.
+
+## Tâche 11 : la défense de la cible [CURRENT]
 - Cible poursuivie par un missile : clignotement rouge, texte « ⚠ MISSILE », evade sur le missile le plus proche (inversion de la vitesse désirée).
 - Flare extends Vehicle : trois leurres si missile à moins de 150 px, recharge de 5 s ; chute en arc et lueur.
 - Un missile détectant un leurre plus proche que sa cible fait seek vers lui.

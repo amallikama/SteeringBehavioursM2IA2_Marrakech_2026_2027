@@ -1,4 +1,4 @@
-// Bombardier à quatre moteurs. Le guidage des munitions est réservé à la tâche 10.
+// Bombardier à quatre moteurs : il largue des missiles guidés (Missile) en BOMBARDEMENT.
 class Bomber extends Vehicle {
   constructor(x, y) {
     super(x, y);
@@ -50,17 +50,8 @@ class Bomber extends Vehicle {
     this.lastDropAt = now;
     this.nextDropAt = now + CONFIG.bomberFireInterval * 1000;
     this.updateHatch(now);
-    // Socle provisoire : mouvement intégré et vitesse héritée. Missile viendra ensuite.
-    const drop = new Vehicle(this.pos.x, this.pos.y);
-    drop.vel.set(this.vel);
-    drop.r = 5;
-    drop.rayonDetection = 0; // Pas de détecteur avant la classe Missile.
-    drop.maxSpeed = CONFIG.dropSpeed;
-    drop.maxForce = CONFIG.dropForce;
-    drop.born = now;
-    drop.target = this.target;
-    drop.state = "LARGUE";
-    return drop;
+    // Missile guidé : il part de la position du bombardier, avec sa vitesse.
+    return new Missile(this, this.target);
   }
 
   show() {

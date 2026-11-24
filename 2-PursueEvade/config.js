@@ -6,9 +6,18 @@ const CONFIG = {
   bomberDetection: 320,
   bomberFireInterval: 1.5, // Secondes entre deux largages.
   bomberHatchDuration: 220, // Durée d’ouverture/fermeture, en ms.
-  dropSpeed: 5,
-  dropForce: 0.035,
-  dropLifetime: 2500, // Aperçu du largage avant les missiles guidés de la tâche 10.
+  // Missiles (tâche 10) : plus rapides que les avions, peu maniables.
+  missileSpeed: 7,
+  missileForce: 0.12,
+  missileFuel: 3, // Secondes de propulsion guidée.
+  missileRadius: 6,
+  missileFallDuration: 1.2, // Secondes de chute avant l’explosion, carburant épuisé.
+  missileFallSpeed: 3, // Vitesse désirée vers le bas pendant la chute.
+  missileFallForce: 0.15,
+  missileShake: 2, // Secousse d’un impact de missile.
+  smokeInterval: 35, // ms entre deux bouffées de fumée.
+  smokeLife: 1100,
+  smokeLimit: 600,
   cloudCount: 7,
   trailLife: 1500,
   trailInterval: 55,

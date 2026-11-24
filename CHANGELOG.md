@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 10 · Missiles à tête chercheuse
+
+- Missile extends Vehicle : vitesse initiale du bombardier, pursuePerfect avec repli, carburant 3 s, chute puis explosion, retrait du tableau.
+- Smoke extends Particle : fumée grise qui grossit et s’efface.
+- Curseurs vitesse, force, carburant et cadence ; compteurs missiles au but et esquivés.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 1 terminée
 
 - PlaneTarget extends Target : avion de ligne clair, orienté selon la vitesse, avec ailes, dérive, réacteurs et hublots.

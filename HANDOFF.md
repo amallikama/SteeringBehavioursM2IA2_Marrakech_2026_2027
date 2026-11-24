@@ -157,3 +157,7 @@ Création de `2-PursueEvade/bomber.js`, chargement HTML et intégration d’un b
 Validation Chrome via Live Server : acquisition/perte, absence de tir en patrouille, premier tir après 1,5 s, changement de cadence en direct, pas de rafale de rattrapage, trappe avant/après, copie exacte de la vitesse initiale, émission réelle après 1,8 s, nettoyage des projectiles, R et patrouille en mode comparaison. Capture du bombardier inspectée ; interface à 390 px sans débordement, aucune erreur de console. Syntaxe JS et diff vérifiés.
 
 Tâche 9 DONE, tâches 10 à 14 TODO. README, architecture, spécification et changelog mis à jour. Un commit local sur avions, sans push. Attendre maintenant la validation du propriétaire avant la tâche 10.
+
+### Dernière opération : tâche 10 · Missiles à tête chercheuse
+
+Missile et Smoke ajoutés, largage provisoire remplacé. Vérification Chrome headless via Live Server (port 5501), sans erreur de console : premier missile de classe Missile avec la vitesse exacte du bombardier ; 583 relevés en GUIDAGE avec point d’interception fini et force bornée à 0,12 ; fin de guidage à 3,02 s et explosion à 4,20 s (3 + 1,2) ; 6 missiles retirés après explosion en 9 s ; repli pursue face à une cible plus rapide : point (300, 750) attendu ; impact forcé : missile explosé, compteur au but et cible remplacée ; 4 curseurs présents. Capture debug inspectée. Tâche 10 DONE ; tâche 11 en cours (le propriétaire a demandé d’enchaîner toutes les tâches).
