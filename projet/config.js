@@ -19,7 +19,8 @@ const CONFIG = {
   // Scénario actif, choisi dans le menu déroulant :
   // 1 = les vaisseaux suivent la souris ; 2 = marche aléatoire puis charge sur la
   // cible vue, cibles sans fuite ; 3 = comme 2, et les cibles fuient ;
-  // 4 = les skieurs suivent le circuit fermé.
+  // 4 = les skieurs suivent le circuit fermé et évitent les sapins-obstacles ;
+  // 5 = course complète : circuit, obstacles, cibles qui fuient et son.
   scenario: 1,
 
   // Circuit fermé du scénario 4. Les points sont donnés dans un repère de
@@ -40,14 +41,20 @@ const CONFIG = {
     checkerSize: 9,
     // Ligne de départ sur le sommet 1, au milieu de la grande ligne droite.
     startIndex: 1,
-    // follow : prédiction à 25 px devant le véhicule, point visé 40 px plus loin.
-    predictionDistance: 25,
-    lookAhead: 40,
+    // follow : prédiction q = pos + vel × predictionFrames (proportionnelle à la
+    // vitesse), point visé lookAhead px après le point projeté. La force complète
+    // s'applique dès que q s'écarte de plus de tolerance × rayon du centre.
+    predictionFrames: 20,
+    lookAhead: 50,
+    tolerance: 0.5,
     insideWeight: 0.1,
+    // Rayon maximal du curseur : le décor (sapins, fanions) l'utilise pour ne
+    // jamais empiéter sur la piste, quelle que soit sa largeur.
+    maxRadius: 44,
   },
 
   ships: {
-    count: 1,
+    count: 15,
     color: "#5dd9ee",
     maxSpeed: 4,
     maxForce: 0.15,
@@ -62,7 +69,9 @@ const CONFIG = {
     predictionFrames: 20,
     // Somme pondérée : arrive (scénario 1), ou pursue / marche aléatoire
     // (scénarios 2 et 3), toujours additionné à separation.
-    weights: { arrive: 1, randomWalk: 1, pursue: 1, follow: 1, separation: 1.5 },
+    weights: { arrive: 1, randomWalk: 1, pursue: 1, follow: 2.5, avoid: 2, separation: 1.5 },
+    // avoid : ahead = pos + vel × avoidFrames, ahead2 = pos + vel × avoidFrames / 2.
+    avoidFrames: 15,
   },
 
   targets: {
@@ -96,6 +105,35 @@ const CONFIG = {
       EPUISEE: "#ff4545",
       RECUPERATION: "#f8be65",
     },
+  },
+
+  // Sapins-obstacles posés sur la piste (scénarios 4 et 5). Positions initiales au
+  // milieu de segments droits, loin des virages et de la grille de départ :
+  // segment, fraction t du segment, décalage latéral en part du rayon (le passage
+  // reste libre de l'autre côté).
+  obstacles: {
+    r: 14,
+    initial: [
+      { segment: 1, t: 0.55, offset: 0.55 },
+      { segment: 5, t: 0.5, offset: -0.55 },
+      { segment: 9, t: 0.5, offset: 0.55 },
+    ],
+    maxCount: 30,
+  },
+
+  // Décor des circuits : ciel, montagnes, sapins et fanions.
+  scenery: {
+    horizon: 235,
+    skyTop: "#7fb2e5",
+    skyBottom: "#dcebf8",
+    treeAttempts: 900,
+    treeCount: 90,
+    treeSizeMin: 22,
+    treeSizeMax: 46,
+    // Marge entre le bord extérieur de la piste (rayon maximal + bordure) et un sapin.
+    treeMargin: 8,
+    flagSpacing: 110,
+    flagColors: ["#d62828", "#1f5fa8"],
   },
 
   particles: {
@@ -146,6 +184,13 @@ const CONFIG = {
   skier: {
     // Sprite vu de dessus, orienté vers la droite. Absent : forme géométrique.
     sprite: "assets/images/skier.svg",
+    // Une couleur de veste par skieur, attribuée dans l'ordre de création.
+    // Les teintes du sprite remplacées : veste, bras, contour de la veste.
+    spriteColors: { jacket: "#d62839", arms: "#b81f30", outline: "#8c1522" },
+    palette: [
+      "#d62839", "#1f77d0", "#2a9d4b", "#f2a81d", "#8e44ad", "#e4572e", "#17a2b8", "#c2185b",
+      "#6d8b1e", "#ff7f50", "#3f51b5", "#00897b", "#b8860b", "#5d4037", "#e91e63",
+    ],
     // Taille du sprite relative au rayon r : longueur des skis et largeur.
     lengthFactor: 4,
     widthFactor: 2,

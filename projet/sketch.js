@@ -5,7 +5,9 @@ const snowflakes = [];
 const sprayParticles = [];
 let glow;
 let piste;
-let skierImage = null;
+let skierSvg = null;
+let scenery;
+const obstacles = [];
 let effectsToggle;
 let mouseInCanvas = false;
 let path;
@@ -27,8 +29,12 @@ const pursueBehavior = { name: "pursue", target: null, weight: 1 };
 const randomWalkBehavior = { name: "randomWalk", target: null, weight: 1 };
 const separationBehavior = { name: "separation", target: vehicles, weight: 1 };
 const followBehavior = { name: "follow", target: null, weight: 1 };
+const avoidBehavior = { name: "avoid", target: obstacles, weight: 1 };
 const followingBehaviors = [arriveBehavior, separationBehavior];
-const racingBehaviors = [followBehavior, separationBehavior];
+// Circuit (scénarios 4 et 5) : follow + avoid + separation, et pursue au scénario 5
+// quand une cible est détectée.
+const racingBehaviors = [followBehavior, avoidBehavior, separationBehavior];
+const racingHuntBehaviors = [followBehavior, pursueBehavior, avoidBehavior, separationBehavior];
 const huntingBehaviors = [pursueBehavior, separationBehavior];
 const roamingBehaviors = [randomWalkBehavior, separationBehavior];
 
@@ -36,8 +42,14 @@ const SCENARIO_DESCRIPTIONS = {
   1: "Les vaisseaux suivent la souris avec arrive et gardent leurs distances avec separation. Les cibles errent sans fuir et perdent une vie si un vaisseau les touche.",
   2: "Les vaisseaux ignorent la souris. Ils changent de direction au hasard à intervalle fixe (4 s par défaut) et foncent avec pursue sur la première cible qu’ils voient. Les cibles errent sans fuir.",
   3: "Comme le scénario 2, mais les cibles fuient avec evade tant que leur endurance le permet, jusqu’à la distance de sécurité.",
-  4: "Les skieurs suivent le circuit fermé avec follow et gardent leurs distances avec separation. Chaque passage de la ligne en damier ajoute un tour. Les cibles sont mises en pause.",
+  4: "Les skieurs suivent le circuit fermé avec follow, évitent les sapins avec avoid et gardent leurs distances avec separation. Chaque passage de la ligne en damier ajoute un tour. Un clic pose un nouveau sapin. Les cibles sont mises en pause.",
+  5: "Course complète : les skieurs suivent le circuit en évitant les sapins et foncent avec pursue sur les cibles qu’ils voient, qui fuient avec evade. Tours, cibles tuées et sons sont comptés ensemble. Un clic pose un nouveau sapin.",
 };
+
+// Les scénarios 4 et 5 se déroulent sur le circuit.
+function onCircuit() {
+  return CONFIG.scenario >= 4;
+}
 
 // Propriétés de Vehicle recopiées depuis CONFIG.ships à chaque image.
 const SHIP_SETTINGS = [
@@ -57,16 +69,19 @@ const SETTING_ACTIONS = {
 // Si le sprite manque, le rappel d'échec laisse le skieur en forme géométrique.
 function preload() {
   sounds = new SoundManager();
-  skierImage = loadImage(CONFIG.skier.sprite, undefined, () => { skierImage = null; });
+  loadStrings(CONFIG.skier.sprite, lines => { skierSvg = lines.join("\n"); }, () => { skierSvg = null; });
 }
 
 function setup() {
-  createCanvas(CONFIG.canvas.width, CONFIG.canvas.height).parent("scene");
+  const canvas = createCanvas(CONFIG.canvas.width, CONFIG.canvas.height).parent("scene");
+  // Clic sur le canvas uniquement (pas sur le panneau) : nouveau sapin sur le circuit.
+  canvas.mousePressed(addObstacleAtMouse);
   debugToggle = document.getElementById("debug");
   muteToggle = document.getElementById("mute");
-  Skier.sprite = rasterizeSprite(skierImage);
+  Skier.prepareSprites(skierSvg);
   piste = createPiste();
   path = new Path(CONFIG.path.points, CONFIG.path.reference, CONFIG.path.radius);
+  scenery = new Scenery(path);
   followBehavior.target = path;
   lapProjection = createVector();
   glow = new RainbowGlow(width / 2, height / 2);
@@ -77,15 +92,6 @@ function setup() {
   bindSound();
   bindWinterEffects();
   restart();
-}
-
-// Le SVG est dessiné une fois dans un tampon : dessiner ensuite une image matricielle
-// tournée coûte moins cher que de redessiner le vectoriel pour chaque skieur.
-function rasterizeSprite(image) {
-  if (!image || image.width === 0) return null;
-  const buffer = createGraphics(image.width * 2, image.height * 2);
-  buffer.image(image, 0, 0, buffer.width, buffer.height);
-  return buffer;
 }
 
 // Piste enneigée pré-rendue : dégradé bleu clair vers blanc et fines lignes de damage.
@@ -127,8 +133,9 @@ function bindScenario() {
   const description = document.getElementById("scenario-description");
   function sync() {
     CONFIG.scenario = Number(scenarioSelect.value);
-    // Le comptage des tours repart de zéro à chaque entrée sur le circuit.
-    for (const vehicle of vehicles) vehicle.lapProgress = null;
+    // Sur le circuit, les skieurs partent de la grille et le comptage des tours
+    // repart de zéro.
+    vehicles.forEach((vehicle, index) => placeVehicle(vehicle, index));
     description.textContent = SCENARIO_DESCRIPTIONS[CONFIG.scenario];
   }
   scenarioSelect.value = CONFIG.scenario;
@@ -183,7 +190,7 @@ function applyShipSettings(vehicle) {
 function resizeFleet(count) {
   if (count < vehicles.length) vehicles.length = count;
   while (vehicles.length < count) {
-    const vehicle = new Skier(width / 4, height / 2);
+    const vehicle = new Skier(width / 4, height / 2, vehicles.length);
     applyShipSettings(vehicle);
     placeVehicle(vehicle, vehicles.length);
     vehicles.push(vehicle);
@@ -205,10 +212,24 @@ function syncCounters() {
   document.getElementById("laps-total").value = totalLaps;
 }
 
+// Sur le circuit, grille de départ derrière la ligne : deux files décalées, un
+// skieur tous les 45 px au plus (moins s'il faut répartir toute la flotte sur le
+// circuit), lancé dans le sens de la course. Ailleurs, position
+// aléatoire (le premier au quart gauche du canvas).
 function placeVehicle(vehicle, index) {
-  vehicle.pos.set(index === 0 ? width / 4 : random(vehicle.r, width - vehicle.r),
-    index === 0 ? height / 2 : random(vehicle.r, height - vehicle.r));
-  vehicle.vel.set(index === 0 ? 1 : cos(index), index === 0 ? 0 : sin(index)).limit(vehicle.maxSpeed);
+  if (path && onCircuit()) {
+    const spacing = Math.min(45, (path.length - 80) / Math.max(1, CONFIG.ships.count));
+    const along = path.startDistance - 40 - index * spacing;
+    path.pointAt(along, vehicle.pos);
+    const tangent = path.tangentAt(along, createVector());
+    const lateral = (index % 2 === 0 ? 1 : -1) * path.radius * 0.4;
+    vehicle.pos.add(-tangent.y * lateral, tangent.x * lateral);
+    vehicle.vel.set(tangent).mult(2);
+  } else {
+    vehicle.pos.set(index === 0 ? width / 4 : random(vehicle.r, width - vehicle.r),
+      index === 0 ? height / 2 : random(vehicle.r, height - vehicle.r));
+    vehicle.vel.set(index === 0 ? 1 : cos(index), index === 0 ? 0 : sin(index)).limit(vehicle.maxSpeed);
+  }
   vehicle.acc.set(0, 0);
   vehicle.wanderTheta = -Math.PI / 2;
   vehicle.laps = 0;
@@ -227,6 +248,35 @@ function restart() {
   vehicles.forEach((vehicle, index) => placeVehicle(vehicle, index));
   resizeTargets(CONFIG.targets.count);
   resizeSnow(CONFIG.snow.count);
+  resetObstacles();
+}
+
+// Trois sapins posés sur la piste, au milieu de segments droits, décalés sur le
+// côté pour laisser un passage.
+function resetObstacles() {
+  obstacles.length = 0;
+  const point = createVector();
+  const tangent = createVector();
+  for (const { segment, t, offset } of CONFIG.obstacles.initial) {
+    const distance = path.cumulative[segment] + t * path.segmentLengths[segment];
+    path.pointAt(distance, point);
+    path.tangentAt(distance, tangent);
+    const lateral = offset * path.radius;
+    obstacles.push(new Obstacle(point.x - tangent.y * lateral, point.y + tangent.x * lateral));
+  }
+}
+
+// Clic sur le canvas aux scénarios 4 et 5 : nouveau sapin sous le pointeur.
+// La position vient de l'événement, car mouseX n'est pas encore à jour quand
+// l'écouteur du canvas s'exécute ; le canvas peut aussi être réduit par le CSS.
+// Au-delà de maxCount, le plus ancien sapin ajouté disparaît.
+function addObstacleAtMouse(event) {
+  if (!onCircuit()) return;
+  const box = event.target.getBoundingClientRect();
+  const x = (event.clientX - box.left) * width / box.width;
+  const y = (event.clientY - box.top) * height / box.height;
+  obstacles.push(new Obstacle(x, y));
+  if (obstacles.length > CONFIG.obstacles.maxCount) obstacles.splice(CONFIG.obstacles.initial.length, 1);
 }
 
 function explode(target) {
@@ -239,7 +289,8 @@ function draw() {
   // Les durées (endurance, invulnérabilité, particules) sont en secondes.
   const dt = deltaTime / 1000;
   mouseInCanvas = mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height;
-  image(piste, 0, 0);
+  if (onCircuit()) scenery.showBackground();
+  else image(piste, 0, 0);
   showGlow();
   decide(dt);
   move(dt);
@@ -263,22 +314,29 @@ function showGlow() {
 // 1. Décisions : tous les agents perçoivent les positions du début de l'image.
 function decide(dt) {
   const scenario = CONFIG.scenario;
-  const racing = scenario === 4;
+  const racing = onCircuit();
   path.radius = CONFIG.path.radius;
-  for (const target of racing ? [] : targets) {
-    target.applyBehaviors(vehicles, dt, scenario === 3);
+  // Au scénario 4, les cibles sont en pause. Elles fuient aux scénarios 3 et 5.
+  for (const target of scenario === 4 ? [] : targets) {
+    target.applyBehaviors(vehicles, dt, scenario === 3 || scenario === 5);
     if (target.startedFleeing) sounds.play("flee");
   }
   const weights = CONFIG.ships.weights;
   arriveBehavior.weight = weights.arrive;
   followBehavior.weight = weights.follow;
+  avoidBehavior.weight = weights.avoid;
   pursueBehavior.weight = weights.pursue;
   randomWalkBehavior.weight = weights.randomWalk;
   separationBehavior.weight = weights.separation;
   for (const vehicle of vehicles) {
     applyShipSettings(vehicle);
-    if (scenario === 1 || racing) {
-      vehicle.applyBehaviors(racing ? racingBehaviors : followingBehaviors);
+    if (scenario === 1) {
+      vehicle.applyBehaviors(followingBehaviors);
+      continue;
+    }
+    if (racing) {
+      pursueBehavior.target = scenario === 5 ? vehicle.findNearest(targets) : null;
+      vehicle.applyBehaviors(pursueBehavior.target ? racingHuntBehaviors : racingBehaviors);
       continue;
     }
     vehicle.updateRandomDirection(dt);
@@ -297,8 +355,8 @@ function move(dt) {
     vehicle.update();
     vehicle.edges();
   }
-  if (CONFIG.scenario === 4) countLaps();
-  else for (const target of targets) target.update();
+  if (onCircuit()) countLaps();
+  if (CONFIG.scenario !== 4) for (const target of targets) target.update();
   for (const particle of particles) particle.update(dt);
   for (const vehicle of vehicles) vehicle.updateSteeringComponents();
   if (!CONFIG.winter.effects) return;
@@ -371,9 +429,10 @@ function resolveContacts() {
 function render() {
   const debug = debugToggle.checked;
   const effects = CONFIG.winter.effects;
-  const racing = CONFIG.scenario === 4;
+  const racing = onCircuit();
   if (racing) {
     path.show();
+    scenery.showFlags();
     if (debug) path.showDebug();
   }
   if (effects) {
@@ -390,9 +449,15 @@ function render() {
     line(mouseTarget.x, mouseTarget.y - 7, mouseTarget.x, mouseTarget.y + 7);
     pop();
   }
-  for (const target of racing ? [] : targets) {
+  for (const target of CONFIG.scenario === 4 ? [] : targets) {
     if (debug) target.showDebug();
     target.show();
+  }
+  if (racing) {
+    for (const obstacle of obstacles) {
+      if (debug) obstacle.showDebug();
+      obstacle.show();
+    }
   }
   for (const particle of particles) particle.show();
   if (effects) for (const grain of sprayParticles) grain.show();

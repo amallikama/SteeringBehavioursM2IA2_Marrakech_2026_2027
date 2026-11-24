@@ -13,7 +13,10 @@ Le menu **Scénario** choisit la situation :
 1. Les vaisseaux suivent la souris avec `arrive`.
 2. Ils ignorent la souris, changent de direction au hasard toutes les 4 secondes et foncent avec `pursue` sur la première cible qu’ils voient.
 3. Comme au scénario 2, mais les cibles fuient.
-4. Les skieurs suivent un circuit fermé avec `follow`, et le compteur **Tours** s’incrémente à chaque passage de la ligne en damier. Les cibles sont en pause.
+4. Les skieurs suivent un circuit fermé avec `follow` et évitent les sapins posés sur la piste avec `avoid`. Le compteur **Tours** s’incrémente à chaque passage de la ligne en damier. Un clic pose un nouveau sapin. Les cibles sont en pause.
+5. Course complète : circuit, sapins, cibles qui fuient et son. Les skieurs quittent un instant leur trajectoire pour foncer sur une cible proche.
+
+Sur le circuit, le décor montre un ciel, des montagnes enneigées, des sapins hors de la piste et des fanions rouges et bleus. Chacun des 15 skieurs a sa couleur.
 
 Dans tous les scénarios, les vaisseaux gardent leurs distances avec `separation`.
 

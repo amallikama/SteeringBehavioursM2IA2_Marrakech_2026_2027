@@ -2,7 +2,7 @@
 
 ## État au 23 novembre 2026
 
-Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`) trois scénarios (tâche 6, `[CURRENT]`) thème hiver (tâche 7, `[CURRENT]`) et circuit fermé (tâche 8, `[CURRENT]`). Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `snowflake.js`, `snowparticle.js`, `skier.js`, `path.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
+Étape 2 terminée et scène de test transformée en chasse aux cibles, avec musique et effets sonores (tâche 5, `[CURRENT]`) trois scénarios (tâche 6, `[CURRENT]`) thème hiver (tâche 7, `[CURRENT]`) circuit fermé (tâche 8, `[CURRENT]`) et corrections du circuit avec course complète (tâche 9, `[CURRENT]`). Ouvrir `projet/index.html` via Live Server, configuré sur le port 5501 dans `.vscode/settings.json`. Le socle comprend `config.js`, `vehicle.js`, `target.js`, `particle.js`, `rainbowglow.js`, `soundmanager.js`, `snowflake.js`, `snowparticle.js`, `skier.js`, `path.js`, `obstacle.js`, `scenery.js`, `sketch.js`, ainsi que p5.js 1.7.0 et p5.sound 1.0.1 en local. Les sons sont dans `projet/assets/sounds/`, générés par `projet/tools/generate_sounds.py`. Les formules et les règles de contribution sont dans [ARCHITECTURE.md](ARCHITECTURE.md) et [AGENTS.md](AGENTS.md).
 
 Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur les cibles multiples sont intégrées, avec les précisions demandées par le propriétaire : `pursue`, `wander`, `separation`, `evade`, automate d’endurance, contact au rayon, invulnérabilité, `CONFIG` et bonus.
 
@@ -14,6 +14,7 @@ Les tâches 1 et 2 de [la spécification](1-Specification.md) et les tâches sur
 - Contact quand la distance entre centres est inférieure au rayon de la cible : perte d’un point de vie, réapparition et 0,5 s d’invulnérabilité clignotante.
 - À la mort, explosion de particules, retrait de la cible et incrément du compteur de cibles tuées. La touche R relance la partie.
 - Son : invitation « Cliquez pour activer le son », musique en boucle après la première interaction, effets de touche, de mort et de début de fuite, volumes réglables et sourdine par case ou touche M.
+- Scénario 5 : course complète (circuit, sapins, cibles qui fuient, son). Décor des circuits : ciel, montagnes, sapins, fanions. 15 skieurs colorés.
 - Scénario 4 : les skieurs suivent le circuit fermé avec `follow` et `separation`. Le compteur Tours totalise les passages de la ligne. Les cibles sont en pause.
 - Thème hiver : piste enneigée, skieurs (sprite orienté, inclinaison, traces, gerbes) et neige en profondeur repoussée par la souris. La case « Effets d’hiver » coupe la neige, les traces et les gerbes.
 - Tous les poids sont réglables. Les curseurs lisent et écrivent `CONFIG`, que les agents relisent à chaque image.
@@ -24,19 +25,22 @@ La barre « Réglages » repliée recouvre les 45 px supérieurs du canvas. Les 
 
 ## Dernière opération
 
-Tâche 8, circuit fermé. Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console :
+Tâche 9. Vérifié dans Chrome headless, piloté par le protocole DevTools, sur la page servie par Live Server (port 5501), sans erreur ni avertissement de console :
 
-- 13 points mis à l’échelle (× 1,25), du premier (212,5 ; 356,25) au dernier (106,25 ; 550), longueur de 3 547 px, damier en (750 ; 327,5) ;
-- au rayon de 36, la piste reste dans le canvas (x ≥ 65, y ≤ 891) ;
-- projection scalaire : t = 0,504 au milieu du segment 0, borné à 0 avant le début et à 1 après la fin ;
-- modulo : `pointAt(10)` = `pointAt(L + 10)` et `pointAt(−10)` = `pointAt(L − 10)`. Depuis le dernier segment, le point visé passe sur le premier ;
-- `follow` : force de 0,0014 sur la piste, de 0,15 (= maxForce) quand la prédiction en sort ;
-- tours : 0 tour pour 11 allers-retours sur la ligne, 1 tour pour un tour complet ;
-- course de 12 skieurs : 21 tours en 40 s (1 à 2 par skieur, pour un tour théorique d’environ 15 s à 4 px/image), compteur affiché synchronisé. Les skieurs restent sur la piste 92 % du temps, avec un écart maximal de 48,7 px du centre pour 36 de rayon, dans les virages et sous l’effet de la séparation ;
-- les cibles restent immobiles au scénario 4, le curseur du rayon met à jour la piste et la touche D synchronise la case ;
-- captures inspectées : piste, chicane, damier, traces et repères de debug.
+- 15 skieurs, 15 couleurs distinctes, 15 variantes de sprite chargées ;
+- 3 obstacles, 90 sapins de décor (dont 67 à l’intérieur du circuit), 62 fanions ;
+- sapins : au moins 9,4 px au-delà du bord de la piste au rayon maximal. Fanions : base et sommet de hampe à au moins 46,5 px du centre, pour un bord à 41 px ;
+- scénario 4 avec 15 skieurs pendant 40 s : 0,30 % des positions hors piste, écart maximal de 41,6 px (bordure à 41), aucune superposition (distance minimale de 25 px), 30 tours ;
+- avec 30 skieurs : 1,16 % hors piste et 4 % d’images avec une superposition, à cause de la file d’attente devant les sapins ;
+- un clic ajoute un sapin sous le pointeur ;
+- scénario 5 en 25 s : 15 tours, cibles en fuite et sons de fuite joués. Aucune cible tuée sur cette durée : avec Follow à 2,5, les skieurs quittent peu la piste ;
+- historique des réglages : 1,99 % de sorties avec les sapins placés dans les virages, 0,31 % après déplacement des sapins sur des portions droites et Avoid à 2. Un renfort de `follow` hors piste a été essayé puis retiré, faute d’effet mesurable.
 
 ## Dernières décisions
+
+- Sapins-obstacles initiaux au milieu de segments droits : dans les virages, l’évitement poussait les skieurs hors de la piste.
+- Réglages retenus après comparaison de 7 variantes : Follow 2,5, Avoid 2, anticipation d’Avoid de 15 images, décalage des sapins de 0,55 rayon.
+- `p5.Vector.distSq` n’existe pas en p5 1.7.0 : distances au carré calculées à la main.
 
 - Points de la tâche 8 conservés dans le repère 1 280 × 720 fourni, puis mis à l’échelle du canvas de 1 600 × 900.
 - Rayon de piste limité à 44 px pour que la bordure reste dans le canvas.
@@ -68,4 +72,4 @@ Tâche 8, circuit fermé. Vérifié dans Chrome headless, piloté par le protoco
 
 ## Prochaine étape
 
-Attendre la validation des tâches 5 (écoute du son), 6 (scénarios), 7 (thème hiver) et 8 (circuit fermé) par le propriétaire, puis passer leurs marqueurs à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.
+Attendre la validation des tâches 5 à 9 par le propriétaire, puis passer leurs marqueurs à `[DONE]` dans la spécification. Créer ensuite l’escorte jouable et ses conditions de victoire et de défaite (étape 3). L’étape 4 ajoutera les réglages et la vérification de la partie, l’étape 5 un `BehaviorManager` par véhicule. Chaque étape attend sa propre validation.

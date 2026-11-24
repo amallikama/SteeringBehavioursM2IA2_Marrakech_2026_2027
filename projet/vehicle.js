@@ -34,6 +34,9 @@ class Vehicle {
     this.followTarget = createVector();
     this.followInside = false;
     this.followPath = null;
+    this.ahead = createVector();
+    this.ahead2 = createVector();
+    this.avoidThreat = null;
   }
 
   // Somme pondérée de Reynolds : force = Σ(poidsᵢ × forceᵢ), puis applyForce.
@@ -110,27 +113,66 @@ class Vehicle {
   }
 
   // Path following de Reynolds, comme l'exemple 5 du cours (5-*-PathFollowing) :
-  // 1. prédiction : q = p + unitaire(vel) × d, avec d = predictionDistance (25 px) ;
+  // 1. prédiction : q = p + vel × n, avec n = predictionFrames (15 à 25 images).
+  //    La distance anticipée croît avec la vitesse : un skieur rapide voit le
+  //    virage plus tôt ;
   // 2. point normal : projection scalaire de q sur le segment le plus proche
   //    du circuit (voir Path.projectOnSegment) ;
-  // 3. point visé : celui du circuit situé à s + lookAhead, où s est la distance
-  //    parcourue jusqu'au point normal. Le calcul se fait modulo la longueur du
-  //    circuit, ce qui relie le dernier segment au premier ;
-  // 4. si |q − point normal| < rayon, la prédiction reste sur la piste : la force
-  //    est faible, insideWeight × seek(point visé), juste assez pour garder le sens
-  //    de la course. Sinon, la force vaut seek(point visé).
+  // 3. point visé : celui du circuit situé à s + lookAhead (40 à 60 px), où s est
+  //    la distance parcourue jusqu'au point normal. Le calcul se fait modulo la
+  //    longueur du circuit, ce qui relie le dernier segment au premier ;
+  // 4. si |q − point normal| < tolerance × rayon (50 %), la prédiction reste au
+  //    cœur de la piste : force faible, insideWeight × seek(point visé), juste
+  //    assez pour garder le sens de la course. Sinon, seek(point visé).
+  //    Corriger dès la moitié du rayon laisse l'autre moitié comme marge pour
+  //    tourner avant le bord, notamment dans la chicane.
   // Écart annoncé : Reynolds renvoie une force nulle dans le couloir. Un skieur
-  // arrêté ou lancé à contresens y resterait alors indéfiniment ; la petite force
-  // le remet en mouvement dans le bon sens.
+  // arrêté ou lancé à contresens y resterait alors indéfiniment.
   follow(path) {
     const settings = CONFIG.path;
     this.followPath = path;
-    this.followPrediction.set(this.vel).normalize().mult(settings.predictionDistance).add(this.pos);
+    this.followPrediction.set(this.vel).mult(settings.predictionFrames).add(this.pos);
     const { distance, along } = path.closest(this.followPrediction, this.followProjection);
     path.pointAt(along + settings.lookAhead, this.followTarget);
-    this.followInside = distance < path.radius;
+    this.followInside = distance < path.radius * settings.tolerance;
     const force = this.seek(this.followTarget);
     return this.followInside ? force.mult(settings.insideWeight) : force;
+  }
+
+  // Évitement d'obstacles (ahead / ahead2), d'après Reynolds :
+  //   ahead = p + vel × n et ahead2 = p + vel × n / 2, avec n = avoidFrames ;
+  //   un obstacle menace si ahead, ahead2 ou p est dans son disque élargi
+  //   du rayon de l'agent : distance < rObstacle + r ;
+  //   pour la menace la plus proche de l'agent, la direction désirée part du
+  //   centre de l'obstacle vers le point de détection le plus proche de lui :
+  //   force = pilotage(V × unitaire(point − centre)). Force nulle sans menace.
+  avoid(obstacles) {
+    const frames = CONFIG.ships.avoidFrames;
+    this.ahead.set(this.vel).mult(frames).add(this.pos);
+    this.ahead2.set(this.vel).mult(frames / 2).add(this.pos);
+    // p5 1.7.0 n'a pas de distSq : les distances au carré sont calculées à la main.
+    const distanceSquared = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+    this.avoidThreat = null;
+    let threatDistanceSquared = Infinity;
+    for (const obstacle of obstacles) {
+      const reach = obstacle.r + this.r;
+      const reachSquared = reach * reach;
+      const fromAgent = distanceSquared(this.pos, obstacle.pos);
+      const threatening = distanceSquared(this.ahead, obstacle.pos) < reachSquared
+        || distanceSquared(this.ahead2, obstacle.pos) < reachSquared
+        || fromAgent < reachSquared;
+      if (threatening && fromAgent < threatDistanceSquared) {
+        this.avoidThreat = obstacle;
+        threatDistanceSquared = fromAgent;
+      }
+    }
+    if (!this.avoidThreat) return this.steering.set(0, 0);
+    const center = this.avoidThreat.pos;
+    const point = distanceSquared(this.ahead, center) < distanceSquared(this.ahead2, center) ? this.ahead : this.ahead2;
+    this.steering.set(point).sub(center);
+    // Point de détection confondu avec le centre : écart perpendiculaire à vel.
+    if (this.steering.magSq() === 0) this.steering.set(-this.vel.y, this.vel.x);
+    return this.steer(this.steering, this.maxSpeed);
   }
 
   // Wander : l'angle sur le cercle de Reynolds varie peu d'une image à l'autre.
@@ -277,6 +319,16 @@ class Vehicle {
         noFill();
         stroke(colors.force);
         circle(this.followTarget.x, this.followTarget.y, 10);
+      } else if (name === "avoid") {
+        // ahead et ahead2 ; la menace retenue est entourée en rouge.
+        stroke(colors.force);
+        line(x, y, this.ahead.x, this.ahead.y);
+        circle(this.ahead.x, this.ahead.y, 6);
+        circle(this.ahead2.x, this.ahead2.y, 6);
+        if (this.avoidThreat) {
+          stroke(colors.velocity);
+          circle(this.avoidThreat.pos.x, this.avoidThreat.pos.y, (this.avoidThreat.r + this.r) * 2);
+        }
       } else if (name === "separation") {
         stroke(colors.separation);
         circle(x, y, this.separationRadius * 2);

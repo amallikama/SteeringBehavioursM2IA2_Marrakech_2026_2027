@@ -12,6 +12,9 @@ classDiagram
     Vehicle <|-- SnowParticle
     Vehicle <|-- Skier
     Vehicle ..> Path : follow
+    Vehicle <|-- Obstacle
+    Vehicle ..> Obstacle : avoid
+    Scenery ..> Path
     Vehicle <|-- Player
     Vehicle <|-- Follower
     Vehicle <|-- Enemy
@@ -31,6 +34,7 @@ classDiagram
         +show()
         +separation(neighbors)
         +follow(path)
+        +avoid(obstacles)
         +edges()
     }
     class Target {
@@ -121,6 +125,15 @@ La fuite est maintenue au-delà du rayon de détection, jusqu’à la distance d
 - La palette du debug est dans `CONFIG.debugColors`.
 
 **Circuit.** `Path` n’est pas animé, donc pas un `Vehicle`. Ses points, donnés dans un repère de 1 280 × 720, sont mis à l’échelle du canvas. `cumulative[i]` mémorise la distance parcourue jusqu’au sommet `i`, le dernier segment revenant au sommet 0. `closest()` applique la projection scalaire à chaque segment et garde le point le plus proche avec sa distance parcourue `s`. `pointAt(s)` retrouve le point du circuit à `s mod L`. Au scénario 4, la somme vaut `wFollow × follow(path) + wSep × separation`. `countLaps()` suit `r = (s − sDépart) mod L` pour chaque skieur. Un passage de près de `L` à près de 0 compte un tour, si le point de contrôle entre `0,4 L` et `0,6 L` a été franchi depuis le tour précédent.
+
+**Tâche 9.**
+
+- `follow` prédit `pos + vel × n` (`CONFIG.path.predictionFrames`), vise `lookAhead` px après le point projeté et applique la force complète au-delà de `tolerance × rayon`.
+- `avoid(obstacles)` teste `ahead` et `ahead2` contre les disques des `Obstacle` élargis du rayon du skieur. Pour la menace la plus proche, il renvoie `pilotage(V × unitaire(point − centre))`.
+- `Scenery` pré-rend le ciel, les montagnes et les sapins du décor. Les sapins sont tirés par rejet à plus de `maxRadius + bordure + marge` de la ligne centrale. Les fanions sont recalculés quand le rayon change.
+- `Obstacle.drawFir()` dessine le même sapin pour le décor et pour les obstacles.
+- `Skier.prepareSprites()` recolore la veste du SVG pour chaque couleur de la palette, puis rastérise chaque variante.
+- Au scénario 5, la somme vaut `wFollow × follow + wPursue × pursue (cible détectée) + wAvoid × avoid + wSep × separation`.
 
 **Écart signalé.** Les traces de skis ne sont pas des `Vehicle`. Ce sont des points immobiles qui appartiennent au dessin du skieur, comme la barre d’endurance appartient à celui de la cible. En faire des agents créerait jusqu’à 200 × 65 objets par image sans aucun comportement à piloter.
 

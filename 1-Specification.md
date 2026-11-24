@@ -203,7 +203,7 @@ Le scénario 4 du menu, « Circuit fermé », fait suivre un circuit aux skieurs
 1. Prédire `q = pos + unitaire(vel) × 25`.
 2. Projeter `q` sur le segment le plus proche par projection scalaire : `t = ((q − a) · (b − a)) / |b − a|²`, borné à `[0, 1]`, puis `n = a + t × (b − a)`.
 3. Viser le point du circuit situé 40 px plus loin dans le sens de la course. La distance parcourue est prise modulo la longueur totale, ce qui relie le dernier segment au premier.
-4. Si `|q − n| < rayon`, appliquer une force faible (`0,1 × seek`). Sinon, appliquer `seek` vers le point visé.
+4. Si `|q − n| < rayon`, appliquer une force faible (`0,1 × seek`). Sinon, appliquer `seek` vers le point visé. Les valeurs ont été révisées à la tâche 9.
 
 La somme pondérée vaut `wFollow × follow + wSep × separation`. Le poids Follow est réglable de 0 à 3 (1 par défaut).
 
@@ -214,6 +214,50 @@ Le compteur **Tours**, en haut à droite, totalise les tours de tous les skieurs
 ### Debug
 
 La case **Debug** et la touche **D** affichent la ligne centrale en pointillés et, pour chaque skieur, la position prédite (verte sur la piste, rouge en dehors), le point projeté et le point visé.
+
+## Tâche 9 · Corrections du circuit, décor, obstacles et course complète [CURRENT]
+
+### Suivi du circuit
+
+- La prédiction devient `q = pos + vel × n`, avec `n` réglable de 5 à 40 images (20 par défaut) : elle s’allonge avec la vitesse.
+- Le point visé est placé de 20 à 100 px après le point projeté (50 par défaut).
+- La force complète s’applique dès que `q` s’écarte de plus de 50 % du rayon. En deçà, elle reste faible (`0,1 × seek`).
+- Le poids Follow passe à 2,5 par défaut.
+- Mesures avec 15 skieurs pendant 40 s : 0,3 % des positions hors de la piste, et un écart maximal de 41,6 px du centre pour une piste de 36 px de rayon plus 5 px de bordure. Le centre des skieurs ne dépasse donc jamais la bordure bleue. Les dépassements résiduels viennent de l’évitement des sapins et de la séparation dans la chicane.
+
+### Skieurs
+
+- 15 skieurs par défaut, curseur de 1 à 200, chacun avec sa couleur de veste (palette de 15 couleurs appliquée au sprite).
+- Sur le circuit, ils partent d’une grille derrière la ligne, en deux files décalées.
+- Avec 15 skieurs, la séparation empêche toute superposition : distance minimale de 25 px entre centres, aucune image avec deux skieurs à moins de 24 px.
+
+### Décor (`Scenery`, `scenery.js`)
+
+- Ciel en dégradé, deux chaînes de montagnes aux sommets enneigés et neige au sol.
+- 90 sapins autour du circuit et dans l’espace intérieur. Ils sont tirés par rejet hors de la piste élargie à son rayon maximal, bordure et marge comprises : ils ne touchent jamais la piste, quel que soit son rayon.
+- Fanions rouges et bleus alternés tous les 110 px sur les deux bords. Ils sont recalculés quand le rayon change et écartés s’ils empiètent sur la piste.
+
+### Sapins-obstacles (`Obstacle extends Vehicle`, `obstacle.js`)
+
+- 3 sapins posés sur des portions droites, décalés de 0,55 rayon pour laisser un passage.
+- Un clic sur le canvas ajoute un sapin sous le pointeur (30 au plus).
+- Les skieurs les évitent avec `avoid`, d’après Reynolds :
+  - `ahead = pos + vel × n` et `ahead2 = pos + vel × n / 2`, avec `n` = 15 images ;
+  - la menace est l’obstacle le plus proche dont le disque élargi du rayon du skieur contient `ahead`, `ahead2` ou la position ;
+  - la force vaut `pilotage(V × unitaire(point de détection − centre))` ;
+  - poids 2 et anticipation réglables.
+
+### Scénario 5 · Course complète
+
+Circuit, décor, obstacles, cibles qui fuient, contacts, points de vie, explosions et sons. Chaque skieur combine `follow`, `avoid`, `separation`, et `pursue` quand une cible est détectée.
+
+| Paramètre | Min. | Max. | Pas | Défaut |
+| --- | ---: | ---: | ---: | ---: |
+| Prédiction Follow (images) | 5 | 40 | 1 | 20 |
+| Distance visée Follow (px) | 20 | 100 | 1 | 50 |
+| Poids Follow | 0 | 3 | 0,05 | 2,5 |
+| Poids Avoid | 0 | 6 | 0,1 | 2 |
+| Anticipation Avoid (images) | 5 | 60 | 1 | 15 |
 
 ## Règle de suivi
 

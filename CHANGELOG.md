@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-24 · Tâche 9 · Corrections du circuit, décor, obstacles, course complète
+
+- `follow` : prédiction proportionnelle à la vitesse, point visé à 50 px, force complète au-delà de 50 % du rayon, curseurs de prédiction, de distance visée et de poids.
+- 15 skieurs par défaut, une couleur de veste chacun, départ en grille sur le circuit.
+- Décor `Scenery` : ciel, montagnes enneigées, 90 sapins hors piste, fanions rouges et bleus.
+- `Obstacle` : 3 sapins sur la piste, nouveau sapin au clic, évitement `avoid` (ahead/ahead2) avec curseurs.
+- Scénario 5 · Course complète.
+
 ## 2026-11-23 · Tâche 8 · Circuit fermé
 
 - Ajout de `Path` : circuit fermé de 13 points avec ligne droite, virages et chicane, mis à l’échelle du canvas, piste blanche bordée de bleu clair et damier de départ.

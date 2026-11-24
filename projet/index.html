@@ -52,6 +52,8 @@
   <script defer src="snowparticle.js"></script>
   <script defer src="skier.js"></script>
   <script defer src="path.js"></script>
+  <script defer src="obstacle.js"></script>
+  <script defer src="scenery.js"></script>
   <script defer src="rainbowglow.js"></script>
   <script defer src="soundmanager.js"></script>
   <script defer src="sketch.js"></script>
@@ -73,6 +75,7 @@
         <option value="2">2 · Déplacement aléatoire et charge sur les cibles</option>
         <option value="3">3 · Les cibles fuient</option>
         <option value="4">4 · Circuit fermé</option>
+        <option value="5">5 · Course complète</option>
       </select>
       <label><input id="debug" type="checkbox"> Debug</label>
       <span><kbd>d</kbd> debug · <kbd>r</kbd> relancer · <kbd>m</kbd> son</span>
@@ -131,13 +134,25 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>Circuit (scénario 4)</legend>
+          <legend>Circuit (scénarios 4 et 5)</legend>
           <div class="settings">
             <label for="path-radius">Rayon de la piste (px) <output for="path-radius"></output>
               <input id="path-radius" type="range" min="15" max="44" step="1" data-config="path.radius">
             </label>
             <label for="ship-weight-follow">Poids Follow <output for="ship-weight-follow"></output>
               <input id="ship-weight-follow" type="range" min="0" max="3" step="0.05" data-config="ships.weights.follow">
+            </label>
+            <label for="follow-prediction">Prédiction Follow (images) <output for="follow-prediction"></output>
+              <input id="follow-prediction" type="range" min="5" max="40" step="1" data-config="path.predictionFrames">
+            </label>
+            <label for="follow-lookahead">Distance visée Follow (px) <output for="follow-lookahead"></output>
+              <input id="follow-lookahead" type="range" min="20" max="100" step="1" data-config="path.lookAhead">
+            </label>
+            <label for="ship-weight-avoid">Poids Avoid <output for="ship-weight-avoid"></output>
+              <input id="ship-weight-avoid" type="range" min="0" max="6" step="0.1" data-config="ships.weights.avoid">
+            </label>
+            <label for="avoid-frames">Anticipation Avoid (images) <output for="avoid-frames"></output>
+              <input id="avoid-frames" type="range" min="5" max="60" step="1" data-config="ships.avoidFrames">
             </label>
           </div>
         </fieldset>

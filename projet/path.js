@@ -87,6 +87,16 @@ class Path {
     return out.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
   }
 
+  // Direction unitaire de la course à la distance parcourue along.
+  tangentAt(along, out) {
+    const wrapped = ((along % this.length) + this.length) % this.length;
+    let index = 0;
+    while (index < this.points.length - 1 && this.cumulative[index + 1] <= wrapped) index++;
+    const a = this.points[index];
+    const b = this.points[(index + 1) % this.points.length];
+    return out.set(b.x - a.x, b.y - a.y).normalize();
+  }
+
   // Bande blanche bordée de bleu clair : le même tracé fermé est dessiné deux fois,
   // d'abord plus épais en bleu, puis en blanc. strokeJoin(ROUND) arrondit les coins.
   show() {
