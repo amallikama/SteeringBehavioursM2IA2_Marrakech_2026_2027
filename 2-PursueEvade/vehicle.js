@@ -67,25 +67,37 @@ class Vehicle {
   target qui se rapproche quand le poursuiveur se rapproche)
   */
   pursuePerfect(vehicle) {
-    // Les contrôles autorisent une vitesse nulle. La prédiction de secours reste finie.
+    // Distance actuelle entre attaquant A et cible C : d = |C − A|.
     const dist = this.pos.dist(vehicle.pos);
+    // Horizon de secours T = d / vitesseAttaquant (zéro si division impossible).
     const fallbackFrames = this.maxSpeed > 0 ? dist / this.maxSpeed : 0;
+    // Sans déplacement ou sans distance, la géométrie du triangle est dégénérée.
     if (this.maxSpeed === 0 || vehicle.vel.mag() === 0 || dist === 0) {
       return this.pursue(vehicle, fallbackFrames);
     }
-    // Loi des sinus du cours, conservée pour les cas non dégénérés.
+    // Rapport des côtés parcourus pendant le même temps : Vc / Va.
     const speed_ratio = vehicle.vel.mag() / this.maxSpeed;
+    // Angle entre la vitesse de C et la direction C → A.
     const target_angle = vehicle.vel.angleBetween(p5.Vector.sub(this.pos, vehicle.pos));
+    // Loi des sinus : sin(angleVisée) = sin(angleCible) × Vc / Va.
     const sine = sin(target_angle) * speed_ratio;
+    // Cible plus rapide ou asin impossible : prédiction linéaire de secours.
     if (speed_ratio > 1 || !Number.isFinite(sine) || Math.abs(sine) > 1) {
       return this.pursue(vehicle, fallbackFrames);
     }
+    // Angle que doit prendre l’attaquant pour rejoindre le point d’interception.
     const my_angle = asin(sine);
+    // Le troisième angle du triangle vaut PI − angleVisée − angleCible.
     const denominator = sin(PI - my_angle - target_angle);
+    // Un triangle aplati ne permet pas de diviser par ce sinus.
     if (Math.abs(denominator) < 0.000001) return this.pursue(vehicle, fallbackFrames);
+    // Distance que parcourra C : dC = d × sin(angleVisée) / sin(troisièmeAngle).
     const prediction = dist * sin(my_angle) / denominator;
+    // On exclut une interception dans le passé et tout résultat non fini.
     if (!Number.isFinite(prediction) || prediction < 0) return this.pursue(vehicle, fallbackFrames);
+    // Point futur : I = C + unitaire(velCible) × dC, sans modifier la cible.
     this.interceptionPoint.set(vehicle.vel).setMag(prediction).add(vehicle.pos);
+    // Pilotage de Reynolds vers I : F = limit(vitesseDésirée − vel, maxForce).
     return this.seek(this.interceptionPoint);
   }
 

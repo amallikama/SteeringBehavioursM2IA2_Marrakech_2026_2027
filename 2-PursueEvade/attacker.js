@@ -29,6 +29,30 @@ class Attacker extends Vehicle {
     this.applyForce(this.lastForce);
   }
 
+  showInterception() {
+    if (!this.target) return;
+    push();
+    const point = this.interceptionPoint;
+    // Pulsation temporelle (millisecondes), indépendante du nombre d’images.
+    const radius = 9 + 3 * sin(millis() / 180);
+    noFill();
+    stroke("#83ffc1");
+    strokeWeight(1.5);
+    line(this.pos.x, this.pos.y, point.x, point.y);
+    circle(point.x, point.y, radius * 2);
+    line(point.x - 15, point.y, point.x + 15, point.y);
+    line(point.x, point.y - 15, point.x, point.y + 15);
+    drawArrow(this.target.pos, this.target.vel.copy().mult(20), "red");
+    if (millis() < this.lockUntil) {
+      noStroke();
+      fill("#83ffc1");
+      textAlign(CENTER);
+      textSize(13);
+      text("LOCK ON", this.target.pos.x, this.target.pos.y - this.target.r - 12);
+    }
+    pop();
+  }
+
   show() {
     push();
     translate(this.pos.x, this.pos.y);

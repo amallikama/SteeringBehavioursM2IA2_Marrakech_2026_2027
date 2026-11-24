@@ -58,6 +58,7 @@ function draw() {
   pursuer.update();
   pursuer.edges();
   pursuer.show();
+  pursuer.showInterception();
   if (CONFIG.debug) pursuer.showDebug(pursuer.target);
   for (const candidate of targets) {
     // TODO tâche 4 : evade quand l'attaquant entre dans le cercle de détection.

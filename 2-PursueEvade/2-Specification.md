@@ -25,7 +25,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
   son cercle) → PATROUILLE (cible perdue ou détruite).
 - En ATTAQUE, il vise la cible la plus proche (cibleLaPlusProche existe déjà) avec pursuePerfect().
 
-## Tâche 3 : la poursuite parfaite et le point d'interception [TODO]
+## Tâche 3 : la poursuite parfaite et le point d'interception [DONE]
 - Explique en commentaire chaque ligne de pursuePerfect() : rapport des vitesses, angle de la cible,
   angle de visée (loi des sinus), distance de prédiction, point d'interception.
 - Gère les cas où le calcul échoue (asin hors de [-1, 1], cible plus rapide, vitesse nulle, division
