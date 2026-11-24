@@ -57,9 +57,9 @@ Décisions validées avec le plan :
 
 # Améliorations (tâches 7 à 11)
 
-Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque tâche. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console.
+Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque tâche. Le propriétaire a ensuite demandé de réaliser toutes ces tâches à la suite. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console.
 
-## Tâche 7 : comparaison arrive / seek [TODO]
+## Tâche 7 : comparaison arrive / seek [DONE]
 - Dans le scénario 1, ajoute un véhicule fantôme gris semi-transparent qui fait seek sur la même cible
   (sans freinage), avec l'étiquette "seek".
 - Petit graphique en direct (coin supérieur droit) : vitesse du véhicule arrive et du fantôme seek sur

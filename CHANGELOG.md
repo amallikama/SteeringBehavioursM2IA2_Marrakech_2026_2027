@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 7 · Comparaison arrive / seek
+
+- Fantôme gris « seek » au scénario 1, même départ et mêmes limites que le véhicule arrive.
+- SpeedGraph : vitesses des 3 dernières secondes en direct, en haut à droite sous le panneau.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâches 7 à 11 inscrites
 
 - Spécification complétée : comparaison arrive / seek, Snake, texte qui se transforme, formes enchaînées, banc de poissons et requin, toutes `[TODO]`.

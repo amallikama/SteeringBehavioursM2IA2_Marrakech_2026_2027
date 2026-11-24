@@ -247,3 +247,11 @@ Tâches 0 à 6 terminées sur la branche `arrival`, commits locaux, sans push.
 Le propriétaire a ajouté une série d’améliorations : comparaison arrive / seek (7), jeu Snake (8), texte qui se transforme (9), formes enchaînées (10), banc de poissons et requin (11). Elles sont inscrites en `[TODO]` dans `3-Arrival/3-Specification.md`. Pour cette série, chaque tâche attend la validation de la précédente (règle ajoutée dans AGENTS.md).
 
 Prochaine étape : attendre la validation des tâches 0 à 6 et le feu vert pour la tâche 7.
+
+### Dernière opération : tâche 7 terminée
+
+Le propriétaire a demandé de réaliser toutes les tâches 7 à 11 à la suite (règle mise à jour dans AGENTS.md). Fantôme `seek` et étiquettes au scénario 1, classe `SpeedGraph` dans `speedGraph.js`.
+
+Vérification Chrome headless via Live Server : 181 mesures couvrant 3 000 ms ; souris fixe : sur la dernière seconde, vitesse du véhicule `arrive` au plus 0,000 alors que le fantôme `seek` passe de 0 à 4 (moyenne 2,03) et s’éloigne jusqu’à 41,8 px de la cible ; graphique sous le panneau ouvert, puis remonté à 49 px quand le panneau est replié. Captures inspectées (dents de scie de seek, palier à 0 d’arrive). Aucune erreur de console.
+
+Prochaine étape : tâche 8, Snake.

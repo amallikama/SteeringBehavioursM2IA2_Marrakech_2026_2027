@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 6,
+  scenario: 1,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -67,6 +67,12 @@ const CONFIG = {
   psychedelique: false,
   alphaPsychedelique: 12, // Opacité du fond (0 à 255) : petite = longues rémanences.
   periodeDemo: 3000, // ms entre deux tirages de points au scénario 6.
+
+  // Comparaison arrive / seek (tâche 7).
+  couleurFantome: [170, 170, 170, 110], // Gris semi-transparent.
+  dureeGraphique: 3000, // ms affichées par le graphique de vitesse.
+  largeurGraphique: 300,
+  hauteurGraphique: 150,
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

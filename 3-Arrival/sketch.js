@@ -6,6 +6,8 @@
 let font;
 let target; // La cible, ce sera la position de la souris.
 let vehicles = [];
+let fantome; // Tâche 7 : véhicule qui fait seek, sans freinage.
+let graphiqueVitesse; // Tâche 7.
 let snake; // Tâche 2.
 let formation; // Tâche 3.
 let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
@@ -62,33 +64,53 @@ const SCENARIOS = {
 
   // Tâche 1 : le premier véhicule arrive sur la souris, le second arrive sur
   // le premier, à la distance d (sinon il se superposerait au premier à l'arrêt).
+  // Tâche 7 : un fantôme gris fait seek sur la même cible, sans freinage, et
+  // un graphique compare en direct sa vitesse à celle du véhicule arrive.
   1: {
-    titre: "1 · Deux véhicules",
-    vehicules: () => vehicles,
-    aide: "Le blanc fait arrive sur la souris ; le bleu fait arrive sur le blanc, à la distance d.",
+    titre: "1 · Deux véhicules et seek",
+    vehicules: () => [...vehicles, fantome],
+    aide: "Le blanc fait arrive sur la souris ; le bleu fait arrive sur le blanc, à la distance d. Le fantôme gris fait seek sur la souris : sans freinage, il dépasse la cible et oscille (graphique en haut à droite).",
     demarrer() {
       const premier = new Vehicle(width * 0.3, height * 0.6);
       const second = new Vehicle(width * 0.2, height * 0.7);
       second.couleur = color(140, 215, 244);
       vehicles = [premier, second];
+      // Le fantôme part du même point que le blanc pour une comparaison équitable.
+      fantome = new Vehicle(premier.pos.x, premier.pos.y);
+      fantome.couleur = color(CONFIG.couleurFantome);
+      graphiqueVitesse = new SpeedGraph([
+        { nom: "arrive", couleur: [255, 255, 255] },
+        { nom: "seek", couleur: [170, 170, 170] },
+      ], CONFIG.dureeGraphique);
     },
     etape() {
       const [premier, second] = vehicles;
       premier.appliquerConfig();
       second.appliquerConfig();
-      // Les deux forces sont calculées avant tout déplacement.
+      fantome.appliquerConfig(); // Mêmes vitesse et force max que le blanc.
+      // Toutes les forces sont calculées avant tout déplacement.
       premier.applyForce(premier.arrive(target, 0));
       second.applyForce(second.arrive(premier.pos, CONFIG.distanceSerpent));
+      fantome.applyForce(fantome.seek(target)); // seek : vitesse désirée toujours maxSpeed.
       premier.update();
       second.update();
+      fantome.update();
+      graphiqueVitesse.ajouter(millis(), [premier.vel.mag(), fantome.vel.mag()]);
     },
     dessiner() {
       dessinerCibleSouris();
+      dessinerVehicule(fantome);
       vehicles.forEach(dessinerVehicule);
+      etiquette(fantome, "seek", [190, 190, 190]);
+      etiquette(vehicles[0], "arrive", [255, 255, 255]);
+      // Graphique en haut à droite, juste sous le panneau (qui couvre le haut de l'écran).
+      const l = CONFIG.largeurGraphique;
+      graphiqueVitesse.show(width - l - 10, basPanneau() + 10, l, CONFIG.hauteurGraphique,
+        CONFIG.maxSpeed, millis());
     },
     statut() {
       const [premier, second] = vehicles;
-      return `Distance entre les véhicules : ${premier.pos.dist(second.pos).toFixed(0)} px (d = ${CONFIG.distanceSerpent})`;
+      return `Distance entre les véhicules : ${premier.pos.dist(second.pos).toFixed(0)} px (d = ${CONFIG.distanceSerpent}) · arrive ${premier.vel.mag().toFixed(2)} · seek ${fantome.vel.mag().toFixed(2)} px/image`;
     },
   },
 
@@ -615,6 +637,22 @@ function dessinerCibleSouris() {
   noStroke();
   ellipse(target.x, target.y, 32);
   pop();
+}
+
+// Petit texte au-dessus d'un véhicule.
+function etiquette(vehicle, texte, couleur) {
+  push();
+  noStroke();
+  fill(couleur);
+  textSize(12);
+  textAlign(CENTER, BOTTOM);
+  text(texte, vehicle.pos.x, vehicle.pos.y - vehicle.r - 6);
+  pop();
+}
+
+// Ordonnée du bas du panneau de réglages (replié ou ouvert), en px du canvas.
+function basPanneau() {
+  return document.getElementById("controls").getBoundingClientRect().bottom;
 }
 
 function dessinerVehicule(vehicle) {
