@@ -131,7 +131,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
   (exclu de poissonLePlusProche).
 - boundaries() (containment de Reynolds) à la place de edges() : on reste dans l'aquarium.
 
-## Tâche 16 : mode jeu [TODO]
+## Tâche 16 : mode jeu [DONE]
 - Checkbox « Jouer » : le joueur dirige un poisson (PlayerFish extends Fish, arrive sur la souris),
   doit manger des miettes et survivre ; le requin le chasse en priorité quand il est proche.
 - 3 vies, score = miettes mangées + temps survécu, meilleur score dans localStorage, R pour rejouer.

@@ -22,6 +22,10 @@ class Aquarium {
       { nom: "faim des requins", couleur: [240, 80, 70] },
     ], CONFIG.dureeGraphiqueEcosysteme, { titre: "Proies et prédateurs (30 dernières secondes)", etiquetteMax: "100 %" });
     this.prochaineMesure = 0;
+    // Tâche 16 : partie en cours si la case « Jouer » est cochée.
+    this.joueur = null;
+    this.jeu = null;
+    if (CONFIG.jouer) this.demarrerPartie();
     this.ocean = null;
     this.creerOcean();
     this.creerDecor();
@@ -79,6 +83,77 @@ class Aquarium {
     return { captures, parMinute: minutes > 0 ? captures / minutes : 0, dureeMoyenne };
   }
 
+  // ---------------------------------------------------------------------------
+  // Mode jeu (tâche 16)
+  // ---------------------------------------------------------------------------
+
+  demarrerPartie() {
+    // Départ comme une réapparition : loin des requins, invulnérable 2 s.
+    const [x, y] = this.pointSur();
+    this.joueur = new PlayerFish(x, y);
+    this.joueur.reapparaitre(x, y);
+    this.jeu = { vies: CONFIG.vies, miettes: 0, debut: millis(), fin: null, record: lireRecord(), nouveauRecord: false };
+  }
+
+  get partieEnCours() {
+    return this.jeu !== null && this.jeu.fin === null;
+  }
+
+  // Secondes survécues (figées à la fin de la partie).
+  secondesSurvie() {
+    if (!this.jeu) return 0;
+    return ((this.jeu.fin ?? millis()) - this.jeu.debut) / 1000;
+  }
+
+  score() {
+    return this.jeu ? this.jeu.miettes * CONFIG.pointsParMiette + floor(this.secondesSurvie()) : 0;
+  }
+
+  // Le poisson du joueur, s'il peut être chassé : ni caché, ni invulnérable.
+  joueurChassable() {
+    if (!this.partieEnCours || this.joueur.invulnerable || this.estCache(this.joueur)) return null;
+    return this.joueur;
+  }
+
+  // Point de réapparition : parmi 12 tirages, le plus éloigné de tous les requins.
+  pointSur() {
+    let meilleur = null;
+    let distanceMax = -1;
+    for (let k = 0; k < 12; k++) {
+      const x = random(120, width - 120);
+      const y = random(height * 0.3, height * 0.7);
+      const d = min(...this.requins.map(r => dist(x, y, r.pos.x, r.pos.y)));
+      if (d > distanceMax) {
+        distanceMax = d;
+        meilleur = [x, y];
+      }
+    }
+    return meilleur;
+  }
+
+  // Un requin attrape le joueur : une vie en moins, réapparition loin des requins ;
+  // à zéro vie, fin de partie et meilleur score enregistré.
+  joueurAttrape(requin) {
+    requin.manger();
+    for (let k = 0; k < 10; k++) {
+      const v = p5.Vector.random2D().mult(random(0.5, 2.5));
+      this.ajouterBulle(new Bubble(this.joueur.pos.x, this.joueur.pos.y, random(2, 6), v));
+    }
+    this.jeu.vies--;
+    if (this.jeu.vies > 0) {
+      const [x, y] = this.pointSur();
+      this.joueur.reapparaitre(x, y);
+      return;
+    }
+    this.jeu.fin = millis();
+    const score = this.score();
+    if (score > this.jeu.record) {
+      this.jeu.record = score;
+      this.jeu.nouveauRecord = true;
+      ecrireRecord(score);
+    }
+  }
+
   ajouterBulle(bulle) {
     if (this.bulles.length < CONFIG.maxBulles) this.bulles.push(bulle);
   }
@@ -119,8 +194,9 @@ class Aquarium {
 
   // Nourriture d'un poisson : la miette la plus proche s'il y en a, sinon la
   // souris si elle survole le canvas, sinon rien (null : le banc nage en wander).
+  // Pendant une partie, la souris guide le joueur : le banc ne la suit pas.
   nourriturePour(poisson) {
-    if (this.miettes.length === 0) return sourisSurCanvas ? target : null;
+    if (this.miettes.length === 0) return sourisSurCanvas && !this.jeu ? target : null;
     let meilleure = this.miettes[0];
     let d2Min = Infinity;
     for (const miette of this.miettes) {
@@ -156,6 +232,8 @@ class Aquarium {
         return;
       }
     }
+    // Pendant une partie, le clic ne pose pas de miette (ce serait tricher).
+    if (this.jeu) return;
     if (this.miettes.length < CONFIG.maxMiettes) this.miettes.push(new Crumb(x, y));
   }
 
@@ -166,7 +244,9 @@ class Aquarium {
   etape(dt) {
     // 1. Décisions : toutes les forces à partir des positions de cette image.
     const proies = this.proiesVisibles();
-    for (const requin of this.requins) requin.applyBehaviors(proies, dt, this.rochers);
+    const chassable = this.joueurChassable();
+    for (const requin of this.requins) requin.applyBehaviors(proies, dt, this.rochers, chassable);
+    if (this.partieEnCours) this.joueur.applyBehaviors(target, this.rochers);
     for (const poisson of this.poissons) {
       poisson.applyBehaviors(this.nourriturePour(poisson), this.requins, this.poissons, this.rochers);
     }
@@ -177,13 +257,23 @@ class Aquarium {
     // edges : on reste dans l'aquarium au lieu de réapparaître de l'autre côté.
     for (const requin of this.requins) requin.update();
     for (const poisson of this.poissons) poisson.update();
+    if (this.partieEnCours) this.joueur.update();
     for (const miette of this.miettes) miette.update();
     for (const bulle of this.bulles) bulle.update();
 
-    // 3. Contacts : les requins mangent, puis les poissons mangent les miettes.
+    // 3. Contacts : les requins mangent (le joueur d'abord), puis les poissons
+    // et le joueur mangent les miettes.
+    if (this.partieEnCours && !this.joueur.invulnerable) {
+      const requin = this.requins.find(r => r.peutManger(this.joueur));
+      if (requin) this.joueurAttrape(requin);
+    }
     this.repasDesRequins();
     this.miettes = this.miettes.filter(miette => {
       if (miette.sortie) return false;
+      if (this.partieEnCours && this.joueur.pos.dist(miette.pos) < this.joueur.r + miette.r) {
+        this.jeu.miettes++;
+        return false;
+      }
       const mangeur = this.poissons.find(p => p.pos.dist(miette.pos) < p.r + miette.r);
       if (!mangeur) return true;
       this.nourrir(mangeur);
@@ -305,6 +395,7 @@ class Aquarium {
     for (const rocher of this.rochers) rocher.show();
     for (const miette of this.miettes) miette.show();
     for (const poisson of this.poissons) dessinerVehicule(poisson);
+    if (this.partieEnCours) dessinerVehicule(this.joueur);
     for (const requin of this.requins) dessinerVehicule(requin);
     // Algues après les poissons : un poisson caché apparaît derrière les tiges.
     for (const algue of this.algues) algue.show();
@@ -330,6 +421,7 @@ class Aquarium {
       pop();
     }
     this.dessinerTableau();
+    if (this.jeu && this.jeu.fin !== null) this.dessinerFinDePartie();
     // Graphique proies / prédateurs en haut à droite, sous le panneau.
     const l = 340;
     this.graphique.show(width - l - 10, basPanneau() + 10, l, 160, 1, millis());
@@ -337,7 +429,12 @@ class Aquarium {
 
   // Compteurs sous le panneau, en haut à gauche.
   dessinerTableau() {
-    const lignes = [`Poissons : ${this.poissons.length}  ·  mangés ${this.manges}  ·  nés ${this.naissances}`];
+    const lignes = [];
+    if (this.jeu) {
+      const vies = "♥".repeat(this.jeu.vies) + "♡".repeat(CONFIG.vies - this.jeu.vies);
+      lignes.push(`${vies}   Score ${this.score()}  ·  miettes ${this.jeu.miettes}  ·  ${this.secondesSurvie().toFixed(0)} s  ·  record ${this.jeu.record}`);
+    }
+    lignes.push(`Poissons : ${this.poissons.length}  ·  mangés ${this.manges}  ·  nés ${this.naissances}`);
     if (CONFIG.comparer) {
       const p = this.tauxCapture("pursue");
       const a = this.tauxCapture("arrive");
@@ -354,6 +451,26 @@ class Aquarium {
       if (i > 0) textSize(15);
       text(ligne, 16, basPanneau() + 12 + i * 26);
     });
+    pop();
+  }
+
+  // Écran de fin de partie, au centre du canvas.
+  dessinerFinDePartie() {
+    push();
+    rectMode(CENTER);
+    noStroke();
+    fill(8, 15, 30, 215);
+    rect(width / 2, height / 2, 440, 210, 14);
+    fill(255);
+    textAlign(CENTER, CENTER);
+    textSize(34);
+    text("Mangé !", width / 2, height / 2 - 62);
+    textSize(18);
+    text(`Score ${this.score()}  (${this.jeu.miettes} miettes, ${this.secondesSurvie().toFixed(0)} s)`, width / 2, height / 2 - 14);
+    fill(this.jeu.nouveauRecord ? color(255, 220, 90) : color(182, 194, 209));
+    text(this.jeu.nouveauRecord ? `Nouveau record : ${this.jeu.record} !` : `Record : ${this.jeu.record}`, width / 2, height / 2 + 20);
+    fill(140, 215, 244);
+    text("R pour rejouer", width / 2, height / 2 + 62);
     pop();
   }
 
@@ -380,8 +497,30 @@ class Aquarium {
   }
 
   statut() {
+    if (this.jeu) {
+      const etat = this.partieEnCours ? `${this.jeu.vies} vie(s)` : "partie terminée, R pour rejouer";
+      return `Jeu : ${etat} · score ${this.score()} · ${this.poissons.length} poissons · requins : ${this.requins.map(r => r.etat).join(", ")}`;
+    }
     const banc = this.miettes.length > 0 ? "miettes" : sourisSurCanvas ? "souris" : "wander";
     const etats = this.requins.map(r => `${r.modeChasse} ${r.etat} (faim ${(r.faim * 100).toFixed(0)} %)`).join(", ");
     return `${this.poissons.length} poissons (nourriture : ${banc}) · ${this.manges} mangés · ${this.naissances} nés · requins : ${etats} · ${this.miettes.length} miettes`;
+  }
+}
+
+// Meilleur score du mode jeu (tâche 16), conservé dans le navigateur.
+// localStorage peut être indisponible (navigation privée stricte) : on renvoie 0.
+function lireRecord() {
+  try {
+    return Number(localStorage.getItem(CONFIG.cleRecord)) || 0;
+  } catch (erreur) {
+    return 0;
+  }
+}
+
+function ecrireRecord(score) {
+  try {
+    localStorage.setItem(CONFIG.cleRecord, String(score));
+  } catch (erreur) {
+    // Sans stockage, le record ne dure que le temps de la partie.
   }
 }

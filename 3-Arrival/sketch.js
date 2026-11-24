@@ -404,7 +404,7 @@ const SCENARIOS = {
   7: {
     titre: "7 · Banc de poissons",
     vehicules: () => aquarium.poissons,
-    aide: "Banc de Reynolds (séparation, alignement, cohésion) qui fait arrive sur la nourriture (la souris, ou les miettes posées au clic) et nage en wander sans nourriture. Les poissons fuient le requin avec evade. Le requin rôde (wander), chasse avec pursue, puis digère 3 s ; sa barre de faim accélère la chasse. « Comparer » ajoute un requin qui chasse avec arrive. En debug, un clic sur un poisson le sélectionne.",
+    aide: "Banc de Reynolds (séparation, alignement, cohésion) qui fait arrive sur la nourriture (la souris, ou les miettes posées au clic) et nage en wander sans nourriture. Les poissons fuient le requin avec evade. Le requin rôde (wander), chasse avec pursue, puis digère 3 s ; sa barre de faim accélère la chasse. « Comparer » ajoute un requin qui chasse avec arrive. Rochers évités, algues pour se cacher. « Jouer » : guidez le poisson magenta à la souris, mangez les miettes et survivez (3 vies, R pour rejouer). En debug, un clic sur un poisson le sélectionne.",
     demarrer() {
       aquarium = new Aquarium();
     },
@@ -605,6 +605,9 @@ function creerPanneau() {
   creerCurseur("Rayon de voisinage", "rayonVoisinage", 20, 200, 1, groupePoissons);
   creerCurseur("Population maximale", "populationMax", 10, 200, 1, groupePoissons);
   creerCurseur("Miettes par seconde", "frequenceMiettes", 0, 5, 0.1, groupePoissons);
+  creerCase(groupePoissons, "Jouer (poisson magenta à la souris, R pour rejouer)", "jouer", () => {
+    if (CONFIG.scenario === 7) demarrerScenario(7);
+  });
   creerCase(groupePoissons, "2 requins", "deuxRequins", () => {
     if (CONFIG.scenario === 7) aquarium.majRequins();
   });

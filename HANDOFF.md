@@ -325,3 +325,13 @@ Prochaine étape : tâche 15, rochers, algues et containment.
 Vérification Chrome headless via Live Server : 3 `Obstacle` et 4 `Seaweed`, tous des `Vehicle` ; `boundaries` dans un coin avec `vel = (−2, −1)` → `(4,83 ; 3,83)` (les deux composantes corrigées), force nulle loin des bords ; `avoid` devant un rocher → `(−0,04 ; −0,59)`, rocher retenu, force nulle hors de trajectoire ; sur 40 s, 0 % de poissons dans un rocher et 0,6 % de relevés légèrement hors de l’aquarium ; poisson dans une touffe : caché, absent des proies visibles, non ciblé, puis ciblé dès sa sortie ; 150 poissons et 3 requins à 60 images/s, avec ou sans debug. Bug trouvé et corrigé pendant le test : le nom `this.menace` de `avoid` masquait la méthode `Fish.menace()`. Captures inspectées. Aucune erreur de console.
 
 Prochaine étape : tâche 16, mode jeu.
+
+### Dernière opération : tâche 16 terminée
+
+`playerFish.js` (`PlayerFish extends Fish`), partie dans `Aquarium` (`demarrerPartie`, `joueurChassable`, `pointSur`, `joueurAttrape`, score, écran de fin, record dans `localStorage`), priorité du joueur dans `Shark`, case **Jouer**.
+
+Vérification Chrome headless via Live Server : départ loin des requins (326 px) et invulnérable ; requins neutralisés, joueur sur la souris à 0 px près après 3 s ; clic en partie : aucune miette ajoutée ; miette touchée → 1 miette, score 13 ; requin à 150 px avec un autre poisson plus proche de lui : le joueur reste la proie ; capture → vie perdue, réapparition à 686 px du requin, invulnérable, aucune capture pendant l’invulnérabilité ; 0 vie → fin, score 13, nouveau record écrit dans `localStorage` ; R → nouvelle partie, 3 vies, record relu ; joueur immobile : 3 → 2 → 1 vies en 12 s ; décocher Jouer → simulation sans joueur ; 60 images/s en partie, avec ou sans debug. Passage complet sur les 8 scénarios, avec et sans debug, traînées et effet psychédélique : 58 à 64 images/s. Captures inspectées. Aucune erreur de console.
+
+Remarque : les miettes tombant de la surface, le banc se nourrit souvent près du bord haut, sous le panneau quand il est ouvert ; le replier pour bien voir.
+
+Tâches 0 à 16 terminées sur la branche `arrival`, commits locaux, sans push.

@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 16 · Mode jeu
+
+- PlayerFish extends Fish : poisson du joueur à la souris, chassé en priorité par les requins.
+- 3 vies, invulnérabilité de 2 s, score = 10 × miettes + secondes, meilleur score dans localStorage, R pour rejouer.
+- Vérification Chrome via Live Server sans erreur de console, 60 images/s.
+
 ## 2026-11-24 · Arrival · Tâche 15 · Décor qui compte
 
 - Rochers (Obstacle extends Vehicle) évités avec avoid() par les poissons et les requins.

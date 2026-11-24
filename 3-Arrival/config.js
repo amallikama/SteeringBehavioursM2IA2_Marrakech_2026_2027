@@ -153,6 +153,16 @@ const CONFIG = {
   poidsBords: 3, // Poids de boundaries (containment).
   margeAquarium: 50, // px : distance d de boundaries.
   hauteurSable: 20, // Le bas de l'aquarium s'arrête au-dessus du sable.
+  // Mode jeu (tâche 16).
+  jouer: false, // Case « Jouer ».
+  vies: 3,
+  rayonJoueur: 10,
+  vitesseJoueur: 5,
+  forceJoueur: 0.4,
+  couleurJoueur: [255, 80, 200],
+  dureeInvulnerabilite: 2000, // ms après la perte d'une vie.
+  pointsParMiette: 10, // Score = 10 × miettes mangées + secondes survécues.
+  cleRecord: "arrival.banc.record", // Clé du meilleur score dans localStorage.
   bullesParSeconde: 5,
   maxBulles: 200,
 

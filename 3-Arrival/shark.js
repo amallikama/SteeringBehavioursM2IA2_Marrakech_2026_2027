@@ -54,8 +54,10 @@ class Shark extends Vehicle {
 
   // Calcule la force de l'état courant et l'applique (sans déplacer le requin),
   // plus l'évitement des rochers et le containment (tâche 15).
-  applyBehaviors(proies, dt, rochers = []) {
-    this.applyForce(this.choisirForce(proies, dt));
+  // prioritaire (tâche 16) : le poisson du joueur, chassé en priorité dès qu'il
+  // est dans le rayon de détection (null s'il est caché ou invulnérable).
+  applyBehaviors(proies, dt, rochers = [], prioritaire = null) {
+    this.applyForce(this.choisirForce(proies, dt, prioritaire));
     const evitement = this.avoid(rochers, CONFIG.vueEvitementRequin);
     evitement.mult(CONFIG.poidsEvitement);
     this.applyForce(evitement);
@@ -64,7 +66,7 @@ class Shark extends Vehicle {
     this.applyForce(bords);
   }
 
-  choisirForce(proies, dt) {
+  choisirForce(proies, dt, prioritaire = null) {
     this.faim = min(1, this.faim + CONFIG.faimParSeconde * dt);
 
     if (this.etat === "DIGESTION") {
@@ -79,7 +81,9 @@ class Shark extends Vehicle {
       }
     }
 
-    this.proie = this.poissonLePlusProche(proies);
+    const prioriteVisible = prioritaire
+      && this.pos.dist(prioritaire.pos) < CONFIG.rayonDetectionRequin;
+    this.proie = prioriteVisible ? prioritaire : this.poissonLePlusProche(proies);
     const etatPrecedent = this.etat;
     this.etat = this.proie ? "CHASSE" : "RODE";
     if (this.etat === "CHASSE" && etatPrecedent !== "CHASSE") this.debutChasse = millis();
