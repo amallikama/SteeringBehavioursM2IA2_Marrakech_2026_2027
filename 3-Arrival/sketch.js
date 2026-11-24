@@ -12,6 +12,8 @@ let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
 let ciblesGrille = []; // Tâche 5 : 20 Target.
 let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
 let minuteurLancement = null;
+let pointsDemo = []; // Tâche 6 : points aléatoires visés par les véhicules.
+let prochainTirage = 0;
 
 // La souris n'est prise en compte que lorsqu'elle survole le canvas :
 // sur le panneau, la cible garde sa dernière position.
@@ -22,7 +24,7 @@ let dernierStatut = "";
 // Réglages communs : [libellé, clé de CONFIG, min, max, pas, scénarios concernés].
 // null = utile dans tous les scénarios. Hors de ses scénarios, un curseur est grisé.
 const REGLAGES_COMMUNS = [
-  ["Nombre de véhicules", "nbVehicules", 1, 200, 1, [0, 2]],
+  ["Nombre de véhicules", "nbVehicules", 1, 200, 1, [0, 2, 6]],
   ["Vitesse max", "maxSpeed", 0, 20, 0.01, null],
   ["Force max", "maxForce", 0, 10, 0.01, null],
   ["Rayon de freinage", "rayonZoneDeFreinage", 20, 300, 1, null],
@@ -33,6 +35,7 @@ const controles = []; // { element, scenarios } pour le grisage.
 const SCENARIOS = {
   0: {
     titre: "0 · Départ du cours",
+    vehicules: () => vehicles,
     aide: "n véhicules font arrive sur la souris (code de départ du professeur).",
     demarrer() {
       vehicles = [];
@@ -61,6 +64,7 @@ const SCENARIOS = {
   // le premier, à la distance d (sinon il se superposerait au premier à l'arrêt).
   1: {
     titre: "1 · Deux véhicules",
+    vehicules: () => vehicles,
     aide: "Le blanc fait arrive sur la souris ; le bleu fait arrive sur le blanc, à la distance d.",
     demarrer() {
       const premier = new Vehicle(width * 0.3, height * 0.6);
@@ -91,6 +95,7 @@ const SCENARIOS = {
   // Tâche 2 : un tableau de n véhicules (les anneaux), coordonnés par Snake.
   2: {
     titre: "2 · Le serpent",
+    vehicules: () => snake.anneaux,
     aide: "La tête suit la souris ; chaque anneau fait arrive sur le précédent à la distance d. Le nombre de véhicules fixe le nombre d'anneaux.",
     demarrer() {
       snake = new Snake(width / 2, height / 2, CONFIG.nbVehicules);
@@ -115,6 +120,7 @@ const SCENARIOS = {
   // calculées dans le repère du leader.
   3: {
     titre: "3 · La formation",
+    vehicules: () => formation.vehicules,
     aide: "Le leader orange suit la souris ; les 5 suiveurs font arrive sur leur place, qui tourne avec lui. Le menu Formation change la figure en douceur.",
     demarrer() {
       formation = new Formation(width / 2, height / 2);
@@ -137,6 +143,7 @@ const SCENARIOS = {
   // flee est nulle loin de la souris : le véhicule revient alors à son point.
   4: {
     titre: "4 · Le texte",
+    vehicules: () => vehicles,
     aide: "Chaque véhicule rond fait arrive sur un point du texte. Approchez la souris : les véhicules proches fuient (flee) puis reviennent. Tapez un autre mot dans le champ Texte.",
     demarrer() {
       vehicles = [];
@@ -186,6 +193,7 @@ const SCENARIOS = {
   // véhicules ; le véhicule n°i fait arrive sur la cible n°i.
   5: {
     titre: "5 · La grille de 20 cibles",
+    vehicules: () => vehicles,
     aide: "Le véhicule n°i fait arrive sur la cible n°i (numéros en debug). Variante : 2 s après l'arrivée de tous (setTimeout), les cibles partent à vitesse aléatoire et les véhicules les suivent.",
     demarrer() {
       annulerLancement();
@@ -250,7 +258,63 @@ const SCENARIOS = {
       return `${arrives} véhicules sur 20 à leur cible`;
     },
   },
+
+  // Tâche 6 : démo des animations. Des véhicules ronds font arrive sur des
+  // points tirés au hasard, renouvelés toutes les 3 s ou à chaque clic.
+  6: {
+    titre: "6 · Animations",
+    aide: "Les véhicules rejoignent des points tirés au hasard (toutes les 3 s ou au clic). Traînée bleue quand ils sont lents, orange quand ils sont rapides ; pulsation à l'arrivée. Les cases d'animation agissent dans tous les scénarios.",
+    vehicules: () => vehicles,
+    demarrer() {
+      vehicles = [];
+      pointsDemo = [];
+      this.surReglage("nbVehicules");
+      tirerPointsDemo();
+      // La démo montre les traînées : on coche la case (décochable ensuite).
+      CONFIG.trainees = true;
+      select("#trainees").elt.checked = true;
+    },
+    surReglage(cle) {
+      if (cle !== "nbVehicules") return;
+      ajusterNombre(vehicles, CONFIG.nbVehicules, () => new RoundVehicle(random(width), random(height)));
+      ajusterNombre(pointsDemo, CONFIG.nbVehicules, () => pointAleatoire(createVector()));
+    },
+    clic() {
+      tirerPointsDemo();
+    },
+    etape() {
+      if (millis() >= prochainTirage) tirerPointsDemo();
+      vehicles.forEach((vehicle, i) => {
+        vehicle.appliquerConfig();
+        vehicle.applyForce(vehicle.arrive(pointsDemo[i], 0));
+      });
+      for (const vehicle of vehicles) vehicle.update();
+    },
+    dessiner() {
+      push();
+      noStroke();
+      fill(255, 255, 255, 35);
+      for (const point of pointsDemo) circle(point.x, point.y, 6);
+      pop();
+      vehicles.forEach(dessinerVehicule);
+    },
+    statut() {
+      const arrives = vehicles.filter(v => v.estArrive).length;
+      return `${arrives} sur ${vehicles.length} arrivés · nouveaux points dans ${max(0, (prochainTirage - millis()) / 1000).toFixed(1)} s (ou clic)`;
+    },
+  },
 };
+
+// Point aléatoire du canvas, en évitant les bords et le haut couvert par le panneau.
+function pointAleatoire(sortie) {
+  return sortie.set(random(40, width - 40), random(height * 0.3, height - 40));
+}
+
+// Nouveaux points pour la démo 6 (vecteurs réutilisés) et prochaine échéance.
+function tirerPointsDemo() {
+  for (const point of pointsDemo) pointAleatoire(point);
+  prochainTirage = millis() + CONFIG.periodeDemo;
+}
 
 // Appelée avant de démarrer l'animation
 function preload() {
@@ -262,6 +326,8 @@ function setup() {
   canvas = createCanvas(windowWidth, windowHeight);
   canvas.elt.addEventListener("pointerenter", () => { sourisSurCanvas = true; });
   canvas.elt.addEventListener("pointerleave", () => { sourisSurCanvas = false; });
+  // Clic sur le canvas seulement (pas sur le panneau).
+  canvas.mousePressed(() => SCENARIOS[CONFIG.scenario].clic?.());
 
   // La cible, ce sera la position de la souris (au centre tant qu'elle n'a pas bougé).
   target = createVector(width / 2, height / 2);
@@ -339,11 +405,34 @@ function creerPanneau() {
   });
   ajouterChamp(groupeGrille, "Variante : lancer les cibles 2 s après l'arrivée", caseVariante);
 
+  // Animations (tâche 6) : visibles et actives dans tous les scénarios.
+  const groupeAnimations = creerGroupe(Object.keys(SCENARIOS).join(","));
+  creerCase(groupeAnimations, "Traînées", "trainees");
+  creerCase(groupeAnimations, "Pulsation à l'arrivée", "pulsation");
+  creerCase(groupeAnimations, "Effet psychédélique", "psychedelique");
+  creerCurseur("Longueur des traînées", "longueurTrainee", 2, CONFIG.longueurMaxTrainee, 1, groupeAnimations);
+  creerCurseur("Opacité du fond psychédélique", "alphaPsychedelique", 2, 80, 1, groupeAnimations);
+
   const caseDebug = select("#debug");
   caseDebug.elt.checked = Vehicle.debug;
   caseDebug.changed(() => { Vehicle.debug = caseDebug.elt.checked; });
 
   select("#restart").mousePressed(() => demarrerScenario(CONFIG.scenario));
+}
+
+// Case à cocher liée à un booléen de CONFIG.
+function creerCase(groupe, libelle, cle) {
+  const boite = createElement("input");
+  boite.attribute("type", "checkbox");
+  boite.id(cle);
+  boite.elt.checked = CONFIG[cle];
+  boite.changed(() => { CONFIG[cle] = boite.elt.checked; });
+  const label = createElement("label");
+  label.addClass("inline");
+  label.parent(groupe);
+  boite.parent(label);
+  createSpan(libelle).parent(label);
+  return boite;
 }
 
 // Crée un groupe de réglages visible seulement dans les scénarios listés ("3" ou "4,6").
@@ -492,13 +581,30 @@ function ciblesALecran() {
 // appelée 60 fois par seconde
 function draw() {
   // couleur pour effacer l'écran
-  background(0);
+  if (CONFIG.psychedelique) {
+    // pour effet psychedelique : un fond semi-transparent n'efface qu'en partie
+    // l'image précédente, d'où les rémanences.
+    background(0, 0, 0, CONFIG.alphaPsychedelique);
+  } else {
+    background(0);
+  }
 
   if (sourisSurCanvas) target.set(mouseX, mouseY);
 
   const scenario = SCENARIOS[CONFIG.scenario];
   scenario.etape();
+
+  // Tâche 6 : après les déplacements, chaque véhicule enregistre sa traînée et
+  // détecte son arrivée. Les traînées sont dessinées sous tout le reste.
+  const animes = scenario.vehicules();
+  for (const vehicle of animes) {
+    vehicle.enregistrerTrainee();
+    vehicle.majPulsation();
+  }
+  if (CONFIG.trainees) for (const vehicle of animes) vehicle.showTrail();
+
   scenario.dessiner();
+  if (CONFIG.pulsation) for (const vehicle of animes) vehicle.showPulse();
   majStatut(scenario.statut?.() ?? "");
 }
 

@@ -25,6 +25,119 @@ class Vehicle {
     this.dernierCap = 0;
     // Écart |distance − d| à la dernière cible d'arrive (pulsation de la tâche 6).
     this.distanceCible = Infinity;
+
+    // Tâche 6 : traînée dans un tampon circulaire (alloué au premier enregistrement)
+    // et pulsation d'arrivée.
+    this.traineeX = null;
+    this.traineeY = null;
+    this.traineeV = null; // Vitesse relative v / maxSpeed, entre 0 et 1, de chaque point.
+    this.traineeTete = 0;
+    this.traineeNb = 0;
+    this.estArrive = false;
+    this.debutPulsation = -Infinity;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Animations (tâche 6). Elles ne modifient que le dessin, jamais pos ou vel.
+  // ---------------------------------------------------------------------------
+
+  // Ajoute la position courante en tête du tampon circulaire : pas d'allocation
+  // par image, et la longueur est bornée par CONFIG.longueurMaxTrainee.
+  enregistrerTrainee() {
+    const N = CONFIG.longueurMaxTrainee;
+    if (this.traineeX === null) {
+      this.traineeX = new Float32Array(N);
+      this.traineeY = new Float32Array(N);
+      this.traineeV = new Float32Array(N);
+    }
+    this.traineeTete = (this.traineeTete + 1) % N;
+    this.traineeX[this.traineeTete] = this.pos.x;
+    this.traineeY[this.traineeTete] = this.pos.y;
+    this.traineeV[this.traineeTete] = this.maxSpeed > 0 ? min(this.vel.mag() / this.maxSpeed, 1) : 0;
+    this.traineeNb = min(this.traineeNb + 1, N);
+  }
+
+  // Couleur d'un segment : bleu quand le véhicule était lent, orange quand il
+  // était rapide ; plus transparent quand le point est ancien. Les chaînes
+  // "rgba(…)" sont pré-calculées (16 niveaux de vitesse × 8 d'opacité) pour
+  // éviter de créer des couleurs à chaque segment.
+  static couleurTrainee(vitesse, opacite) {
+    if (!Vehicle.paletteTrainee) {
+      Vehicle.paletteTrainee = [];
+      const [lent, rapide] = [CONFIG.couleurLent, CONFIG.couleurRapide];
+      for (let i = 0; i < 16; i++) {
+        const t = i / 15;
+        const rgb = lent.map((c, k) => Math.round(c + (rapide[k] - c) * t));
+        const ligne = [];
+        for (let j = 0; j < 8; j++) ligne.push(`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${((j + 1) / 8).toFixed(3)})`);
+        Vehicle.paletteTrainee.push(ligne);
+      }
+    }
+    return Vehicle.paletteTrainee[Math.round(vitesse * 15)][Math.min(7, Math.floor(opacite * 8))];
+  }
+
+  // Dessine les CONFIG.longueurTrainee derniers points, du plus récent au plus
+  // ancien, directement avec le contexte 2D du canvas (plus rapide que line()).
+  showTrail() {
+    const N = CONFIG.longueurMaxTrainee;
+    const n = min(this.traineeNb, CONFIG.longueurTrainee);
+    if (n < 2) return;
+    const ctx = drawingContext;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineWidth = CONFIG.epaisseurTrainee;
+    for (let k = 0; k < n - 1; k++) {
+      const i = (this.traineeTete - k + N) % N;
+      const j = (i - 1 + N) % N;
+      const dx = this.traineeX[i] - this.traineeX[j];
+      const dy = this.traineeY[i] - this.traineeY[j];
+      if (dx * dx + dy * dy < 0.01) continue; // Véhicule immobile : pas de point.
+      ctx.strokeStyle = Vehicle.couleurTrainee(this.traineeV[i], 1 - k / (n - 1));
+      ctx.beginPath();
+      ctx.moveTo(this.traineeX[i], this.traineeY[i]);
+      ctx.lineTo(this.traineeX[j], this.traineeY[j]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Détecte l'arrivée : proche de la cible d'arrive ET presque arrêté. La
+  // pulsation démarre au passage « pas arrivé » → « arrivé ». Hystérésis : il
+  // faut s'éloigner de 3 × le seuil pour pouvoir pulser à nouveau.
+  majPulsation() {
+    const seuil = CONFIG.seuilPulsationDistance;
+    const arrive = this.distanceCible < seuil && this.vel.mag() < CONFIG.seuilPulsationVitesse;
+    if (arrive && !this.estArrive) {
+      this.estArrive = true;
+      this.debutPulsation = millis();
+    } else if (this.distanceCible > 3 * seuil) {
+      this.estArrive = false;
+    }
+  }
+
+  // Progression de la pulsation entre 0 et 1, ou −1 hors pulsation.
+  progressionPulsation() {
+    if (!CONFIG.pulsation) return -1;
+    const t = (millis() - this.debutPulsation) / CONFIG.dureePulsation;
+    return t >= 0 && t < 1 ? t : -1;
+  }
+
+  // Facteur d'échelle du dessin : 1 → 1 + amplitude → 1 (demi-sinus).
+  echellePulsation() {
+    const t = this.progressionPulsation();
+    return t < 0 ? 1 : 1 + CONFIG.amplitudePulsation * sin(PI * t);
+  }
+
+  // Onde qui s'élargit et s'efface autour du véhicule qui vient d'arriver.
+  showPulse() {
+    const t = this.progressionPulsation();
+    if (t < 0) return;
+    push();
+    noFill();
+    stroke(255, 255, 255, 200 * (1 - t));
+    strokeWeight(2);
+    circle(this.pos.x, this.pos.y, this.r * 2 * (1 + 2 * t));
+    pop();
   }
 
   // Recopie les réglages communs de CONFIG (curseurs du panneau).
@@ -297,6 +410,7 @@ class Vehicle {
     // À vitesse quasi nulle, on garde le dernier cap au lieu de revenir à 0 rad.
     if (this.vel.mag() > 0.2) this.dernierCap = this.vel.heading();
     rotate(this.dernierCap);
+    scale(this.echellePulsation()); // Pulsation d'arrivée (tâche 6).
 
     triangle(-this.r, -this.r / 2, -this.r, this.r / 2, this.r, 0);
     pop();

@@ -49,7 +49,7 @@ Décisions validées avec le plan :
 - Variante : une fois tous arrivés, attendre 2 s (setTimeout) puis donner une vitesse aléatoire à chaque
   cible, qui sort de l'écran, les véhicules gardant leur comportement.
 
-## Tâche 6 : animations [TODO]
+## Tâche 6 : animations [DONE]
 - Traînée derrière chaque véhicule (longueur limitée), couleur qui dépend de la vitesse
   (lent = bleu, rapide = orange).
 - Petite pulsation d'un véhicule quand il arrive sur sa cible (vitesse proche de 0).

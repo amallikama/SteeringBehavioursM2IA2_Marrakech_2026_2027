@@ -15,6 +15,7 @@ class RoundVehicle extends Vehicle {
     stroke(255);
     strokeWeight(1);
     translate(this.pos.x, this.pos.y);
+    scale(this.echellePulsation()); // Pulsation d'arrivée (tâche 6).
     circle(0, 0, this.r * 2);
     pop();
   }

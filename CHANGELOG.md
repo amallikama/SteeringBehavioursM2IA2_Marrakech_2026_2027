@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 6 · Animations
+
+- Traînée de longueur limitée, bleue quand le véhicule est lent, orange quand il est rapide.
+- Pulsation et onde à l’arrivée sur la cible ; option d’effet psychédélique (fond semi-transparent).
+- Scénario 6 : points aléatoires renouvelés toutes les 3 s ou au clic.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 5 · Grille de 20 cibles
 
 - 20 Target en 4 lignes de 5, véhicule n°i en arrive sur la cible n°i, taille des cibles réglable jusqu’à invisible.

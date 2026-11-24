@@ -233,3 +233,11 @@ Scénario 5 dans `sketch.js` (grille, automate `ARRIVEE` / `ATTENTE` / `LANCEES`
 Vérification Chrome headless via Live Server : 20 `Target` immobiles en grille 5 × 4 ; 20 véhicules arrivés en 3,3 s, sans lancement quand la variante est décochée ; taille 0 → cibles invisibles ; variante cochée par un vrai clic → `ATTENTE`, lancement 2,04 s plus tard, vitesses de 1,7 à 3,9 ; 8 s après, plus aucune cible à l’écran ; R pendant l’attente, case décochée pendant l’attente, changement de scénario pendant l’attente : aucun lancement, minuteur annulé. Captures inspectées (debug numéroté, cibles lancées). Aucune erreur de console.
 
 Prochaine étape : tâche 6, les animations.
+
+### Dernière opération : tâche 6 terminée
+
+Traînée, pulsation et onde dans `Vehicle` (et `scale` dans `RoundVehicle.show`), méthode `vehicules()` pour chaque scénario, getter `vehicules` de `Formation`, boucle d’animation dans `draw()`, groupe **Animations** visible dans tous les scénarios, effet psychédélique et scénario 6.
+
+Vérification Chrome headless via Live Server : traînée de 60 points, couleur bleue à v = 0 et orange à v = maxSpeed ; 151 relevés de pulsation en 2,5 s, échelle maximale 1,45 ; clic sur le canvas → nouveaux points et échéance repoussée à 3 s, clic sur le panneau ignoré ; 200 véhicules à traînée : 60 images/s ; texte (297 véhicules) avec traînées : 58 à 60 images/s ; effet psychédélique vérifié par capture ; parcours des 7 scénarios avec debug et traînées. Captures inspectées. Aucune erreur de console.
+
+Tâches 0 à 6 terminées sur la branche `arrival`, commits locaux, sans push.

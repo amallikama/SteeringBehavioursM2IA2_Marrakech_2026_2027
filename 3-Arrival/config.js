@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 5,
+  scenario: 6,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -51,6 +51,22 @@ const CONFIG = {
   seuilArriveeVitesse: 0.1, // … et sous cette vitesse.
   vitesseLancementMin: 1.5,
   vitesseLancementMax: 4,
+
+  // Animations (tâche 6), actives dans tous les scénarios.
+  trainees: false, // Activées automatiquement en entrant dans le scénario 6.
+  longueurTrainee: 25, // Points affichés (2 à longueurMaxTrainee).
+  longueurMaxTrainee: 60, // Taille du tampon circulaire de chaque véhicule.
+  epaisseurTrainee: 2,
+  couleurLent: [60, 130, 255], // Bleu quand v ≈ 0…
+  couleurRapide: [255, 150, 40], // … orange quand v ≈ maxSpeed.
+  pulsation: true,
+  dureePulsation: 450, // ms
+  amplitudePulsation: 0.45, // Le dessin grossit au plus de 45 %.
+  seuilPulsationDistance: 3, // px de la cible…
+  seuilPulsationVitesse: 0.3, // … et vitesse sous laquelle le véhicule est « arrivé ».
+  psychedelique: false,
+  alphaPsychedelique: 12, // Opacité du fond (0 à 255) : petite = longues rémanences.
+  periodeDemo: 3000, // ms entre deux tirages de points au scénario 6.
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

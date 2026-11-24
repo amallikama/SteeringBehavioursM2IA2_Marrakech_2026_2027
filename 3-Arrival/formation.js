@@ -88,6 +88,12 @@ class Formation {
     });
   }
 
+  // Tous les véhicules de la formation (traînées et pulsations de la tâche 6).
+  get vehicules() {
+    if (!this.tous) this.tous = [this.leader, ...this.suiveurs];
+    return this.tous;
+  }
+
   update() {
     this.leader.update();
     for (const suiveur of this.suiveurs) {
