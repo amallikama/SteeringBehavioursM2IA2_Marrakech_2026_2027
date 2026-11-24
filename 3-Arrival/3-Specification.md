@@ -54,3 +54,46 @@ Décisions validées avec le plan :
   (lent = bleu, rapide = orange).
 - Petite pulsation d'un véhicule quand il arrive sur sa cible (vitesse proche de 0).
 - Option "effet psychédélique" (fond semi-transparent, comme suggéré dans le code du professeur).
+
+# Améliorations (tâches 7 à 11)
+
+Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque tâche. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console.
+
+## Tâche 7 : comparaison arrive / seek [TODO]
+- Dans le scénario 1, ajoute un véhicule fantôme gris semi-transparent qui fait seek sur la même cible
+  (sans freinage), avec l'étiquette "seek".
+- Petit graphique en direct (coin supérieur droit) : vitesse du véhicule arrive et du fantôme seek sur
+  les 3 dernières secondes, pour montrer que arrive freine jusqu'à 0 alors que seek dépasse et oscille.
+
+## Tâche 8 : Snake [TODO]
+- Dans le scénario 2, des pommes (cercles rouges qui pulsent) apparaissent au hasard. Quand la tête en
+  touche une : +1 au score et 2 anneaux de plus (maximum 80, puis on repart à 12). Clic = poser une pomme.
+- Affiche le score et la longueur.
+
+## Tâche 9 : texte qui se transforme [TODO]
+- Dans le scénario 4, les mots défilent toutes les 5 s (IA2, MIAGE, EMSI, ARRIVE, P5.JS) ; les véhicules
+  existants reçoivent les nouveaux points (on en ajoute ou on en retire si besoin) au lieu d'être recréés.
+  Checkbox "Défilement" pour l'arrêter.
+- Option arc-en-ciel : couleur de chaque véhicule selon la position x de son point.
+- Clic = explosion : les véhicules proches du clic reçoivent une impulsion vers l'extérieur
+  (maxSpeed temporairement ×3), puis reviennent à leur point avec arrive.
+
+## Tâche 10 : formes enchaînées [TODO]
+- Dans le scénario 5, menu "Forme" : grille 4×5, cercle, cœur (équation paramétrique du cœur), spirale,
+  ou "Enchaîner les formes" (forme suivante après chaque envol).
+
+## Tâche 11 : banc de poissons et requin [TODO]
+- Nouveau scénario 7 dans le menu : « Banc de poissons ».
+- Classe Fish extends Vehicle (fish.js) : petit poisson orienté selon la vitesse, queue qui ondule
+  (vitesse d'ondulation proportionnelle à la vitesse du poisson).
+- Classe Shark extends Vehicle (shark.js) : plus gros, plus lent en croisière, gris bleuté.
+- Nourriture : la souris (ou des miettes posées au clic, qui coulent lentement). Les poissons font
+  arrive dessus ; une miette touchée disparaît.
+- Requin : automate à états RODE (wander) → CHASSE (arrive sur le poisson le plus proche dans son
+  rayon de détection) → RODE. Un poisson touché est mangé (petites bulles), compteur affiché.
+- Poissons : somme pondérée wArrive × arrive(nourriture) + wFlee × flee(requin) si le requin est
+  dans leur rayon de peur, + séparation légère pour éviter qu'ils se superposent.
+- Curseurs : nombre de poissons, rayon de peur, rayon de détection du requin, vitesse du requin,
+  poids arrive / flee.
+- Debug (D) : rayon de peur de chaque poisson, rayon de détection et état du requin, vecteurs vitesse.
+- Fond océan (dégradé bleu, rayons de lumière, bulles qui montent).

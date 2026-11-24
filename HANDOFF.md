@@ -241,3 +241,9 @@ Traînée, pulsation et onde dans `Vehicle` (et `scale` dans `RoundVehicle.show`
 Vérification Chrome headless via Live Server : traînée de 60 points, couleur bleue à v = 0 et orange à v = maxSpeed ; 151 relevés de pulsation en 2,5 s, échelle maximale 1,45 ; clic sur le canvas → nouveaux points et échéance repoussée à 3 s, clic sur le panneau ignoré ; 200 véhicules à traînée : 60 images/s ; texte (297 véhicules) avec traînées : 58 à 60 images/s ; effet psychédélique vérifié par capture ; parcours des 7 scénarios avec debug et traînées. Captures inspectées. Aucune erreur de console.
 
 Tâches 0 à 6 terminées sur la branche `arrival`, commits locaux, sans push.
+
+### Dernière opération : tâches 7 à 11 inscrites
+
+Le propriétaire a ajouté une série d’améliorations : comparaison arrive / seek (7), jeu Snake (8), texte qui se transforme (9), formes enchaînées (10), banc de poissons et requin (11). Elles sont inscrites en `[TODO]` dans `3-Arrival/3-Specification.md`. Pour cette série, chaque tâche attend la validation de la précédente (règle ajoutée dans AGENTS.md).
+
+Prochaine étape : attendre la validation des tâches 0 à 6 et le feu vert pour la tâche 7.

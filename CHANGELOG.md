@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâches 7 à 11 inscrites
+
+- Spécification complétée : comparaison arrive / seek, Snake, texte qui se transforme, formes enchaînées, banc de poissons et requin, toutes `[TODO]`.
+
 ## 2026-11-24 · Arrival · Tâche 6 · Animations
 
 - Traînée de longueur limitée, bleue quand le véhicule est lent, orange quand il est rapide.

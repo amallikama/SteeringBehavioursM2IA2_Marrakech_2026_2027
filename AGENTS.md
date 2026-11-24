@@ -23,3 +23,5 @@ Pour la nouvelle série 9 à 14, le propriétaire demande à nouveau une validat
 ## Travail sur l’arrivée
 
 La consigne du propriétaire du 24 novembre 2026 autorise le travail directement dans `3-Arrival/`, sur la branche `arrival` (créée depuis `avions`). La spécification est `3-Arrival/3-Specification.md`. Ne pas modifier `3-Arrival_correction/`. Conserver les fichiers et méthodes du professeur (`seek`, `arrive(target, d)`, `applyForce`, `update`, `show`, `Vehicle.debug`) ; tout élément animé est un `Vehicle` ou une sous-classe ; paramètres dans `CONFIG`. Après validation du plan, le propriétaire a demandé de réaliser toutes les tâches 0 à 6 à la suite, avec une vérification navigateur et un commit local par tâche, sans push.
+
+Pour la série d’améliorations 7 à 11 (même dossier, même branche), le propriétaire demande une validation entre chaque tâche : ne commencer une tâche qu’après validation de la précédente. La dérogation précédente ne concernait que les tâches 0 à 6.
