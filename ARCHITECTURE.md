@@ -253,3 +253,16 @@ Flash, Fireball, Debris et Shockwave héritent de Particle (donc de Vehicle) et 
 ### Tâche 15 · Physique d’avion réaliste
 
 `Vehicle.applyForce` applique, pour les avions, le décrochage (`force.limit(maxForce × stallForceFactor)`), accumule la force latérale `u × F` dans `frameLateral` et ajoute la traînée de virage. `Vehicle.update` appelle `updateAttitude(dt)` (roulis et altitude par lerp à taux indépendant des images). `targetAltitude()` est redéfinie par Attacker (piqué en ATTAQUE), SquadronFighter et PlaneTarget (0 en VRILLE). `applyAttitude()` est appelée après `rotate(cap)` dans les show de PlaneTarget, Attacker et Bomber ; `showShadow` utilise l’altitude et le roulis. Les forces restent toutes des forces : la traînée et le décrochage modifient l’accélération, jamais la position.
+
+## Chantier Arrival
+
+`3-Arrival/` possède son propre `CONFIG` (`config.js`). `index.html` charge p5, `config.js`, `vehicle.js`, puis les sous-classes et `sketch.js`. `sketch.js` déclare un objet `SCENARIOS` : chaque scénario fournit `demarrer()`, `etape()` (toutes les forces, puis tous les `update()`), `dessiner()` et, au besoin, `surReglage(cle)`, `redimensionner()`, `arreter()` et `statut()`. Le menu change de scénario et recrée ses entités ; R relance le scénario courant. Les curseurs écrivent dans `CONFIG` ; `Vehicle.appliquerConfig(facteur)` recopie vitesse, force et rayon de freinage à chaque image. La cible souris n’est mise à jour que lorsque le pointeur survole le canvas (pas le panneau). Les touches D et R sont ignorées pendant une saisie dans un champ de texte ou un menu.
+
+**Corrections du code du cours (tâche 0).**
+
+- `seek(target, true, d)` dessine la zone de freinage avec `circle(x, y, 2 × rayon)`, car `circle()` prend un diamètre.
+- `flee(cible, rayonFuite = ∞)` : `limiter(maxSpeed × unitaire(pos − cible) − vel, maxForce)`, force nulle au-delà de `rayonFuite`. C’est la vitesse désirée qui est inversée, pas la force.
+- Garde de `arrive` : `rayon = max(rayonZoneDeFreinage, d + margeFreinage)`. Sans elle, `map(distance, d, rayon, 0, V)` divise par zéro quand `d = rayon` et inverse le freinage quand `d > rayon`. Quand `distance < d`, `map` donne une vitesse négative : le véhicule recule jusqu’à `d`, ce qui maintient l’écart du serpent.
+- `show()` encadre ses styles dans `push()/pop()` et conserve le dernier cap valide à l’arrêt. `showDebug()` dessine le vecteur vitesse en rouge.
+- `Target` est déplacée sans changement de comportement dans `target.js` ; une taille nulle la rend invisible.
+

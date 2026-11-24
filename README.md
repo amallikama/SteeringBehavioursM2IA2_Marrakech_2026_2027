@@ -131,3 +131,12 @@ Au lancement, l’écran d’accueil propose **Mode démo** (la simulation compl
 ### Tâche 15 · Physique d’avion réaliste
 
 Les avions ont maintenant une physique de vol : ils s’inclinent dans les virages (le dessin s’aplatit sur l’axe des ailes), perdent de la vitesse dans les virages serrés et décrochent sous une vitesse minimale (leur force de pilotage est alors réduite). Chaque avion a une altitude : le bombardier vole haut, le chasseur pique en attaque, l’avion abattu tombe ; l’ombre s’écarte et rétrécit avec l’altitude. Deux curseurs règlent la vitesse de décrochage et la perte de vitesse en virage. En debug, roulis, altitude, vitesse et décrochage s’affichent sous chaque avion.
+
+## Arrival · comportement d’arrivée
+
+Sur la branche `arrival`, ouvrir `3-Arrival/index.html` avec Live Server (port 5501). Le menu **Scénario** du panneau **Réglages · Arrival** choisit la démo. Les tâches et leur avancement sont dans [la spécification Arrival](3-Arrival/3-Specification.md).
+
+- **0 · Départ du cours** : n véhicules font `arrive` sur la souris.
+
+Commandes : D ou la case **Debug** affichent la zone de freinage (cercle blanc) et le vecteur vitesse (flèche rouge, ×10) ; R ou **Relancer** recrée la scène. Le panneau se replie en cliquant sur son titre. Les curseurs règlent le nombre de véhicules (1 à 200), la vitesse max (0 à 20), la force max (0 à 10), le rayon de freinage (20 à 300) et la distance `d` du serpent (0 à 150) ; un curseur sans effet dans le scénario affiché est grisé. Les autres paramètres sont dans `3-Arrival/config.js`.
+

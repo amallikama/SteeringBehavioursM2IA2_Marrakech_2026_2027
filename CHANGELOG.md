@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 0 · Corrections et réglages
+
+- Cercle de freinage dessiné avec son diamètre, `flee` qui inverse la vitesse désirée, garde de `arrive` quand `d` atteint le rayon.
+- Panneau en accordéon semi-transparent : 5 curseurs, case Debug synchronisée avec D, menu des scénarios, Relancer/R.
+- `Target` dans `target.js`, paramètres dans `config.js`, scénario 0 (code de départ du cours).
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 15 · Physique d’avion réaliste
 
 - Roulis selon la force latérale (produit vectoriel), lissé par lerp, dessin aplati sur l’axe des ailes.

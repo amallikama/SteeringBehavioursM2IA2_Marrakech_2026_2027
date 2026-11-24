@@ -17,6 +17,23 @@ class Vehicle {
     this.wanderTheta = -Math.PI / 2;
     this.displaceRange = 0.3;
 
+    // Ajouts du chantier Arrival.
+    // Couleur de remplissage du triangle (le leader de la formation est coloré).
+    this.couleur = 255;
+    // Dernier cap valide : à l'arrêt, le véhicule garde son orientation
+    // au lieu de pointer vers la droite.
+    this.dernierCap = 0;
+    // Écart |distance − d| à la dernière cible d'arrive (pulsation de la tâche 6).
+    this.distanceCible = Infinity;
+  }
+
+  // Recopie les réglages communs de CONFIG (curseurs du panneau).
+  // facteurVitesse multiplie vitesse et force max, par exemple pour les anneaux
+  // du serpent qui doivent aller plus vite que la tête pour garder l'écart d.
+  appliquerConfig(facteurVitesse = 1) {
+    this.maxSpeed = CONFIG.maxSpeed * facteurVitesse;
+    this.maxForce = CONFIG.maxForce * facteurVitesse;
+    this.rayonZoneDeFreinage = CONFIG.rayonZoneDeFreinage;
   }
 
   // Permet de rester dans les limites d'une zone rectangulaire.
@@ -181,14 +198,35 @@ class Vehicle {
     return this.seek(target, true, d);
   }
 
-  flee(target) {
-    // recopier code de flee de l'exemple précédent
+  // Fuite de Reynolds : c'est la VITESSE DÉSIRÉE qu'on inverse, pas la force.
+  //   vitesseDésirée = maxSpeed × unitaire(pos − cible)   (au lieu de cible − pos)
+  //   force = limiter(vitesseDésirée − vel, maxForce)
+  // Inverser la force de seek donnerait −(désirée − vel) = vel − désirée : le
+  // véhicule viserait alors une vitesse qui dépend de sa vitesse actuelle.
+  // rayonFuite (optionnel) : au-delà de cette distance, pas de fuite (force nulle).
+  flee(target, rayonFuite = Infinity) {
+    let desiredSpeed = p5.Vector.sub(this.pos, target);
+    if (desiredSpeed.magSq() > rayonFuite * rayonFuite) {
+      return createVector(0, 0);
+    }
+    desiredSpeed.setMag(this.maxSpeed);
+
+    let force = p5.Vector.sub(desiredSpeed, this.vel);
+    force.limit(this.maxForce);
+    return force;
   }
 
   seek(target, arrival = false, d=0) {
     let valueDesiredSpeed = this.maxSpeed;
 
     if (arrival) {
+      // Garde (écart signalé) : map(distance, d, rayon, 0, maxSpeed) divise par
+      // zéro si d = rayon (position NaN, le véhicule disparaît) et inverse le
+      // freinage si d > rayon. On garde donc au moins CONFIG.margeFreinage pixels
+      // de zone de freinage au-delà de d. Avec les réglages usuels (d petit
+      // devant le rayon), rayon vaut exactement rayonZoneDeFreinage.
+      const rayon = max(this.rayonZoneDeFreinage, d + CONFIG.margeFreinage);
+
       // On définit un rayon de 100 pixels autour de la cible
       // si la distance entre le véhicule courant et la cible
       // est inférieure à ce rayon, on ralentit le véhicule
@@ -202,21 +240,27 @@ class Vehicle {
       // 1 - dessiner le cercle de rayon 100 autour de la target
       if (Vehicle.debug) {
         push();
-        stroke(255, 255, 255);
+        stroke(255, 255, 255, 140);
         noFill();
-        circle(target.x, target.y, this.rayonZoneDeFreinage);
+        // Bug corrigé : circle() prend un DIAMÈTRE, donc 2 × rayon.
+        circle(target.x, target.y, rayon * 2);
         pop();
       }
 
       // 2 - calcul de la distance entre la cible et le véhicule
       let distance = p5.Vector.dist(this.pos, target);
+      // Mémorisé pour la pulsation d'arrivée (tâche 6).
+      this.distanceCible = abs(distance - d);
 
       // 3 - si distance < rayon du cercle, alors on modifie desiredSPeed
       // qui devient inversement proportionnelle à la distance.
       // si d = rayon alors desiredSpeed = maxSpeed
       // si d = 0 alors desiredSpeed = 0
-      if (distance < this.rayonZoneDeFreinage) {
-        valueDesiredSpeed = map(distance, d, this.rayonZoneDeFreinage, 0, this.maxSpeed);
+      // Si distance < d, map renvoie une vitesse NÉGATIVE : la vitesse désirée
+      // s'éloigne de la cible et le véhicule recule jusqu'à la distance d.
+      // C'est ce qui permet au serpent de garder l'écart entre ses anneaux.
+      if (distance < rayon) {
+        valueDesiredSpeed = map(distance, d, rayon, 0, this.maxSpeed);
       }
     }
 
@@ -244,16 +288,15 @@ class Vehicle {
   }
 
   show() {
-    
-    stroke(255);
-    strokeWeight(2);
-    fill(255);
+    // Styles placés dans push/pop pour ne pas déborder sur les autres dessins.
+    push();
+    fill(this.couleur);
     stroke(0);
     strokeWeight(2);
-    push();
     translate(this.pos.x, this.pos.y);
-    if(this.vel.mag() > 0.2)
-      rotate(this.vel.heading());
+    // À vitesse quasi nulle, on garde le dernier cap au lieu de revenir à 0 rad.
+    if (this.vel.mag() > 0.2) this.dernierCap = this.vel.heading();
+    rotate(this.dernierCap);
 
     triangle(-this.r, -this.r / 2, -this.r, this.r / 2, this.r, 0);
     pop();
@@ -269,6 +312,25 @@ class Vehicle {
    */
   }
 
+  // Debug : vecteur vitesse en rouge (×10 pour être lisible), avec une pointe.
+  // La zone de freinage, elle, est dessinée dans seek() comme dans le cours.
+  showDebug() {
+    if (!Vehicle.debug || this.vel.magSq() < 0.0001) return;
+    const k = CONFIG.echelleVecteurVitesse;
+    const bx = this.pos.x + this.vel.x * k;
+    const by = this.pos.y + this.vel.y * k;
+    push();
+    stroke(CONFIG.couleurVitesse);
+    strokeWeight(2);
+    line(this.pos.x, this.pos.y, bx, by);
+    translate(bx, by);
+    rotate(this.vel.heading());
+    noStroke();
+    fill(CONFIG.couleurVitesse);
+    triangle(0, 0, -7, -3.5, -7, 3.5);
+    pop();
+  }
+
   edges() {
     if (this.pos.x > width + this.r) {
       this.pos.x = -this.r;
@@ -280,23 +342,5 @@ class Vehicle {
     } else if (this.pos.y < -this.r) {
       this.pos.y = height + this.r;
     }
-  }
-}
-
-class Target extends Vehicle {
-  constructor(x, y) {
-    super(x, y);
-    this.vel = p5.Vector.random2D();
-    this.vel.mult(5);
-  }
-
-  show() {
-    stroke(255);
-    strokeWeight(2);
-    fill("#F063A4");
-    push();
-    translate(this.pos.x, this.pos.y);
-    circle(0, 0, this.r * 2);
-    pop();
   }
 }

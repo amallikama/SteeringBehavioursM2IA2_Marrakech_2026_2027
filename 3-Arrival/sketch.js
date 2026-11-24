@@ -1,21 +1,73 @@
-let target;
+// Chantier Arrival : une démo par tâche, choisie dans le menu « Scénario ».
+// Chaque scénario fournit demarrer() (création des entités), etape() (calcul
+// des forces de TOUS les véhicules, puis déplacements) et dessiner().
+// Les réglages sont dans CONFIG (config.js).
+
+let font;
+let target; // La cible, ce sera la position de la souris.
 let vehicles = [];
 
+// La souris n'est prise en compte que lorsqu'elle survole le canvas :
+// sur le panneau, la cible garde sa dernière position.
+let sourisSurCanvas = false;
+let canvas;
+let dernierStatut = "";
+
+// Réglages communs : [libellé, clé de CONFIG, min, max, pas, scénarios concernés].
+// null = utile dans tous les scénarios. Hors de ses scénarios, un curseur est grisé.
+const REGLAGES_COMMUNS = [
+  ["Nombre de véhicules", "nbVehicules", 1, 200, 1, [0]],
+  ["Vitesse max", "maxSpeed", 0, 20, 0.01, null],
+  ["Force max", "maxForce", 0, 10, 0.01, null],
+  ["Rayon de freinage", "rayonZoneDeFreinage", 20, 300, 1, null],
+  ["Distance d du serpent", "distanceSerpent", 0, 150, 1, []],
+];
+const controles = []; // { element, scenarios } pour le grisage.
+
+const SCENARIOS = {
+  0: {
+    titre: "0 · Départ du cours",
+    aide: "n véhicules font arrive sur la souris (code de départ du professeur).",
+    demarrer() {
+      vehicles = [];
+      creerVehicules(CONFIG.nbVehicules);
+    },
+    surReglage(cle) {
+      if (cle !== "nbVehicules") return;
+      ajusterNombre(vehicles, CONFIG.nbVehicules, () => new Vehicle(random(width), random(height)));
+    },
+    etape() {
+      // 1. Toutes les forces, à partir des positions de la même image.
+      for (const vehicle of vehicles) {
+        vehicle.appliquerConfig();
+        vehicle.applyForce(vehicle.arrive(target, 0));
+      }
+      // 2. Puis tous les déplacements.
+      for (const vehicle of vehicles) vehicle.update();
+    },
+    dessiner() {
+      dessinerCibleSouris();
+      vehicles.forEach(dessinerVehicule);
+    },
+  },
+};
 
 // Appelée avant de démarrer l'animation
 function preload() {
   // en général on charge des images, des fontes de caractères etc.
-  font = loadFont('./assets/inconsolata.otf');
+  font = loadFont("./assets/inconsolata.otf");
 }
 
 function setup() {
-  createCanvas(windowWidth, windowHeight);
+  canvas = createCanvas(windowWidth, windowHeight);
+  canvas.elt.addEventListener("pointerenter", () => { sourisSurCanvas = true; });
+  canvas.elt.addEventListener("pointerleave", () => { sourisSurCanvas = false; });
 
-  // La cible, ce sera la position de la souris
-  target = createVector(random(width), random(height));
+  // La cible, ce sera la position de la souris (au centre tant qu'elle n'a pas bougé).
+  target = createVector(width / 2, height / 2);
 
-  // on cree des vehicules, autant que de points
-  creerVehicules(1);
+  creerPanneau();
+  demarrerScenario(CONFIG.scenario);
 }
 
 function creerVehicules(n) {
@@ -25,41 +77,149 @@ function creerVehicules(n) {
   }
 }
 
+// Ajoute (avec fabrique()) ou retire des éléments en fin de tableau pour atteindre n,
+// sans recréer ceux qui existent déjà.
+function ajusterNombre(tableau, n, fabrique) {
+  if (tableau.length > n) tableau.length = n;
+  while (tableau.length < n) tableau.push(fabrique(tableau.length));
+}
+
+// ---------------------------------------------------------------------------
+// Panneau de réglages
+// ---------------------------------------------------------------------------
+
+function creerPanneau() {
+  const menu = select("#scenario");
+  for (const [numero, scenario] of Object.entries(SCENARIOS)) {
+    menu.option(scenario.titre, numero);
+  }
+  menu.selected(String(CONFIG.scenario));
+  menu.changed(() => {
+    demarrerScenario(Number(menu.value()));
+    menu.elt.blur(); // Rend les touches D et R au sketch.
+  });
+
+  for (const [libelle, cle, min, max, pas, scenarios] of REGLAGES_COMMUNS) {
+    creerCurseur(libelle, cle, min, max, pas, "sliders", scenarios);
+  }
+
+  const caseDebug = select("#debug");
+  caseDebug.elt.checked = Vehicle.debug;
+  caseDebug.changed(() => { Vehicle.debug = caseDebug.elt.checked; });
+
+  select("#restart").mousePressed(() => demarrerScenario(CONFIG.scenario));
+}
+
+// Curseur p5 avec libellé et valeur affichée, qui écrit dans CONFIG[cle].
+function creerCurseur(libelle, cle, min, max, pas, parent, scenarios = null) {
+  const label = createElement("label");
+  label.addClass("slider");
+  label.parent(parent);
+  const texte = createSpan(libelle);
+  texte.parent(label);
+  const decimales = pas < 1 ? String(pas).split(".")[1].length : 0;
+  const sortie = createElement("output", CONFIG[cle].toFixed(decimales));
+  sortie.parent(label);
+  const curseur = createSlider(min, max, CONFIG[cle], pas);
+  curseur.id(cle);
+  curseur.parent(label);
+  curseur.input(() => {
+    CONFIG[cle] = Number(curseur.value());
+    sortie.html(CONFIG[cle].toFixed(decimales));
+    // Le scénario courant peut réagir tout de suite (nombre de véhicules…).
+    SCENARIOS[CONFIG.scenario].surReglage?.(cle);
+  });
+  controles.push({ label, curseur, scenarios });
+  return curseur;
+}
+
+// Grise les curseurs sans effet dans le scénario courant et n'affiche que
+// les groupes de réglages propres à ce scénario.
+function majPanneau() {
+  for (const { label, curseur, scenarios } of controles) {
+    const actif = scenarios === null || scenarios.includes(CONFIG.scenario);
+    label.elt.classList.toggle("inactif", !actif);
+    curseur.elt.disabled = !actif;
+    label.elt.title = actif ? "" : "Sans effet dans ce scénario";
+  }
+  for (const groupe of document.querySelectorAll(".group[data-scenario]")) {
+    groupe.hidden = !groupe.dataset.scenario.split(",").includes(String(CONFIG.scenario));
+  }
+  select("#aide").html(SCENARIOS[CONFIG.scenario].aide);
+}
+
+function demarrerScenario(numero) {
+  const precedent = SCENARIOS[CONFIG.scenario];
+  precedent?.arreter?.();
+  CONFIG.scenario = numero;
+  majPanneau();
+  background(0);
+  SCENARIOS[numero].demarrer();
+}
+
+// ---------------------------------------------------------------------------
+// Boucle
+// ---------------------------------------------------------------------------
+
 // appelée 60 fois par seconde
 function draw() {
   // couleur pour effacer l'écran
   background(0);
-  // pour effet psychedelique
-  //background(0, 0, 0, 10);
 
+  if (sourisSurCanvas) target.set(mouseX, mouseY);
 
-  target.x = mouseX;
-  target.y = mouseY;
+  const scenario = SCENARIOS[CONFIG.scenario];
+  scenario.etape();
+  scenario.dessiner();
+  majStatut(scenario.statut?.() ?? "");
+}
 
-  // dessin de la cible à la position de la souris
+// dessin de la cible à la position de la souris
+function dessinerCibleSouris() {
   push();
   fill(255, 0, 0);
   noStroke();
   ellipse(target.x, target.y, 32);
   pop();
-
-  // si on a affaire au premier véhicule
-  // alors il suit la souris (target)
-  let steeringForce;
-  // le premier véhicule suit la souris avec arrivée
-  vehicles.forEach((vehicle, index) => {
-  
-    // le premier véhicule suit la souris avec arrivée
-    steeringForce = vehicle.arrive(target, 0);
-       vehicle.applyForce(steeringForce);
-       vehicle.update();
-      vehicle.show();
-    })
-
 }
 
-function keyPressed() {
-  if (key === 'd') {
+function dessinerVehicule(vehicle) {
+  vehicle.show();
+  vehicle.showDebug();
+}
+
+// Le texte du statut n'est réécrit dans le DOM que s'il change.
+function majStatut(texte) {
+  if (texte === dernierStatut) return;
+  dernierStatut = texte;
+  select("#statut").html(texte);
+}
+
+// ---------------------------------------------------------------------------
+// Entrées
+// ---------------------------------------------------------------------------
+
+// Vrai quand l'utilisateur écrit dans un champ : les touches ne sont pas des raccourcis.
+function saisieEnCours() {
+  const element = document.activeElement;
+  if (!element) return false;
+  return element.tagName === "SELECT" || element.tagName === "TEXTAREA"
+    || (element.tagName === "INPUT" && element.type === "text");
+}
+
+function keyPressed(event) {
+  if (saisieEnCours()) return;
+  if (event && (event.ctrlKey || event.metaKey || event.altKey || event.repeat)) return;
+  if (key === "d" || key === "D") {
     Vehicle.debug = !Vehicle.debug;
-  } 
+    select("#debug").elt.checked = Vehicle.debug;
+  } else if (key === "r" || key === "R") {
+    demarrerScenario(CONFIG.scenario);
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  const scenario = SCENARIOS[CONFIG.scenario];
+  scenario.redimensionner?.();
 }

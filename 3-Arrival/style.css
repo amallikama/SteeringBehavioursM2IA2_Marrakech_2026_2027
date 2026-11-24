@@ -1,8 +1,61 @@
 html, body {
   margin: 0;
   padding: 0;
+  background: black;
+  color: #f1f5f9;
+  font: 14px system-ui, sans-serif;
 }
+
+:root { color-scheme: dark; accent-color: #8cd7f4; }
 
 canvas {
   display: block;
 }
+
+/* Panneau semi-transparent en haut de l'écran, repliable (accordéon <details>). */
+#controls {
+  position: fixed;
+  inset: 10px 10px auto;
+  z-index: 1;
+  padding: 10px 14px;
+  border: 1px solid rgb(100 116 139 / 70%);
+  border-radius: 8px;
+  background: rgb(15 23 42 / 70%);
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  box-sizing: border-box;
+}
+summary { cursor: pointer; font-weight: 650; }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 10px; }
+.inline { display: flex; align-items: center; gap: 8px; }
+select, input[type=text], button { font: inherit; color: inherit; background: rgb(30 41 59 / 90%); border: 1px solid #64748b; border-radius: 6px; padding: 4px 8px; }
+button { cursor: pointer; }
+button:hover { background: rgb(51 65 85 / 95%); }
+
+#sliders, .group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px 22px;
+  margin-top: 12px;
+}
+.slider { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; }
+.slider.inactif { opacity: 0.35; }
+output { color: #8cd7f4; font-variant-numeric: tabular-nums; }
+input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; }
+.group[hidden] { display: none; }
+
+.help { margin: 8px 0 0; color: #b6c2d1; font-size: 0.9rem; }
+:focus-visible { outline: 2px solid #8cd7f4; outline-offset: 3px; }
+
+#statut {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgb(15 23 42 / 70%);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#statut:empty { display: none; }

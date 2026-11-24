@@ -1,19 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Sketch</title>
+    <title>Arrival · comportement d'arrivée</title>
+    <link rel="icon" href="data:,">
 
     <link rel="stylesheet" type="text/css" href="style.css">
 
     <script src="libraries/p5.min.js"></script>
     <script src="libraries/p5.sound.min.js"></script>
+    <script src="config.js"></script>
     <script src="vehicle.js"></script>
+    <script src="target.js"></script>
     <script src="sketch.js"></script>
   </head>
   <body>
-    <!-- Pas besoin de déclarer un canvas pour dessiner en P5.js -->
+    <!-- Panneau de réglages en accordéon : <details> se replie d'un clic sur le titre. -->
+    <details id="controls" open>
+      <summary>Réglages · Arrival</summary>
+      <div class="row">
+        <label class="inline">Scénario
+          <select id="scenario"></select>
+        </label>
+        <label class="inline"><input id="debug" type="checkbox"> Debug (D)</label>
+        <button id="restart" type="button">Relancer (R)</button>
+      </div>
+      <p id="aide" class="help"></p>
+      <div id="sliders"></div>
+    </details>
+    <div id="statut" aria-live="polite"></div>
   </body>
 </html>

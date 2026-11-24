@@ -181,3 +181,16 @@ Mode jeu ajouté. Vérification Chrome headless via Live Server, sans erreur de 
 ### Dernière opération : tâche 15 · Physique d’avion réaliste
 
 Physique de vol ajoutée ; tâches 15 à 21 inscrites dans la spécification (la tâche 9 était déjà terminée). Vérification Chrome headless via Live Server, sans erreur de console : roulis isolé 60° / −60° / 30° pour une force latérale pleine à droite, à gauche et à moitié, aplatissement cos 60° = 0,50 ; décrochage à 1 px/image (seuil 3,5) : force réduite à 0,075, à 5 px/image : 0,25 ; altitudes atteintes (chasseur en attaque 30, bombardier 150, cible 90), ombre du bombardier décalée de 46 px et réduite à 0,50 contre 16 px et 0,83 pour le chasseur en piqué. Traînée comparée sur 15 s de combat : 0 → 24 % du temps en décrochage, 0,25 → 15 % et vitesse moyenne 8,4, 0,5 → 42 % ; valeur par défaut 0,25. Combat réel : roulis jusqu’à 45°, interceptions et missiles toujours fonctionnels, 61 images/s. Survie, comparaison, nuit, escadrille et escorte revérifiées. Capture debug inspectée (chasseur incliné, roulis 41°). Tâche 15 DONE ; attendre la validation du propriétaire avant la tâche 16.
+
+## Chantier Arrival · 24 novembre 2026
+
+Plan validé par le propriétaire, qui a demandé de réaliser toutes les tâches 0 à 6 à la suite (une vérification et un commit par tâche, sans push). Branche `arrival` créée depuis `avions`. Travail dans `3-Arrival/` ; `3-Arrival_correction/` intact. Les fichiers `.DS_Store` et `.vscode/` non suivis ou modifiés avant le chantier restent hors des commits.
+
+### Dernière opération : tâche 0 terminée
+
+`config.js`, `target.js` (Target sortie de `vehicle.js`), panneau en accordéon (`index.html`, `style.css`), `sketch.js` organisé en scénarios. Corrections de `vehicle.js` : diamètre du cercle de freinage, `flee` par inversion de la vitesse désirée, garde de `arrive`, styles de `show` isolés, dernier cap conservé, `showDebug` (vecteur vitesse rouge).
+
+Vérification Chrome headless via Live Server (port 5501), avec de vrais événements souris et clavier : 20 véhicules arrêtés sur la souris (vitesse < 0,15) ; `flee` avec `vel = (2, 0)`, `maxSpeed = 5`, menace à 100 px à droite → `(−7, 0)`, et force nulle hors du rayon de fuite ; garde `d = rayon = 100` → force finie ; D bascule debug et case ensemble ; curseur nombre 200 puis 1 ; vitesse 0 → arrêt, vitesse 20 et force 10 → rejoint la souris ; accordéon replié ; 60 images/s ; aucune erreur ni avertissement de console. Captures inspectées (cercle de 200 px de diamètre pour un rayon de 100).
+
+Prochaine étape : tâche 1, deux véhicules.
+
