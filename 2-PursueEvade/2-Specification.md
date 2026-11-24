@@ -60,3 +60,5 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 
 
 Note de réalisation : le propriétaire autorise désormais toutes les tâches sans validation intermédiaire. La comparaison mesure les temps réels ; elle ne suppose pas que la poursuite parfaite gagne toujours.
+
+Correction après validation : wander utilise un angle de cercle en repère monde pour éviter les rotations serrées ; tâches 1 et 8 revérifiées, marqueurs DONE conservés.

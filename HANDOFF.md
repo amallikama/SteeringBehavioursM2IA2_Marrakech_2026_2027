@@ -135,3 +135,13 @@ Relance R, clic protégé, états et repères debug, poids des forces et horizon
 R recrée les agents, remet les compteurs et effets à zéro et conserve CONFIG. D/checkbox synchronisés ; clic limité au canvas, essai comparatif réaligné après un clic. États, cercles de wander/détection, points de fuite et vecteurs visibles en debug. Treize curseurs avec poids et horizon. Tests Chrome/Live Server : classes, curseurs, zéro/reprise, plus proche cible, perte, flee, égalité des temps géométriques de la loi des sinus, contact, explosion, relance, comparaison, timeout, dix cibles pendant cinq secondes puis fantôme pendant cinq secondes, positions finies et effets bornés. Captures desktop 1280×800 et mobile 390×844 inspectées ; aucune erreur de console. Toutes les tâches 0 à 8 sont DONE. Travail terminé localement sur avions ; aucun push. Pour tester : ouvrir 2-PursueEvade/index.html avec Live Server, utiliser D, R, clic et case fantôme.
 
 Dernier ajustement : retour immédiat à PATROUILLE et extinction de LOCK ON lors du remplacement d’une cible touchée. Test de contact et du clic de placement vérifié dans Chrome avant commit final.
+
+### Correction en cours : cibles en rotation
+
+Cause isolée dans wander : angle cumulé relatif au cap, puis cap réinjecté dans le point visé à chaque image, entraînant un virage permanent. Correction : angle du point du cercle en repère monde, initialisé selon la vitesse ; variation réduite à 0,6 rad/s. Comparaison déterministe des trajectoires avant/après en cours.
+
+### Correction : virages des cibles
+
+Wander utilisait un angle cumulé relatif au cap, ce qui entretenait des rotations serrées. Le point du cercle utilise maintenant un angle en repère monde, initialisé selon la vitesse, et une variation plus douce (0,6 rad/s). Les trajectoires deviennent de larges virages ; evade reste inchangé.
+
+Vérification Chrome/Live Server : cinq trajectoires avec les mêmes graines aléatoires, 1 200 intégrations à deltaTime = 1/60 s, sans bords ni attaquant. Rotation cumulée avant : 43,65–49,68 tours ; après : 0,38–0,52 tour. Dix cibles, vitesse nulle puis reprise et entrée en fuite testées ; aucune erreur de console. Correction terminée, commit local sans push.

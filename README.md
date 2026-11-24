@@ -97,3 +97,7 @@ La poursuite parfaite suppose une cible à vitesse constante pour sa prédiction
 5. Replier les réglages et redimensionner la fenêtre. D et la checkbox doivent rester synchronisés.
 
 Validation effectuée via Chrome et Live Server : états, formules flee et sinus, collisions, relance, comparaison, délai maximal, dix cibles, limites des effets, absence d’erreur de console et interface à 390 px.
+
+### Correction : virages des cibles
+
+Wander utilisait un angle cumulé relatif au cap, ce qui entretenait des rotations serrées. Le point du cercle utilise maintenant un angle en repère monde, initialisé selon la vitesse, et une variation plus douce (0,6 rad/s). Les trajectoires deviennent de larges virages ; evade reste inchangé.

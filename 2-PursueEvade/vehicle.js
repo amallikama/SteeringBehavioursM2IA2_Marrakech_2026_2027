@@ -14,7 +14,7 @@ class Vehicle {
     this.r = 16;
     this.rayonDetection = CONFIG.attackerDetection;
     this.lastTrail = 0;
-    this.wanderAngle = 0;
+    this.wanderAngle = null;
     this.wanderPhase = random(1000);
     this.wanderHeading = random(TWO_PI);
     this.wanderPoint = createVector();
@@ -111,18 +111,23 @@ class Vehicle {
 
   wander() {
     // Wander de Reynolds : un point mobile sur un cercle projeté devant l’agent.
-    // Le bruit fait varier l’angle sans changements brusques, en temps réel.
+    // L’angle du point sur le cercle est dans le repère MONDE.
+    // Le réadditionner au cap courant à chaque image entretenait des petits cercles.
+    if (this.wanderAngle === null) {
+      this.wanderAngle = this.vel.magSq() > 0.000001 ? this.vel.heading() : this.wanderHeading;
+    }
+    // Le bruit fait varier cette direction doucement, en radians par seconde.
     const seconds = deltaTime / 1000;
     this.wanderPhase += CONFIG.wanderNoiseSpeed * seconds;
     this.wanderAngle += (noise(this.wanderPhase) * 2 - 1) * CONFIG.wanderTurnRate * seconds;
     // À l’arrêt, conserver le dernier cap pour pouvoir repartir sans saut d’orientation.
     if (this.vel.magSq() > 0.000001) this.wanderHeading = this.vel.heading();
-    // q = pos + distance × unitaire(cap) + rayon × unitaire(cap + angle).
+    // q = pos + distance × unitaire(cap) + rayon × unitaire(angleMonde).
     this.wanderPoint.set(cos(this.wanderHeading), sin(this.wanderHeading))
       .mult(CONFIG.wanderDistance).add(this.pos);
     this.wanderPoint.add(
-      CONFIG.wanderRadius * cos(this.wanderHeading + this.wanderAngle),
-      CONFIG.wanderRadius * sin(this.wanderHeading + this.wanderAngle)
+      CONFIG.wanderRadius * cos(this.wanderAngle),
+      CONFIG.wanderRadius * sin(this.wanderAngle)
     );
     // F = limit(maxSpeed × unitaire(q − pos) − vel, maxForce).
     return this.seek(this.wanderPoint);
