@@ -111,3 +111,7 @@ Pour tester, ouvrir `2-PursueEvade/index.html` dans Live Server, augmenter le no
 ### Tâche 10 · Missiles à tête chercheuse
 
 Les bombardiers larguent maintenant de vrais missiles guidés. Chaque missile hérite de la vitesse du bombardier, poursuit la cible avec la poursuite parfaite et laisse une fumée grise. Après 3 s de carburant, il cesse de poursuivre, tombe et explose. Un missile qui touche une cible la détruit (compteur « Missiles au but ») ; un missile qui explose à sec compte comme esquivé. Curseurs : vitesse, force, carburant et cadence de tir des missiles.
+
+### Tâche 11 · Défense de la cible
+
+Les cibles se défendent. Poursuivies par un missile, elles clignotent en rouge avec « ⚠ MISSILE », fuient la position future du missile (evade) et lâchent 3 leurres lumineux quand il approche à moins de 150 px (recharge de 5 s). Un missile qui voit un leurre plus proche que sa cible le suit et explose dessus. Chaque cible encaisse 3 missiles (barre de vie) ; au troisième, elle part en vrille, fume et s’écrase. Compteurs : leurres lâchés et cibles abattues.

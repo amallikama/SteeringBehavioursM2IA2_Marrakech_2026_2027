@@ -15,6 +15,19 @@ const CONFIG = {
   missileFallSpeed: 3, // Vitesse désirée vers le bas pendant la chute.
   missileFallForce: 0.15,
   missileShake: 2, // Secousse d’un impact de missile.
+  // Défense de la cible (tâche 11).
+  targetHealth: 3, // Missiles encaissés avant la vrille.
+  missileEvadeWeight: 1.5,
+  flareTriggerDistance: 150, // Un missile plus proche déclenche les leurres.
+  flareCount: 3,
+  flareReload: 5, // Secondes entre deux salves.
+  flareLife: 2.5, // Secondes de combustion.
+  flareRadius: 5,
+  flareFallSpeed: 2.5,
+  flareForce: 0.06,
+  missileDecoyDetection: 220, // Rayon où un missile repère un leurre.
+  crashDuration: 2.5, // Secondes de vrille avant l’écrasement.
+  spinRate: 7, // Radians par seconde pendant la vrille.
   smokeInterval: 35, // ms entre deux bouffées de fumée.
   smokeLife: 1100,
   smokeLimit: 600,

@@ -1,6 +1,7 @@
 // Missile à tête chercheuse largué par un bombardier.
-// Automate : GUIDAGE (poursuite tant qu'il reste du carburant) → CHUTE (moteur
-// éteint, il tombe) → EXPLOSE (retiré du tableau par sketch.js).
+// Automate : GUIDAGE (poursuite tant qu'il reste du carburant) ⇄ LEURRE (seek
+// vers un leurre plus proche que la cible) → CHUTE (moteur éteint, il tombe)
+// → EXPLOSE (retiré du tableau par sketch.js).
 // Tous ses mouvements passent par applyForce : aucune modification directe de pos.
 class Missile extends Vehicle {
   // pos et vel du lanceur : le missile part avec la vitesse du bombardier.
@@ -15,23 +16,38 @@ class Missile extends Vehicle {
     this.exploded = false;
     this.hit = false;
     this.lastSmoke = 0;
-    this.rayonDetection = 0;
+    this.rayonDetection = CONFIG.missileDecoyDetection;
+    this.decoy = null;
   }
 
-  // dt en secondes (deltaTime / 1000) ; candidates : cibles encore en vol.
-  applyBehaviors(candidates, dt = deltaTime / 1000) {
+  // dt en secondes (deltaTime / 1000) ; candidates : cibles encore en vol ;
+  // flares : leurres allumés.
+  applyBehaviors(candidates, dt = deltaTime / 1000, flares = []) {
     this.maxSpeed = CONFIG.missileSpeed;
     this.maxForce = CONFIG.missileForce;
-    if (this.state === "GUIDAGE") {
+    this.rayonDetection = CONFIG.missileDecoyDetection;
+    if (this.state === "GUIDAGE" || this.state === "LEURRE") {
       this.fuel -= dt;
       // Cible détruite ou remplacée : la tête chercheuse reprend la plus proche.
       if (!candidates.includes(this.target)) this.target = cibleLaPlusProche(this, candidates);
-      if (this.fuel <= 0 || !this.target) {
+      // Leurre : le plus proche dans le rayon de détection, s'il est plus proche
+      // que la cible. Un leurre éteint libère le missile, qui reprend sa cible.
+      if (this.decoy && this.decoy.dead) this.decoy = null;
+      const flare = cibleLaPlusProche(this, flares);
+      const flareDistance = flare ? this.pos.dist(flare.pos) : Infinity;
+      const targetDistance = this.target ? this.pos.dist(this.target.pos) : Infinity;
+      if (flare && flareDistance <= this.rayonDetection && flareDistance < targetDistance) this.decoy = flare;
+      this.state = this.decoy ? "LEURRE" : "GUIDAGE";
+      if (this.fuel <= 0 || (!this.target && !this.decoy)) {
         this.fuel = 0;
         this.state = "CHUTE";
       }
     }
-    if (this.state === "GUIDAGE") {
+    if (this.state === "LEURRE") {
+      // Seek de Reynolds vers le leurre : F = limit(V × unitaire(leurre − p) − vel, F).
+      this.lastForce.set(this.seek(this.decoy.pos));
+      this.interceptionPoint.set(this.decoy.pos);
+    } else if (this.state === "GUIDAGE") {
       // pursuePerfect calcule le point d'interception par la loi des sinus et se
       // replie lui-même sur pursue (T = distance / maxSpeed) si le calcul échoue.
       this.lastForce.set(this.pursuePerfect(this.target)).mult(CONFIG.pursuitWeight);
@@ -65,8 +81,8 @@ class Missile extends Vehicle {
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.vel.magSq() > 0.000001 ? this.vel.heading() : HALF_PI);
-    // Flamme du moteur en GUIDAGE, pulsée selon millis.
-    if (this.state === "GUIDAGE") {
+    // Flamme du moteur en vol propulsé, pulsée selon millis.
+    if (this.state === "GUIDAGE" || this.state === "LEURRE") {
       noStroke();
       fill("#ffb347");
       const flame = 7 + 3 * sin(millis() / 40);
@@ -87,6 +103,13 @@ class Missile extends Vehicle {
   // Debug : état, carburant restant et, en GUIDAGE, le point d'interception visé.
   showDebug() {
     super.showDebug(this.state === "GUIDAGE" ? this.target : null);
+    if (this.state === "LEURRE") {
+      push();
+      stroke("#ffd166");
+      drawingContext.setLineDash([4, 4]);
+      line(this.pos.x, this.pos.y, this.decoy.pos.x, this.decoy.pos.y);
+      pop();
+    }
     push();
     noStroke();
     fill(20, 40, 55, 180);

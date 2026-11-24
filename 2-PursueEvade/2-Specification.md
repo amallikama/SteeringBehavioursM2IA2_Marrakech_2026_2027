@@ -79,13 +79,15 @@ Consigne actuelle : une tâche à la fois, validation du propriétaire entre cha
 
 Réalisation : Missile extends Vehicle (missile.js), automate GUIDAGE → CHUTE → EXPLOSE. Le missile part avec la vitesse du bombardier, poursuit sa cible avec pursuePerfect (repli interne sur pursue avec T = distance / maxSpeed) et reprend la cible la plus proche si la sienne disparaît. Carburant de 3 s mesuré avec deltaTime ; à sec, vitesse désirée verticale (chute) pendant 1,2 s puis explosion. Smoke extends Particle : fumée grise qui grossit et s’efface. Les missiles explosés sont retirés du tableau. Curseurs : vitesse max (7), force max (0,12), carburant (3 s), cadence de tir (1,5 s). Debug : état, jauge de carburant, ligne et point d’interception.
 
-## Tâche 11 : la défense de la cible [CURRENT]
+## Tâche 11 : la défense de la cible [DONE]
 - Cible poursuivie par un missile : clignotement rouge, texte « ⚠ MISSILE », evade sur le missile le plus proche (inversion de la vitesse désirée).
 - Flare extends Vehicle : trois leurres si missile à moins de 150 px, recharge de 5 s ; chute en arc et lueur.
 - Un missile détectant un leurre plus proche que sa cible fait seek vers lui.
 - Trois points de vie avec barre. À zéro : vrille, fumée et écrasement.
 
-## Tâche 12 : explosions et effets [TODO]
+Réalisation : PlaneTarget gagne les états ALERTE et VRILLE (priorité VRILLE > ALERTE > FUITE > CROISIERE). Un missile en GUIDAGE qui la vise déclenche ALERTE : voile rouge et « ⚠ MISSILE » clignotant toutes les 125 ms, evade sur le missile le plus proche (inversion de la vitesse désirée, poids 1,5) avec les boosts de fuite. Flare extends Vehicle (flare.js) : salve de 3 leurres si le missile est à moins de 150 px, recharge de 5 s ; éjection latérale puis chute en arc par une force vers (0, 2,5), lueur radiale pulsée, combustion de 2,5 s. Un missile qui voit un leurre dans son rayon (220 px), plus proche que sa cible, passe en LEURRE (seek vers le leurre) ; s’il l’atteint, il explose sans dégât (compté esquivé) ; si le leurre s’éteint, il reprend sa cible. Trois points de vie avec barre (vert, orange, rouge) ; à zéro, VRILLE : direction désirée tournant à 7 rad/s avec piqué, fumée noire, rotation et rétrécissement du dessin, puis écrasement après 2,5 s, grosse explosion et nouvelle cible. Debug : cercle de déclenchement des leurres, lien cible → missile, ligne pointillée missile → leurre.
+
+## Tâche 12 : explosions et effets [CURRENT]
 - Couches de Particle extends Vehicle : flash blanc, feu orange, fumée et débris ; onde de choc grandissante et secousse proportionnelle à la taille.
 - Option jour/nuit : ciel sombre et lueurs des réacteurs, missiles et leurres la nuit.
 

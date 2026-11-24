@@ -182,7 +182,7 @@ class Vehicle {
       line(this.pos.x, this.pos.y, this.wanderPoint.x, this.wanderPoint.y);
       circle(this.wanderPoint.x, this.wanderPoint.y, 6);
     }
-    if (this.state === "FUITE") {
+    if (this.state === "FUITE" || this.state === "ALERTE") {
       stroke("#ffca7d");
       circle(this.interceptionPoint.x, this.interceptionPoint.y, 12);
       line(this.pos.x, this.pos.y, this.interceptionPoint.x, this.interceptionPoint.y);

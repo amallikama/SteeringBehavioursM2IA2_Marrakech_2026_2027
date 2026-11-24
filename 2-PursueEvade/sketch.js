@@ -15,6 +15,9 @@ let missiles = [];
 let smokes = [];
 let missileHits = 0;
 let missilesDodged = 0;
+let flares = [];
+let flaresLaunched = 0;
+let crashes = 0;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -79,17 +82,26 @@ function resizeTargets() {
 }
 
 function draw() {
+  const dt = deltaTime / 1000;
+  // Une cible en vrille est déjà abattue : chasseur, bombardiers et missiles l'ignorent.
+  const aliveTargets = targets.filter(target => target.state !== "VRILLE");
   // 1. Toutes les décisions lisent les positions de la même image.
   if (comparison) comparison.applyBehaviors();
-  else pursuer.applyBehaviors(targets);
-  for (const candidate of targets) candidate.applyBehaviors(comparison ? null : pursuer);
+  else pursuer.applyBehaviors(aliveTargets);
+  for (const candidate of targets) {
+    candidate.applyBehaviors(comparison ? null : pursuer, comparison ? [] : missiles, dt);
+    const salvo = candidate.releaseFlares();
+    flaresLaunched += salvo.length;
+    flares.push(...salvo);
+  }
+  for (const flare of flares) flare.applyBehaviors(dt);
   for (const bomber of bombers) {
-    bomber.applyBehaviors(comparison ? [] : targets);
+    bomber.applyBehaviors(comparison ? [] : aliveTargets);
     const missile = bomber.releaseIfReady();
     if (missile) missiles.push(missile);
   }
   // Missiles : poursuite tant qu'il reste du carburant, puis chute.
-  for (const missile of missiles) missile.applyBehaviors(comparison ? [] : targets);
+  for (const missile of missiles) missile.applyBehaviors(comparison ? [] : aliveTargets, dt, flares);
   // 2. Intégration, puis contacts. Aucune force ne dépend de l’ordre des dessins.
   for (const candidate of targets) { candidate.update(); candidate.edges(); }
   if (comparison) comparison.update();
@@ -97,7 +109,11 @@ function draw() {
 
   for (const bomber of bombers) { bomber.update(); bomber.edges(); }
   for (const missile of missiles) missile.update();
+  for (const flare of flares) flare.update();
   if (!comparison) checkMissileHits();
+  checkCrashes();
+  for (const candidate of targets) candidate.emitSmoke(smokes);
+  flares = flares.filter(flare => !flare.dead);
   // Un missile qui explose sans toucher (carburant épuisé) compte comme esquivé.
   for (const missile of missiles) {
     if (missile.exploded && !missile.hit) {
@@ -129,6 +145,7 @@ function draw() {
     if (CONFIG.debug) bomber.showDebug();
   }
   for (const smoke of smokes) { smoke.applyBehaviors(); smoke.update(); smoke.show(); }
+  for (const flare of flares) flare.show();
   for (const missile of missiles) {
     missile.show();
     if (CONFIG.debug) missile.showDebug();
@@ -154,13 +171,13 @@ function draw() {
     }
   }
   if (vapors.length > CONFIG.trailLimit) vapors.splice(0, vapors.length - CONFIG.trailLimit);
-  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"} · Missiles au but : ${missileHits} · esquivés : ${missilesDodged} · D : debug · R : relancer`;
+  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"} · Missiles au but : ${missileHits} · esquivés : ${missilesDodged} · Leurres : ${flaresLaunched} · Abattues : ${crashes} · D : debug · R : relancer`;
 }
 
 function checkInterceptions() {
   for (let i = 0; i < targets.length; i++) {
     const target = targets[i];
-    if (millis() - target.spawnedAt < CONFIG.respawnGrace) continue;
+    if (target.state === "VRILLE" || millis() - target.spawnedAt < CONFIG.respawnGrace) continue;
     if (pursuer.pos.dist(target.pos) >= pursuer.r + target.r) continue;
     interceptions++;
     interceptionTotal += max(0, millis() - pursuer.attackStarted);
@@ -173,25 +190,40 @@ function checkInterceptions() {
   }
 }
 
-// Impact d'un missile : distance < somme des rayons. Le missile explose et la
-// cible touchée est remplacée (la tâche 11 lui donnera des points de vie).
+// Impacts (distance < somme des rayons) :
+//  - missile qui atteint son leurre : il explose sans dégât (compté esquivé) ;
+//  - missile qui atteint une cible en vol : elle perd un point de vie.
 function checkMissileHits() {
   for (const missile of missiles) {
     if (missile.exploded) continue;
-    for (let i = 0; i < targets.length; i++) {
-      const target = targets[i];
-      if (millis() - target.spawnedAt < CONFIG.respawnGrace) continue;
+    if (missile.decoy && missile.pos.dist(missile.decoy.pos) < missile.r + missile.decoy.r) {
+      missile.explode(false);
+      continue;
+    }
+    for (const target of targets) {
+      if (target.state === "VRILLE" || millis() - target.spawnedAt < CONFIG.respawnGrace) continue;
       if (missile.pos.dist(target.pos) >= missile.r + target.r) continue;
       missile.explode(true);
       missileHits++;
-      emitExplosion(target);
-      targets[i] = spawnTarget();
-      if (pursuer.target === target) {
-        pursuer.target = null;
-        pursuer.state = "PATROUILLE";
-        pursuer.lockUntil = 0;
-      }
+      target.takeMissileHit();
+      emitExplosion(missile, CONFIG.missileShake);
       break;
+    }
+  }
+}
+
+// Fin de vrille : l'avion s'écrase, grosse explosion, puis une nouvelle cible.
+function checkCrashes() {
+  for (let i = 0; i < targets.length; i++) {
+    const target = targets[i];
+    if (!target.crashed) continue;
+    crashes++;
+    emitExplosion(target);
+    targets[i] = spawnTarget();
+    if (pursuer.target === target) {
+      pursuer.target = null;
+      pursuer.state = "PATROUILLE";
+      pursuer.lockUntil = 0;
     }
   }
 }
@@ -236,6 +268,9 @@ function restartSimulation() {
   smokes = [];
   missileHits = 0;
   missilesDodged = 0;
+  flares = [];
+  flaresLaunched = 0;
+  crashes = 0;
   targets = [];
   resizeTargets();
   clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));

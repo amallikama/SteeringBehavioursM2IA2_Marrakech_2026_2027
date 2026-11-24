@@ -233,3 +233,7 @@ La trappe est un dessin du Vehicle, interpolé sur 220 ms avant et après le tir
 ### Tâche 10 · Missiles à tête chercheuse
 
 `Missile extends Vehicle` : `applyBehaviors(candidates, dt)` décrémente le carburant, choisit `pursuePerfect(target)` en GUIDAGE ou `limit((0, vChute) − vel, forceChute)` en CHUTE, puis `applyForce`. `explode()` marque le missile, que sketch.js retire après l’impact (`checkMissileHits`, distance < somme des rayons) ou l’explosion à sec. `Smoke extends Particle` est émise toutes les 35 ms (doublée en chute), plafonnée à 600. `Bomber.releaseIfReady` crée un `Missile` ; le largage provisoire de la tâche 9 est supprimé. La secousse prend une amplitude par explosion (`shakeStrength`).
+
+### Tâche 11 · Défense de la cible
+
+`PlaneTarget.applyBehaviors(threat, missiles, dt)` filtre les missiles en GUIDAGE qui la visent, prend le plus proche et applique `evade`. `releaseFlares()` renvoie les nouveaux `Flare`, ajoutés par sketch.js. `Flare extends Vehicle` : `limit((0, vChute) − vel, forceLeurre)` puis update, `dead` après `flareLife`. `Missile.applyBehaviors(candidates, dt, flares)` choisit le leurre le plus proche dans `missileDecoyDetection` s’il est plus proche que la cible : état LEURRE et `seek(leurre)`. `checkMissileHits` traite d’abord le contact missile–leurre (explosion sans dégât), puis le contact missile–cible (`takeMissileHit`). `checkCrashes` remplace les cibles dont la vrille est terminée. Les cibles en VRILLE sont exclues des candidats du chasseur, des bombardiers et des missiles.

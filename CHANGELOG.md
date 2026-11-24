@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 11 · Défense de la cible
+
+- Alerte missile : clignotement rouge, « ⚠ MISSILE », evade sur le missile le plus proche.
+- Flare extends Vehicle : salve de 3 leurres sous 150 px, recharge 5 s, chute en arc et lueur ; missiles détournés vers un leurre plus proche.
+- Trois points de vie avec barre, vrille avec fumée et écrasement puis nouvelle cible.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 10 · Missiles à tête chercheuse
 
 - Missile extends Vehicle : vitesse initiale du bombardier, pursuePerfect avec repli, carburant 3 s, chute puis explosion, retrait du tableau.
