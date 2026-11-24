@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Dépôt · Réparation du merge upstream
+
+- Le merge `e0db8bb` avait laissé des marqueurs de conflit dans 18 fichiers.
+- `2-PursueEvade/`, `3-Arrival/` et `.github/copilot-instructions.md` restaurés depuis `4bf996d` (version du propriétaire). Les solutions du professeur ajoutées par le merge restent dans ces dossiers, non chargées.
+- `CLAUDE.md`, `GEMINI.md`, `AGENTS.md`, `ARCHITECTURE.md`, `README.md` et `HANDOFF.md` fusionnés à la main : règles du propriétaire, règles du cours, notes sur le berger. Inventaire du README régénéré.
+- Aucun marqueur restant ; syntaxe et Chrome headless sans erreur sur 2-PursueEvade et 3-Arrival. Aucun push.
+
 ## 2026-11-24 · Berger des Saisons · Étape 0 · Socle
 
 - Nouveau dossier isolé `berger-des-saisons/` sur la branche `berger`, sans changement dans les exemples du professeur.

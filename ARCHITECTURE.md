@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Architecture du jeu d’escorte
 
 Le projet utilise JavaScript sans bundler et p5.js 1.7.0 en mode global. `projet/index.html` charge p5.js puis p5.sound depuis `projet/libraries/`, puis `config.js`, les classes dans l’ordre de leurs dépendances et enfin `sketch.js`. L’objet `CONFIG` de `config.js` regroupe tous les paramètres ; les curseurs portant `data-config` y lisent leur valeur initiale et y écrivent leurs changements, et les agents le relisent à chaque image. Le socle et la scène de test sont disponibles. Le diagramme présente les classes prévues pour le jeu complet.
@@ -330,7 +329,15 @@ Limite constatée, à garder en tête : sur 6 min simulées (60 poissons au dép
 - Mesures : sur 40 s (150 relevés par seconde), aucun centre de poisson dans un rocher ; 0,6 % des relevés légèrement hors de l’aquarium, le containment étant une force et non un mur.
 
 **Tâche 16 · Mode jeu.** `PlayerFish extends Fish` (`playerFish.js`) reprend le dessin du poisson mais pas le banc : `arrive(souris) + wAvoid × avoid(rochers) + wBords × boundaries`, avec ses propres limites (5 px/image, 0,4). `Aquarium.demarrerPartie()` crée le joueur au point le plus éloigné des requins (parmi 12 tirages), invulnérable 2 s, et l’état `jeu` (vies, miettes, début, fin, record). `Shark.applyBehaviors(proies, dt, rochers, prioritaire)` : si le joueur est chassable (ni caché ni invulnérable) et dans le rayon de détection, il devient la proie, quel que soit le poisson le plus proche. Contacts : un requin qui touche le joueur avec sa gueule passe en `DIGESTION`, le joueur perd une vie et réapparaît (`pointSur()`) ; à zéro vie, `jeu.fin` fige le temps et le score `10 × miettes + secondes` est comparé au record (`localStorage`, clé `arrival.banc.record`, lecture et écriture protégées par `try/catch`). Le joueur n’est pas dans `poissons` : il n’entre ni dans le flocking ni dans la reproduction. Pendant une partie, la souris n’est plus la nourriture du banc et le clic ne pose pas de miette. La case **Jouer** relance le scénario ; R relance la partie.
-=======
+
+## Berger des Saisons
+
+Le jeu `berger-des-saisons/` (branche `berger`) a sa propre architecture : [berger-des-saisons/ARCHITECTURE.md](berger-des-saisons/ARCHITECTURE.md). Elle liste notamment chaque correction `// MODIF` apportée au code copié depuis `prof-buffa/`, et la comparaison méthode par méthode est dans [berger-des-saisons/verification/diffs-professeur.md](berger-des-saisons/verification/diffs-professeur.md).
+
+---
+
+> La partie suivante vient du dépôt du professeur (`upstream`). Elle sert de référence commune pour tous les dossiers : modèle de Reynolds, catalogue des comportements et conventions du cours.
+
 # Architecture et bonnes pratiques — Steering Behaviors (p5.js)
 
 Ce document définit l'architecture logicielle et les conventions de développement pour toutes les applications p5.js de ce dépôt, basées sur l'article fondateur de **Craig W. Reynolds** (*Steering Behaviors For Autonomous Characters*, GDC 1999 : <https://www.red3d.com/cwr/steer/gdc99/>).
@@ -450,4 +457,3 @@ Reynolds distingue deux mécanismes complémentaires :
 - **Méthode d'orchestration** : `applyBehaviors(...)` calcule les forces, applique les poids, et appelle `this.applyForce(...)`.
 - **Mode Debug** : `static debug = false` sur `Vehicle` pour tracer les vecteurs, zones de freinage et capteurs visuels.
 - **Performance & qualité p5.js** : respecter systématiquement [P5JS_BEST_PRACTICES.md](./P5JS_BEST_PRACTICES.md).
->>>>>>> upstream/main

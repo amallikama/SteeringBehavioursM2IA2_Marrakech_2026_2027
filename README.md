@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Jeu d’escorte · Steering Behaviors
 
 Projet de Master IA2 pour le cours de Michel Buffa. Le joueur guidé à la souris escorte des sondes jusqu’à une balise à travers des obstacles et des agents adverses. Ce dépôt est un fork du [dépôt pédagogique de Michel Buffa](https://github.com/micbuffa/SteeringBehavioursM2IA2_Marrakech_2026_2027).
@@ -150,7 +149,18 @@ Les cases **Traînées**, **Pulsation à l’arrivée** et **Effet psychédéliq
 
 Commandes : D ou la case **Debug** affichent la zone de freinage (cercle blanc) et le vecteur vitesse (flèche rouge, ×10) ; R ou **Relancer** recrée la scène. Le panneau se replie en cliquant sur son titre. Les curseurs règlent le nombre de véhicules (1 à 200), la vitesse max (0 à 20), la force max (0 à 10), le rayon de freinage (20 à 300) et la distance `d` du serpent (0 à 150) ; un curseur sans effet dans le scénario affiché est grisé. Les autres paramètres sont dans `3-Arrival/config.js`.
 
-=======
+## Berger des Saisons
+
+Jeu p5.js isolé dans [berger-des-saisons/](berger-des-saisons/), développé sur la branche `berger`. Présentation, commandes et état d’avancement : [berger-des-saisons/README.md](berger-des-saisons/README.md) et [berger-des-saisons/specification.md](berger-des-saisons/specification.md).
+
+## Fichiers du professeur dans 2-PursueEvade/ et 3-Arrival/
+
+Le merge avec `upstream` a ajouté dans ces deux dossiers les solutions du professeur (`plane.js`, `targetPlane.js`, `cockroachLeader.js`, `snakeHead.js`, `texteAnime.js`…). Ils sont conservés mais ne sont pas chargés par mes `index.html` : les deux scénarios décrits plus haut restent les miens. Les spécifications du professeur sont dans `2-specification-prof.md` et `3-specification-prof.md`.
+
+---
+
+> La partie suivante vient du dépôt du professeur (`upstream`). Le bloc d’inventaire est régénéré par `./scripts/update-readme.sh`.
+
 # Steering Behaviors — Applications p5.js (M2 IA2 Marrakech 2026–2027)
 
 Ensemble d'applications et d'exercices interactifs en **p5.js** mettant en œuvre les **Steering Behaviors** de **Craig W. Reynolds** (*Steering Behaviors For Autonomous Characters*, GDC 1999).
@@ -182,9 +192,9 @@ Ensemble d'applications et d'exercices interactifs en **p5.js** mettant en œuvr
 | --- | --- | --- |
 | `1-Seek/` | Comportement de base **Seek** & **Flee** vers une cible | `sketch.js`, `soundEngine.js`, `target.js`, `targetFragment.js`, `test.js`, `vehicle.js` |
 | `10-missiles genetic algo/` | Sketch p5.js `10-missiles genetic algo` | `dna.js`, `obstacle.js`, `population.js`, `rocket.js`, `sketch.js` |
-| `2-PursueEvade/` | Comportements **Pursuit** & **Evasion** avec cible mobile | `attackerPlane.js`, `battlePlane.js`, `bouncingBall.js`, `explosionParticle.js`, `flare.js`, `missile.js`, `plane.js`, `sketch.js`, `smokePuff.js`, `target.js`, `targetPlane.js`, `vehicle.js` |
+| `2-PursueEvade/` | Comportements **Pursuit** & **Evasion** avec cible mobile | `attacker.js`, `attackerPlane.js`, `battlePlane.js`, `bomber.js`, `bouncingBall.js`, `cloud.js`, `comparison.js`, `config.js`, `debris.js`, `escort.js`, `explosionParticle.js`, `fireball.js`, `flare.js`, `flash.js`, `missile.js`, `particle.js`, `plane.js`, `planeTarget.js`, `playerPlane.js`, `shockwave.js`, `sketch.js`, `smoke.js`, `smokePuff.js`, `squadron.js`, `squadronFighter.js`, `target.js`, `targetPlane.js`, `vapor.js`, `vehicle.js` |
 | `2-PursueEvade_correction/` | Correction de **Pursuit** & **Evasion** | `bouncingBall.js`, `sketch.js`, `target.js`, `vehicle.js` |
-| `3-Arrival/` | Comportement **Arrival** avec zone de freinage | `cockroachLeader.js`, `cockroachMissile.js`, `cockroachSoldier.js`, `food.js`, `gridShaderLayer.js`, `ringHitEffect.js`, `sketch.js`, `snake.js`, `snakeHead.js`, `snakeRing.js`, `snakeShaderTexture.js`, `textFragment.js`, `texteAnime.js`, `vehicle.js` |
+| `3-Arrival/` | Comportement **Arrival** avec zone de freinage | `apple.js`, `aquarium.js`, `bubble.js`, `cockroachLeader.js`, `cockroachMissile.js`, `cockroachSoldier.js`, `config.js`, `crumb.js`, `fish.js`, `food.js`, `formation.js`, `gridShaderLayer.js`, `obstacle.js`, `playerFish.js`, `ringHitEffect.js`, `roundVehicle.js`, `seaweed.js`, `shark.js`, `shockwave.js`, `sketch.js`, `snake.js`, `snakeHead.js`, `snakeRing.js`, `snakeShaderTexture.js`, `speedGraph.js`, `target.js`, `textFragment.js`, `texteAnime.js`, `vehicle.js` |
 | `3-Arrival_correction/` | Correction **Arrival** + démonstrations `Snake` / `SnakeWander` | `sketch.js`, `snake.js`, `snakeWander.js`, `vehicle.js` |
 | `4-Wander/` | Comportement **Wander** avec traînée et sprite | `sketch.js`, `vehicle.js` |
 | `5-1-ScalarProjection/` | Sketch p5.js `5-1-ScalarProjection` | `sketch.js` |
@@ -195,6 +205,8 @@ Ensemble d'applications et d'exercices interactifs en **p5.js** mettant en œuvr
 | `8-EvolutionarySteeringBehavior/` | Sketch p5.js `8-EvolutionarySteeringBehavior` | `sketch.js`, `vehicle.js` |
 | `9-VoitureSuitCircuit genetic algo/` | Sketch p5.js `9-VoitureSuitCircuit genetic algo` | `boundary.js`, `ga.js`, `nn.js`, `ray.js`, `sketch.js`, `vehicle.js` |
 | `9b - Voiture suit circuit version 2/` | Sketch p5.js `9b - Voiture suit circuit version 2` | — |
+| `berger-des-saisons/` | Sketch p5.js `berger-des-saisons` | `behaviorManager.js`, `config.js`, `debugView.js`, `path.js`, `sketch.js`, `ui.js`, `vehicle.js` |
+| `projet/` | Sketch p5.js `projet` | `config.js`, `obstacle.js`, `particle.js`, `path.js`, `player.js`, `race.js`, `rainbowglow.js`, `scenery.js`, `sketch.js`, `skier.js`, `snowflake.js`, `snowparticle.js`, `soundmanager.js`, `target.js`, `vehicle.js` |
 <!-- AUTO-GENERATED:SKETCHES:END -->
 
 ---
@@ -243,4 +255,3 @@ Puis ouvrir `http://localhost:8000/1-Seek/` (ou le dossier de votre choix) dans 
 - **2026-11-23** : Implémentation de la tâche 1 de `1-Seek` : panneau de contrôle repliable, paramètres multi-vaisseaux et mode debug synchronisé avec la touche `D`.
 - **2026-11-23** : Mise en place de l'architecture complète (`ARCHITECTURE.md`, `P5JS_BEST_PRACTICES.md`, `HANDOFF.md`), des fichiers d'instructions IA (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`) et du script de mise à jour `scripts/update-readme.sh`.
 <!-- AUTO-GENERATED:CHANGELOG:END -->
->>>>>>> upstream/main
