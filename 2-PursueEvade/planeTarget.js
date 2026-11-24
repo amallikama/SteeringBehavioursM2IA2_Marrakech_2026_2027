@@ -3,6 +3,7 @@ class PlaneTarget extends Target {
   constructor(x, y) {
     super(x, y);
     this.r = CONFIG.planeRadius;
+    this.spawnedAt = millis();
     this.state = "CROISIERE";
   }
 

@@ -1,5 +1,10 @@
 // Paramètres du chantier avions, modifiés directement par les contrôles.
 const CONFIG = {
+  particleCount: 26,
+  particleLife: 900,
+  shakeDuration: 220,
+  shakeStrength: 4,
+  respawnGrace: 700,
   lockDuration: 1000,
   evadeWeight: 1,
   escapeSpeedBoost: 1.8,

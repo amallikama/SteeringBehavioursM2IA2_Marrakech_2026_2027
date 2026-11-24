@@ -37,7 +37,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 - Termine le TODO de sketch.js : si l'attaquant entre dans le cercle de détection de la cible, elle fait
   evade (fuite avec prédiction) et accélère temporairement (maxSpeed et maxForce augmentés).
 
-## Tâche 5 : l'interception [TODO]
+## Tâche 5 : l'interception [DONE]
 - Si distance attaquant-cible < somme des rayons : explosion (classe Particle extends Vehicle, particules
   qui s'éloignent et s'effacent), petit tremblement de l'écran, puis la cible réapparaît ailleurs.
 - Compteurs à l'écran : interceptions et temps moyen d'interception.

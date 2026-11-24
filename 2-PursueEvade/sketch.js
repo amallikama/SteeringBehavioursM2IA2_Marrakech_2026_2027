@@ -2,6 +2,10 @@ let pursuer;
 let targets = [];
 let sliderVitesseMaxCible;
 let debugCheckbox;
+let particles = [];
+let interceptions = 0;
+let interceptionTotal = 0;
+let shakeUntil = 0;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -51,6 +55,8 @@ function resizeTargets() {
 
 function draw() {
   background(0);
+  push();
+  if (millis() < shakeUntil) translate(random(-CONFIG.shakeStrength, CONFIG.shakeStrength), random(-CONFIG.shakeStrength, CONFIG.shakeStrength));
   pursuer.maxSpeed = CONFIG.attackerSpeed;
   pursuer.maxForce = CONFIG.attackerForce;
   pursuer.rayonDetection = CONFIG.attackerDetection;
@@ -68,6 +74,39 @@ function draw() {
     candidate.show();
     if (CONFIG.debug) candidate.showDebug();
   }
+  checkInterceptions();
+  particles = particles.filter(p => millis() - p.born < p.life);
+  for (const particle of particles) {
+    particle.applyBehaviors();
+    particle.update();
+    particle.show();
+  }
+  pop();
+  document.getElementById("score").textContent = `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"}`;
+}
+
+function checkInterceptions() {
+  for (let i = 0; i < targets.length; i++) {
+    const target = targets[i];
+    if (millis() - target.spawnedAt < CONFIG.respawnGrace) continue;
+    if (pursuer.pos.dist(target.pos) >= pursuer.r + target.r) continue;
+    interceptions++;
+    interceptionTotal += max(0, millis() - pursuer.attackStarted);
+    for (let j = 0; j < CONFIG.particleCount; j++) particles.push(new Particle(target.pos.x, target.pos.y));
+    shakeUntil = millis() + CONFIG.shakeDuration;
+    // Nouvelle instance : apparition demandée, sans téléporter un véhicule en mouvement.
+    targets[i] = spawnTarget();
+    pursuer.target = null;
+  }
+}
+
+function spawnTarget() {
+  let point;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    point = createVector(random(width), random(height));
+    if (!pursuer || point.dist(pursuer.pos) > CONFIG.attackerDetection) break;
+  }
+  return new PlaneTarget(point.x, point.y);
 }
 
 function cibleLaPlusProche(vehicle, targets) {

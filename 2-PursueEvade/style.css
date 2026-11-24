@@ -9,3 +9,5 @@ output { color: #8cd7f4; font-variant-numeric: tabular-nums; }
 input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; }
 .toggles { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; }
 :focus-visible { outline: 2px solid #8cd7f4; outline-offset: 3px; }
+
+#score { position: fixed; bottom: 12px; left: 12px; right: 12px; padding: 10px 14px; border-radius: 8px; background: rgb(15 23 42 / 85%); pointer-events: none; font-variant-numeric: tabular-nums; }
