@@ -82,7 +82,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
 - Dans le scénario 5, menu "Forme" : grille 4×5, cercle, cœur (équation paramétrique du cœur), spirale,
   ou "Enchaîner les formes" (forme suivante après chaque envol).
 
-## Tâche 11 : banc de poissons et requin [TODO]
+## Tâche 11 : banc de poissons et requin [DONE]
 - Nouveau scénario 7 dans le menu : « Banc de poissons ».
 - Classe Fish extends Vehicle (fish.js) : petit poisson orienté selon la vitesse, queue qui ondule
   (vitesse d'ondulation proportionnelle à la vitesse du poisson).

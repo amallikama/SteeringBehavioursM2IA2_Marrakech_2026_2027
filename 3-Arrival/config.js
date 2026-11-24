@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 5,
+  scenario: 7,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -96,6 +96,28 @@ const CONFIG = {
   forme: "grille", // "grille", "cercle", "coeur", "spirale" ou "enchainer" (menu Forme).
   dureeMaxEnvol: 5000, // ms : en mode enchaîné, forme suivante au plus tard après ce délai.
   toursSpirale: 1.5,
+
+  // Banc de poissons et requin (tâche 11).
+  nbPoissons: 60, // Curseur 5 à 150.
+  rayonPeur: 110, // px : en dessous, un poisson fuit le requin.
+  rayonDetectionRequin: 220, // px : en dessous, le requin chasse le poisson le plus proche.
+  vitesseRequin: 2.2, // Vitesse de croisière (RODE), curseur 0,5 à 8.
+  facteurChasseRequin: 2, // En CHASSE, vitesse et force × facteur.
+  forceRequin: 0.08,
+  rayonFreinageRequin: 30,
+  rayonRequin: 30,
+  couleurRequin: [110, 135, 160], // Gris bleuté.
+  poidsArrivePoissons: 1, // Curseur 0 à 3.
+  poidsFuitePoissons: 4, // Curseur 0 à 10.
+  poidsSeparation: 1.5,
+  rayonSeparation: 18,
+  ondulationQueue: 0.18, // Radians de phase de queue par px parcouru.
+  delaiRenaissance: 2500, // ms entre deux arrivées de poissons après un repas du requin.
+  vitesseChuteMiette: 0.6,
+  forceMiette: 0.02,
+  maxMiettes: 20,
+  bullesParSeconde: 5,
+  maxBulles: 200,
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

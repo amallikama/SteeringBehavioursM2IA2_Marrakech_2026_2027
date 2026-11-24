@@ -17,6 +17,14 @@ let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
 let indexMot = -1; // Tâche 9 : mot courant de CONFIG.mots (−1 : texte du champ).
 let prochainMot = 0;
 let ondes = []; // Tâche 9 : Shockwave des explosions.
+// Tâche 11 : banc de poissons.
+let poissons = [];
+let requin;
+let miettes = [];
+let bulles = [];
+let poissonsManges = 0;
+let prochaineRenaissance = 0;
+let ocean = null; // p5.Graphics : fond pré-rendu (dégradé et rayons de lumière).
 let ciblesGrille = []; // Tâche 5 : 20 Target.
 let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
 let minuteurLancement = null;
@@ -139,8 +147,8 @@ const SCENARIOS = {
     surReglage(cle) {
       if (cle === "nbVehicules") snake.setLongueur(CONFIG.nbVehicules);
     },
-    clic() {
-      if (pommes.length < CONFIG.maxPommesTotal) ajouterPomme(mouseX, mouseY);
+    clic(x, y) {
+      if (pommes.length < CONFIG.maxPommesTotal) ajouterPomme(x, y);
     },
     etape() {
       snake.applyBehaviors(target);
@@ -209,8 +217,8 @@ const SCENARIOS = {
     redimensionner() {
       placerTexte();
     },
-    clic() {
-      exploser(mouseX, mouseY);
+    clic(x, y) {
+      exploser(x, y);
     },
     etape() {
       if (CONFIG.defilement && millis() >= prochainMot) motSuivant();
@@ -398,6 +406,112 @@ const SCENARIOS = {
       return `${arrives} sur ${vehicles.length} arrivés · nouveaux points dans ${max(0, (prochainTirage - millis()) / 1000).toFixed(1)} s (ou clic)`;
     },
   },
+
+  // Tâche 11 : banc de poissons et requin. Les poissons font arrive sur la
+  // nourriture (miette la plus proche, sinon la souris), fuient le requin et
+  // se séparent ; le requin rôde (wander) puis chasse (arrive).
+  7: {
+    titre: "7 · Banc de poissons",
+    vehicules: () => poissons,
+    aide: "Les poissons font arrive sur la nourriture : la souris, ou les miettes posées au clic, qui coulent. Ils fuient le requin dans leur rayon de peur. Le requin rôde (wander) puis chasse (arrive) le poisson le plus proche dans son rayon de détection.",
+    demarrer() {
+      creerOcean();
+      poissons = [];
+      this.surReglage("nbPoissons");
+      requin = new Shark(width * 0.15, height * 0.75);
+      miettes = [];
+      bulles = [];
+      poissonsManges = 0;
+    },
+    surReglage(cle) {
+      if (cle === "nbPoissons") {
+        ajusterNombre(poissons, CONFIG.nbPoissons, () => new Fish(random(width), random(height * 0.3, height)));
+      }
+    },
+    redimensionner() {
+      creerOcean();
+    },
+    clic(x, y) {
+      if (miettes.length < CONFIG.maxMiettes) miettes.push(new Crumb(x, y));
+    },
+    fond() {
+      // L'effet psychédélique reste possible : l'océan est alors posé en transparence.
+      push();
+      if (CONFIG.psychedelique) tint(255, CONFIG.alphaPsychedelique);
+      image(ocean, 0, 0);
+      pop();
+    },
+    etape() {
+      const dt = min(deltaTime / 1000, 0.1);
+      // 1. Décisions : toutes les forces à partir des positions de cette image.
+      requin.applyBehaviors(poissons);
+      for (const poisson of poissons) {
+        poisson.applyBehaviors(nourriturePour(poisson), requin, poissons);
+      }
+      for (const miette of miettes) miette.applyBehaviors();
+      for (const bulle of bulles) bulle.applyBehaviors();
+      // 2. Déplacements (edges du cours : on réapparaît de l'autre côté).
+      requin.update();
+      requin.edges();
+      for (const poisson of poissons) {
+        poisson.update();
+        poisson.edges();
+      }
+      for (const miette of miettes) miette.update();
+      for (const bulle of bulles) bulle.update();
+      // 3. Contacts : le requin mange, les poissons mangent les miettes.
+      for (let i = poissons.length - 1; i >= 0; i--) {
+        if (!requin.peutManger(poissons[i])) continue;
+        const mange = poissons[i];
+        poissons.splice(i, 1);
+        poissonsManges++;
+        prochaineRenaissance = millis() + CONFIG.delaiRenaissance;
+        for (let k = 0; k < 8; k++) {
+          const v = p5.Vector.random2D().mult(random(0.5, 2));
+          ajouterBulle(new Bubble(mange.pos.x, mange.pos.y, random(2, 5), v));
+        }
+      }
+      miettes = miettes.filter(miette => !miette.sortie
+        && !poissons.some(p => p.pos.dist(miette.pos) < p.r + miette.r));
+      // 4. Bulles d'ambiance qui montent du fond ; bulles arrivées en surface retirées.
+      if (random() < CONFIG.bullesParSeconde * dt) {
+        ajouterBulle(new Bubble(random(width), height + 10, random(2, 6)));
+      }
+      bulles = bulles.filter(bulle => !bulle.sortie);
+      // 5. Un nouveau poisson entre par un bord après chaque repas du requin.
+      if (poissons.length < CONFIG.nbPoissons && millis() >= prochaineRenaissance) {
+        const gauche = random() < 0.5;
+        const poisson = new Fish(gauche ? -10 : width + 10, random(height * 0.3, height - 20));
+        poisson.vel.set(gauche ? 2 : -2, 0);
+        poissons.push(poisson);
+        prochaineRenaissance = millis() + CONFIG.delaiRenaissance;
+      }
+    },
+    dessiner() {
+      for (const miette of miettes) miette.show();
+      for (const poisson of poissons) dessinerVehicule(poisson);
+      dessinerVehicule(requin);
+      for (const bulle of bulles) bulle.show();
+      if (sourisSurCanvas && miettes.length === 0) {
+        // La souris est la nourriture tant qu'il n'y a pas de miette.
+        push();
+        noFill();
+        stroke(255, 230, 160, 160);
+        circle(target.x, target.y, 14);
+        pop();
+      }
+      push();
+      noStroke();
+      fill(255);
+      textSize(18);
+      textAlign(LEFT, TOP);
+      text(`Poissons mangés : ${poissonsManges}`, 16, basPanneau() + 12);
+      pop();
+    },
+    statut() {
+      return `${poissons.length} poissons · ${poissonsManges} mangés · requin ${requin.etat} · ${miettes.length} miettes`;
+    },
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -433,6 +547,61 @@ function mangerPommes() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Banc de poissons (tâche 11)
+// ---------------------------------------------------------------------------
+
+// Nourriture d'un poisson : la miette la plus proche s'il y en a, sinon la souris.
+function nourriturePour(poisson) {
+  if (miettes.length === 0) return target;
+  let meilleure = miettes[0];
+  let d2Min = Infinity;
+  for (const miette of miettes) {
+    const dx = miette.pos.x - poisson.pos.x;
+    const dy = miette.pos.y - poisson.pos.y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < d2Min) {
+      d2Min = d2;
+      meilleure = miette;
+    }
+  }
+  return meilleure.pos;
+}
+
+function ajouterBulle(bulle) {
+  if (bulles.length < CONFIG.maxBulles) bulles.push(bulle);
+}
+
+// Fond océan pré-rendu une fois (et à chaque redimensionnement) : dégradé du bleu
+// clair (surface) au bleu nuit (fond), rayons de lumière et sable. Rien n'y bouge :
+// ce n'est donc pas un Vehicle, comme le décor pré-rendu du projet.
+function creerOcean() {
+  if (ocean) ocean.remove();
+  ocean = createGraphics(width, height);
+  const haut = color(30, 120, 180);
+  const bas = color(5, 25, 60);
+  for (let y = 0; y < height; y++) {
+    ocean.stroke(lerpColor(haut, bas, y / height));
+    ocean.line(0, y, width, y);
+  }
+  // Rayons de lumière : trapèzes blancs très transparents, depuis la surface.
+  ocean.noStroke();
+  for (let i = 0; i < 6; i++) {
+    const x = width * (0.1 + 0.16 * i) + random(-40, 40);
+    const largeur = random(40, 110);
+    const derive = random(80, 220);
+    ocean.fill(255, 255, 255, random(10, 22));
+    ocean.quad(x, 0, x + largeur, 0, x + largeur * 2.2 + derive, height, x + derive, height);
+  }
+  // Sable au fond.
+  ocean.fill(60, 70, 70, 140);
+  ocean.beginShape();
+  ocean.vertex(0, height);
+  for (let x = 0; x <= width; x += 40) ocean.vertex(x, height - 18 - 8 * sin(x * 0.01));
+  ocean.vertex(width, height);
+  ocean.endShape(CLOSE);
+}
+
 // Point aléatoire du canvas, en évitant les bords et le haut couvert par le panneau.
 function pointAleatoire(sortie) {
   return sortie.set(random(40, width - 40), random(height * 0.3, height - 40));
@@ -454,8 +623,10 @@ function setup() {
   canvas = createCanvas(windowWidth, windowHeight);
   canvas.elt.addEventListener("pointerenter", () => { sourisSurCanvas = true; });
   canvas.elt.addEventListener("pointerleave", () => { sourisSurCanvas = false; });
-  // Clic sur le canvas seulement (pas sur le panneau).
-  canvas.mousePressed(() => SCENARIOS[CONFIG.scenario].clic?.());
+  // Clic sur le canvas seulement (pas sur le panneau). Ce rappel est appelé
+  // avant que p5 mette à jour mouseX/mouseY : on lit donc la position dans
+  // l'événement (offsetX/offsetY, relatifs au canvas).
+  canvas.mousePressed(event => SCENARIOS[CONFIG.scenario].clic?.(event.offsetX, event.offsetY));
 
   // La cible, ce sera la position de la souris (au centre tant qu'elle n'a pas bougé).
   target = createVector(width / 2, height / 2);
@@ -556,6 +727,14 @@ function creerPanneau() {
     placerCibles();
   });
   ajouterChamp(groupeGrille, "Forme", menuForme);
+
+  const groupePoissons = creerGroupe("7");
+  creerCurseur("Nombre de poissons", "nbPoissons", 5, 150, 1, groupePoissons);
+  creerCurseur("Rayon de peur", "rayonPeur", 20, 250, 1, groupePoissons);
+  creerCurseur("Rayon de détection du requin", "rayonDetectionRequin", 50, 400, 1, groupePoissons);
+  creerCurseur("Vitesse du requin", "vitesseRequin", 0.5, 8, 0.1, groupePoissons);
+  creerCurseur("Poids arrive (nourriture)", "poidsArrivePoissons", 0, 3, 0.1, groupePoissons);
+  creerCurseur("Poids flee (requin)", "poidsFuitePoissons", 0, 10, 0.1, groupePoissons);
 
   // Animations (tâche 6) : visibles et actives dans tous les scénarios.
   const groupeAnimations = creerGroupe(Object.keys(SCENARIOS).join(","));
@@ -851,8 +1030,11 @@ function ciblesALecran() {
 
 // appelée 60 fois par seconde
 function draw() {
+  const scenario = SCENARIOS[CONFIG.scenario];
   // couleur pour effacer l'écran
-  if (CONFIG.psychedelique) {
+  if (scenario.fond) {
+    scenario.fond(); // Fond propre au scénario (océan de la tâche 11).
+  } else if (CONFIG.psychedelique) {
     // pour effet psychedelique : un fond semi-transparent n'efface qu'en partie
     // l'image précédente, d'où les rémanences.
     background(0, 0, 0, CONFIG.alphaPsychedelique);
@@ -862,7 +1044,6 @@ function draw() {
 
   if (sourisSurCanvas) target.set(mouseX, mouseY);
 
-  const scenario = SCENARIOS[CONFIG.scenario];
   scenario.etape();
 
   // Tâche 6 : après les déplacements, chaque véhicule enregistre sa traînée et

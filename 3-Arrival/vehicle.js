@@ -91,7 +91,10 @@ class Vehicle {
       const j = (i - 1 + N) % N;
       const dx = this.traineeX[i] - this.traineeX[j];
       const dy = this.traineeY[i] - this.traineeY[j];
-      if (dx * dx + dy * dy < 0.01) continue; // Véhicule immobile : pas de point.
+      const d2 = dx * dx + dy * dy;
+      // Immobile : pas de point. Saut de plus de 100 px : passage d'un bord à
+      // l'autre par edges(), on ne trace pas de trait à travers l'écran.
+      if (d2 < 0.01 || d2 > 10000) continue;
       ctx.strokeStyle = Vehicle.couleurTrainee(this.traineeV[i], 1 - k / (n - 1));
       ctx.beginPath();
       ctx.moveTo(this.traineeX[i], this.traineeY[i]);
@@ -325,6 +328,40 @@ class Vehicle {
     desiredSpeed.setMag(this.maxSpeed);
 
     let force = p5.Vector.sub(desiredSpeed, this.vel);
+    force.limit(this.maxForce);
+    return force;
+  }
+
+  // Séparation de Reynolds (tâche 11) : chaque voisin à moins de `rayon`
+  // repousse le véhicule, d'autant plus qu'il est proche :
+  //   somme = Σ (pos − posVoisin) / d²      (unitaire / d)
+  //   force = limiter(maxSpeed × unitaire(somme) − vel, maxForce)
+  // Force nulle sans voisin. Les distances sont comparées au carré.
+  separation(voisins, rayon) {
+    let sx = 0;
+    let sy = 0;
+    let n = 0;
+    const r2 = rayon * rayon;
+    for (const voisin of voisins) {
+      if (voisin === this) continue;
+      const dx = this.pos.x - voisin.pos.x;
+      const dy = this.pos.y - voisin.pos.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 >= r2) continue;
+      if (d2 < 0.0001) {
+        // Superposition exacte : direction au hasard pour pouvoir se séparer.
+        sx += random(-1, 1);
+        sy += random(-1, 1);
+      } else {
+        sx += dx / d2;
+        sy += dy / d2;
+      }
+      n++;
+    }
+    if (n === 0) return createVector(0, 0);
+    const desiredSpeed = createVector(sx, sy);
+    desiredSpeed.setMag(this.maxSpeed);
+    const force = p5.Vector.sub(desiredSpeed, this.vel);
     force.limit(this.maxForce);
     return force;
   }

@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 11 · Banc de poissons et requin
+
+- Scénario 7 : Fish, Shark, Crumb, Bubble (tous Vehicle), fond océan pré-rendu.
+- Poissons : arrive sur la nourriture + flee du requin dans le rayon de peur + separation ; requin RODE (wander) / CHASSE (arrive).
+- Six curseurs, debug des rayons et de l’état du requin.
+- Correction : la position du clic sur le canvas est lue dans l’événement (mouseX n’était pas encore à jour).
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 10 · Formes enchaînées
 
 - Menu Forme au scénario 5 : grille 4 × 5, cercle, cœur (équation paramétrique), spirale.

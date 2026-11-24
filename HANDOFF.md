@@ -279,3 +279,13 @@ Menu **Forme** au scénario 5 : `FORMES`, `positionForme`, `placerCibles`, encha
 Vérification Chrome headless via Live Server : 5 options dans le menu ; cœur symétrique (écarts nuls entre les points i et 20 − i) ; cercle, cœur et spirale atteints par les 20 véhicules en 5 s ; formes sous le panneau ouvert (cœur de y = 351 à 789 pour un panneau qui finit à 273) ; enchaînement à vitesse 8 : grille ARRIVEE → ATTENTE (2,1 s) → LANCEES (4,1 s) → cercle (9,0 s) → ATTENTE → LANCEES ; spirale envolée → grille. Captures inspectées (cœur, spirale, debug). Aucune erreur de console.
 
 Prochaine étape : tâche 11, banc de poissons et requin.
+
+### Dernière opération : tâche 11 terminée
+
+Scénario 7 « Banc de poissons » : `fish.js`, `shark.js`, `crumb.js`, `bubble.js`, `Vehicle.separation`, fond océan pré-rendu, six curseurs. Bug corrigé au passage : le rappel de clic sur le canvas lisait `mouseX`/`mouseY` avant leur mise à jour par p5, d’où une pomme, une onde ou une miette posée à l’ancienne position de la souris ; la position vient désormais de l’événement.
+
+Vérification Chrome headless via Live Server : 60 `Fish` et un `Shark`, tous des `Vehicle` ; `separation` d’un voisin à 10 px → `(−4, 0)`, force nulle hors du rayon ; `flee` d’un requin à 50 px → `(−4, 0)` ; distance moyenne à la souris 245 → 88 px en 5 s, aucun couple de poissons à moins de 4 px ; en 20 s, états RODE et CHASSE et 7 poissons mangés, population maintenue par les arrivées ; 2 clics → 2 miettes à leur position exacte, chute stabilisée à 0,6 px/image, puis mangées ; pomme (scénario 2) et onde (scénario 4) exactement au point cliqué ; 60 images/s avec 60 puis 150 poissons, 58 avec traînées et effet psychédélique. Captures inspectées (océan, banc, debug). Aucune erreur de console.
+
+Remarque : le panneau ouvert couvre environ 290 px en haut de l’écran ; le requin peut y passer. Le replier en cliquant sur son titre.
+
+Tâches 0 à 11 terminées sur la branche `arrival`, commits locaux, sans push.
