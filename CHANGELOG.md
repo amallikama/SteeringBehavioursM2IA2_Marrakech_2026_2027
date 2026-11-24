@@ -122,3 +122,7 @@
 - Ajout des instructions communes et de leurs renvois pour Claude, Gemini et Copilot.
 - Documentation de l’architecture du jeu d’escorte, des formules de pilotage et des pratiques p5.js.
 - Remplacement du README du fork et ajout d’un état de reprise couvrant les étapes 2 à 5.
+
+## 2026-11-24 · Avions · Tâche 2 · Avion attaquant
+
+Attacker dans attacker.js : chasseur rouge sombre, PATROUILLE avec wander et ATTAQUE sur la cible détectée la plus proche. Poursuite parfaite activée par défaut, bascule simple conservée. Vérification Live Server/Chrome : acquisition et perte de cible, aucune erreur. Tester en augmentant le rayon de détection. Autorisation reçue pour enchaîner toutes les tâches ; prochaine tâche : point d’interception.

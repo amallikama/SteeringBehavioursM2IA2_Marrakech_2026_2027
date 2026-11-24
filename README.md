@@ -79,3 +79,7 @@ Sur la branche `avions`, ouvrir `2-PursueEvade/index.html` avec Live Server. Le 
 Tester la vitesse à zéro puis la remonter, changer le nombre de cibles, et basculer **Poursuite parfaite** pendant l’animation. La touche **D** et la case **Debug** restent synchronisées : cercles de détection, vitesses rouges, forces orange et point d’interception sont visibles seulement en debug. Un clic dans le canvas déplace l’attaquant.
 
 Les cibles sont des avions de ligne clairs (`PlaneTarget extends Target`), avec ailes, fuselage, réacteurs, hublots et dérive. Elles changent progressivement de direction avec `wander`, s’orientent selon leur vitesse et réapparaissent au bord opposé via `edges()`. Tester avec plusieurs cibles et activer D pour voir leurs cercles de détection. Les paramètres de wander (distance, rayon, variation angulaire, poids) sont dans CONFIG. L’attaquant poursuit encore la cible la plus proche ; les décisions de détection arriveront dans les tâches suivantes. Voir [la spécification avions](2-PursueEvade/2-Specification.md).
+
+### Tâche 2 · Avion attaquant
+
+Attacker dans attacker.js : chasseur rouge sombre, PATROUILLE avec wander et ATTAQUE sur la cible détectée la plus proche. Poursuite parfaite activée par défaut, bascule simple conservée. Vérification Live Server/Chrome : acquisition et perte de cible, aucune erreur. Tester en augmentant le rayon de détection. Autorisation reçue pour enchaîner toutes les tâches ; prochaine tâche : point d’interception.

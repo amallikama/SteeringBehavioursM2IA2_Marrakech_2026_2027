@@ -15,3 +15,5 @@ Ce fichier est la référence commune de tous les assistants. Consulter aussi [l
 ## Travail sur les avions
 
 La consigne du propriétaire du 24 novembre 2026 autorise le travail directement dans `2-PursueEvade/`, sur la branche `avions`. Pour ce chantier, la spécification est `2-PursueEvade/2-Specification.md`. Conserver les noms des classes et méthodes du cours. Attendre la validation du plan avant le code, puis la validation de chaque tâche avant la suivante.
+
+Le propriétaire a ensuite demandé de réaliser toutes les tâches restantes du chantier avions : poursuivre les tâches 2 à 8 sans attendre de validations intermédiaires, en conservant les vérifications et commits par tâche.

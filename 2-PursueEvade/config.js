@@ -1,5 +1,6 @@
 // Paramètres du chantier avions, modifiés directement par les contrôles.
 const CONFIG = {
+  lockDuration: 1000,
   targetSpeed: 3,
   attackerSpeed: 10,
   attackerForce: 0.25,
@@ -16,5 +17,5 @@ const CONFIG = {
   wanderNoiseSpeed: 0.6,
   planeRadius: 32,
   debug: false,
-  perfectPursuit: false
+  perfectPursuit: true
 };

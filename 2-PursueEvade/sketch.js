@@ -5,7 +5,7 @@ let debugCheckbox;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
-  pursuer = new Vehicle(random(width), random(height));
+  pursuer = new Attacker(random(width), random(height));
   sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
   createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
   createControl("Force max attaquant", "attackerForce", 0, 2, 0.01);
@@ -52,14 +52,13 @@ function draw() {
   pursuer.maxSpeed = CONFIG.attackerSpeed;
   pursuer.maxForce = CONFIG.attackerForce;
   pursuer.rayonDetection = CONFIG.attackerDetection;
-  const target = cibleLaPlusProche(pursuer, targets);
-  pursuer.applyBehaviors(target);
+  pursuer.applyBehaviors(targets);
   for (const candidate of targets) candidate.applyBehaviors();
 
   pursuer.update();
   pursuer.edges();
   pursuer.show();
-  if (CONFIG.debug) pursuer.showDebug(target);
+  if (CONFIG.debug) pursuer.showDebug(pursuer.target);
   for (const candidate of targets) {
     // TODO tâche 4 : evade quand l'attaquant entre dans le cercle de détection.
     candidate.update();

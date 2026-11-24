@@ -101,3 +101,7 @@ Validation reçue pour la tâche 1. Nouveau fichier `2-PursueEvade/planeTarget.j
 Vérification Chrome via Live Server : héritage PlaneTarget/Target, changement de cap, absence de déplacement dans applyBehaviors, limites de force/vitesse, passage aux quatre bords. Les contrôles de la tâche 0 passent aussi (sept curseurs, arrêt/reprise, debug D/checkbox, poursuites, accordéon). Largeur 390 px sans débordement, aucune erreur de console. Capture inspectée : avion et cercle de détection visibles. Syntaxe JavaScript vérifiée.
 
 README, architecture, changelog et spécification mis à jour ; tâche 1 `[DONE]`. Commit local sur `avions`, sans push. Prochaine étape : attendre la validation du propriétaire avant la tâche 2 (Attacker et états PATROUILLE/ATTAQUE).
+
+### Dernière opération : Tâche 2 · Avion attaquant
+
+Attacker dans attacker.js : chasseur rouge sombre, PATROUILLE avec wander et ATTAQUE sur la cible détectée la plus proche. Poursuite parfaite activée par défaut, bascule simple conservée. Vérification Live Server/Chrome : acquisition et perte de cible, aucune erreur. Tester en augmentant le rayon de détection. Autorisation reçue pour enchaîner toutes les tâches ; prochaine tâche : point d’interception.

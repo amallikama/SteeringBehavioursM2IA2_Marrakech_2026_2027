@@ -18,7 +18,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 - Il se déplace avec wander et réapparaît de l'autre côté de l'écran (edges()).
 - Cercle de détection visible en mode debug.
 
-## Tâche 2 : l'avion attaquant [TODO]
+## Tâche 2 : l'avion attaquant [DONE]
 - Classe Attacker extends Vehicle (attacker.js) : avion de chasse (ailes en flèche, rouge sombre),
   orienté selon la vitesse, plus rapide que la cible.
 - Cercle de détection. Automate à états : PATROUILLE (wander) → ATTAQUE (dès qu'une cible entre dans
