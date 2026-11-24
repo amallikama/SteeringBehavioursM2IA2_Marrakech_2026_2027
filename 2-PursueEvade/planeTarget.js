@@ -3,14 +3,20 @@ class PlaneTarget extends Target {
   constructor(x, y) {
     super(x, y);
     this.r = CONFIG.planeRadius;
+    this.state = "CROISIERE";
   }
 
-  applyBehaviors() {
-    this.maxSpeed = CONFIG.targetSpeed;
-    this.maxForce = CONFIG.targetForce;
+  applyBehaviors(threat) {
     this.rayonDetection = CONFIG.targetDetection;
-    // Somme pondérée à un terme : F = poidsWander × wander().
-    this.lastForce.set(this.wander()).mult(CONFIG.wanderWeight);
+    // Hystérésis : entrer dans le cercle déclenche la fuite ; sortir plus loin la termine.
+    const threshold = this.rayonDetection * (this.state === "FUITE" ? CONFIG.escapeReleaseRatio : 1);
+    this.state = threat && this.pos.dist(threat.pos) < threshold ? "FUITE" : "CROISIERE";
+    const fleeing = this.state === "FUITE";
+    this.maxSpeed = CONFIG.targetSpeed * (fleeing ? CONFIG.escapeSpeedBoost : 1);
+    this.maxForce = CONFIG.targetForce * (fleeing ? CONFIG.escapeForceBoost : 1);
+    // Somme pondérée : F = poidsEvade × evade ou poidsWander × wander.
+    this.lastForce.set(fleeing ? this.evade(threat) : this.wander())
+      .mult(fleeing ? CONFIG.evadeWeight : CONFIG.wanderWeight);
     this.applyForce(this.lastForce);
   }
 

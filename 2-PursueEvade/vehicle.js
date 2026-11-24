@@ -42,7 +42,14 @@ class Vehicle {
 
   // inverse de seek !
   flee(target, distanceDeDetection = Infinity) {
-    return this.seek(target.pos, distanceDeDetection).mult(-1);
+    const point = target.pos || target;
+    if (this.pos.dist(point) > distanceDeDetection) return createVector();
+    // Reynolds : on inverse la vitesse désirée, puis on soustrait la vitesse actuelle.
+    // F = limit(maxSpeed × unitaire(pos − cible) − vel, maxForce).
+    // −seek donnerait −vitesseDésirée + vel : cela accélérerait dans le mauvais sens.
+    const desired = p5.Vector.sub(this.pos, point);
+    if (desired.magSq() === 0) desired.set(cos(this.wanderHeading), sin(this.wanderHeading));
+    return desired.setMag(this.maxSpeed).sub(this.vel).limit(this.maxForce);
   }
 
   /* Poursuite d'un point devant la target !
@@ -58,9 +65,9 @@ class Vehicle {
      cette methode renvoie la force à appliquer au véhicule
   */
   evade(target) {
-    // TODO : on inverse la logique de pursue
-    let force = this.pursue(target).mult(-1);
-    return force;
+    // Point prédit q = posMenace + velMenace × horizon ; fuite de q, pas −pursue.
+    this.interceptionPoint.set(target.vel).mult(CONFIG.predictionFrames).add(target.pos);
+    return this.flee(this.interceptionPoint);
   }
 
   /**  Fonction de poursuite parfaite (avec le point devant la

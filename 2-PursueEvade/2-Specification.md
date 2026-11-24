@@ -33,7 +33,7 @@ Branche de travail `avions`. Plan proposé le 24 novembre 2026, validé le 24 no
 - Animation du point d'interception : cercle qui pulse + viseur en croix, ligne verte attaquant → point,
   flèche rouge de la vitesse de la cible. Texte "LOCK ON" au-dessus de la cible au début de l'attaque.
 
-## Tâche 4 : la fuite de la cible [TODO]
+## Tâche 4 : la fuite de la cible [DONE]
 - Termine le TODO de sketch.js : si l'attaquant entre dans le cercle de détection de la cible, elle fait
   evade (fuite avec prédiction) et accélère temporairement (maxSpeed et maxForce augmentés).
 

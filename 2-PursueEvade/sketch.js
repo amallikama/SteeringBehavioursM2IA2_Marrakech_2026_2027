@@ -13,6 +13,8 @@ function setup() {
   createControl("Rayon de détection cible (px)", "targetDetection", 20, 300, 1);
   createControl("Rayon de détection attaquant (px)", "attackerDetection", 50, 500, 1);
   createControl("Nombre de cibles", "targetCount", 1, 10, 1);
+  createControl("Boost vitesse fuite", "escapeSpeedBoost", 1, 3, 0.1);
+  createControl("Boost force fuite", "escapeForceBoost", 1, 4, 0.1);
   debugCheckbox = document.getElementById("debug");
   debugCheckbox.checked = CONFIG.debug;
   debugCheckbox.addEventListener("change", () => { CONFIG.debug = debugCheckbox.checked; });
@@ -53,7 +55,7 @@ function draw() {
   pursuer.maxForce = CONFIG.attackerForce;
   pursuer.rayonDetection = CONFIG.attackerDetection;
   pursuer.applyBehaviors(targets);
-  for (const candidate of targets) candidate.applyBehaviors();
+  for (const candidate of targets) candidate.applyBehaviors(pursuer);
 
   pursuer.update();
   pursuer.edges();
@@ -61,7 +63,6 @@ function draw() {
   pursuer.showInterception();
   if (CONFIG.debug) pursuer.showDebug(pursuer.target);
   for (const candidate of targets) {
-    // TODO tâche 4 : evade quand l'attaquant entre dans le cercle de détection.
     candidate.update();
     candidate.edges();
     candidate.show();

@@ -1,6 +1,10 @@
 // Paramètres du chantier avions, modifiés directement par les contrôles.
 const CONFIG = {
   lockDuration: 1000,
+  evadeWeight: 1,
+  escapeSpeedBoost: 1.8,
+  escapeForceBoost: 2,
+  escapeReleaseRatio: 1.6,
   targetSpeed: 3,
   attackerSpeed: 10,
   attackerForce: 0.25,
