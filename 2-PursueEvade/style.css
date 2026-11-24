@@ -11,3 +11,12 @@ input[type=range] { grid-column: 1 / -1; width: 100%; margin: 0; }
 :focus-visible { outline: 2px solid #8cd7f4; outline-offset: 3px; }
 
 #score { position: fixed; bottom: 12px; left: 12px; right: 12px; padding: 10px 14px; border-radius: 8px; background: rgb(15 23 42 / 85%); pointer-events: none; font-variant-numeric: tabular-nums; }
+
+.overlay { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; background: rgb(8 15 30 / 55%); }
+.overlay[hidden] { display: none; }
+.card { max-width: 520px; padding: 24px 28px; border: 1px solid #64748b; border-radius: 12px; background: rgb(15 23 42 / 94%); text-align: center; }
+.card h1 { margin: 0 0 8px; font-size: 2rem; }
+.choices { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 20px 0 12px; }
+.choices button { font: inherit; font-weight: 650; padding: 10px 20px; border: 0; border-radius: 8px; background: #8cd7f4; color: #0f172a; cursor: pointer; }
+.choices button:hover { background: #b9e8fa; }
+.help { color: #b6c2d1; font-size: 0.9rem; }

@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 14 · Mode jeu
+
+- Écran d’accueil Mode démo / Mode survie.
+- PlayerPlane extends PlaneTarget : arrive vers la souris, leurres au clic droit ou à Espace.
+- Bombardiers de plus en plus nombreux, score temps + missiles esquivés, meilleur score dans localStorage, écran de fin avec Rejouer et R.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 13 · Escadrille et escorte
 
 - Vehicle : arrive et separation.

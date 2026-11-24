@@ -15,6 +15,7 @@
     <script src="vehicle.js"></script>
     <script src="target.js"></script>
     <script src="planeTarget.js"></script>
+    <script src="playerPlane.js"></script>
     <script src="attacker.js"></script>
     <script src="squadronFighter.js"></script>
     <script src="squadron.js"></script>
@@ -49,5 +50,28 @@
       <p id="comparison-help" hidden>Même départ, même cible en wander sans fuite. Les temps sont figés au contact ; essai limité à 20 s. Changer un réglage ou appuyer sur R relance la comparaison.</p>
     </details>
     <div id="score" role="status"></div>
+    <section id="home" class="overlay">
+      <div class="card">
+        <h1>Combat aérien</h1>
+        <p>Chasseurs, bombardiers et missiles à tête chercheuse, pilotés par les steering behaviors.</p>
+        <div class="choices">
+          <button id="play-demo" type="button">Mode démo</button>
+          <button id="play-survival" type="button">Mode survie</button>
+        </div>
+        <p class="help">Survie : votre avion suit la souris. Clic droit ou Espace : leurres (recharge 5 s). Les bombardiers arrivent de plus en plus nombreux. Score = 10 points par seconde + 50 par missile esquivé.</p>
+        <p id="home-best" class="help"></p>
+      </div>
+    </section>
+    <section id="end" class="overlay" hidden>
+      <div class="card">
+        <h1>Abattu !</h1>
+        <p id="end-summary"></p>
+        <p id="end-best" class="help"></p>
+        <div class="choices">
+          <button id="replay" type="button">Rejouer (R)</button>
+          <button id="menu" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
   </body>
 </html>

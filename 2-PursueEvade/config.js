@@ -51,6 +51,15 @@ const CONFIG = {
   shakePerSize: 6, // Amplitude en px pour une taille 1.
   shakeBase: 160, // Durée en ms : shakeBase + 140 × taille.
   night: false,
+  // Mode survie (tâche 14) : le joueur pilote la cible.
+  playerSpeed: 5.5,
+  playerForce: 0.5,
+  playerArriveRadius: 90,
+  survivalBomberInterval: 20, // Secondes entre deux nouveaux bombardiers.
+  survivalMaxBombers: 6,
+  survivalPointsPerSecond: 10,
+  survivalPointsPerDodge: 50,
+  survivalStorageKey: "avions.meilleurScoreSurvie",
   // Escadrille (tâche 13) : un leader et ses ailiers en V.
   squadron: false,
   squadronSize: 4, // Leader compris, de 3 à 5.

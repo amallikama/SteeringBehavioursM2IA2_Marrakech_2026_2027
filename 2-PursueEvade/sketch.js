@@ -22,6 +22,15 @@ let stars = [];
 let squadron;
 let escorts = [];
 let escortKills = 0;
+// Mode jeu (tâche 14). mode : MENU, DEMO, SURVIE ou FIN ; session : "demo" ou
+// "survival" (la simulation de démo tourne derrière l'écran d'accueil).
+let mode = "MENU";
+let session = "demo";
+let player = null;
+let mouseTarget;
+let survivalElapsed = 0;
+let lastBomberAt = 0;
+let finalScore = 0;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -32,6 +41,8 @@ function setup() {
   bombers = [new Bomber(width * 0.55, height * 0.6)];
   squadron = new Squadron(width * 0.2, height * 0.3);
   escorts = createEscorts();
+  mouseTarget = createVector(width / 2, height / 2);
+  bindGameMode();
   sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
   createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
   createControl("Force max attaquant", "attackerForce", 0, 2, 0.01);
@@ -102,20 +113,25 @@ function draw() {
   const dt = deltaTime / 1000;
   // Une cible en vrille est déjà abattue : chasseur, bombardiers et missiles l'ignorent.
   const aliveTargets = targets.filter(target => target.state !== "VRILLE");
+  const survival = session === "survival";
+  if (mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height) mouseTarget.set(mouseX, mouseY);
+  if (survival && mode === "SURVIE") updateSurvival(dt);
   // 1. Toutes les décisions lisent les positions de la même image.
+  // En survie, il n'y a ni chasseur rouge, ni escadrille, ni escorte.
   if (comparison) comparison.applyBehaviors();
-  else pursuer.applyBehaviors(aliveTargets);
+  else if (!survival) pursuer.applyBehaviors(aliveTargets);
   for (const candidate of targets) {
-    candidate.applyBehaviors(comparison ? null : pursuer, comparison ? [] : missiles, dt);
+    if (candidate === player) candidate.applyBehaviors(mouseTarget, missiles, dt);
+    else candidate.applyBehaviors(comparison ? null : pursuer, comparison ? [] : missiles, dt);
     const salvo = candidate.releaseFlares();
     flaresLaunched += salvo.length;
     flares.push(...salvo);
   }
   for (const flare of flares) flare.applyBehaviors(dt);
   // Escadrille ennemie et escorte alliée (hors comparaison, pour ne pas fausser l'essai).
-  const squadronActive = CONFIG.squadron && !comparison;
+  const squadronActive = CONFIG.squadron && !comparison && !survival;
   if (squadronActive) squadron.applyBehaviors(aliveTargets);
-  const escortActive = CONFIG.escort && !comparison;
+  const escortActive = CONFIG.escort && !comparison && !survival;
   const protectedTarget = aliveTargets.includes(targets[0]) ? targets[0] : aliveTargets[0];
   if (escortActive) for (const escort of escorts) escort.applyBehaviors(protectedTarget, missiles);
   for (const bomber of bombers) {
@@ -128,7 +144,7 @@ function draw() {
   // 2. Intégration, puis contacts. Aucune force ne dépend de l’ordre des dessins.
   for (const candidate of targets) { candidate.update(); candidate.edges(); }
   if (comparison) comparison.update();
-  else { pursuer.update(); pursuer.edges(); checkInterceptions(); }
+  else if (!survival) { pursuer.update(); pursuer.edges(); checkInterceptions(); }
 
   for (const bomber of bombers) { bomber.update(); bomber.edges(); }
   if (squadronActive) squadron.update();
@@ -184,11 +200,13 @@ function draw() {
     missile.show();
     if (CONFIG.debug) missile.showDebug();
   }
-  pursuer.showShadow();
-  pursuer.showRadar();
-  pursuer.show();
-  if (!comparison || comparison.perfectTime === null) pursuer.showInterception();
-  if (CONFIG.debug) pursuer.showDebug(pursuer.target);
+  if (!survival) {
+    pursuer.showShadow();
+    pursuer.showRadar();
+    pursuer.show();
+    if (!comparison || comparison.perfectTime === null) pursuer.showInterception();
+    if (CONFIG.debug) pursuer.showDebug(pursuer.target);
+  }
   if (comparison) comparison.show();
   particles = particles.filter(p => millis() - p.born < p.life);
   for (const particle of particles) { particle.applyBehaviors(); particle.update(); particle.show(); }
@@ -196,7 +214,7 @@ function draw() {
 
   // Les agents figés après leur mesure n’émettent plus de condensation.
   const planes = [...targets, ...bombers, ...(squadronActive ? squadron.members : []), ...(escortActive ? escorts : [])];
-  if (!comparison || (!comparison.ended && comparison.perfectTime === null)) planes.push(pursuer);
+  if (!survival && (!comparison || (!comparison.ended && comparison.perfectTime === null))) planes.push(pursuer);
   if (comparison && !comparison.ended && comparison.simpleTime === null) planes.push(comparison.ghost);
   for (const plane of planes) {
     if (plane.vel.magSq() > 0.1 && millis() - plane.lastTrail >= CONFIG.trailInterval) {
@@ -205,6 +223,10 @@ function draw() {
     }
   }
   if (vapors.length > CONFIG.trailLimit) vapors.splice(0, vapors.length - CONFIG.trailLimit);
+  if (survival) {
+    document.getElementById("score").textContent = survivalHud();
+    return;
+  }
   document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"} · Missiles au but : ${missileHits} · esquivés : ${missilesDodged} · Leurres : ${flaresLaunched} · Abattues : ${crashes}${CONFIG.escort ? ` · Escorte : ${escortKills} missiles abattus` : ""} · D : debug · R : relancer`;
 }
 
@@ -277,6 +299,13 @@ function checkCrashes() {
     if (!target.crashed) continue;
     crashes++;
     emitExplosion(target, CONFIG.explosionSizes.crash);
+    if (target === player) {
+      // Le joueur s'est écrasé : fin de partie, il n'est pas remplacé.
+      targets.splice(i, 1);
+      i--;
+      endSurvival();
+      continue;
+    }
     targets[i] = spawnTarget();
     if (pursuer.target === target) {
       pursuer.target = null;
@@ -315,7 +344,15 @@ function keyPressed(event) {
     CONFIG.debug = !CONFIG.debug;
     debugCheckbox.checked = CONFIG.debug;
   }
-  if (pressed === "r") restartSimulation();
+  if (pressed === "r") {
+    if (session === "survival") startSurvival();
+    else if (mode !== "MENU") restartSimulation();
+  }
+  // Espace : leurres du joueur ; return false empêche le défilement de la page.
+  if (event.key === " " && mode === "SURVIE" && player) {
+    player.flareRequested = true;
+    return false;
+  }
 }
 
 function restartSimulation() {
@@ -345,7 +382,8 @@ function restartSimulation() {
 
 function mouseClicked(event) {
   // Le clic du cours est autorisé sur le canvas ; le panneau ne téléporte pas l’agent.
-  if (event.target.tagName === "CANVAS") {
+  // En survie, le clic gauche ne déplace pas le chasseur (absent).
+  if (session === "demo" && event.target.tagName === "CANVAS") {
     pursuer.pos.set(mouseX, mouseY);
     pursuer.attackStarted = millis();
     if (CONFIG.comparison) restartComparison();
@@ -418,4 +456,122 @@ function restartComparison() {
   perfect.disabled = !!comparison;
   perfect.checked = comparison ? true : CONFIG.perfectPursuit;
   document.getElementById("comparison-help").hidden = !comparison;
+}
+
+// ——— Mode jeu ———
+
+function bindGameMode() {
+  document.getElementById("play-demo").addEventListener("click", startDemo);
+  document.getElementById("play-survival").addEventListener("click", startSurvival);
+  document.getElementById("replay").addEventListener("click", startSurvival);
+  document.getElementById("menu").addEventListener("click", showMenu);
+  // Clic droit sur le canvas : leurres en survie, sans menu contextuel.
+  document.querySelector("canvas").addEventListener("contextmenu", event => {
+    event.preventDefault();
+    if (mode === "SURVIE" && player) player.flareRequested = true;
+  });
+  showMenu();
+}
+
+function showMenu() {
+  mode = "MENU";
+  if (session === "survival") {
+    session = "demo";
+    restartSimulation();
+  }
+  document.getElementById("home-best").textContent = `Meilleur score en survie : ${loadBestScore() ?? "—"}`;
+  document.getElementById("home").hidden = false;
+  document.getElementById("end").hidden = true;
+}
+
+function startDemo() {
+  session = "demo";
+  mode = "DEMO";
+  player = null;
+  restartSimulation();
+  document.getElementById("home").hidden = true;
+  document.getElementById("end").hidden = true;
+}
+
+// Survie : un seul avion, celui du joueur, au centre ; un bombardier au départ,
+// puis un de plus toutes les survivalBomberInterval secondes.
+function startSurvival() {
+  session = "survival";
+  mode = "SURVIE";
+  restartSimulation();
+  comparison = null;
+  player = new PlayerPlane(width / 2, height / 2);
+  targets = [player];
+  bombers = [spawnBomber()];
+  survivalElapsed = 0;
+  lastBomberAt = 0;
+  document.getElementById("controls").open = false;
+  document.getElementById("home").hidden = true;
+  document.getElementById("end").hidden = true;
+}
+
+// Chronomètre de survie (deltaTime) et arrivée des nouveaux bombardiers.
+function updateSurvival(dt) {
+  survivalElapsed += dt;
+  if (survivalElapsed - lastBomberAt >= CONFIG.survivalBomberInterval && bombers.length < CONFIG.survivalMaxBombers) {
+    lastBomberAt = survivalElapsed;
+    bombers.push(spawnBomber());
+  }
+}
+
+// Nouveau bombardier sur un bord de l'écran, loin du joueur.
+function spawnBomber() {
+  let point = createVector(0, 0);
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const side = floor(random(4));
+    point = side === 0 ? createVector(random(width), -40)
+      : side === 1 ? createVector(width + 40, random(height))
+      : side === 2 ? createVector(random(width), height + 40)
+      : createVector(-40, random(height));
+    if (!player || point.dist(player.pos) > 400) break;
+  }
+  return new Bomber(point.x, point.y);
+}
+
+// Score = 10 points par seconde de survie + 50 par missile esquivé.
+function survivalScore() {
+  return Math.floor(survivalElapsed) * CONFIG.survivalPointsPerSecond + missilesDodged * CONFIG.survivalPointsPerDodge;
+}
+
+function endSurvival() {
+  mode = "FIN";
+  finalScore = survivalScore();
+  const best = loadBestScore();
+  const record = best === null || finalScore > best;
+  if (record) saveBestScore(finalScore);
+  document.getElementById("end-summary").textContent =
+    `Survie ${survivalElapsed.toFixed(1)} s · ${missilesDodged} missiles esquivés · Score ${finalScore}`;
+  document.getElementById("end-best").textContent = record ? "Nouveau meilleur score !" : `Meilleur score : ${best}`;
+  document.getElementById("end").hidden = false;
+}
+
+function survivalHud() {
+  if (mode === "FIN") return `Partie terminée · Score ${finalScore} · R : rejouer`;
+  const ready = player ? player.flaresReadyIn() : 0;
+  return `Survie · ${survivalElapsed.toFixed(1)} s · Score ${survivalScore()} · PV ${player ? player.health : 0}/${CONFIG.targetHealth}`
+    + ` · Leurres ${ready > 0 ? `dans ${ready.toFixed(1)} s` : "prêts"} · Bombardiers ${bombers.length}`
+    + ` · Esquivés ${missilesDodged} · Record ${loadBestScore() ?? "—"} · Espace ou clic droit : leurres · R : rejouer`;
+}
+
+// localStorage peut être indisponible : accès protégés, le jeu continue sans.
+function loadBestScore() {
+  try {
+    const value = parseInt(localStorage.getItem(CONFIG.survivalStorageKey), 10);
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveBestScore(score) {
+  try {
+    localStorage.setItem(CONFIG.survivalStorageKey, String(score));
+  } catch {
+    // Sauvegarde impossible : le score reste affiché pour cette partie.
+  }
 }

@@ -123,3 +123,7 @@ Les explosions sont en couches : éclair blanc, onde de choc, boule de feu, fum�
 ### Tâche 13 · Escadrille et escorte
 
 La case **Escadrille** ajoute 3 à 5 chasseurs violets (curseur) qui volent en V derrière un leader, puis se séparent pour attaquer dès que l’un d’eux voit une cible. La case **Escorte** ajoute deux chasseurs alliés bleus qui encadrent la première cible et abattent les missiles qui l’approchent.
+
+### Tâche 14 · Mode jeu
+
+Au lancement, l’écran d’accueil propose **Mode démo** (la simulation complète, avec tous les réglages) ou **Mode survie**. En survie, votre avion (cerclé d’or) suit la souris avec arrive ; clic droit ou Espace lâche 3 leurres (recharge de 5 s). Un bombardier de plus arrive toutes les 20 s, jusqu’à 6. Le score vaut 10 points par seconde de survie plus 50 par missile esquivé ; le meilleur score est conservé dans le navigateur. Après trois missiles, l’avion part en vrille : l’écran de fin propose Rejouer (ou R) et Menu.
