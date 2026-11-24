@@ -17,15 +17,7 @@ let ciblesTexte = []; // Tâche 4 : une cible (p5.Vector) par point du texte.
 let indexMot = -1; // Tâche 9 : mot courant de CONFIG.mots (−1 : texte du champ).
 let prochainMot = 0;
 let ondes = []; // Tâche 9 : Shockwave des explosions.
-// Tâche 11 : banc de poissons.
-let poissons = [];
-let requin;
-let miettes = [];
-let bulles = [];
-let poissonsManges = 0;
-let prochaineRenaissance = 0;
-let ocean = null; // p5.Graphics : fond pré-rendu (dégradé et rayons de lumière).
-let poissonSelectionne = null; // Tâche 12 : poisson suivi en debug (clic).
+let aquarium; // Tâches 11 à 16 : banc de poissons (voir aquarium.js).
 let ciblesGrille = []; // Tâche 5 : 20 Target.
 let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
 let minuteurLancement = null;
@@ -408,128 +400,34 @@ const SCENARIOS = {
     },
   },
 
-  // Tâche 11 : banc de poissons et requin. Les poissons font arrive sur la
-  // nourriture (miette la plus proche, sinon la souris), fuient le requin et
-  // se séparent ; le requin rôde (wander) puis chasse (arrive).
+  // Tâches 11 à 16 : banc de poissons, requins et décor, coordonnés par Aquarium.
   7: {
     titre: "7 · Banc de poissons",
-    vehicules: () => poissons,
-    aide: "Banc de Reynolds : séparation, alignement, cohésion. Les poissons font arrive sur la nourriture (la souris, ou les miettes posées au clic, qui coulent) ; sans nourriture, le banc nage en wander. Ils fuient le requin dans leur rayon de peur. Le requin rôde (wander) puis chasse (arrive). En debug, un clic sur un poisson le sélectionne.",
+    vehicules: () => aquarium.poissons,
+    aide: "Banc de Reynolds (séparation, alignement, cohésion) qui fait arrive sur la nourriture (la souris, ou les miettes posées au clic) et nage en wander sans nourriture. Les poissons fuient le requin avec evade. Le requin rôde (wander), chasse avec pursue, puis digère 3 s ; sa barre de faim accélère la chasse. « Comparer » ajoute un requin qui chasse avec arrive. En debug, un clic sur un poisson le sélectionne.",
     demarrer() {
-      creerOcean();
-      poissons = [];
-      this.surReglage("nbPoissons");
-      requin = new Shark(width * 0.15, height * 0.75);
-      miettes = [];
-      bulles = [];
-      poissonsManges = 0;
-      poissonSelectionne = null;
+      aquarium = new Aquarium();
     },
     surReglage(cle) {
-      if (cle === "nbPoissons") {
-        ajusterNombre(poissons, CONFIG.nbPoissons, () => new Fish(random(width), random(height * 0.3, height)));
-      }
+      if (cle === "nbPoissons") aquarium.ajusterPoissons();
     },
     redimensionner() {
-      creerOcean();
+      aquarium.creerOcean();
     },
     clic(x, y) {
-      // En debug, un clic sur un poisson (le plus proche à moins de 30 px) le sélectionne.
-      if (Vehicle.debug) {
-        let proche = null;
-        let dMin = 30;
-        for (const p of poissons) {
-          const d = dist(x, y, p.pos.x, p.pos.y);
-          if (d < dMin) {
-            dMin = d;
-            proche = p;
-          }
-        }
-        if (proche) {
-          poissonSelectionne = proche;
-          return;
-        }
-      }
-      if (miettes.length < CONFIG.maxMiettes) miettes.push(new Crumb(x, y));
+      aquarium.clic(x, y);
     },
     fond() {
-      // L'effet psychédélique reste possible : l'océan est alors posé en transparence.
-      push();
-      if (CONFIG.psychedelique) tint(255, CONFIG.alphaPsychedelique);
-      image(ocean, 0, 0);
-      pop();
+      aquarium.fond();
     },
     etape() {
-      const dt = min(deltaTime / 1000, 0.1);
-      // 1. Décisions : toutes les forces à partir des positions de cette image.
-      requin.applyBehaviors(poissons);
-      for (const poisson of poissons) {
-        poisson.applyBehaviors(nourriturePour(poisson), requin, poissons);
-      }
-      for (const miette of miettes) miette.applyBehaviors();
-      for (const bulle of bulles) bulle.applyBehaviors();
-      // 2. Déplacements (edges du cours : on réapparaît de l'autre côté).
-      requin.update();
-      requin.edges();
-      for (const poisson of poissons) {
-        poisson.update();
-        poisson.edges();
-      }
-      for (const miette of miettes) miette.update();
-      for (const bulle of bulles) bulle.update();
-      // 3. Contacts : le requin mange, les poissons mangent les miettes.
-      for (let i = poissons.length - 1; i >= 0; i--) {
-        if (!requin.peutManger(poissons[i])) continue;
-        const mange = poissons[i];
-        poissons.splice(i, 1);
-        poissonsManges++;
-        prochaineRenaissance = millis() + CONFIG.delaiRenaissance;
-        for (let k = 0; k < 8; k++) {
-          const v = p5.Vector.random2D().mult(random(0.5, 2));
-          ajouterBulle(new Bubble(mange.pos.x, mange.pos.y, random(2, 5), v));
-        }
-      }
-      miettes = miettes.filter(miette => !miette.sortie
-        && !poissons.some(p => p.pos.dist(miette.pos) < p.r + miette.r));
-      // 4. Bulles d'ambiance qui montent du fond ; bulles arrivées en surface retirées.
-      if (random() < CONFIG.bullesParSeconde * dt) {
-        ajouterBulle(new Bubble(random(width), height + 10, random(2, 6)));
-      }
-      bulles = bulles.filter(bulle => !bulle.sortie);
-      // 5. Un nouveau poisson entre par un bord après chaque repas du requin.
-      if (poissons.length < CONFIG.nbPoissons && millis() >= prochaineRenaissance) {
-        const gauche = random() < 0.5;
-        const poisson = new Fish(gauche ? -10 : width + 10, random(height * 0.3, height - 20));
-        poisson.vel.set(gauche ? 2 : -2, 0);
-        poissons.push(poisson);
-        prochaineRenaissance = millis() + CONFIG.delaiRenaissance;
-      }
+      aquarium.etape(min(deltaTime / 1000, 0.1));
     },
     dessiner() {
-      for (const miette of miettes) miette.show();
-      for (const poisson of poissons) dessinerVehicule(poisson);
-      dessinerVehicule(requin);
-      for (const bulle of bulles) bulle.show();
-      if (Vehicle.debug) dessinerVoisinage();
-      if (sourisSurCanvas && miettes.length === 0) {
-        // La souris est la nourriture tant qu'il n'y a pas de miette.
-        push();
-        noFill();
-        stroke(255, 230, 160, 160);
-        circle(target.x, target.y, 14);
-        pop();
-      }
-      push();
-      noStroke();
-      fill(255);
-      textSize(18);
-      textAlign(LEFT, TOP);
-      text(`Poissons mangés : ${poissonsManges}`, 16, basPanneau() + 12);
-      pop();
+      aquarium.dessiner();
     },
     statut() {
-      const banc = miettes.length > 0 ? "miettes" : sourisSurCanvas ? "souris" : "wander";
-      return `${poissons.length} poissons (nourriture : ${banc}) · ${poissonsManges} mangés · requin ${requin.etat} · ${miettes.length} miettes`;
+      return aquarium.statut();
     },
   },
 };
@@ -565,83 +463,6 @@ function mangerPommes() {
     majCurseur("nbVehicules");
     tete.debutPulsation = millis(); // Onde autour de la tête (pulsation de la tâche 6).
   }
-}
-
-// ---------------------------------------------------------------------------
-// Banc de poissons (tâche 11)
-// ---------------------------------------------------------------------------
-
-// Nourriture d'un poisson : la miette la plus proche s'il y en a, sinon la
-// souris si elle survole le canvas, sinon rien (null : le banc nage en wander).
-function nourriturePour(poisson) {
-  if (miettes.length === 0) return sourisSurCanvas ? target : null;
-  let meilleure = miettes[0];
-  let d2Min = Infinity;
-  for (const miette of miettes) {
-    const dx = miette.pos.x - poisson.pos.x;
-    const dy = miette.pos.y - poisson.pos.y;
-    const d2 = dx * dx + dy * dy;
-    if (d2 < d2Min) {
-      d2Min = d2;
-      meilleure = miette;
-    }
-  }
-  return meilleure.pos;
-}
-
-// Debug (tâche 12) : rayon de voisinage du poisson sélectionné (le premier par
-// défaut) et lignes vers les voisins qui comptent pour l'alignement et la cohésion.
-function dessinerVoisinage() {
-  if (!poissons.includes(poissonSelectionne)) poissonSelectionne = poissons[0] ?? null;
-  const p = poissonSelectionne;
-  if (!p) return;
-  const R = CONFIG.rayonVoisinage;
-  push();
-  stroke(255, 255, 120, 170);
-  strokeWeight(1);
-  for (const voisin of poissons) {
-    if (voisin !== p && p.pos.dist(voisin.pos) < R) line(p.pos.x, p.pos.y, voisin.pos.x, voisin.pos.y);
-  }
-  noFill();
-  stroke(255, 255, 120, 220);
-  strokeWeight(2);
-  circle(p.pos.x, p.pos.y, R * 2);
-  circle(p.pos.x, p.pos.y, p.r * 4); // Repère du poisson sélectionné.
-  pop();
-}
-
-function ajouterBulle(bulle) {
-  if (bulles.length < CONFIG.maxBulles) bulles.push(bulle);
-}
-
-// Fond océan pré-rendu une fois (et à chaque redimensionnement) : dégradé du bleu
-// clair (surface) au bleu nuit (fond), rayons de lumière et sable. Rien n'y bouge :
-// ce n'est donc pas un Vehicle, comme le décor pré-rendu du projet.
-function creerOcean() {
-  if (ocean) ocean.remove();
-  ocean = createGraphics(width, height);
-  const haut = color(30, 120, 180);
-  const bas = color(5, 25, 60);
-  for (let y = 0; y < height; y++) {
-    ocean.stroke(lerpColor(haut, bas, y / height));
-    ocean.line(0, y, width, y);
-  }
-  // Rayons de lumière : trapèzes blancs très transparents, depuis la surface.
-  ocean.noStroke();
-  for (let i = 0; i < 6; i++) {
-    const x = width * (0.1 + 0.16 * i) + random(-40, 40);
-    const largeur = random(40, 110);
-    const derive = random(80, 220);
-    ocean.fill(255, 255, 255, random(10, 22));
-    ocean.quad(x, 0, x + largeur, 0, x + largeur * 2.2 + derive, height, x + derive, height);
-  }
-  // Sable au fond.
-  ocean.fill(60, 70, 70, 140);
-  ocean.beginShape();
-  ocean.vertex(0, height);
-  for (let x = 0; x <= width; x += 40) ocean.vertex(x, height - 18 - 8 * sin(x * 0.01));
-  ocean.vertex(width, height);
-  ocean.endShape(CLOSE);
 }
 
 // Point aléatoire du canvas, en évitant les bords et le haut couvert par le panneau.
@@ -776,11 +597,16 @@ function creerPanneau() {
   creerCurseur("Rayon de détection du requin", "rayonDetectionRequin", 50, 400, 1, groupePoissons);
   creerCurseur("Vitesse du requin", "vitesseRequin", 0.5, 8, 0.1, groupePoissons);
   creerCurseur("Poids arrive (nourriture)", "poidsArrivePoissons", 0, 3, 0.1, groupePoissons);
-  creerCurseur("Poids flee (requin)", "poidsFuitePoissons", 0, 10, 0.1, groupePoissons);
+  creerCurseur("Poids evade (requin)", "poidsFuitePoissons", 0, 10, 0.1, groupePoissons);
   creerCurseur("Poids séparation", "poidsSeparation", 0, 5, 0.1, groupePoissons);
   creerCurseur("Poids alignement", "poidsAlignement", 0, 3, 0.1, groupePoissons);
   creerCurseur("Poids cohésion", "poidsCohesion", 0, 3, 0.1, groupePoissons);
   creerCurseur("Rayon de voisinage", "rayonVoisinage", 20, 200, 1, groupePoissons);
+  creerCase(groupePoissons, "Comparer pursue / arrive", "comparer", () => {
+    if (CONFIG.scenario !== 7) return;
+    aquarium.majRequins();
+    aquarium.reinitialiserComparaison();
+  });
 
   // Animations (tâche 6) : visibles et actives dans tous les scénarios.
   const groupeAnimations = creerGroupe(Object.keys(SCENARIOS).join(","));

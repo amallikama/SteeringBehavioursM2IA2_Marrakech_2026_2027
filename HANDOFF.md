@@ -301,3 +301,11 @@ Nouvelle série pour le scénario 7 : flocking de Reynolds (12), requin et poiss
 Vérification Chrome headless via Live Server : alignement avec des voisins de vitesses (0, 2) et (2, 0) → `(2,83 ; 2,83)` ; cohésion vers (115, 120) depuis (100, 100) → `(2,4 ; 3,2)` ; forces nulles sans voisin ; souris jamais entrée dans le canvas : vitesse moyenne 3,9 px/image (le banc nage) ; orientation commune (norme de la moyenne des caps unitaires) 0,27 sans alignement ni cohésion, 0,70 six secondes après leur rétablissement ; souris sur le canvas : distance moyenne au pointeur 52 px ; 150 poissons : 62 images/s, 61 avec le debug ; clic sur un poisson isolé → sélectionné, clic hors des poissons → miette. Capture debug inspectée. Aucune erreur de console.
 
 Prochaine étape : attendre la validation du propriétaire avant la tâche 13 (pursue, evade, digestion, faim, comparaison).
+
+### Dernière opération : tâche 13 terminée
+
+Le propriétaire a demandé de réaliser les tâches 13 à 16 à la suite (AGENTS.md). `aquarium.js` (coordinateur du scénario 7), `pursue` et `evade` corrigés dans `Vehicle`, `Shark` avec `pursue`, faim, `DIGESTION` et mode de comparaison, `Fish` avec `evade` et recherche de voisins unique, case **Comparer pursue / arrive**.
+
+Vérification Chrome headless via Live Server : `evade` d’un requin en (150, 100), vitesse (−2, 0), horizon 15 → `(−4, 0)`, identique à `flee` du point (120, 100) ; `pursue` identique à `seek` de la position prédite ; facteur de chasse 1,4 (rassasié) à 2,4 (affamé) ; en 30 s, transitions RODE → CHASSE → DIGESTION → RODE / CHASSE, digestions de 3,00 à 3,02 s ; Comparer ajoute puis retire le requin `arrive` ; 150 poissons et 2 requins à 60 images/s, avec ou sans debug. Bug trouvé et corrigé : le cap du requin n’était mis à jour que dans `show()`. Mesures longues de la comparaison dans ARCHITECTURE.md. Captures inspectées. Aucune erreur de console.
+
+Prochaine étape : tâche 14, écosystème proies / prédateurs.

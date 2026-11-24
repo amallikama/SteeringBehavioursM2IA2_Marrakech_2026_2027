@@ -35,9 +35,9 @@ class Vehicle {
     this.traineeNb = 0;
     this.estArrive = false;
     this.debutPulsation = -Infinity;
-    // Tâche 12 : les repères de debug de wander() (cercle, point vert) peuvent
-    // être coupés par véhicule, par exemple pour 150 poissons.
-    this.dessinerWander = true;
+    // Tâches 12 à 15 : les repères de debug dessinés pendant le calcul (wander,
+    // pursue, boundaries) peuvent être coupés par véhicule, pour 150 poissons.
+    this.dessinerReperes = true;
   }
 
   // ---------------------------------------------------------------------------
@@ -225,7 +225,7 @@ class Vehicle {
     pointDevant.add(this.pos);
 
     push();
-    if (Vehicle.debug && this.dessinerWander) {
+    if (Vehicle.debug && this.dessinerReperes) {
       // on dessine le cercle en rouge
       // on le dessine sous la forme d'une petit cercle rouge
       fill("red");
@@ -261,7 +261,7 @@ class Vehicle {
     // on rajoute ces distances au point rouge au centre du cercle
     pointSurLeCercle.add(pointDevant);
 
-    if (Vehicle.debug && this.dessinerWander) {
+    if (Vehicle.debug && this.dessinerReperes) {
       // on le dessine sous la forme d'un cercle vert
       fill("green");
       noStroke();
@@ -294,19 +294,33 @@ class Vehicle {
     return force;
   }
 
-  evade(vehicle) {
-    let pursuit = this.pursue(vehicle);
-    pursuit.mult(-1);
-    return pursuit;
+  // Évasion (tâche 13) : fuite de la position FUTURE du poursuivant,
+  //   q = posPoursuivant + velPoursuivant × horizon,   force = flee(q)
+  // Écart signalé : la version du cours inversait la force de pursue
+  // (−(désirée − vel)) ; comme pour flee, on inverse la vitesse désirée.
+  evade(vehicle, horizon = 10) {
+    const futur = p5.Vector.add(vehicle.pos, p5.Vector.mult(vehicle.vel, horizon));
+    return this.flee(futur);
   }
 
-  pursue(vehicle) {
+  // Poursuite : seek vers la position prédite de la cible,
+  //   q = posCible + velCible × horizon   (10 images dans le cours).
+  // Correction : le point prédit n'est dessiné qu'en debug, dans push/pop
+  // (le cours le dessinait à chaque appel et modifiait le fill courant).
+  pursue(vehicle, horizon = 10) {
     let target = vehicle.pos.copy();
     let prediction = vehicle.vel.copy();
-    prediction.mult(10);
+    prediction.mult(horizon);
     target.add(prediction);
-    fill(0, 255, 0);
-    circle(target.x, target.y, 16);
+    if (Vehicle.debug && this.dessinerReperes) {
+      push();
+      fill(0, 255, 0);
+      noStroke();
+      circle(target.x, target.y, 16);
+      stroke(0, 255, 0, 150);
+      line(this.pos.x, this.pos.y, target.x, target.y);
+      pop();
+    }
     return this.seek(target);
   }
 

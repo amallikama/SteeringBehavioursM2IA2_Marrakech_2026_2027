@@ -5,7 +5,8 @@
 // + wCoh    × cohesion(banc, rayonVoisinage)      rester groupés
 // + wArrive × arrive(nourriture)                  s'il y a de la nourriture,
 //   sinon wWander × wander()                      le banc continue de nager
-// + wFlee   × flee(requin)                        si le requin est dans le rayon de peur
+// + wFlee   × evade(requin)                       si un requin est dans le rayon de peur
+//   (tâche 13 : fuite de la position future du requin le plus proche)
 // Chaque force est bornée à maxForce avant pondération ; la somme ne l'est pas
 // (comme dans les exemples de Shiffman).
 class Fish extends Vehicle {
@@ -23,7 +24,23 @@ class Fish extends Vehicle {
     this.distanceCercle = CONFIG.wanderPoisson.distance;
     this.wanderRadius = CONFIG.wanderPoisson.rayon;
     this.displaceRange = CONFIG.wanderPoisson.variation;
-    this.dessinerWander = false;
+    this.dessinerReperes = false;
+    this.voisins = []; // Tableau réutilisé : voisins de l'image courante.
+  }
+
+  // Remplit this.voisins avec les poissons du banc à moins de `rayon` (distances
+  // au carré). Un seul parcours du banc par poisson : séparation, alignement et
+  // cohésion ne parcourent ensuite que ces quelques voisins (150 poissons à 60 i/s).
+  chercherVoisins(banc, rayon) {
+    this.voisins.length = 0;
+    const r2 = rayon * rayon;
+    for (const autre of banc) {
+      if (autre === this) continue;
+      const dx = autre.pos.x - this.pos.x;
+      const dy = autre.pos.y - this.pos.y;
+      if (dx * dx + dy * dy < r2) this.voisins.push(autre);
+    }
+    return this.voisins;
   }
 
   // Applique poids × force.
@@ -32,20 +49,38 @@ class Fish extends Vehicle {
     this.applyForce(force);
   }
 
-  applyBehaviors(nourriture, requin, banc) {
+  // Requin le plus proche à moins du rayon de peur, ou null.
+  menace(requins) {
+    let plusProche = null;
+    let d2Min = CONFIG.rayonPeur * CONFIG.rayonPeur;
+    for (const requin of requins) {
+      const dx = requin.pos.x - this.pos.x;
+      const dy = requin.pos.y - this.pos.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < d2Min) {
+        d2Min = d2;
+        plusProche = requin;
+      }
+    }
+    return plusProche;
+  }
+
+  applyBehaviors(nourriture, requins, banc) {
     this.appliquerConfig();
     const R = CONFIG.rayonVoisinage;
-    this.appliquerPonderee(this.separation(banc, CONFIG.rayonSeparation), CONFIG.poidsSeparation);
-    this.appliquerPonderee(this.alignment(banc, R), CONFIG.poidsAlignement);
-    this.appliquerPonderee(this.cohesion(banc, R), CONFIG.poidsCohesion);
+    const voisins = this.chercherVoisins(banc, max(R, CONFIG.rayonSeparation));
+    this.appliquerPonderee(this.separation(voisins, CONFIG.rayonSeparation), CONFIG.poidsSeparation);
+    this.appliquerPonderee(this.alignment(voisins, R), CONFIG.poidsAlignement);
+    this.appliquerPonderee(this.cohesion(voisins, R), CONFIG.poidsCohesion);
     if (nourriture) {
       this.appliquerPonderee(this.arrive(nourriture, 0), CONFIG.poidsArrivePoissons);
     } else {
       this.appliquerPonderee(this.wander(), CONFIG.poidsWanderPoissons);
     }
+    const requin = this.menace(requins);
     if (requin) {
-      // flee renvoie une force nulle au-delà du rayon de peur.
-      this.appliquerPonderee(this.flee(requin.pos, CONFIG.rayonPeur), CONFIG.poidsFuitePoissons);
+      // evade : flee de la position du requin prédite horizonEvasion images plus tard.
+      this.appliquerPonderee(this.evade(requin, CONFIG.horizonEvasion), CONFIG.poidsFuitePoissons);
     }
   }
 

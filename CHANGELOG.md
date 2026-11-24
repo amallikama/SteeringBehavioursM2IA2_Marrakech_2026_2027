@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 13 · Requin et poissons plus malins
+
+- Requin : pursue en CHASSE, état DIGESTION de 3 s, barre de faim qui accélère la chasse.
+- Poissons : evade de la position future du requin ; recherche de voisins unique (60 images/s avec 150 poissons).
+- Case Comparer : requin arrive, taux de capture par minute et durée moyenne de chasse.
+- Aquarium : la logique du scénario 7 sort de sketch.js ; pursue et evade du cours corrigés.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 12 · Flocking de Reynolds
 
 - Vehicle : alignment() et cohesion() en plus de separation().

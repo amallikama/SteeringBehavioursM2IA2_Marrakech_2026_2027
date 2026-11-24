@@ -1,25 +1,41 @@
-// Requin (tâche 11). Automate à deux états :
-//   RODE   : wander() du cours, à vitesse de croisière (lente) ;
-//   CHASSE : arrive() sur le poisson le plus proche dans le rayon de détection,
-//            à vitesse de chasse (vitesse de croisière × facteurChasseRequin).
-// RODE → CHASSE dès qu'un poisson entre dans le rayon ; CHASSE → RODE quand il
-// n'y a plus de poisson dans le rayon (proie mangée ou partie).
+// Requin (tâches 11 et 13). Automate à trois états :
+//   RODE      : wander() du cours, à vitesse de croisière ;
+//   CHASSE    : poursuite du poisson le plus proche dans le rayon de détection,
+//               avec pursue (prédiction) ou, pour la comparaison, arrive ;
+//   DIGESTION : après un repas, wander lent pendant dureeDigestion, sans chasser.
+// RODE → CHASSE quand un poisson entre dans le rayon ; CHASSE → RODE quand il
+// n'y en a plus ; CHASSE → DIGESTION au repas ; DIGESTION → RODE après 3 s.
+//
+// Faim (0 à 1) : elle monte avec le temps et baisse à chaque repas. Plus le
+// requin a faim, plus il chasse vite :
+//   facteur = lerp(facteurChasseMin, facteurChasseMax, faim)
+//   vitesse de chasse = vitesseRequin × facteur
 class Shark extends Vehicle {
-  constructor(x, y) {
+  // modeChasse : "pursue" (par défaut) ou "arrive" (requin de comparaison).
+  constructor(x, y, modeChasse = "pursue") {
     super(x, y);
     this.r = CONFIG.rayonRequin;
+    this.modeChasse = modeChasse;
+    this.couleur = color(modeChasse === "arrive" ? CONFIG.couleurRequinArrive : CONFIG.couleurRequin);
     this.etat = "RODE";
     this.proie = null;
+    this.faim = CONFIG.faimInitiale;
+    this.debutDigestion = 0;
+    this.captures = 0;
+    // Comparaison : durée de chaque chasse réussie (de l'entrée en CHASSE au repas).
+    this.debutChasse = 0;
+    this.dureesChasse = [];
     this.vel = p5.Vector.random2D();
     this.dernierCap = this.vel.heading();
     this.phaseQueue = 0;
   }
 
-  // Poisson le plus proche dans le rayon de détection (distances au carré), ou null.
-  poissonLePlusProche(poissons) {
+  // Proie la plus proche dans le rayon de détection (distances au carré), ou null.
+  // `proies` ne contient que les poissons visibles pour le requin.
+  poissonLePlusProche(proies) {
     let meilleur = null;
     let meilleureD2 = CONFIG.rayonDetectionRequin * CONFIG.rayonDetectionRequin;
-    for (const poisson of poissons) {
+    for (const poisson of proies) {
       const dx = poisson.pos.x - this.pos.x;
       const dy = poisson.pos.y - this.pos.y;
       const d2 = dx * dx + dy * dy;
@@ -31,31 +47,79 @@ class Shark extends Vehicle {
     return meilleur;
   }
 
-  applyBehaviors(poissons) {
-    this.proie = this.poissonLePlusProche(poissons);
+  // Facteur de vitesse de chasse selon la faim.
+  facteurChasse() {
+    return lerp(CONFIG.facteurChasseMin, CONFIG.facteurChasseMax, this.faim);
+  }
+
+  // Calcule la force de l'état courant et l'applique (sans déplacer le requin).
+  applyBehaviors(proies, dt) {
+    this.applyForce(this.choisirForce(proies, dt));
+  }
+
+  choisirForce(proies, dt) {
+    this.faim = min(1, this.faim + CONFIG.faimParSeconde * dt);
+
+    if (this.etat === "DIGESTION") {
+      if (millis() - this.debutDigestion >= CONFIG.dureeDigestion) {
+        this.etat = "RODE";
+      } else {
+        // Digestion : wander lent, pas de chasse.
+        this.maxSpeed = CONFIG.vitesseRequin * CONFIG.facteurDigestion;
+        this.maxForce = CONFIG.forceRequin;
+        this.proie = null;
+        return this.wander();
+      }
+    }
+
+    this.proie = this.poissonLePlusProche(proies);
+    const etatPrecedent = this.etat;
     this.etat = this.proie ? "CHASSE" : "RODE";
-    if (this.etat === "CHASSE") {
-      this.maxSpeed = CONFIG.vitesseRequin * CONFIG.facteurChasseRequin;
-      this.maxForce = CONFIG.forceRequin * CONFIG.facteurChasseRequin;
-      // Petit rayon de freinage : le requin ne ralentit qu'au tout dernier moment.
-      this.rayonZoneDeFreinage = CONFIG.rayonFreinageRequin;
-      this.applyForce(this.arrive(this.proie.pos, 0));
-    } else {
+    if (this.etat === "CHASSE" && etatPrecedent !== "CHASSE") this.debutChasse = millis();
+    if (this.etat === "RODE") {
       this.maxSpeed = CONFIG.vitesseRequin;
       this.maxForce = CONFIG.forceRequin;
-      this.applyForce(this.wander());
+      return this.wander();
     }
+
+    const facteur = this.facteurChasse();
+    this.maxSpeed = CONFIG.vitesseRequin * facteur;
+    this.maxForce = CONFIG.forceRequin * facteur;
+    if (this.modeChasse === "arrive") {
+      // Comparaison : arrive vise la position ACTUELLE du poisson.
+      this.rayonZoneDeFreinage = CONFIG.rayonFreinageRequin;
+      return this.arrive(this.proie.pos, 0);
+    }
+    // pursue vise la position FUTURE du poisson. Horizon de Reynolds :
+    // T = distance / vitesse max (temps pour l'atteindre), borné.
+    const distance = this.pos.dist(this.proie.pos);
+    const T = this.maxSpeed > 0 ? min(distance / this.maxSpeed, CONFIG.horizonMaxPoursuite) : 0;
+    return this.pursue(this.proie, T);
   }
 
   // La gueule est à l'avant : contact quand le poisson touche ce point.
+  // Pas de repas pendant la digestion.
   peutManger(poisson) {
+    if (this.etat === "DIGESTION") return false;
     const gx = this.pos.x + cos(this.dernierCap) * this.r * 0.8;
     const gy = this.pos.y + sin(this.dernierCap) * this.r * 0.8;
     return dist(gx, gy, poisson.pos.x, poisson.pos.y) < this.r * 0.45 + poisson.r;
   }
 
+  // Repas : la faim baisse, le requin entre en DIGESTION.
+  manger() {
+    this.captures++;
+    this.dureesChasse.push(millis() - this.debutChasse);
+    this.faim = max(0, this.faim - CONFIG.faimParRepas);
+    this.etat = "DIGESTION";
+    this.debutDigestion = millis();
+    this.proie = null;
+  }
+
   update() {
     super.update();
+    // Cap mis à jour ici (et non dans show) : peutManger en dépend, même sans dessin.
+    if (this.vel.mag() > 0.2) this.dernierCap = this.vel.heading();
     this.phaseQueue += CONFIG.ondulationQueue * 0.6 * this.vel.mag();
   }
 
@@ -63,10 +127,9 @@ class Shark extends Vehicle {
     const r = this.r;
     push();
     translate(this.pos.x, this.pos.y);
-    if (this.vel.mag() > 0.2) this.dernierCap = this.vel.heading();
     rotate(this.dernierCap);
     noStroke();
-    fill(CONFIG.couleurRequin);
+    fill(this.couleur);
     // Queue en croissant, qui ondule.
     push();
     translate(-r * 1.3, 0);
@@ -86,6 +149,28 @@ class Shark extends Vehicle {
     fill(10);
     circle(r * 0.95, -r * 0.25, r * 0.16);
     pop();
+    this.dessinerFaim();
+  }
+
+  // Barre de faim au-dessus du requin : jaune quand il est rassasié, rouge
+  // quand il est affamé. En mode comparaison, son mode de chasse est écrit dessous.
+  dessinerFaim() {
+    const l = this.r * 2;
+    const x = this.pos.x - l / 2;
+    const y = this.pos.y - this.r * 1.6;
+    push();
+    noStroke();
+    fill(0, 0, 0, 120);
+    rect(x - 1, y - 1, l + 2, 7, 3);
+    fill(lerpColor(color(250, 220, 80), color(240, 60, 50), this.faim));
+    rect(x, y, l * this.faim, 5, 2);
+    if (CONFIG.comparer) {
+      fill(255);
+      textSize(11);
+      textAlign(CENTER, BOTTOM);
+      text(this.modeChasse, this.pos.x, y - 3);
+    }
+    pop();
   }
 
   showDebug() {
@@ -98,9 +183,9 @@ class Shark extends Vehicle {
     if (this.proie) line(this.pos.x, this.pos.y, this.proie.pos.x, this.proie.pos.y);
     noStroke();
     fill(255);
-    textAlign(CENTER, BOTTOM);
+    textAlign(CENTER, TOP);
     textSize(13);
-    text(this.etat, this.pos.x, this.pos.y - this.r - 8);
+    text(`${this.etat} · faim ${(this.faim * 100).toFixed(0)} %`, this.pos.x, this.pos.y + this.r * 0.9);
     pop();
   }
 }

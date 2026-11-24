@@ -102,13 +102,24 @@ const CONFIG = {
   rayonPeur: 110, // px : en dessous, un poisson fuit le requin.
   rayonDetectionRequin: 220, // px : en dessous, le requin chasse le poisson le plus proche.
   vitesseRequin: 2.2, // Vitesse de croisière (RODE), curseur 0,5 à 8.
-  facteurChasseRequin: 2, // En CHASSE, vitesse et force × facteur.
+  // Tâche 13 : en CHASSE, vitesse et force × facteur, de Min (rassasié) à Max (affamé).
+  facteurChasseMin: 1.4,
+  facteurChasseMax: 2.4,
+  horizonMaxPoursuite: 10, // Images : borne de T = distance / vitesse dans pursue (10 comme le cours ; 30 visait trop loin, mesuré).
+  horizonEvasion: 15, // Images : prédiction du requin dans evade des poissons.
+  faimInitiale: 0.5,
+  faimParSeconde: 1 / 25, // La faim passe de 0 à 1 en 25 s.
+  faimParRepas: 0.45,
+  dureeDigestion: 3000, // ms
+  facteurDigestion: 0.45, // Vitesse de wander pendant la digestion.
+  comparer: false, // Case « Comparer » : un second requin chasse avec arrive.
+  couleurRequinArrive: [175, 150, 200], // Violet gris pour le requin de comparaison.
   forceRequin: 0.08,
   rayonFreinageRequin: 30,
   rayonRequin: 30,
   couleurRequin: [110, 135, 160], // Gris bleuté.
   poidsArrivePoissons: 1, // Curseur 0 à 3.
-  poidsFuitePoissons: 4, // Curseur 0 à 10.
+  poidsFuitePoissons: 4, // Curseur 0 à 10 : poids de evade (flee avant la tâche 13).
   poidsSeparation: 1.5, // Curseur 0 à 5 (tâche 12).
   rayonSeparation: 18, // Plus petit que le rayon de voisinage : on ne repousse que les très proches.
   // Flocking (tâche 12).

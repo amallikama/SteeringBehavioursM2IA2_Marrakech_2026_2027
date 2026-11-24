@@ -100,7 +100,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
 
 # Améliorations du scénario 7 « Banc de poissons » (tâches 12 à 16)
 
-Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque : ne pas commencer la tâche suivante sans son accord. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md, README.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console, 60 images/s avec 150 poissons.
+Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque : ne pas commencer la tâche suivante sans son accord. Après la tâche 12, le propriétaire a demandé de réaliser les tâches 13 à 16 à la suite. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md, README.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console, 60 images/s avec 150 poissons.
 
 ## Tâche 12 : un vrai banc (flocking de Reynolds) [DONE]
 - Ajoute alignment() et cohesion() dans Vehicle (rayon de voisinage réglable), en plus de separation().
@@ -110,7 +110,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
 - Debug (D) : rayon de voisinage d'un poisson sélectionné au clic + lignes vers ses voisins.
 - Formules et écarts au cours dans ARCHITECTURE.md.
 
-## Tâche 13 : un requin et des poissons plus malins [TODO]
+## Tâche 13 : un requin et des poissons plus malins [DONE]
 - Le requin utilise pursue (prédiction de la position du poisson) au lieu d'arrive en CHASSE.
 - Les poissons utilisent evade (fuite de la position future du requin) au lieu de flee.
 - Nouvel état DIGESTION après un repas : le requin ralentit (wander lent) pendant 3 s puis revient
