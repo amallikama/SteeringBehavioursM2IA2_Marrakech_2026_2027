@@ -78,7 +78,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
 - Clic = explosion : les véhicules proches du clic reçoivent une impulsion vers l'extérieur
   (maxSpeed temporairement ×3), puis reviennent à leur point avec arrive.
 
-## Tâche 10 : formes enchaînées [TODO]
+## Tâche 10 : formes enchaînées [DONE]
 - Dans le scénario 5, menu "Forme" : grille 4×5, cercle, cœur (équation paramétrique du cœur), spirale,
   ou "Enchaîner les formes" (forme suivante après chaque envol).
 

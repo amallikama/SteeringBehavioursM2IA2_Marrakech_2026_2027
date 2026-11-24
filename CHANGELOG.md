@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 10 · Formes enchaînées
+
+- Menu Forme au scénario 5 : grille 4 × 5, cercle, cœur (équation paramétrique), spirale.
+- Enchaîner les formes : envol automatique, puis forme suivante quand les cibles ont quitté l’écran.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Arrival · Tâche 9 · Texte qui se transforme
 
 - Mots qui défilent toutes les 5 s en réutilisant les véhicules ; case Défilement.

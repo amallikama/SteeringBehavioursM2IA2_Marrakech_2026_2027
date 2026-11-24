@@ -271,3 +271,11 @@ Défilement des mots, arc-en-ciel et explosion au scénario 4 (`motSuivant`, `ca
 Vérification Chrome headless via Live Server : « Arrival » → « IA2 » → « MIAGE » à 4,9 s d’intervalle, champ de texte mis à jour ; passage de 152 à 293 points : les 152 véhicules existants sont conservés ; teintes de 0° (gauche) à 300° (droite) ; clic au centre du texte : 66 véhicules projetés, vitesse jusqu’à 10,2 px/image (maxSpeed 4 × 3), onde créée puis retirée, retour de tous les véhicules à leur point (0,00 px) ; saisie « Salut » : défilement décoché. Captures inspectées. Aucune erreur de console.
 
 Prochaine étape : tâche 10, formes enchaînées.
+
+### Dernière opération : tâche 10 terminée
+
+Menu **Forme** au scénario 5 : `FORMES`, `positionForme`, `placerCibles`, enchaînement automatique après chaque envol.
+
+Vérification Chrome headless via Live Server : 5 options dans le menu ; cœur symétrique (écarts nuls entre les points i et 20 − i) ; cercle, cœur et spirale atteints par les 20 véhicules en 5 s ; formes sous le panneau ouvert (cœur de y = 351 à 789 pour un panneau qui finit à 273) ; enchaînement à vitesse 8 : grille ARRIVEE → ATTENTE (2,1 s) → LANCEES (4,1 s) → cercle (9,0 s) → ATTENTE → LANCEES ; spirale envolée → grille. Captures inspectées (cœur, spirale, debug). Aucune erreur de console.
+
+Prochaine étape : tâche 11, banc de poissons et requin.

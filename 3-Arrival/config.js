@@ -2,7 +2,7 @@
 // dans cet objet et les véhicules le relisent à chaque image (appliquerConfig).
 const CONFIG = {
   // Scénario affiché (menu déroulant) : 0 = départ du cours, 1 à 6 = tâches.
-  scenario: 4,
+  scenario: 5,
 
   // Réglages communs (tâche 0).
   nbVehicules: 20, // 1 à 200 : véhicules du scénario 0, anneaux du serpent, véhicules de la démo 6.
@@ -91,6 +91,11 @@ const CONFIG = {
   rayonExplosion: 160, // px autour du clic.
   dureeExplosion: 900, // ms pendant lesquelles maxSpeed est multipliée.
   facteurExplosion: 3, // maxSpeed × 3 pendant l'explosion.
+
+  // Formes enchaînées (tâche 10).
+  forme: "grille", // "grille", "cercle", "coeur", "spirale" ou "enchainer" (menu Forme).
+  dureeMaxEnvol: 5000, // ms : en mode enchaîné, forme suivante au plus tard après ce délai.
+  toursSpirale: 1.5,
 
   // Couleurs du debug.
   couleurVitesse: [255, 70, 70],

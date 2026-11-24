@@ -20,6 +20,8 @@ let ondes = []; // Tâche 9 : Shockwave des explosions.
 let ciblesGrille = []; // Tâche 5 : 20 Target.
 let etatGrille = "ARRIVEE"; // ARRIVEE → ATTENTE (setTimeout en cours) → LANCEES.
 let minuteurLancement = null;
+let formeActive = "grille"; // Tâche 10 : forme dessinée par les cibles.
+let debutEnvol = 0;
 let pointsDemo = []; // Tâche 6 : points aléatoires visés par les véhicules.
 let prochainTirage = 0;
 
@@ -266,29 +268,24 @@ const SCENARIOS = {
 
   // Tâche 5 (travail à faire du cours) : 20 cibles en 4 lignes de 5 et 20
   // véhicules ; le véhicule n°i fait arrive sur la cible n°i.
+  // Tâche 10 : menu Forme (grille, cercle, cœur, spirale) ou enchaînement des
+  // formes, la suivante apparaissant après chaque envol.
   5: {
-    titre: "5 · La grille de 20 cibles",
+    titre: "5 · Les 20 cibles et les formes",
     vehicules: () => vehicles,
-    aide: "Le véhicule n°i fait arrive sur la cible n°i (numéros en debug). Variante : 2 s après l'arrivée de tous (setTimeout), les cibles partent à vitesse aléatoire et les véhicules les suivent.",
+    aide: "Le véhicule n°i fait arrive sur la cible n°i (numéros en debug). Variante : 2 s après l'arrivée de tous (setTimeout), les cibles s'envolent et les véhicules les suivent. Menu Forme : grille, cercle, cœur, spirale, ou enchaînement (forme suivante après chaque envol).",
     demarrer() {
       annulerLancement();
-      etatGrille = "ARRIVEE";
-      const n = CONFIG.colonnesGrille * CONFIG.lignesGrille;
-      ciblesGrille = [];
+      formeActive = CONFIG.forme === "enchainer" ? "grille" : CONFIG.forme;
       vehicles = [];
-      for (let i = 0; i < n; i++) {
-        const cible = new Target(0, 0);
-        cible.vel.set(0, 0); // Immobile tant qu'elle n'est pas lancée.
-        positionGrille(i, cible.pos);
-        ciblesGrille.push(cible);
-        vehicles.push(new Vehicle(random(width), random(height)));
-      }
+      for (let i = 0; i < nbCibles(); i++) vehicles.push(new Vehicle(random(width), random(height)));
+      placerCibles();
     },
     arreter() {
       annulerLancement();
     },
     redimensionner() {
-      if (etatGrille !== "LANCEES") ciblesGrille.forEach((cible, i) => positionGrille(i, cible.pos));
+      if (etatGrille !== "LANCEES") ciblesGrille.forEach((cible, i) => positionForme(formeActive, i, cible.pos));
     },
     etape() {
       vehicles.forEach((vehicle, i) => {
@@ -300,15 +297,34 @@ const SCENARIOS = {
         cible.r = CONFIG.tailleCibles;
         if (etatGrille === "LANCEES") cible.update();
       }
-      // Variante : une fois tous arrivés, lancement différé de 2 s.
-      if (CONFIG.varianteLancement && etatGrille === "ARRIVEE" && tousArrives()) {
+      // Variante (ou enchaînement) : une fois tous arrivés, lancement différé de 2 s.
+      const enchainer = CONFIG.forme === "enchainer";
+      if ((CONFIG.varianteLancement || enchainer) && etatGrille === "ARRIVEE" && tousArrives()) {
         etatGrille = "ATTENTE";
         minuteurLancement = setTimeout(lancerCibles, CONFIG.delaiLancement);
+      }
+      // Enchaînement : quand les cibles ont quitté l'écran (ou au bout de
+      // dureeMaxEnvol), de nouvelles cibles dessinent la forme suivante.
+      if (enchainer && etatGrille === "LANCEES"
+        && (ciblesALecran() === 0 || millis() - debutEnvol > CONFIG.dureeMaxEnvol)) {
+        const ordre = Object.keys(FORMES);
+        formeActive = ordre[(ordre.indexOf(formeActive) + 1) % ordre.length];
+        placerCibles();
       }
     },
     dessiner() {
       for (const cible of ciblesGrille) cible.show();
       vehicles.forEach(dessinerVehicule);
+      if (Vehicle.debug) {
+        // Contour de la forme : cibles reliées dans l'ordre de leurs numéros.
+        push();
+        noFill();
+        stroke(240, 99, 164, 90);
+        beginShape();
+        for (const cible of ciblesGrille) vertex(cible.pos.x, cible.pos.y);
+        endShape();
+        pop();
+      }
       if (Vehicle.debug) {
         // Numéros des cibles et lien véhicule n°i → cible n°i.
         push();
@@ -327,10 +343,14 @@ const SCENARIOS = {
       }
     },
     statut() {
-      if (etatGrille === "ATTENTE") return "Tous arrivés : lancement des cibles dans 2 s…";
-      if (etatGrille === "LANCEES") return `Cibles lancées : ${ciblesALecran()} sur 20 encore à l'écran · R pour relancer`;
+      const forme = `Forme : ${FORMES[formeActive]}${CONFIG.forme === "enchainer" ? " (enchaînement)" : ""} · `;
+      if (etatGrille === "ATTENTE") return forme + "tous arrivés : envol des cibles dans 2 s…";
+      if (etatGrille === "LANCEES") {
+        const suite = CONFIG.forme === "enchainer" ? "forme suivante dès qu'elles sont sorties" : "R pour relancer";
+        return forme + `cibles envolées : ${ciblesALecran()} sur ${nbCibles()} encore à l'écran · ${suite}`;
+      }
       const arrives = vehicles.filter((v, i) => v.pos.dist(ciblesGrille[i].pos) < CONFIG.seuilArriveeDistance).length;
-      return `${arrives} véhicules sur 20 à leur cible`;
+      return forme + `${arrives} véhicules sur ${nbCibles()} à leur cible`;
     },
   },
 
@@ -515,10 +535,27 @@ function creerPanneau() {
   caseVariante.elt.checked = CONFIG.varianteLancement;
   caseVariante.changed(() => {
     CONFIG.varianteLancement = caseVariante.elt.checked;
-    // Case décochée pendant l'attente : on annule le lancement prévu.
-    if (!CONFIG.varianteLancement && etatGrille === "ATTENTE") annulerLancement();
+    // Case décochée pendant l'attente : on annule le lancement prévu
+    // (sauf en mode enchaîné, où l'envol fait partie du cycle).
+    if (!CONFIG.varianteLancement && etatGrille === "ATTENTE" && CONFIG.forme !== "enchainer") {
+      annulerLancement();
+    }
   });
   ajouterChamp(groupeGrille, "Variante : lancer les cibles 2 s après l'arrivée", caseVariante);
+  const menuForme = createSelect();
+  for (const [valeur, libelle] of Object.entries(FORMES)) menuForme.option(libelle, valeur);
+  menuForme.option("Enchaîner les formes", "enchainer");
+  menuForme.selected(CONFIG.forme);
+  menuForme.id("forme");
+  menuForme.changed(() => {
+    CONFIG.forme = menuForme.value();
+    menuForme.elt.blur();
+    // Nouvelle forme : nouvelles cibles, les véhicules les rejoignent depuis là où ils sont.
+    annulerLancement();
+    formeActive = CONFIG.forme === "enchainer" ? "grille" : CONFIG.forme;
+    placerCibles();
+  });
+  ajouterChamp(groupeGrille, "Forme", menuForme);
 
   // Animations (tâche 6) : visibles et actives dans tous les scénarios.
   const groupeAnimations = creerGroupe(Object.keys(SCENARIOS).join(","));
@@ -718,6 +755,59 @@ function exploser(x, y) {
 // Grille de cibles (tâche 5)
 // ---------------------------------------------------------------------------
 
+// Formes proposées par le menu (tâche 10), dans l'ordre de l'enchaînement.
+const FORMES = { grille: "Grille 4 × 5", cercle: "Cercle", coeur: "Cœur", spirale: "Spirale" };
+
+function nbCibles() {
+  return CONFIG.colonnesGrille * CONFIG.lignesGrille;
+}
+
+// Crée de nouvelles cibles immobiles qui dessinent formeActive. Les véhicules
+// gardent leur position et rejoignent leur nouvelle cible avec arrive.
+function placerCibles() {
+  etatGrille = "ARRIVEE";
+  ciblesGrille = [];
+  for (let i = 0; i < nbCibles(); i++) {
+    const cible = new Target(0, 0);
+    cible.vel.set(0, 0); // Immobile tant qu'elle n'est pas lancée.
+    positionForme(formeActive, i, cible.pos);
+    ciblesGrille.push(cible);
+  }
+}
+
+// Position de la cible i sur n pour une forme, centrée dans la zone libre sous
+// le panneau (mesurée au moment du placement). R est la demi-taille de la forme.
+function positionForme(forme, i, sortie) {
+  const n = nbCibles();
+  const haut = min(basPanneau(), height * 0.5);
+  const cx = width / 2;
+  const cy = (haut + height) / 2;
+  const R = min(width * 0.3, (height - haut) * 0.42);
+  switch (forme) {
+    case "cercle": { // Points régulièrement espacés, le premier en haut.
+      const a = -HALF_PI + (TWO_PI * i) / n;
+      return sortie.set(cx + R * cos(a), cy + R * sin(a));
+    }
+    case "coeur": { // Équation paramétrique du cœur (t de 0 à 2π) :
+      // x = 16 sin³ t ; y = 13 cos t − 5 cos 2t − 2 cos 3t − cos 4t
+      // x varie de −16 à 16 : on met à l'échelle R / 16, et on inverse y (axe vers le bas).
+      const t = (TWO_PI * i) / n;
+      const x = 16 * pow(sin(t), 3);
+      const y = 13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t);
+      const k = R / 16;
+      return sortie.set(cx + k * x, cy - k * (y + 2)); // + 2 recentre verticalement.
+    }
+    case "spirale": { // Spirale d'Archimède r = a + bθ, du centre vers l'extérieur.
+      const u = n > 1 ? i / (n - 1) : 0;
+      const theta = u * CONFIG.toursSpirale * TWO_PI;
+      const r = R * (0.12 + 0.88 * u);
+      return sortie.set(cx + r * cos(theta), cy + r * sin(theta));
+    }
+    default:
+      return positionGrille(i, sortie);
+  }
+}
+
 // Centre de la cible i : lignes de 5 cibles, de gauche à droite puis de haut en bas.
 function positionGrille(i, sortie) {
   const colonnes = CONFIG.colonnesGrille;
@@ -747,6 +837,7 @@ function lancerCibles() {
   if (CONFIG.scenario !== 5 || etatGrille !== "ATTENTE") return;
   for (const cible of ciblesGrille) cible.launch();
   etatGrille = "LANCEES";
+  debutEnvol = millis();
 }
 
 function ciblesALecran() {
