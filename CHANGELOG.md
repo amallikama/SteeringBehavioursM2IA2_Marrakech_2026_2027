@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Avions · Tâche 13 · Escadrille et escorte
+
+- Vehicle : arrive et separation.
+- Squadron et SquadronFighter : formation en V par arrive anticipé, séparation et attaque dès qu’une cible est vue ; taille de 3 à 5.
+- Escort : escorte bleue qui garde la première cible et abat les missiles.
+- Vérification Chrome via Live Server sans erreur de console.
+
 ## 2026-11-24 · Avions · Tâche 12 · Explosions et effets
 
 - Explosion en couches : Flash, Shockwave, Fireball, Debris et Smoke, tous Particle extends Vehicle.

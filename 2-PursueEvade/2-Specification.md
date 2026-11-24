@@ -93,11 +93,13 @@ Réalisation : PlaneTarget gagne les états ALERTE et VRILLE (priorité VRILLE >
 
 Réalisation : emitExplosion(source, taille) superpose Flash (éclair blanc de 160 ms), Shockwave (anneau qui grandit jusqu’à 90 px × taille en 450 ms), Fireball (18 × taille particules jaune → orange → rouge), Debris (10 × taille éclats qui tournent et retombent par une force vers (0, 3)) et Smoke (10 × taille bouffées sombres), tous Particle extends Vehicle, une classe par fichier. Tailles : missile 0,6, missile à sec 0,5, interception 1, écrasement 1,6. Secousse d’amplitude 6 px × taille pendant 160 + 140 × taille ms ; une explosion plus faible ne réduit pas une secousse en cours. Case Nuit : ciel bleu nuit avec étoiles fixes, nuages assombris, lueurs additives (drawGlow, mode lighter) sur la post-combustion du chasseur, les moteurs du bombardier, les missiles, les leurres, les boules de feu et les feux de navigation des avions de ligne.
 
-## Tâche 13 : escadrille et escorte [CURRENT]
+## Tâche 13 : escadrille et escorte [DONE]
 - Trois à cinq chasseurs en V derrière un leader : arrive sur des points décalés, puis séparation de la formation pour attaquer une cible détectée.
 - Optionnel : escorte alliée bleue protégeant la cible et poursuivant les missiles.
 
-## Tâche 14 : mode jeu [TODO]
+Réalisation : Vehicle reçoit arrive (cours 3-Arrival : vitesse désirée proportionnelle à la distance dans le rayon de freinage) et separation (somme des unitaire(p − pVoisin) / d). Squadron (squadron.js, coordinateur non dessiné) crée un leader et 2 à 4 ailiers SquadronFighter extends Attacker (escadrille de 3 à 5, curseur). Points du V : rang k = ⌈i / 2⌉, décalage local (−55 k, ±44 k) tourné selon le cap du leader. En FORMATION, le leader fait wander à 3,5 px/image ; chaque ailier fait arrive sur son point anticipé de vLeader × (rayon / vMax) images, ce qui compense le retard d’arrive vers un point mobile (offset pursuit), plus separation ; à travers les bords, il vise l’image la plus proche du point. Dès qu’un membre voit une cible dans son rayon, ATTAQUE pour tous : chacun fait pursuePerfect sur la cible la plus proche de lui, avec separation, et la formation se disperse. Escorte optionnelle : 2 Escort extends Attacker bleus en PROTECTION (arrive sur un poste à 70 px sur le côté de la première cible) ou INTERCEPTION (pursuePerfect sur le missile le plus proche de la cible dans 260 px) ; au contact, le missile est détruit. Cases Escadrille et Escorte ; debug : états, points du V, postes de garde.
+
+## Tâche 14 : mode jeu [CURRENT]
 - Accueil : Mode démo / Mode survie.
 - Survie : cible pilotée avec arrive vers la souris ; clic droit ou espace pour les leurres.
 - Nombre de bombardiers croissant avec le temps. Score : durée de survie + missiles esquivés.

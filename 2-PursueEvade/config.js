@@ -51,6 +51,22 @@ const CONFIG = {
   shakePerSize: 6, // Amplitude en px pour une taille 1.
   shakeBase: 160, // Durée en ms : shakeBase + 140 × taille.
   night: false,
+  // Escadrille (tâche 13) : un leader et ses ailiers en V.
+  squadron: false,
+  squadronSize: 4, // Leader compris, de 3 à 5.
+  squadronCruiseSpeed: 3.5, // Vitesse du leader en formation : les ailiers le rattrapent.
+  formationSpacing: 55, // Écart entre deux rangs du V, en px.
+  arriveRadius: 120, // Rayon de freinage d’arrive.
+  formationArriveRadius: 60, // Rayon de freinage des ailiers vers leur point du V.
+  formationWeight: 1.5,
+  separationRadius: 60,
+  separationWeight: 1.2,
+  // Escorte alliée (tâche 13, optionnelle) autour de la première cible.
+  escort: false,
+  escortCount: 2,
+  escortSpeed: 8,
+  escortForce: 0.35,
+  escortDetection: 260, // Rayon de surveillance des missiles autour de la cible protégée.
   starCount: 140,
   respawnGrace: 700,
   lockDuration: 1000,

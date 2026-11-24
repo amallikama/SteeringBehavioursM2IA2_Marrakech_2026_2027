@@ -7,6 +7,7 @@ class Attacker extends Vehicle {
     this.target = null;
     this.lockUntil = 0;
     this.attackStarted = millis();
+    this.bodyColor = "#872d40";
   }
 
   applyBehaviors(candidates, forcedTarget = null, perfect = CONFIG.perfectPursuit) {
@@ -82,7 +83,7 @@ class Attacker extends Vehicle {
     if (CONFIG.night) drawGlow(-20 - flame * 0.5, 0, 18 + flame, [255, 160, 60], 0.55);
     stroke("#ffc5b7");
     strokeWeight(1);
-    fill(this.isGhost ? "#65cfff" : "#872d40");
+    fill(this.isGhost ? "#65cfff" : this.bodyColor);
     // Ailes en flèche, fuselage et empennage du chasseur, nez vers +x.
     quad(7, 0, -16, -23, -20, -18, -8, 0);
     quad(7, 0, -16, 23, -20, 18, -8, 0);

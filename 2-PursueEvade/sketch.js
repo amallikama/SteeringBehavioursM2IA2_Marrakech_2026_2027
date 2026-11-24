@@ -19,6 +19,9 @@ let flares = [];
 let flaresLaunched = 0;
 let crashes = 0;
 let stars = [];
+let squadron;
+let escorts = [];
+let escortKills = 0;
 
 function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -27,6 +30,8 @@ function setup() {
   // Étoiles fixes du ciel de nuit, en fractions de l'écran (elles ne bougent pas).
   stars = Array.from({length: CONFIG.starCount}, () => ({ x: random(), y: random(), r: random(0.6, 1.8), a: random(90, 230) }));
   bombers = [new Bomber(width * 0.55, height * 0.6)];
+  squadron = new Squadron(width * 0.2, height * 0.3);
+  escorts = createEscorts();
   sliderVitesseMaxCible = createControl("Vitesse max cible", "targetSpeed", 0, 15, 0.1);
   createControl("Vitesse max attaquant", "attackerSpeed", 0, 20, 0.1);
   createControl("Force max attaquant", "attackerForce", 0, 2, 0.01);
@@ -45,12 +50,18 @@ function setup() {
   createControl("Vitesse max missile", "missileSpeed", 2, 15, 0.1);
   createControl("Force max missile", "missileForce", 0.01, 1, 0.01);
   createControl("Carburant missile (s)", "missileFuel", 0.5, 8, 0.1);
+  createControl("Taille de l'escadrille", "squadronSize", 3, 5, 1);
   debugCheckbox = document.getElementById("debug");
   debugCheckbox.checked = CONFIG.debug;
   debugCheckbox.addEventListener("change", () => { CONFIG.debug = debugCheckbox.checked; });
   const nightCheckbox = document.getElementById("night");
   nightCheckbox.checked = CONFIG.night;
   nightCheckbox.addEventListener("change", () => { CONFIG.night = nightCheckbox.checked; });
+  for (const [id, key] of [["squadron", "squadron"], ["escort", "escort"]]) {
+    const box = document.getElementById(id);
+    box.checked = CONFIG[key];
+    box.addEventListener("change", () => { CONFIG[key] = box.checked; });
+  }
   const perfectCheckbox = document.getElementById("perfect");
   perfectCheckbox.checked = CONFIG.perfectPursuit;
   perfectCheckbox.addEventListener("change", () => { CONFIG.perfectPursuit = perfectCheckbox.checked; });
@@ -101,6 +112,12 @@ function draw() {
     flares.push(...salvo);
   }
   for (const flare of flares) flare.applyBehaviors(dt);
+  // Escadrille ennemie et escorte alliée (hors comparaison, pour ne pas fausser l'essai).
+  const squadronActive = CONFIG.squadron && !comparison;
+  if (squadronActive) squadron.applyBehaviors(aliveTargets);
+  const escortActive = CONFIG.escort && !comparison;
+  const protectedTarget = aliveTargets.includes(targets[0]) ? targets[0] : aliveTargets[0];
+  if (escortActive) for (const escort of escorts) escort.applyBehaviors(protectedTarget, missiles);
   for (const bomber of bombers) {
     bomber.applyBehaviors(comparison ? [] : aliveTargets);
     const missile = bomber.releaseIfReady();
@@ -114,9 +131,12 @@ function draw() {
   else { pursuer.update(); pursuer.edges(); checkInterceptions(); }
 
   for (const bomber of bombers) { bomber.update(); bomber.edges(); }
+  if (squadronActive) squadron.update();
+  if (escortActive) for (const escort of escorts) { escort.update(); escort.edges(); }
   for (const missile of missiles) missile.update();
   for (const flare of flares) flare.update();
   if (!comparison) checkMissileHits();
+  if (escortActive) checkEscortKills();
   checkCrashes();
   for (const candidate of targets) candidate.emitSmoke(smokes);
   flares = flares.filter(flare => !flare.dead);
@@ -151,6 +171,14 @@ function draw() {
     if (CONFIG.debug) bomber.showDebug();
   }
   for (const smoke of smokes) { smoke.applyBehaviors(); smoke.update(); smoke.show(); }
+  if (squadronActive) squadron.show();
+  if (escortActive) {
+    for (const escort of escorts) {
+      escort.showShadow();
+      escort.show();
+      if (CONFIG.debug) escort.showDebug();
+    }
+  }
   for (const flare of flares) flare.show();
   for (const missile of missiles) {
     missile.show();
@@ -167,7 +195,7 @@ function draw() {
   pop();
 
   // Les agents figés après leur mesure n’émettent plus de condensation.
-  const planes = [...targets, ...bombers];
+  const planes = [...targets, ...bombers, ...(squadronActive ? squadron.members : []), ...(escortActive ? escorts : [])];
   if (!comparison || (!comparison.ended && comparison.perfectTime === null)) planes.push(pursuer);
   if (comparison && !comparison.ended && comparison.simpleTime === null) planes.push(comparison.ghost);
   for (const plane of planes) {
@@ -177,23 +205,47 @@ function draw() {
     }
   }
   if (vapors.length > CONFIG.trailLimit) vapors.splice(0, vapors.length - CONFIG.trailLimit);
-  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"} · Missiles au but : ${missileHits} · esquivés : ${missilesDodged} · Leurres : ${flaresLaunched} · Abattues : ${crashes} · D : debug · R : relancer`;
+  document.getElementById("score").textContent = comparison ? comparison.summary() : `Interceptions : ${interceptions} · Temps moyen : ${interceptions ? (interceptionTotal / interceptions / 1000).toFixed(2) + " s" : "—"} · Missiles au but : ${missileHits} · esquivés : ${missilesDodged} · Leurres : ${flaresLaunched} · Abattues : ${crashes}${CONFIG.escort ? ` · Escorte : ${escortKills} missiles abattus` : ""} · D : debug · R : relancer`;
 }
 
+// Interception par un chasseur ennemi (le chasseur rouge ou un membre de
+// l'escadrille) : distance < somme des rayons.
 function checkInterceptions() {
+  const fighters = [pursuer, ...(CONFIG.squadron ? squadron.members : [])];
   for (let i = 0; i < targets.length; i++) {
     const target = targets[i];
     if (target.state === "VRILLE" || millis() - target.spawnedAt < CONFIG.respawnGrace) continue;
-    if (pursuer.pos.dist(target.pos) >= pursuer.r + target.r) continue;
+    const hunter = fighters.find(fighter => fighter.pos.dist(target.pos) < fighter.r + target.r);
+    if (!hunter) continue;
     interceptions++;
-    interceptionTotal += max(0, millis() - pursuer.attackStarted);
+    interceptionTotal += max(0, millis() - hunter.attackStarted);
     emitExplosion(target, CONFIG.explosionSizes.interception);
     // Nouvelle instance : apparition demandée, sans téléporter un véhicule en mouvement.
     targets[i] = spawnTarget();
-    pursuer.target = null;
-    pursuer.state = "PATROUILLE";
-    pursuer.lockUntil = 0;
+    for (const fighter of fighters) {
+      if (fighter.target !== target) continue;
+      fighter.target = null;
+      fighter.lockUntil = 0;
+    }
+    if (pursuer.state === "ATTAQUE" && !pursuer.target) pursuer.state = "PATROUILLE";
   }
+}
+
+// Un chasseur d'escorte qui touche un missile en vol le détruit
+// (distance < somme des rayons) ; le missile compte comme esquivé.
+function checkEscortKills() {
+  for (const missile of missiles) {
+    if (missile.exploded) continue;
+    if (escorts.some(escort => escort.pos.dist(missile.pos) < escort.r + missile.r)) {
+      missile.explode(false);
+      escortKills++;
+    }
+  }
+}
+
+function createEscorts() {
+  const base = targets[0] ? targets[0].pos : createVector(width / 2, height / 2);
+  return Array.from({length: CONFIG.escortCount}, (_, index) => new Escort(base.x + (index % 2 ? -80 : 80), base.y, index % 2 ? -1 : 1));
 }
 
 // Impacts (distance < somme des rayons) :
@@ -270,6 +322,8 @@ function restartSimulation() {
   // Relance par création d’agents : les réglages et les cases restent inchangés.
   pursuer = new Attacker(width * 0.25, height * 0.6);
   bombers = [new Bomber(width * 0.55, height * 0.6)];
+  squadron = new Squadron(width * 0.2, height * 0.3);
+  escortKills = 0;
   missiles = [];
   smokes = [];
   missileHits = 0;
@@ -279,6 +333,7 @@ function restartSimulation() {
   crashes = 0;
   targets = [];
   resizeTargets();
+  escorts = createEscorts();
   clouds = Array.from({length: CONFIG.cloudCount}, () => new Cloud(random(width), random(height)));
   particles = [];
   vapors = [];

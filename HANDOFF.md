@@ -169,3 +169,7 @@ Défense de la cible ajoutée. Vérification Chrome headless via Live Server, sa
 ### Dernière opération : tâche 12 · Explosions et effets
 
 Explosions en couches et option nuit. Vérification Chrome headless via Live Server, sans erreur de console : taille 0,6 → 1 flash, 1 onde, 11 boules de feu, 6 débris, 6 fumées, secousse 3,6 px pendant 244 ms ; taille 1 → 18/10/10, 6 px, 300 ms ; taille 1,6 → 29/16/16, 9,6 px, 384 ms ; toutes les couches sont des Particle et des Vehicle ; une explosion de 0,5 pendant une secousse de 9,6 px la conserve ; onde 0 → 67,5 → 90 px. Six explosions de taille 1,6 simultanées : 60 images/s. Captures jour et nuit inspectées (boule de feu, anneau, débris ; étoiles, feux de navigation, lueurs). Tâche 12 DONE ; tâche 13 en cours.
+
+### Dernière opération : tâche 13 · Escadrille et escorte
+
+Escadrille et escorte ajoutées. Vérification Chrome headless via Live Server, sans erreur de console : points du V pour un leader en (500, 500) cap 0 → (445, 456), (445, 544), (390, 412), (390, 588) ; en formation, écart moyen des ailiers à leur place 2,4 px (max 6,2 px sur 5 s), après correction du retard d’arrive vers un point mobile (48–55 px avant) et du passage des bords (1 278 px avant) ; taille 3, 5 puis 4 appliquée ; attaque : jusqu’à 3 cibles distinctes poursuivies, 13 interceptions en 6 s, retour en FORMATION quand plus rien n’est visible ; escorte : 2 Escort bleus, états PROTECTION et INTERCEPTION, poste de garde rejoint à quelques px, missiles abattus. Captures inspectées. Tâche 13 DONE ; tâche 14 en cours.

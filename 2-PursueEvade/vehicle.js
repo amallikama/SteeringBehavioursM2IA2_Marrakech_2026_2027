@@ -109,6 +109,30 @@ class Vehicle {
     return this.seek(this.interceptionPoint);
   }
 
+  // Arrive (cours 3-Arrival) : seek qui ralentit dans le rayon de freinage.
+  // vitesseDésirée = maxSpeed × min(1, d / rayon) ; F = limit(désirée − vel, maxForce).
+  arrive(target, slowRadius = CONFIG.arriveRadius) {
+    const desired = p5.Vector.sub(target, this.pos);
+    const distance = desired.mag();
+    if (distance === 0) return createVector();
+    const speed = distance < slowRadius ? map(distance, 0, slowRadius, 0, this.maxSpeed) : this.maxSpeed;
+    return desired.setMag(speed).sub(this.vel).limit(this.maxForce);
+  }
+
+  // Separation de Reynolds : somme des unitaire(p − pVoisin) / d pour les voisins
+  // à moins de radius, puis F = limit(maxSpeed × unitaire(somme) − vel, maxForce).
+  // Force nulle sans voisin proche.
+  separation(others, radius = CONFIG.separationRadius) {
+    const sum = createVector();
+    for (const other of others) {
+      if (other === this) continue;
+      const d = this.pos.dist(other.pos);
+      if (d > 0 && d < radius) sum.add(p5.Vector.sub(this.pos, other.pos).div(d * d));
+    }
+    if (sum.magSq() === 0) return sum;
+    return sum.setMag(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+  }
+
   wander() {
     // Wander de Reynolds : un point mobile sur un cercle projeté devant l’agent.
     // L’angle du point sur le cercle est dans le repère MONDE.

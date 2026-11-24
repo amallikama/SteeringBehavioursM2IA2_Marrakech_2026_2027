@@ -119,3 +119,7 @@ Les cibles se défendent. Poursuivies par un missile, elles clignotent en rouge 
 ### Tâche 12 · Explosions et effets
 
 Les explosions sont en couches : éclair blanc, onde de choc, boule de feu, fumée et débris, avec une secousse de l’écran proportionnelle à leur taille (petite pour un missile, forte pour un avion qui s’écrase). La case **Nuit** assombrit le ciel, allume les étoiles et fait briller réacteurs, missiles, leurres et feux de navigation.
+
+### Tâche 13 · Escadrille et escorte
+
+La case **Escadrille** ajoute 3 à 5 chasseurs violets (curseur) qui volent en V derrière un leader, puis se séparent pour attaquer dès que l’un d’eux voit une cible. La case **Escorte** ajoute deux chasseurs alliés bleus qui encadrent la première cible et abattent les missiles qui l’approchent.

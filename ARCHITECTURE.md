@@ -241,3 +241,7 @@ La trappe est un dessin du Vehicle, interpolé sur 220 ms avant et après le tir
 ### Tâche 12 · Explosions et effets
 
 Flash, Fireball, Debris et Shockwave héritent de Particle (donc de Vehicle) et vivent dans `particles` ; les bouffées d’explosion sont des Smoke dans `smokes`. `emitExplosion(source, size)` calcule les nombres, le rayon d’onde et la secousse (`shakeStrength`, `shakeUntil`). `drawSky()` dessine le jour ou la nuit ; `drawGlow(x, y, rayon, rgb, alpha)` dessine un dégradé radial en `globalCompositeOperation = "lighter"` dans le repère courant, appelé depuis les show de chaque classe quand `CONFIG.night` est vrai. Les étoiles sont des positions fixes, non animées.
+
+### Tâche 13 · Escadrille et escorte
+
+`Vehicle.arrive(cible, rayon)` et `Vehicle.separation(voisins, rayon)` retournent une force. `Squadron` gère `members` (leader = slot 0), `slotPoint(i)` (V dans le repère du leader), `nearestImage(point, depuis, r)` (copie la plus proche sur l’écran refermé par edges) et l’état commun FORMATION/ATTAQUE. `SquadronFighter.applyBehaviors(squadron, candidates)` : FORMATION → leader wander, ailier `formationWeight × arrive(point anticipé) + separationWeight × separation` ; ATTAQUE → `pursuitWeight × pursuePerfect + separation`. `Escort.applyBehaviors(cibleProtégée, missiles)` : `arrive(poste)` ou `pursuePerfect(missile)`. `checkInterceptions` compte les contacts du chasseur rouge et de l’escadrille ; `checkEscortKills` détruit les missiles touchés par l’escorte. Escadrille et escorte sont suspendues pendant la comparaison.
