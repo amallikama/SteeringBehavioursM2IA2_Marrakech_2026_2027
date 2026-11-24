@@ -76,25 +76,25 @@ class Vehicle {
 
    
     // MODIF : état commun nécessaire aux méthodes réunies et au gestionnaire.
-    this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius;
-    this.distanceCercle = 150;
-    this.wanderRadius = 50;
-    this.wanderTheta = 0;
-    this.displaceRange = 0.3;
-    this.perceptionRadius = 25;
-    this.alignWeight = 1.5;
-    this.cohesionWeight = 1;
-    this.separationWeight = 2;
-    this.boundariesWeight = CONFIG.weights.boundaries;
-    this.avoidWeight = CONFIG.weights.avoid;
-    this.boundariesX = 0;
-    this.boundariesY = 0;
-    this.boundariesWidth = width;
-    this.boundariesHeight = height;
-    this.boundariesDistance = CONFIG.boundariesDistance;
-    this.behaviors = new BehaviorManager(this);
-    this.maxSpeed = CONFIG.vehicle.maxSpeed;
-    this.maxForce = CONFIG.vehicle.maxForce;
+    this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.distanceCercle = 150; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.wanderRadius = 50; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.wanderTheta = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.displaceRange = 0.3; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.perceptionRadius = 25; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.alignWeight = 1.5; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.cohesionWeight = 1; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.separationWeight = 2; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesWeight = CONFIG.weights.boundaries; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.avoidWeight = CONFIG.weights.avoid; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesX = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesY = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesWidth = width; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesHeight = height; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesDistance = CONFIG.boundariesDistance; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.behaviors = new BehaviorManager(this); // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.maxSpeed = CONFIG.vehicle.maxSpeed; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.maxForce = CONFIG.vehicle.maxForce; // MODIF : initialiser les dépendances réunies dans Vehicle.
   }
 
   // copié de prof-buffa/1-Seek/vehicle.js
@@ -157,7 +157,7 @@ class Vehicle {
         push();
         stroke(255, 255, 255);
         noFill();
-        circle(target.x, target.y, this.rayonZoneDeFreinage);
+        circle(target.x, target.y, this.rayonZoneDeFreinage * 2); // MODIF : affichage seulement, l’algorithme ne change pas.
         pop();
       }
 
@@ -191,10 +191,10 @@ class Vehicle {
 
     // On dessine le vecteur vitesse de la target
     if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.
-      push();
+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
       this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.
-      pop();
-    }
+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
+    } // MODIF : isoler les dessins du debug, sans changer la force.
 
     // TODO
     // 1 - calcul de la position future de la cible
@@ -215,11 +215,11 @@ class Vehicle {
 
     // 4 -dessin du point devant la target
     if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.
-      push();
-      fill("green");
-      circle(targetAhead.x, targetAhead.y, 16);
-      pop();
-    }
+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
+      fill("green"); // MODIF : isoler les dessins du debug, sans changer la force.
+      circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.
+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
+    } // MODIF : isoler les dessins du debug, sans changer la force.
 
     // 6 - appel à seek avec ce point comme cible 
     let force = this.seek(targetAhead);
@@ -639,11 +639,11 @@ class Vehicle {
 
     // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
     if (Vehicle.debug) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé.
-      push();
-      this.drawVector(this.pos, ahead, "yellow");
+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
+      this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
       this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
-      pop();
-    }
+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
+    } // MODIF : isoler les dessins du debug, sans changer la force.
 
     // Calcul des coordonnées du point au bout de ahead
     let pointAuBoutDeAhead = this.pos.copy().add(ahead);
@@ -665,7 +665,7 @@ class Vehicle {
 
     // On dessine le point au bout du vecteur ahead pour debugger
     if (Vehicle.debug) { // MODIF : isoler les points et la zone du debug.
-      push();
+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
     fill("red");
     circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
     fill("lightblue"); // MODIF : adaptation visuelle demandée.
@@ -677,8 +677,8 @@ class Vehicle {
     stroke(100, 100);
     strokeWeight(this.largeurZoneEvitementDevantVaisseau);
     line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
-      pop();
-    }
+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
+    } // MODIF : isoler les dessins du debug, sans changer la force.
 
     // si la distance est < rayon de l'obstacle
     // il y a collision possible et on dessine l'obstacle en rouge
@@ -697,10 +697,10 @@ class Vehicle {
       }
       // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
       if (Vehicle.debug) { // MODIF : force visible uniquement en vision IA.
-        push();
-        this.drawVector(obstacleLePlusProche.pos, force, "yellow");
-        pop();
-      }
+        push(); // MODIF : isoler les dessins du debug, sans changer la force.
+        this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
+        pop(); // MODIF : isoler les dessins du debug, sans changer la force.
+      } // MODIF : isoler les dessins du debug, sans changer la force.
 
       // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
       // on limite ce vecteur à la longueur maxSpeed
@@ -853,9 +853,9 @@ class Vehicle {
       // On implemente : Steering = Desired - Velocity
       // MODIF : propriétés corrigées ci-dessous : maxspeed/velocity/maxforce → maxSpeed/vel/maxForce.
       steer.normalize();
-      steer.mult(this.maxSpeed);
-      steer.sub(this.vel);
-      steer.limit(this.maxForce);
+      steer.mult(this.maxSpeed); // MODIF : corriger le nom de propriété du cours.
+      steer.sub(this.vel); // MODIF : corriger le nom de propriété du cours.
+      steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.
     }
     return steer;
   }
@@ -970,7 +970,7 @@ class Vehicle {
     boundaries.mult(this.boundariesWeight);
 
     // MODIF : somme retournée, sans application ; orchestration par BehaviorManager.
-    return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce);
+    return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.
   }
 
   // copié de prof-buffa/3-Arrival/vehicle.js

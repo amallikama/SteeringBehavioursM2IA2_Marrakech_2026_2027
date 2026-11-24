@@ -1,19 +1,20 @@
-// Étape 0 uniquement : un Vehicle arrive vers la souris dans un pré de test.
-let vehicle, target, debugView, ui;
+// Étape 1 : chien piloté à la souris et troupeau autonome, simulation plane.
+let dog, target, debugView, ui, field, gameCanvas;
+const sheep = []; // Tableau stable partagé par tous les moutons.
 let paused = false;
-let field;
+let sprintRequested = false;
 
 function setup() {
-  const canvas = createCanvas(CONFIG.width, CONFIG.height);
-  canvas.parent('terrain');
+  gameCanvas = createCanvas(CONFIG.width, CONFIG.height);
+  gameCanvas.parent('terrain');
   pixelDensity(1);
   frameRate(60);
-  target = createVector(width * 0.64, height * 0.5);
-  vehicle = new Vehicle(width * 0.35, height * 0.5);
-  vehicle.behaviors.add('arrive', () => vehicle.arrive(target, 0), CONFIG.weights.arrive);
+  target = createVector(310, height * 0.58);
+  dog = new Dog(210, height * 0.58, target);
+  setSheepCount(CONFIG.sheep.count);
   debugView = new DebugView();
-  ui = new UI(vehicle, debugView);
-  // Décor immobile pré-rendu : aucune particule ni animal des étapes suivantes.
+  ui = new UI(dog, debugView);
+  // Décor immobile pré-rendu, indépendant des agents et de leurs forces.
   field = createGraphics(width, height);
   field.background(CONFIG.palette.field);
   field.noFill();
@@ -26,17 +27,51 @@ function setup() {
   field.noStroke();
   field.fill('#61764f');
   field.textSize(12);
-  field.text('PRAIRIE D’ESSAI  /  1280 × 720', 48, height - 46);
-  // Une perte de focus doit libérer TAB pour éviter un debug bloqué.
-  window.addEventListener('blur', () => { debugView.hold(false); ui.refresh(); });
+  field.text('LE PRÉ COMMUN  /  APPROCHEZ LE TROUPEAU EN DOUCEUR', 48, height - 72);
+  // Une perte de focus ne doit laisser ni TAB ni Maj dans un état maintenu.
+  window.addEventListener('blur', () => {
+    sprintRequested = false;
+    debugView.hold(false);
+    ui.refresh();
+  });
+}
+
+// Ajout/retrait en fin de tableau : les moutons existants gardent leur état.
+function setSheepCount(count) {
+  CONFIG.sheep.count = Math.max(CONFIG.sheep.minCount, Math.min(CONFIG.sheep.maxCount, Math.round(count)));
+  if (sheep.length > CONFIG.sheep.count) sheep.length = CONFIG.sheep.count;
+  while (sheep.length < CONFIG.sheep.count) {
+    // Échantillonnage du placement initial seulement, pas un nouvel algorithme de pilotage.
+    let x, y;
+    for (let attempt = 0; attempt < 200; attempt++) {
+      x = random(width * 0.45, width * 0.85);
+      y = random(height * 0.30, height * 0.78);
+      if (!sheep.some(s => (s.pos.x - x) ** 2 + (s.pos.y - y) ** 2 < 24 ** 2)) break;
+    }
+    sheep.push(new Sheep(x, y, dog, sheep));
+  }
+}
+
+function stepWorld(dt) {
+  dog.prepare(dt, sprintRequested);
+  for (const animal of sheep) animal.prepare();
+  // Toutes les forces sont calculées AVANT le déplacement du moindre agent.
+  // Ainsi chaque mouton voit le même état du troupeau et la même position du chien.
+  dog.applyBehaviors();
+  for (const animal of sheep) animal.applyBehaviors();
+  dog.update();
+  for (const animal of sheep) animal.update();
+  // Le cap est un état de simulation, le rendu ne le modifie pas.
+  for (const animal of [dog, ...sheep]) {
+    if (animal.vel.magSq() > 0.001) animal.heading = animal.vel.heading();
+  }
 }
 
 function draw() {
   image(field, 0, 0);
-  // Les valeurs du panneau deviennent effectives sans reconstruire le véhicule.
-  vehicle.maxSpeed = CONFIG.vehicle.maxSpeed;
-  vehicle.maxForce = CONFIG.vehicle.maxForce;
-  vehicle.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius;
+  // Les méthodes copiées dessinent encore leur debug lors du calcul des forces.
+  // À l’étape 10, cette couche sera projetée au sol sans toucher aux algorithmes.
+  if (!paused) stepWorld(Math.min(deltaTime / 1000, 0.1));
   push();
   noFill();
   stroke('#687d51');
@@ -45,27 +80,34 @@ function draw() {
   line(target.x - 15, target.y, target.x + 15, target.y);
   line(target.x, target.y - 15, target.x, target.y + 15);
   pop();
-  if (!paused) {
-    vehicle.applyBehaviors();
-    vehicle.update();
-  }
-  vehicle.show();
-  debugView.show(vehicle);
+  for (const animal of sheep) animal.show();
+  dog.show();
+  for (const animal of sheep) debugView.show(animal);
+  debugView.show(dog);
   ui.update(paused);
 }
 
-// Le repère logique de p5 reste à 1280 × 720 même si le canvas est réduit en CSS.
-function mouseMoved() {
+// p5 convertit les coordonnées du canvas affiché vers le repère logique 1280 × 720.
+// Un mouvement au-dessus du panneau superposé ne doit jamais déplacer la cible.
+function mouseMoved(event) {
+  if (event?.target !== gameCanvas.elt) return;
   if (mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height) target.set(mouseX, mouseY);
 }
-function mouseDragged() { mouseMoved(); }
+function mouseDragged(event) { mouseMoved(event); }
 
 function restart() {
-  vehicle.pos.set(width * 0.35, height * 0.5);
-  vehicle.vel.set(0, 0);
-  vehicle.acc.set(0, 0);
-  target.set(width * 0.64, height * 0.5);
-  vehicle.behaviors.lastForces.clear();
+  dog.pos.set(210, height * 0.58);
+  dog.vel.set(0, 0);
+  dog.acc.set(0, 0);
+  dog.heading = 0;
+  dog.endurance = 1;
+  dog.exhausted = false;
+  dog.sprinting = false;
+  sprintRequested = false;
+  target.set(310, height * 0.58);
+  dog.behaviors.lastForces.clear();
+  sheep.length = 0;
+  setSheepCount(CONFIG.sheep.count);
   paused = false;
 }
 
@@ -76,6 +118,7 @@ function keyPressed(event) {
       (tag === 'INPUT' && !['range', 'checkbox'].includes(event.target.type))) return;
   if (keyCode === TAB && ['INPUT', 'BUTTON', 'SUMMARY'].includes(tag)) return;
   if (keyCode === TAB) { debugView.hold(true); return false; }
+  if (keyCode === SHIFT) { sprintRequested = true; return; }
   if (event?.repeat) return;
   if (key.toLowerCase() === 'd') { debugView.toggle(); ui.refresh(); }
   if (key.toLowerCase() === 'p') paused = !paused;
@@ -83,5 +126,6 @@ function keyPressed(event) {
 }
 
 function keyReleased() {
+  if (keyCode === SHIFT) sprintRequested = false;
   if (keyCode === TAB) { debugView.hold(false); return false; }
 }

@@ -2,12 +2,12 @@
 
 ## Cadre validé le 24 novembre 2026
 
-Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce dossier ; seules les passations et le changelog communs sont mis à jour à la racine. Les exemples du dépôt et `../prof-buffa/` restent intacts. Une étape à la fois, un commit local par étape, puis validation du propriétaire. Aucun push sans accord.
+Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce dossier ; passations et changelog à la racine, plus le script `scripts/compare-prof.sh` explicitement demandé à l’étape 1. Les exemples du dépôt et `../prof-buffa/` restent intacts. Une étape à la fois, un commit local par étape, puis validation du propriétaire. Aucun push sans accord.
 
 ## Progression
 
-- [DONE] Étape 0 — arborescence, bibliothèques p5 locales, bibliothèque Vehicle copiée, BehaviorManager, panneau et vision IA, scène minimale arrive vers la souris, documentation et comparaisons. Vérifiée dans Chrome headless via Live Server le 24 novembre 2026. En attente de validation utilisateur.
-- [TODO] Étape 1 — Dog piloté à la souris, sprint Maj et endurance ; Sheep : separation, align, cohesion, flee proportionnel à la proximité et boundaries. Nombre de moutons 10 à 60 et poids réglables.
+- [DONE] Étape 0 — arborescence, bibliothèques p5 locales, bibliothèque Vehicle copiée, BehaviorManager, panneau et vision IA, scène minimale arrive vers la souris, documentation et comparaisons. Vérifiée dans Chrome headless via Live Server le 24 novembre 2026. Validée par le propriétaire avant l’étape 1.
+- [DONE] Étape 1 — Dog piloté à la souris, sprint Maj et endurance ; Sheep : separation, align, cohesion, flee proportionnel à la proximité et boundaries. Nombre de moutons 10 à 60 et poids réglables. Commencée par Codex, finalisée le 24 novembre 2026 (MODIF de fleeDog, sauvegarde du troupeau, panneau à 70 %, étiquettes de fuite). Vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
 - [TODO] Étape 2 — Ram en wander, suivi derrière le leader avec évitement du cercle avant ; Lamb en arrive derrière sa mère ; Enclosure, places, commutation des comportements, compteur, chronomètre et victoire.
 - [TODO] Étape 3 — Obstacle extends Vehicle, show du professeur, évitement corrigé, rayons propres à chaque espèce, poids 0.2/3/0.2/3, clic droit (rayon 20 à 100), fleurs et renforcement du confinement dans les coins.
 - [TODO] Étape 4 — aboiement clic gauche/Espace, fuite 1 s, recharge 3 s, personnalités courageux/peureux/paresseux et propagation de la peur.
@@ -17,7 +17,7 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [TODO] Étape 8 — Winter : vent, vision limitée, congères et approche de la bergerie.
 - [TODO] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
 
-Aucune tâche 1 à 9 n’a commencé. `world/`, `entities/` et `assets/` sont réservés ; leurs classes seront créées à l’étape concernée, sans coquilles de code inutilisées.
+L’étape 1 est terminée et attend la validation du propriétaire. Les étapes 2 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog et Sheep. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -38,3 +38,31 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - P fige la simulation, R remet le véhicule et la cible à leur position initiale et quitte la pause ; les réglages sont conservés.
 - Sauvegarde JSON des poids et états des comportements nommés, pas des fonctions ni de la position.
 - Comparaison des sources, vérification syntaxique et navigateur sans erreur.
+
+
+## Recette de l’étape 1
+
+- Panneau semi-transparent superposé en haut du canvas, accordéon replié au départ ; ses interactions ne déplacent pas la cible souris.
+- Dog extends Vehicle : arrive vers la souris, vitesse/force réglables, Maj pour sprinter, endurance consommée/rechargée en secondes, repos après épuisement.
+- Sheep extends Vehicle : separation + align + cohesion du dossier 7, flee du dossier 1 pondéré par la proximité du chien, boundaries du dossier 6 inchangée.
+- Population 10 à 60 en direct ; réglages du rayon de peur, voisinage et poids des cinq comportements.
+- Calcul de toutes les forces avant toute intégration des agents ; D/TAB/checkbox, pause et R conservés.
+- Cercle de freinage : diamètre `rayonZoneDeFreinage * 2`, avec `// MODIF : affichage seulement`.
+- Exécuter `scripts/compare-prof.sh` à la fin de chaque étape ; montrer le résultat et les vrais diffs. Les ajouts/remplacements doivent être annotés MODIF, aucune suppression isolée ne passe.
+- `fleeDog` : la multiplication par `(1 − d/R)`, absente du code du professeur, porte `// MODIF` ; elle figure dans l’inventaire de ARCHITECTURE.md et dans la section « Écarts au cours hors des méthodes copiées » du rapport généré.
+- Enregistrer/Restaurer : combinaison du chien (`socle`) et du troupeau (`troupeau`) par `BehaviorManager.save`/`load`, appliquée à tous les moutons et aux moutons ajoutés ensuite.
+- Panneau à environ 70 % d’opacité. Vision IA : pas d’étiquette « troupeau » ; « fuite » au-dessus d’un mouton seulement quand la fuite devient sa force dominante.
+
+## [TODO] Étape 10 — bonus vue 3D, seulement après l’étape 9
+
+- Simulation 100 % en 2D, aucune méthode de comportement copiée ne change. Mettre à jour le monde plan, puis appeler un renderer.
+- Deux classes/fichiers : Renderer2D pour la vue actuelle et Renderer3D pour les volumes. Touche 3 pour basculer.
+- WEBGL via canvas ou tampon createGraphics superposé ; caméra inclinée d’environ 55°, suivi du chien par lerp, molette pour zoomer.
+- Sol : `push(); rotateX(HALF_PI); translate(-width/2, -height/2)` puis dessins 2D existants du terrain, sentier, enclos et debug du professeur, avant restauration des transformations.
+- Volumes simples : sphères blanches et tête sombre pour le mouton ; bélier plus gros et cornes ; boîtes pour le chien et le loup gris ; cylindre et cônes pour l’arbre ; sphère aplatie pour le rocher. Orientation selon vel.heading().
+- ambientLight, directionalLight, ombres simulées par ellipses au sol. HUD et textes 2D par-dessus, police chargée par loadFont pour WEBGL.
+- Souris convertie vers le sol par intersection du rayon caméra/souris avec le plan. Expliquer en français le calcul et la conversion inverse vers les coordonnées de simulation.
+- D/TAB également en 3D : les repères du professeur doivent apparaître sur le sol.
+- Objectif : au moins 45 FPS avec 40 moutons ; simplifier les volumes si nécessaire.
+- Mettre à jour README, ARCHITECTURE, cette spécification, HANDOFF et CHANGELOG.
+- Conflit de raccourci à résoudre à cette étape : la touche 3 est aussi prévue pour la saison Automne à l’étape 9. Ne pas modifier les commandes actuelles par anticipation ; décider alors de l’accès direct à Automne tout en réservant 3 à la bascule de rendu demandée.

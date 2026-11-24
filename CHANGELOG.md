@@ -1,5 +1,14 @@
 # Historique
 
+## 2026-11-24 · Berger des Saisons · Étape 1 · Le chien et le troupeau
+
+- Dog extends Vehicle : arrive vers la souris, sprint Maj, endurance et repos, barre d’endurance ; garde boundaries.
+- Sheep extends Vehicle : separation, align, cohesion (7-Boids), flee (1-Seek) multiplié par la proximité du chien (`// MODIF`, listé dans l’inventaire et le rapport), boundaries (6). 10 à 60 moutons en direct.
+- Panneau superposé à 70 % d’opacité, accordéon replié ; cercle de freinage au bon diamètre (`// MODIF`, affichage seulement).
+- Enregistrer/Restaurer : chien et troupeau via BehaviorManager.save/load. Vision IA : « fuite » seulement quand elle domine.
+- compare-prof.sh OK ; Chrome headless sans erreur, 60 moutons à 60 images/s. Aucun push.
+- Branche `arrival` : correctif du merge appliqué (`f5a133a`), vérifié sans erreur.
+
 ## 2026-11-24 · Dépôt · Réparation du merge upstream
 
 - Le merge `e0db8bb` avait laissé des marqueurs de conflit dans 18 fichiers.

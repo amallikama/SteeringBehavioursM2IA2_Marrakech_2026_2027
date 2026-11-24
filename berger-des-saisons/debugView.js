@@ -18,13 +18,32 @@ class DebugView {
       const col = CONFIG.debug.colors[name] || CONFIG.debug.colors.flock;
       vehicle.drawVector(vehicle.pos, force.copy().mult(CONFIG.debug.scale), col);
     }
-    const names = Array.from(vehicle.behaviors.entries.values())
-      .filter(b => b.active).map(b => b.name).join(' + ') || 'aucun comportement';
+    // Un agent peut choisir ses propres étiquettes (le mouton n’affiche que sa fuite) ;
+    // sinon on liste ses comportements actifs.
+    const labels = vehicle.debugLabels ? vehicle.debugLabels() : this.activeLabels(vehicle);
+    if (labels.length === 0) { pop(); return; } // Rien à signaler : pas de texte.
+    const names = labels.join('\n');
     noStroke();
     fill(CONFIG.palette.ink);
     textAlign(CENTER);
-    textSize(13);
-    text(names, vehicle.pos.x, vehicle.pos.y - 30);
+    textSize(10);
+    textLeading(11);
+    text(names, vehicle.pos.x, vehicle.pos.y - 24 - (labels.length - 1) * 11);
     pop();
+  }
+
+  // Étiquettes par défaut (le chien) : comportements actifs, avec leur nom en français.
+  activeLabels(vehicle) {
+    const labels = [];
+    for (const behavior of vehicle.behaviors.entries.values()) {
+      if (!behavior.active) continue;
+      // Le confinement est inscrit seulement lorsqu’il produit effectivement une force.
+      if (behavior.name === 'boundaries') {
+        const force = vehicle.behaviors.lastForces.get('boundaries');
+        if (!force || force.magSq() === 0) continue;
+      }
+      labels.push(({ boundaries: 'bords', arrive: 'arrive', flee: 'fuite' })[behavior.name] || behavior.name);
+    }
+    return labels.length ? labels : ['aucun'];
   }
 }

@@ -1,0 +1,72 @@
+// Le chien combine les forces du cours ; le sprint ne change que ses paramètres.
+class Dog extends Vehicle {
+  constructor(x, y, target) {
+    super(x, y);
+    this.target = target; // Repère souris partagé, en coordonnées du terrain.
+    this.r_pourDessin = CONFIG.dog.radius;
+    this.r = this.r_pourDessin * 3; // Convention géométrique du dossier 6.
+    this.largeurZoneEvitementDevantVaisseau = this.r / 2;
+    this.endurance = 1; // Réserve normalisée, pleine au départ.
+    this.exhausted = false;
+    this.sprinting = false;
+    this.heading = 0; // Conserve le dernier cap lorsque le chien s’arrête.
+    this.behaviors.add('arrive', () => this.arrive(this.target, 0), CONFIG.weights.arrive);
+    this.behaviors.add('boundaries',
+      () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), CONFIG.weights.boundaries);
+  }
+
+  // Endurance en secondes ; la locomotion conserve les unités par image du cours.
+  prepare(dt, sprintRequested) {
+    if (!sprintRequested && this.endurance >= CONFIG.dog.recoveryThreshold) this.exhausted = false;
+    this.sprinting = sprintRequested && !this.exhausted && this.endurance > 0;
+    if (this.sprinting) {
+      this.endurance = Math.max(0, this.endurance - dt / CONFIG.dog.sprintSeconds);
+      if (this.endurance === 0) {
+        this.exhausted = true; // Évite une alternance sprint/repos à chaque image.
+        this.sprinting = false;
+      }
+    } else {
+      this.endurance = Math.min(1, this.endurance + dt / CONFIG.dog.recoverySeconds);
+    }
+    this.maxSpeed = CONFIG.dog.maxSpeed * (this.sprinting ? CONFIG.dog.sprintMultiplier : 1);
+    this.maxForce = CONFIG.dog.maxForce;
+    this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius;
+  }
+
+  // Rendu seul : aucune modification de position, vitesse ou force dans show().
+  show() {
+    push();
+    translate(this.pos.x, this.pos.y);
+    rotate(this.heading);
+    const r = this.r_pourDessin;
+    noStroke();
+    fill(45, 55, 32, 30);
+    ellipse(1, 4, r * 3, r * 1.8); // Ombre au sol.
+    stroke('#31342d');
+    strokeWeight(4);
+    line(-r, 0, -r * 1.7, -r * 0.4); // Queue.
+    noStroke();
+    fill('#f5ede0');
+    ellipse(0, 0, r * 2.5, r * 1.5);
+    fill('#343a32');
+    ellipse(-r * 0.35, 0, r * 1.4, r * 1.5);
+    ellipse(r, 0, r * 1.4, r * 1.2); // Tête sombre.
+    triangle(r * 0.5, -r * 0.4, r * 0.65, -r, r * 1.1, -r * 0.45);
+    triangle(r * 0.5, r * 0.4, r * 0.65, r, r * 1.1, r * 0.45);
+    fill('#f5ede0');
+    ellipse(r * 1.35, 0, r * 0.6, r * 0.55); // Museau.
+    fill('#17261f');
+    circle(r * 1.6, 0, 4);
+    fill('#f3c358');
+    rect(r * 0.38, -r * 0.65, 3, r * 1.3, 1); // Collier.
+    pop();
+    // Barre d’endurance attachée au chien, indépendante de son orientation.
+    push();
+    noStroke();
+    fill('#53634b');
+    rect(this.pos.x - 18, this.pos.y + 22, 36, 4, 2);
+    fill(this.exhausted ? '#b16b42' : '#e9bd52');
+    rect(this.pos.x - 18, this.pos.y + 22, 36 * this.endurance, 4, 2);
+    pop();
+  }
+}

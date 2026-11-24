@@ -105,6 +105,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       return tested;
     });
     assert.equal(library.length, 36);
+    const circleDiameter = await page.evaluate(() => {
+      const original = window.circle, calls = [];
+      window.circle = (...args) => { calls.push(args); };
+      try {
+        Vehicle.debug = true;
+        const v = new Vehicle(10, 10);
+        v.rayonZoneDeFreinage = 123;
+        v.arrive(createVector(200, 200), 0);
+      } finally { window.circle = original; Vehicle.debug = false; }
+      return calls[0][2];
+    });
+    assert.equal(circleDiameter, 246);
+    results.push('Cercle de freinage : diamètre mesuré = 2 × rayon, calcul de force conservé.');
+
     results.push('18 comportements exécutés avec et sans debug : 36 forces finies, bornées, aucune application prématurée.');
 
     const canvas = page.locator('canvas').first();
@@ -121,30 +135,179 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.keyboard.up('Tab');
     assert.equal(await page.evaluate(() => Vehicle.debug), false);
     await page.keyboard.press('p');
-    const pos1 = await page.evaluate(() => [vehicle.pos.x, vehicle.pos.y]);
+    const pos1 = await page.evaluate(() => [dog.pos.x, dog.pos.y]);
     await page.waitForTimeout(250);
-    assert.deepEqual(await page.evaluate(() => [vehicle.pos.x, vehicle.pos.y]), pos1);
+    assert.deepEqual(await page.evaluate(() => [dog.pos.x, dog.pos.y]), pos1);
     await page.keyboard.press('r');
     assert.equal(await page.evaluate(() => paused), false);
     results.push('Souris, D + checkbox, TAB maintenu/relâché, pause et reprise par R vérifiés.');
+    const endurance = await page.evaluate(() => {
+      const test = new Dog(200, 200, createVector(700, 200));
+      test.prepare(1, true);
+      const sprintSpeed = test.maxSpeed, afterOneSecond = test.endurance;
+      for (let i = 0; i < 181; i++) test.prepare(1 / 60, true);
+      const exhausted = test.exhausted && !test.sprinting && test.maxSpeed === CONFIG.dog.maxSpeed;
+      for (let i = 0; i < 360; i++) test.prepare(1 / 60, true);
+      const staysLocked = !test.sprinting;
+      test.prepare(1 / 60, false);
+      test.prepare(1 / 60, true);
+      return { sprintSpeed, afterOneSecond, exhausted, staysLocked, rearmed: test.sprinting };
+    });
+    assert.equal(endurance.sprintSpeed, 7.2);
+    assert.equal(endurance.afterOneSecond, 0.75);
+    const race = await page.evaluate(() => {
+      const distances = [], speeds = [];
+      for (const sprint of [false, true]) {
+        const runner = new Dog(100, 400, createVector(1100, 400));
+        for (let frame = 0; frame < 60; frame++) {
+          runner.prepare(1 / 60, sprint); runner.applyBehaviors(); runner.update();
+        }
+        distances.push(runner.pos.x - 100); speeds.push(runner.vel.mag());
+      }
+      return { distances, speeds };
+    });
+    assert(race.distances[1] > race.distances[0] * 1.3);
+    assert(race.speeds[0] <= 4 && race.speeds[1] <= 7.2 + 1e-8);
+    results.push({ test: 'Sprint : déplacement réel plus rapide, vitesses bornées', ...race });
 
+    for (const key of ['exhausted', 'staysLocked', 'rearmed']) assert(endurance[key], key);
+    await page.keyboard.down('Shift');
+    await page.waitForTimeout(300);
+    const stamina = await page.evaluate(() => dog.endurance);
+    assert(stamina < 1 && await page.evaluate(() => dog.sprinting));
+    await page.keyboard.press('p');
+    const pausedStamina = await page.evaluate(() => dog.endurance);
+    await page.waitForTimeout(150);
+    assert.equal(await page.evaluate(() => dog.endurance), pausedStamina);
+    await page.keyboard.up('Shift');
+    await page.keyboard.press('p');
+    await page.waitForTimeout(180);
+    assert(await page.evaluate(() => dog.endurance) > pausedStamina);
+    results.push({ test: 'Sprint réel Maj, pause de la réserve, épuisement, récupération et réarmement', ...endurance });
+
+    const fear = await page.evaluate(() => {
+      const leader = new Dog(0, 100, createVector(0, 100));
+      const animals = [];
+      const s = new Sheep(35, 100, leader, animals);
+      animals.push(s);
+      s.vel.set(0, 0);
+      s.prepare();
+      const near = s.fleeDog().mag(), nearActive = s.behaviors.getBehavior('flee').active;
+      s.pos.x = 105; s.prepare();
+      const far = s.fleeDog().mag();
+      s.pos.x = 141; s.prepare();
+      const off = !s.behaviors.getBehavior('flee').active;
+      s.pos.set(35, 100); s.vel.set(0, 0);
+      for (const name of ['separation','align','cohesion','boundaries']) s.behaviors.deactivate(name);
+      const start = s.pos.dist(leader.pos);
+      for (let i = 0; i < 20; i++) { s.prepare(); s.applyBehaviors(); s.update(); }
+      return { near, far, nearActive, off, away: s.pos.dist(leader.pos) > start };
+    });
+    assert(Math.abs(fear.near / fear.far - 3) < 1e-8);
+    assert(fear.nearActive && fear.off && fear.away);
+    results.push({ test: 'Fuite proportionnelle, activation par distance et éloignement du chien', ...fear });
+
+    const simulation = await page.evaluate(() => {
+      // Soixante moutons, mêmes états perçus, sans déplacement séquentiel pendant le calcul.
+      const leader = new Dog(180, 350, createVector(180, 350));
+      const animals = [];
+      randomSeed(1234);
+      for (let i = 0; i < 60; i++) {
+        const animal = new Sheep(500 + (i % 10) * 28, 250 + Math.floor(i / 10) * 34, leader, animals);
+        // p5.Vector.random2D utilise Math.random : cap explicite pour une recette reproductible.
+        animal.vel.set(Math.cos(i * 2.399963), Math.sin(i * 2.399963));
+        animals.push(animal);
+      }
+      let outside = 0, maxExcursion = 0, maxSpeed = 0, minPairDistance = Infinity;
+      for (let frame = 0; frame < 3600; frame++) {
+        for (const a of animals) a.prepare();
+        for (const a of animals) a.applyBehaviors();
+        for (const a of animals) {
+          a.update();
+          if (!Number.isFinite(a.pos.x + a.pos.y + a.vel.x + a.vel.y)) throw new Error('État non fini');
+          maxSpeed = Math.max(maxSpeed, a.vel.mag());
+          if (a.pos.x < 0 || a.pos.x > width || a.pos.y < 0 || a.pos.y > height) outside++;
+          maxExcursion = Math.max(maxExcursion, -a.pos.x, a.pos.x - width, -a.pos.y, a.pos.y - height);
+        }
+        for (let i = 0; i < animals.length; i++) for (let j = i + 1; j < animals.length; j++)
+          minPairDistance = Math.min(minPairDistance, animals[i].pos.dist(animals[j].pos));
+      }
+      // Test spécifique du retour original de boundaries près du bord gauche.
+      const border = new Sheep(2, 300, leader, animals);
+      border.vel.set(-2, 0);
+      const boundary = border.boundaries(0, 0, width, height, 25);
+      return { outside, maxExcursion, finalOutside: animals.filter(a => a.pos.x < 0 || a.pos.x > width || a.pos.y < 0 || a.pos.y > height).length, maxSpeed, minPairDistance, boundary: [boundary.x, boundary.y] };
+    });
+    assert(simulation.maxSpeed <= 1.8 + 1e-8);
+    assert(simulation.minPairDistance > 0);
+    assert(simulation.maxExcursion < 25, JSON.stringify(simulation));
+    assert.equal(simulation.finalOutside, 0);
+    assert(simulation.boundary[0] > 0);
+    results.push({ test: '60 moutons × 3600 images : stabilité, proximité, limites et confinement original', ...simulation });
+
+
+    await page.locator('summary').click();
+    const overlay = await page.evaluate(() => {
+      const c = document.querySelector('#terrain').getBoundingClientRect();
+      const p = document.querySelector('#controls').getBoundingClientRect();
+      return { inside: p.top > c.top && p.bottom < c.bottom,
+        position: getComputedStyle(document.querySelector('#controls')).position,
+        background: getComputedStyle(document.querySelector('#controls')).backgroundColor };
+    });
+    assert(overlay.inside && overlay.position === 'absolute');
+    const savedTarget = await page.evaluate(() => [target.x, target.y]);
+    await page.getByRole('slider', { name: 'Moutons', exact: true }).fill('60');
+    assert.equal(await page.evaluate(() => sheep.length), 60);
+    await page.getByRole('slider', { name: 'Moutons', exact: true }).fill('10');
+    assert.equal(await page.evaluate(() => sheep.length), 10);
+    await page.getByRole('slider', { name: 'Moutons', exact: true }).fill('40');
+    await page.getByRole('slider', { name: 'Fuite', exact: true }).fill('4.2');
+    assert(await page.evaluate(() => sheep.every(s => s.behaviors.getBehavior('flee').weight === 4.2)));
+    await page.getByRole('slider', { name: 'Rayon de peur', exact: true }).fill('180');
+    assert.equal(await page.evaluate(() => CONFIG.sheep.fearRadius), 180);
+    await page.locator('#controls').hover();
+    assert.deepEqual(await page.evaluate(() => [target.x, target.y]), savedTarget);
+    results.push({ test: 'Panneau superposé, population 10/40/60, poids et rayon en direct, souris isolée', ...overlay });
     await page.getByRole('slider', { name: 'Arrivée', exact: true }).fill('0.7');
     await page.locator('#save').click();
     await page.getByRole('slider', { name: 'Arrivée', exact: true }).fill('0.1');
+    // Le troupeau est enregistré avec le chien : la fuite à 4.2 doit revenir sur tous les moutons.
+    await page.getByRole('slider', { name: 'Fuite', exact: true }).fill('1');
     await page.locator('#load').click();
-    assert.equal(await page.evaluate(() => vehicle.behaviors.getBehavior('arrive').weight), 0.7);
+    assert.equal(await page.evaluate(() => dog.behaviors.getBehavior('arrive').weight), 0.7);
+    assert(await page.evaluate(() => CONFIG.flockWeights.flee === 4.2 &&
+      sheep.every(s => s.behaviors.getBehavior('flee').weight === 4.2)));
     await page.locator('#arrive-active').uncheck();
-    assert.equal(await page.evaluate(() => vehicle.behaviors.getBehavior('arrive').active), false);
+    assert.equal(await page.evaluate(() => dog.behaviors.getBehavior('arrive').active), false);
     await page.locator('#arrive-active').check();
     await page.reload();
     await page.waitForFunction(() => typeof ui !== 'undefined' && ui);
+    await page.locator('summary').click();
     await page.locator('#load').click();
-    assert.equal(await page.evaluate(() => vehicle.behaviors.getBehavior('arrive').weight), 0.7);
-    results.push('Panneau : changement de poids, désactivation, sauvegarde puis restauration après rechargement.');
+    assert.equal(await page.evaluate(() => dog.behaviors.getBehavior('arrive').weight), 0.7);
+    assert(await page.evaluate(() => sheep.every(s => s.behaviors.getBehavior('flee').weight === 4.2)));
+    // Un mouton ajouté après la restauration reprend les poids restaurés.
+    await page.getByRole('slider', { name: 'Moutons', exact: true }).fill('60');
+    assert(await page.evaluate(() => sheep.length === 60 && sheep[59].behaviors.getBehavior('flee').weight === 4.2));
+    results.push('Panneau : poids du chien et du troupeau enregistrés, restaurés, y compris après rechargement et pour les moutons ajoutés.');
 
     await page.locator('summary').click();
     assert.equal(await page.locator('details').getAttribute('open'), null);
     await page.locator('summary').click();
+    await page.getByRole('slider', { name: 'Moutons', exact: true }).fill('60');
+    const performance = await page.evaluate(async () => {
+      const intervals = [];
+      let last = window.performance.now();
+      for (let i = 0; i < 120; i++) {
+        const now = await new Promise(requestAnimationFrame);
+        if (i >= 20) intervals.push(now - last);
+        last = now;
+      }
+      const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+      return { sheep: sheep.length, fps: 1000 / mean, frames: intervals.length };
+    });
+    results.push({ test: 'Mesure du rendu normal à 60 moutons (headless)', ...performance });
+    await page.getByRole('slider', { name: 'Moutons', exact: true }).fill('30');
     await page.locator('#debug').check();
     await page.keyboard.press('d');
     assert.equal(await page.evaluate(() => Vehicle.debug), false);
@@ -152,15 +315,33 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.keyboard.press('d');
     assert(await page.evaluate(() => Vehicle.debug));
     results.push('D reste synchronisé après un clic sur la checkbox du panneau.');
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-0-debug.png'), fullPage: true });
+    // Étiquettes : rien pour un mouton loin du chien, « fuite » quand la fuite domine.
+    const labels = await page.evaluate(() => {
+      const s = sheep[0];
+      const savedDog = dog.pos.copy();
+      dog.pos.set(s.pos.x + 12, s.pos.y);
+      s.prepare(); s.behaviors.getSteeringForce();
+      const near = s.debugLabels();
+      dog.pos.set(s.pos.x + CONFIG.sheep.fearRadius + 50, s.pos.y);
+      s.prepare(); s.behaviors.getSteeringForce();
+      const far = s.debugLabels();
+      dog.pos.set(savedDog.x, savedDog.y);
+      return { near, far, dogLabels: debugView.activeLabels(dog) };
+    });
+    assert.deepEqual(labels.near, ['fuite']);
+    assert.deepEqual(labels.far, []);
+    assert(labels.dogLabels.includes('arrive'));
+    results.push({ test: 'Étiquettes de la vision IA : mouton seulement en fuite dominante, chien inchangé', ...labels });
+    await page.screenshot({ path: path.join(__dirname, '../verification/etape-1-debug.png'), fullPage: true });
     await page.locator('#debug').uncheck();
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-0.png'), fullPage: true });
+    await page.locator('summary').click();
+    await page.screenshot({ path: path.join(__dirname, '../verification/etape-1.png'), fullPage: true });
     await page.setViewportSize({ width: 680, height: 1000 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     results.push('Accordéon, captures avec/sans debug et absence de débordement à 680 px.');
     assert.deepEqual(errors, []);
     const report = { date: '2026-11-24', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-1.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

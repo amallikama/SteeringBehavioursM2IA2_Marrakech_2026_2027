@@ -2,12 +2,16 @@
 
 ## Périmètre et moteur
 
-Étape 0 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. Les dossiers `world/`, `entities/` et `assets/` sont réservés aux étapes suivantes.
+Étape 1 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Sheep, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. Le dossier `entities/` contient Dog et Sheep ; `world/` et `assets/` restent réservés.
 
-Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Tous les futurs animaux, obstacles, fleurs et particules seront des Vehicle ou sous-classes. Les éléments immobiles sans locomotion, tels que Path, UI et le gestionnaire de saison, ne sont pas des véhicules.
+Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog et Sheep héritent de Vehicle ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
 ```mermaid
 classDiagram
+    Vehicle <|-- Dog
+    Vehicle <|-- Sheep
+    Sheep ..> Dog : perception de peur
+    Sheep ..> Sheep : voisins du troupeau
     Vehicle *-- BehaviorManager : behaviors
     Vehicle ..> Path : follow
     UI ..> Vehicle : réglages
@@ -44,17 +48,19 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 0** : Dog, Sheep, Wolf, Bee, Obstacle, Flower héritent de Vehicle ; Ram et Lamb héritent de Sheep. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Classes prévues, **non implémentées à l’étape 1** : Wolf, Bee, Obstacle, Flower héritent de Vehicle ; Ram et Lamb héritent de Sheep. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
-`draw()` dessine le fond et le repère, met à jour les réglages, appelle `vehicle.applyBehaviors()` puis `update()`, et dessine le véhicule et ses forces mémorisées. Le gestionnaire appelle chaque fonction active avec le véhicule comme `this`, copie sa force, la pondère, puis borne la somme :
+`draw()` dessine le fond, appelle `stepWorld(dt)`, puis dessine les agents, les forces mémorisées et le HUD. `stepWorld` prépare les états et paramètres de tous les agents, calcule **toutes** leurs forces avant de déplacer le premier, puis intègre tous les agents et actualise leurs caps. Les méthodes du cours produisent encore leurs dessins de debug pendant le calcul ; la séparation complète des renderers est prévue à l’étape 10. Le gestionnaire appelle chaque fonction active avec le véhicule comme `this`, copie sa force, la pondère, puis borne la somme :
 
 `F = limiter(Σ wᵢ Fᵢ, maxForce)` → `applyForce(F)` → `acc += F` → `vel += acc` → `limiter(vel, maxSpeed)` → `pos += vel` → `acc = 0`.
 
-Les vitesses et forces sont exprimées par image, comme dans le cours. La pause suspend le calcul et l’intégration. La désactivation d’un comportement ne freine pas magiquement le véhicule : sans force, il poursuit sa trajectoire. R réinitialise la position, la vitesse et la cible, sans effacer les réglages.
+Les vitesses et forces sont exprimées par image, comme dans le cours. La pause suspend le calcul et l’intégration. La désactivation d’un comportement ne freine pas magiquement le véhicule : sans force, il poursuit sa trajectoire. R replace le chien et la cible, recharge l’endurance et recrée le troupeau à l’effectif choisi, sans effacer les poids et paramètres.
 
 `save(name)` écrit `{version: 1, behaviors: [{name, weight, active}]}`. `load(name)` valide tout le document avant de modifier les entrées existantes ; les comportements absents de la combinaison chargée sont désactivés. Aucun code n’est enregistré dans JSON. Stockage refusé, JSON invalide, doublons ou comportement inconnu donnent un résultat `{ok: false, message}`, sans mutation partielle. Les fonctions doivent être enregistrées au préalable avec `add`.
+
+Le panneau enregistre deux combinaisons : `socle` pour le chien (clé de l’étape 0, conservée) et `troupeau` depuis le premier mouton, car tous les moutons partagent les mêmes poids. À la restauration, le premier mouton valide le document ; s’il est refusé, aucun mouton ne change. Sinon chaque mouton le charge, puis `CONFIG.flockWeights` est mis à jour pour que les moutons ajoutés ensuite reprennent les mêmes poids. L’état actif de `flee` restauré est réévalué dès l’image suivante par `prepare()` selon la distance du chien.
 
 ## Provenance et formules
 
@@ -91,10 +97,10 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 
 - `seek` principal est celui du dossier 3 pour que `arrive(target, d)` conserve son appel exact. Le `seek` du dossier 1 est nommé `seekOriginal` et `flee` y est raccordé.
 - `separate` du dossier 6 et `separation` du dossier 7 coexistent ; aucun mélange de leurs calculs.
-- `avoid` et `boundaries` sont ceux du dossier 6. `flock` les résout donc dans Vehicle ; son assemblage de forces est conservé, mais les variantes de ces deux méthodes du dossier 7 ne sont pas importées, conformément à la priorité des sources indiquées. Les futurs animaux utiliseront explicitement `avoidCorrige` dans leur gestionnaire.
+- `avoid` et `boundaries` sont ceux du dossier 6. `flock` les résout donc dans Vehicle ; son assemblage de forces est conservé, mais les variantes de ces deux méthodes du dossier 7 ne sont pas importées, conformément à la priorité des sources indiquées. L’évitement sera ajouté avec `avoidCorrige` à l’étape 3. Actuellement Sheep assemble les trois composantes du flocking séparément ; `flock()` n’est pas appelé par le jeu.
 - Le Path à points, `follow` et sa fonction de projection viennent tous de **5-3**, conformément à la dernière décision. Le corps de `findProjection` est identique. La fonction du dossier 6 est également conservée sous `findProjectionObstacle`, sans utilisation par `follow`.
 - Les propriétés géométriques et la traînée du constructeur du dossier 6 sont conservées exactement. Les propriétés nécessaires aux autres méthodes et `this.behaviors` sont ajoutées. La scène utilise `update` du dossier 3 ; elle ne dessine pas de traînée et n’active pas la durée de vie du dossier 6.
-- Les paramètres réglables du socle sont dans CONFIG. Les constantes internes des méthodes copiées restent littérales pour respecter la priorité de fidélité.
+- Les paramètres réglables du socle, du chien et du troupeau sont dans CONFIG. Les constantes internes des méthodes copiées restent littérales pour respecter la priorité de fidélité.
 
 ## Vision IA
 
@@ -119,28 +125,102 @@ Les diffs complets, avec empreintes des extraits sources, figurent dans [verific
 
 ## Limites des copies conservées
 
-`avoid([])` suppose un obstacle et ne doit pas être appelé sur une liste vide ; `avoidCorrige([])` renvoie déjà zéro. Le `flock` importé appelle `avoid` : cette méthode combinée reste disponible pour comparaison avec un obstacle, tandis que les futurs moutons composeront leurs forces individuellement dans BehaviorManager. Le test de bibliothèque utilise un obstacle valide.
+`avoid([])` suppose un obstacle et ne doit pas être appelé sur une liste vide ; `avoidCorrige([])` renvoie déjà zéro. Le `flock` importé appelle `avoid` : cette méthode combinée reste disponible pour comparaison avec un obstacle, tandis que les moutons composent leurs forces individuellement dans BehaviorManager. Le test de bibliothèque utilise un obstacle valide.
 
-`separation` du dossier 7 ne protège pas explicitement les centres confondus ; cette situation demandera une vérification lors de l’étape 1, sans réécriture anticipée. Un Path doit comporter des segments valides avant l’appel de follow. `arrive(target, d)` conserve aussi l’interpolation non bornée du cours et le cercle de debug dessiné avec le rayon passé comme diamètre. Ces particularités sont documentées, sans correction silencieuse.
+`separation` du dossier 7 ne protège pas explicitement les centres confondus. Le placement initial écarte les moutons (recherche bornée à 200 essais), et le test de simulation mesure leur distance minimale ; aucun changement de cette méthode n’a été introduit. Un Path doit comporter des segments valides avant l’appel de follow. `arrive(target, d)` conserve aussi l’interpolation non bornée du cours ; seul le diamètre du cercle de debug a été corrigé à `2 * rayonZoneDeFreinage` sur demande du propriétaire. Ces particularités sont documentées, sans correction silencieuse.
+
+## Chien, troupeau et endurance
+
+Dog compose `arrive(souris, 0)` et `boundaries`, via son BehaviorManager. Le sprint multiplie maxSpeed par 1,8 ; la force reste réglable et bornée. Avec E dans [0,1], Maj consomme `dt / 4` ; hors sprint, recharge `dt / 6`. À zéro, la vitesse normale revient et le sprint reste verrouillé jusqu’au relâchement de Maj et E ≥ 0,25. La pause gèle aussi l’endurance ; la perte de focus libère Maj et TAB. `dt` est plafonné à 0,1 s pour les retours d’onglet.
+
+Sheep compose **separation, align, cohesion** copiés de 7-Boids, `flee` de 1-Seek et `boundaries` de 6. À chaque préparation : `peur = max(0, 1 − distance(chien, mouton) / rayonPeur)`. Le comportement flee est activé dans le rayon et désactivé hors du rayon. `fleeDog()` retourne `flee(chien.pos) × peur`, puis le gestionnaire applique le poids réglable de fuite. Cette multiplication par `(1 − d/R)` n’existe pas chez le professeur (son `flee` de 1-Seek est seulement `seek(...).mult(-1)`) : elle répond à la demande d’une force proportionnelle à la proximité et porte donc un `// MODIF`, listé dans l’inventaire. Aucun autre calcul de steering n’a été inventé. Le comportement de groupe est donc conservé pendant la fuite.
+
+`setSheepCount` maintient le tableau partagé et ajoute/retire en fin de tableau, de 10 à 60. Les agents existants gardent leurs positions. Les poids du panneau sont appliqués à tous les moutons existants et repris par les suivants. La sauvegarde UI concerne explicitement le chien ; chaque mouton dispose aussi de save/load via son propre gestionnaire.
+
+Les dessins de Dog et Sheep sont composés de formes simples. Ils utilisent un cap calculé après l’intégration ; show() ne modifie ni position ni vitesse. Les barres d’endurance appartiennent au dessin du chien et au HUD, sans agent mobile supplémentaire.
+
+## Panneau et lecture du debug
+
+Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
+
+Un agent peut fournir ses étiquettes par `debugLabels()`. Le mouton n’en affiche aucune tant qu’il suit le troupeau, son état par défaut ; il affiche « fuite » seulement quand la force de fuite pondérée est la plus grande de ses contributions (changement de comportement dominant). Le chien utilise les étiquettes par défaut de `DebugView.activeLabels()` : ses comportements actifs, « bords » seulement lorsque le confinement produit une force non nulle. Les contributions restent dessinées individuellement, en bleu pour le trio, rouge pour flee, vert pour arrive et orange pour boundaries.
+
+## Étape 10 prévue : séparation simulation / rendu
+
+Cette étape bonus est **planifiée uniquement**. Le monde conserve ses positions, vitesses, rayons, forces et décisions en coordonnées 2D. Deux renderers, Renderer2D et Renderer3D, liront cet état sans le modifier ; changer de vue ne changera aucun résultat de simulation. Les repères du professeur, actuellement dessinés pendant le calcul, devront être capturés dans une couche de dessin 2D projetée au sol, sans recalculer les comportements ni faire évoluer wander deux fois.
+
+Renderer3D utilisera WEBGL, caméra inclinée à 55° avec suivi lissé du chien et zoom molette. Les dessins 2D du sol seront transformés via rotateX(HALF_PI) puis translate(-width/2, -height/2). Les animaux et obstacles seront des volumes simples orientés selon vel.heading(), avec éclairage ambiant/directionnel et ombres elliptiques. HUD superposé et police loadFont pour les textes WEBGL.
+
+La souris donnera un rayon `r(t) = origine + t × direction`. Pour un plan de normale n passant par p0 : `t = dot(n, p0 − origine) / dot(n, direction)` ; traiter un dénominateur presque nul et une intersection derrière la caméra. Le point obtenu sera converti par l’inverse de la transformation du sol vers (x,y) du monde 2D, utilisé par arrive. Les détails seront commentés et testés à l’implémentation. Budget : ≥45 FPS pour 40 moutons ; simplifier les volumes si nécessaire. La touche 3 demandée entre en conflit avec le raccourci Automne prévu : décision reportée à l’étape 10.
+
+## Comparaison systématique
+
+`scripts/compare-prof.sh` extrait chaque méthode/fonction copiée selon `verification/sources.json`, compare avec le fichier de prof-buffa en lecture seule et imprime les vrais diffs sans filtrer les lignes supprimées. Il vérifie aussi l’égalité avec le rapport approuvé. Chaque ligne ajoutée/remplacée doit porter `// MODIF :` ; une suppression sans contrepartie est refusée. Un diff montre nécessairement aussi l’ancienne ligne retirée : cette ligne du professeur n’est pas modifiée pour lui ajouter un marqueur.
+
+La correction de diamètre est purement visuelle. Les autres changements dans vehicle.js à l’étape 1 sont des annotations ligne par ligne des adaptations déjà autorisées à l’étape 0. Les lignes non annotées des méthodes copiées demeurent identiques.
 
 ## Inventaire exact des lignes MODIF
 
 - `vehicle.js:20` — `function findProjectionObstacle(pos, a, b) { // MODIF : nom distinct ; autre convention des arguments.`
 - `vehicle.js:78` — `// MODIF : état commun nécessaire aux méthodes réunies et au gestionnaire.`
+- `vehicle.js:79` — `this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:80` — `this.distanceCercle = 150; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:81` — `this.wanderRadius = 50; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:82` — `this.wanderTheta = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:83` — `this.displaceRange = 0.3; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:84` — `this.perceptionRadius = 25; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:85` — `this.alignWeight = 1.5; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:86` — `this.cohesionWeight = 1; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:87` — `this.separationWeight = 2; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:88` — `this.boundariesWeight = CONFIG.weights.boundaries; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:89` — `this.avoidWeight = CONFIG.weights.avoid; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:90` — `this.boundariesX = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:91` — `this.boundariesY = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:92` — `this.boundariesWidth = width; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:93` — `this.boundariesHeight = height; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:94` — `this.boundariesDistance = CONFIG.boundariesDistance; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:95` — `this.behaviors = new BehaviorManager(this); // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:96` — `this.maxSpeed = CONFIG.vehicle.maxSpeed; // MODIF : initialiser les dépendances réunies dans Vehicle.`
+- `vehicle.js:97` — `this.maxForce = CONFIG.vehicle.maxForce; // MODIF : initialiser les dépendances réunies dans Vehicle.`
 - `vehicle.js:102` — `seekOriginal(target) { // MODIF : nom distinct pour conserver les deux versions.`
 - `vehicle.js:127` — `return this.seekOriginal(target).mult(-1); // MODIF : raccordement au seek original du dossier 1.`
+- `vehicle.js:160` — `circle(target.x, target.y, this.rayonZoneDeFreinage * 2); // MODIF : affichage seulement, l’algorithme ne change pas.`
 - `vehicle.js:193` — `if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.`
+- `vehicle.js:194` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:195` — `this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.`
+- `vehicle.js:196` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:197` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:217` — `if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.`
+- `vehicle.js:218` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:219` — `fill("green"); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:220` — `circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:221` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:222` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:289` — `if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.`
 - `vehicle.js:490` — `if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.`
 - `vehicle.js:491` — `push(); // MODIF : isoler les styles du debug.`
 - `vehicle.js:508` — `pop(); // MODIF : restaurer les styles du debug.`
 - `vehicle.js:523` — `avoid(obstacles, vehicules = []) { // MODIF : véhicules passés explicitement, sans globale.`
 - `vehicle.js:641` — `if (Vehicle.debug) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé.`
+- `vehicle.js:642` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:643` — `this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:644` — `this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.`
+- `vehicle.js:645` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:646` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:667` — `if (Vehicle.debug) { // MODIF : isoler les points et la zone du debug.`
+- `vehicle.js:668` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:671` — `fill("lightblue"); // MODIF : adaptation visuelle demandée.`
+- `vehicle.js:680` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:681` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:699` — `if (Vehicle.debug) { // MODIF : force visible uniquement en vision IA.`
+- `vehicle.js:700` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:701` — `this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:702` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:703` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:854` — `// MODIF : propriétés corrigées ci-dessous : maxspeed/velocity/maxforce → maxSpeed/vel/maxForce.`
+- `vehicle.js:856` — `steer.mult(this.maxSpeed); // MODIF : corriger le nom de propriété du cours.`
+- `vehicle.js:857` — `steer.sub(this.vel); // MODIF : corriger le nom de propriété du cours.`
+- `vehicle.js:858` — `steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.`
 - `vehicle.js:972` — `// MODIF : somme retournée, sans application ; orchestration par BehaviorManager.`
+- `vehicle.js:973` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
+- `entities/sheep.js:40` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`

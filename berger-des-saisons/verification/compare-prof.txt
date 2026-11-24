@@ -1,0 +1,279 @@
+=== seekOriginal ===
+--- prof-buffa/1-Seek/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+-  seek(target) {
++  seekOriginal(target) { // MODIF : nom distinct pour conserver les deux versions.
+  
+     // on calcule la direction vers la cible : la vitesse DESIREE
+     // C'est l'ETAPE 1 (action : se diriger vers une cible)
+
+=== flee ===
+--- prof-buffa/1-Seek/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+   flee(target) {
+     // inverse de seek !
+-    return this.seek(target).mult(-1);
++    return this.seekOriginal(target).mult(-1); // MODIF : raccordement au seek original du dossier 1.
+   }
+
+=== arrive ===
+IDENTIQUE (diff vide)
+=== seek ===
+--- prof-buffa/3-Arrival/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -17,7 +17,7 @@
+         push();
+         stroke(255, 255, 255);
+         noFill();
+-        circle(target.x, target.y, this.rayonZoneDeFreinage);
++        circle(target.x, target.y, this.rayonZoneDeFreinage * 2); // MODIF : affichage seulement, l’algorithme ne change pas.
+         pop();
+       }
+ 
+
+=== pursue ===
+--- prof-buffa/2-PursueEvade/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,7 +1,11 @@
+   pursue(target) {
+ 
+     // On dessine le vecteur vitesse de la target
+-    this.drawVector(target.pos, target.vel.copy().mult(10));
++    if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.
++      push(); // MODIF : isoler les dessins du debug, sans changer la force.
++      this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.
++      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
++    } // MODIF : isoler les dessins du debug, sans changer la force.
+ 
+     // TODO
+     // 1 - calcul de la position future de la cible
+@@ -21,8 +25,12 @@
+     targetAhead.add(target.pos);
+ 
+     // 4 -dessin du point devant la target
+-    fill("green");
+-    circle(targetAhead.x, targetAhead.y, 16); 
++    if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.
++      push(); // MODIF : isoler les dessins du debug, sans changer la force.
++      fill("green"); // MODIF : isoler les dessins du debug, sans changer la force.
++      circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.
++      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
++    } // MODIF : isoler les dessins du debug, sans changer la force.
+ 
+     // 6 - appel à seek avec ce point comme cible 
+     let force = this.seek(targetAhead);
+
+=== evade ===
+IDENTIQUE (diff vide)
+=== computePerfectInterceptionPoint ===
+IDENTIQUE (diff vide)
+=== pursuePerfect ===
+--- prof-buffa/2-PursueEvade/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,7 +1,7 @@
+   pursuePerfect(vehicle, showInterception = true) {
+     const interception = this.computePerfectInterceptionPoint(vehicle);
+ 
+-    if (showInterception) {
++    if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.
+       push();
+       noFill();
+       if (Vehicle.debug) {
+
+=== evadePerfect ===
+IDENTIQUE (diff vide)
+=== wander ===
+IDENTIQUE (diff vide)
+=== drawWanderDebug ===
+IDENTIQUE (diff vide)
+=== drawArrow ===
+IDENTIQUE (diff vide)
+=== follow ===
+--- prof-buffa/5-3-PathFollowingComplex/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -66,7 +66,8 @@
+     }
+ 
+     // dessin des infos de debug
+-    if (debug) {
++    if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.
++      push(); // MODIF : isoler les styles du debug.
+       // future position devant le vaisseau
+       stroke(0);
+       fill(0);
+@@ -83,6 +84,7 @@
+       if (worldRecord > path.radius) fill(255, 0, 0);
+       noStroke();
+       ellipse(target.x, target.y, 8, 8);
++      pop(); // MODIF : restaurer les styles du debug.
+     }
+ 
+     // Si la distance entre le point projeté et le point normal est plus grande que le rayon du chemin
+
+=== avoid ===
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+-  avoid(obstacles) {
++  avoid(obstacles, vehicules = []) { // MODIF : véhicules passés explicitement, sans globale.
+     // TODO
+ 
+ 
+
+=== avoidCorrige ===
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -8,7 +8,12 @@
+     ahead2.mult(0.5);
+ 
+     // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
+-    this.drawVector(this.pos, ahead, "yellow");
++    if (Vehicle.debug) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé.
++      push(); // MODIF : isoler les dessins du debug, sans changer la force.
++      this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
++      this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
++      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
++    } // MODIF : isoler les dessins du debug, sans changer la force.
+ 
+     // Calcul des coordonnées du point au bout de ahead
+     let pointAuBoutDeAhead = this.pos.copy().add(ahead);
+@@ -29,9 +34,11 @@
+ 
+ 
+     // On dessine le point au bout du vecteur ahead pour debugger
++    if (Vehicle.debug) { // MODIF : isoler les points et la zone du debug.
++      push(); // MODIF : isoler les dessins du debug, sans changer la force.
+     fill("red");
+     circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
+-    fill("blue");
++    fill("lightblue"); // MODIF : adaptation visuelle demandée.
+     circle(pointAuBoutDeAhead2.x, pointAuBoutDeAhead2.y, 10);
+ 
+     // On dessine la zone d'évitement
+@@ -40,6 +47,8 @@
+     stroke(100, 100);
+     strokeWeight(this.largeurZoneEvitementDevantVaisseau);
+     line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
++      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
++    } // MODIF : isoler les dessins du debug, sans changer la force.
+ 
+     // si la distance est < rayon de l'obstacle
+     // il y a collision possible et on dessine l'obstacle en rouge
+@@ -57,7 +66,11 @@
+         force = p5.Vector.sub(pointAuBoutDeAhead2, obstacleLePlusProche.pos);
+       }
+       // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
+-      this.drawVector(obstacleLePlusProche.pos, force, "yellow");
++      if (Vehicle.debug) { // MODIF : force visible uniquement en vision IA.
++        push(); // MODIF : isoler les dessins du debug, sans changer la force.
++        this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
++        pop(); // MODIF : isoler les dessins du debug, sans changer la force.
++      } // MODIF : isoler les dessins du debug, sans changer la force.
+ 
+       // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
+       // on limite ce vecteur à la longueur maxSpeed
+
+=== boundaries ===
+IDENTIQUE (diff vide)
+=== getObstacleLePlusProche ===
+IDENTIQUE (diff vide)
+=== getVehiculeLePlusProche ===
+IDENTIQUE (diff vide)
+=== getClosestObstacle ===
+IDENTIQUE (diff vide)
+=== separate ===
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -24,10 +24,11 @@
+     // si la force de répulsion est supérieure à 0
+     if (steer.mag() > 0) {
+       // On implemente : Steering = Desired - Velocity
++      // MODIF : propriétés corrigées ci-dessous : maxspeed/velocity/maxforce → maxSpeed/vel/maxForce.
+       steer.normalize();
+-      steer.mult(this.maxspeed);
+-      steer.sub(this.velocity);
+-      steer.limit(this.maxforce);
++      steer.mult(this.maxSpeed); // MODIF : corriger le nom de propriété du cours.
++      steer.sub(this.vel); // MODIF : corriger le nom de propriété du cours.
++      steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.
+     }
+     return steer;
+   }
+
+=== drawVector ===
+IDENTIQUE (diff vide)
+=== align ===
+IDENTIQUE (diff vide)
+=== separation ===
+IDENTIQUE (diff vide)
+=== cohesion ===
+IDENTIQUE (diff vide)
+=== flock ===
+--- prof-buffa/7-Boids/boids.js
++++ berger-des-saisons/vehicle.js
+@@ -12,9 +12,6 @@
+     separation.mult(this.separationWeight);
+     boundaries.mult(this.boundariesWeight);
+ 
+-    this.applyForce(alignment);
+-    this.applyForce(cohesion);
+-    this.applyForce(separation);
+-    this.applyForce(boundaries);
+-    this.applyForce(avoid);
++    // MODIF : somme retournée, sans application ; orchestration par BehaviorManager.
++    return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.
+   }
+
+=== applyForce ===
+IDENTIQUE (diff vide)
+=== update ===
+IDENTIQUE (diff vide)
+=== findProjection (fonction) ===
+IDENTIQUE (diff vide)
+=== findProjectionObstacle (fonction) ===
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,4 +1,4 @@
+-function findProjection(pos, a, b) {
++function findProjectionObstacle(pos, a, b) { // MODIF : nom distinct ; autre convention des arguments.
+   let v1 = p5.Vector.sub(a, pos);
+   let v2 = p5.Vector.sub(b, pos);
+   v2.normalize();
+
+=== constructor ===
+--- prof-buffa/6-ObstacleAvoidance/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -25,4 +25,24 @@
+     this.pathMaxLength = 30;
+ 
+    
++    // MODIF : état commun nécessaire aux méthodes réunies et au gestionnaire.
++    this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.distanceCercle = 150; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.wanderRadius = 50; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.wanderTheta = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.displaceRange = 0.3; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.perceptionRadius = 25; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.alignWeight = 1.5; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.cohesionWeight = 1; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.separationWeight = 2; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesWeight = CONFIG.weights.boundaries; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.avoidWeight = CONFIG.weights.avoid; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesX = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesY = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesWidth = width; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesHeight = height; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesDistance = CONFIG.boundariesDistance; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.behaviors = new BehaviorManager(this); // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.maxSpeed = CONFIG.vehicle.maxSpeed; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.maxForce = CONFIG.vehicle.maxForce; // MODIF : initialiser les dépendances réunies dans Vehicle.
+   }
+
+=== drawArrow (fonction) ===
+IDENTIQUE (diff vide)
+=== path.js ===
+IDENTIQUE (diff vide)
+AUDIT OK : chaque ligne ajoutée/remplacée est marquée // MODIF ; aucune suppression isolée.
+OK : 20 identiques, 12 adaptations conformes au rapport enregistré.
