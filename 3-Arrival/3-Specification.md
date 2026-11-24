@@ -97,3 +97,41 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
   poids arrive / flee.
 - Debug (D) : rayon de peur de chaque poisson, rayon de détection et état du requin, vecteurs vitesse.
 - Fond océan (dégradé bleu, rayons de lumière, bulles qui montent).
+
+# Améliorations du scénario 7 « Banc de poissons » (tâches 12 à 16)
+
+Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et règles. Une tâche à la fois, avec sa validation entre chaque : ne pas commencer la tâche suivante sans son accord. Pour chaque tâche : commentaires en français, debug (D) à jour, HANDOFF.md, CHANGELOG.md, README.md et marqueurs mis à jour, un commit par tâche, aucune erreur dans la console, 60 images/s avec 150 poissons.
+
+## Tâche 12 : un vrai banc (flocking de Reynolds) [TODO]
+- Ajoute alignment() et cohesion() dans Vehicle (rayon de voisinage réglable), en plus de separation().
+- Poissons : wSep × separation + wAlign × alignment + wCoh × cohesion + wArrive × arrive(nourriture)
+  + wFlee × flee(requin). Curseurs pour les trois nouveaux poids et le rayon de voisinage.
+- Sans nourriture (souris hors du canvas), le banc nage ensemble en wander au lieu de s'arrêter.
+- Debug (D) : rayon de voisinage d'un poisson sélectionné au clic + lignes vers ses voisins.
+- Formules et écarts au cours dans ARCHITECTURE.md.
+
+## Tâche 13 : un requin et des poissons plus malins [TODO]
+- Le requin utilise pursue (prédiction de la position du poisson) au lieu d'arrive en CHASSE.
+- Les poissons utilisent evade (fuite de la position future du requin) au lieu de flee.
+- Nouvel état DIGESTION après un repas : le requin ralentit (wander lent) pendant 3 s puis revient
+  à RODE. Barre de faim au-dessus du requin : plus il a faim, plus il chasse vite.
+- Checkbox « Comparer » : affiche le taux de capture (poissons mangés / minute) pour arrive vs pursue.
+
+## Tâche 14 : écosystème proies / prédateurs [TODO]
+- Les poissons qui mangent des miettes grandissent (r augmente) ; à une taille seuil, ils se
+  reproduisent (2 petits poissons) et reviennent à leur taille normale. Population maximale réglable.
+- Les miettes tombent aussi toutes seules (fréquence réglable).
+- Graphique en direct (réutilise SpeedGraph ou une classe proche) : nombre de poissons et faim du
+  requin sur les 30 dernières secondes, pour voir les cycles proies / prédateurs (Lotka-Volterra).
+- Option 2 requins.
+
+## Tâche 15 : décor qui compte [TODO]
+- Rochers (Obstacle extends Vehicle, immobiles) : comportement avoid() pour poissons et requin.
+- Algues qui ondulent : un poisson caché dans les algues est invisible pour le requin
+  (exclu de poissonLePlusProche).
+- boundaries() (containment de Reynolds) à la place de edges() : on reste dans l'aquarium.
+
+## Tâche 16 : mode jeu [TODO]
+- Checkbox « Jouer » : le joueur dirige un poisson (PlayerFish extends Fish, arrive sur la souris),
+  doit manger des miettes et survivre ; le requin le chasse en priorité quand il est proche.
+- 3 vies, score = miettes mangées + temps survécu, meilleur score dans localStorage, R pour rejouer.

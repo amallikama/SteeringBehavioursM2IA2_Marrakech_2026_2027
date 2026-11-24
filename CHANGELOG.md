@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâches 12 à 16 inscrites
+
+- Spécification complétée : flocking, pursue / evade et digestion, écosystème, décor, mode jeu, toutes `[TODO]`.
+
 ## 2026-11-24 · Arrival · Tâche 11 · Banc de poissons et requin
 
 - Scénario 7 : Fish, Shark, Crumb, Bubble (tous Vehicle), fond océan pré-rendu.

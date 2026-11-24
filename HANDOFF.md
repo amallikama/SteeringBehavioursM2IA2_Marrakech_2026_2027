@@ -289,3 +289,7 @@ Vérification Chrome headless via Live Server : 60 `Fish` et un `Shark`, tous de
 Remarque : le panneau ouvert couvre environ 290 px en haut de l’écran ; le requin peut y passer. Le replier en cliquant sur son titre.
 
 Tâches 0 à 11 terminées sur la branche `arrival`, commits locaux, sans push.
+
+### Dernière opération : tâches 12 à 16 inscrites
+
+Nouvelle série pour le scénario 7 : flocking de Reynolds (12), requin et poissons plus malins (13), écosystème proies / prédateurs (14), décor qui compte (15), mode jeu (16). Inscrites en `[TODO]` dans la spécification. Une validation du propriétaire est requise entre chaque tâche (AGENTS.md).
