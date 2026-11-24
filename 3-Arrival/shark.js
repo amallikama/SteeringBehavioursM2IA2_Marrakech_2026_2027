@@ -52,9 +52,16 @@ class Shark extends Vehicle {
     return lerp(CONFIG.facteurChasseMin, CONFIG.facteurChasseMax, this.faim);
   }
 
-  // Calcule la force de l'état courant et l'applique (sans déplacer le requin).
-  applyBehaviors(proies, dt) {
+  // Calcule la force de l'état courant et l'applique (sans déplacer le requin),
+  // plus l'évitement des rochers et le containment (tâche 15).
+  applyBehaviors(proies, dt, rochers = []) {
     this.applyForce(this.choisirForce(proies, dt));
+    const evitement = this.avoid(rochers, CONFIG.vueEvitementRequin);
+    evitement.mult(CONFIG.poidsEvitement);
+    this.applyForce(evitement);
+    const bords = this.resterDansAquarium();
+    bords.mult(CONFIG.poidsBords);
+    this.applyForce(bords);
   }
 
   choisirForce(proies, dt) {
@@ -176,6 +183,7 @@ class Shark extends Vehicle {
   showDebug() {
     super.showDebug();
     if (!Vehicle.debug) return;
+    this.showAvoidDebug();
     push();
     noFill();
     stroke(this.etat === "CHASSE" ? color(255, 90, 90, 180) : color(255, 255, 255, 110));

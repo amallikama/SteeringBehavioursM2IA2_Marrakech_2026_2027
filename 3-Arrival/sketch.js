@@ -413,6 +413,7 @@ const SCENARIOS = {
     },
     redimensionner() {
       aquarium.creerOcean();
+      aquarium.creerDecor();
     },
     clic(x, y) {
       aquarium.clic(x, y);

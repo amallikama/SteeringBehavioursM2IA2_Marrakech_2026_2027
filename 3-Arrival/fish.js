@@ -7,6 +7,8 @@
 //   sinon wWander × wander()                      le banc continue de nager
 // + wFlee   × evade(requin)                       si un requin est dans le rayon de peur
 //   (tâche 13 : fuite de la position future du requin le plus proche)
+// + wAvoid  × avoid(rochers)                      (tâche 15)
+// + wBords  × boundaries(aquarium)                (tâche 15 : containment, remplace edges)
 // Chaque force est bornée à maxForce avant pondération ; la somme ne l'est pas
 // (comme dans les exemples de Shiffman).
 class Fish extends Vehicle {
@@ -66,7 +68,7 @@ class Fish extends Vehicle {
     return plusProche;
   }
 
-  applyBehaviors(nourriture, requins, banc) {
+  applyBehaviors(nourriture, requins, banc, rochers = []) {
     this.appliquerConfig();
     const R = CONFIG.rayonVoisinage;
     const voisins = this.chercherVoisins(banc, max(R, CONFIG.rayonSeparation));
@@ -83,6 +85,8 @@ class Fish extends Vehicle {
       // evade : flee de la position du requin prédite horizonEvasion images plus tard.
       this.appliquerPonderee(this.evade(requin, CONFIG.horizonEvasion), CONFIG.poidsFuitePoissons);
     }
+    this.appliquerPonderee(this.avoid(rochers, CONFIG.vueEvitementPoisson), CONFIG.poidsEvitement);
+    this.appliquerPonderee(this.resterDansAquarium(), CONFIG.poidsBords);
   }
 
   // Tâche 14 : un bébé grandit doucement jusqu'à sa taille adulte.

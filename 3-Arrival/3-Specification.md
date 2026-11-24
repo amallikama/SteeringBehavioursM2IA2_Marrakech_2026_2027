@@ -125,7 +125,7 @@ Demandées par le propriétaire le 24 novembre 2026, mêmes dossier, branche et 
   requin sur les 30 dernières secondes, pour voir les cycles proies / prédateurs (Lotka-Volterra).
 - Option 2 requins.
 
-## Tâche 15 : décor qui compte [TODO]
+## Tâche 15 : décor qui compte [DONE]
 - Rochers (Obstacle extends Vehicle, immobiles) : comportement avoid() pour poissons et requin.
 - Algues qui ondulent : un poisson caché dans les algues est invisible pour le requin
   (exclu de poissonLePlusProche).

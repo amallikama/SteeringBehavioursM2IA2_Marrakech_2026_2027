@@ -144,6 +144,15 @@ const CONFIG = {
   periodeGraphique: 100, // ms entre deux mesures du graphique.
   dureeGraphiqueEcosysteme: 30000, // ms affichées.
   deuxRequins: false, // Case « 2 requins ».
+  // Décor (tâche 15).
+  nbRochers: 3,
+  nbAlgues: 4,
+  poidsEvitement: 3, // Poids de avoid(rochers).
+  vueEvitementPoisson: 40, // px : distanceVue de avoid à pleine vitesse.
+  vueEvitementRequin: 110,
+  poidsBords: 3, // Poids de boundaries (containment).
+  margeAquarium: 50, // px : distance d de boundaries.
+  hauteurSable: 20, // Le bas de l'aquarium s'arrête au-dessus du sable.
   bullesParSeconde: 5,
   maxBulles: 200,
 

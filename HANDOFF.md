@@ -317,3 +317,11 @@ Croissance et reproduction des poissons (`Aquarium.nourrir`, `Fish.rNormal`, `gr
 Vérification Chrome headless via Live Server : ponte forcée → 2 petits de rayon 4, parent revenu à sa taille adulte ; à la population maximale, pas de ponte et parent à 12 px ; en 15 s, 13 miettes mangées, 2 naissances, 165 mesures dans le graphique ; case 2 requins → second requin `pursue` ; 150 poissons et 3 requins (2 requins + comparaison) : 60 images/s, avec ou sans debug. Simulation de 6 min hors affichage : voir la limite décrite dans ARCHITECTURE.md (pas d’oscillation de Lotka-Volterra sans population de requins variable). Capture inspectée. Aucune erreur de console.
 
 Prochaine étape : tâche 15, rochers, algues et containment.
+
+### Dernière opération : tâche 15 terminée
+
+`obstacle.js`, `seaweed.js`, `Vehicle.avoid`, `showAvoidDebug`, `resterDansAquarium` et `boundaries` corrigée ; `Aquarium.creerDecor`, `proiesVisibles` et `estCache` ; poissons et requins sans `edges()`.
+
+Vérification Chrome headless via Live Server : 3 `Obstacle` et 4 `Seaweed`, tous des `Vehicle` ; `boundaries` dans un coin avec `vel = (−2, −1)` → `(4,83 ; 3,83)` (les deux composantes corrigées), force nulle loin des bords ; `avoid` devant un rocher → `(−0,04 ; −0,59)`, rocher retenu, force nulle hors de trajectoire ; sur 40 s, 0 % de poissons dans un rocher et 0,6 % de relevés légèrement hors de l’aquarium ; poisson dans une touffe : caché, absent des proies visibles, non ciblé, puis ciblé dès sa sortie ; 150 poissons et 3 requins à 60 images/s, avec ou sans debug. Bug trouvé et corrigé pendant le test : le nom `this.menace` de `avoid` masquait la méthode `Fish.menace()`. Captures inspectées. Aucune erreur de console.
+
+Prochaine étape : tâche 16, mode jeu.

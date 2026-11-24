@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-24 · Arrival · Tâche 15 · Décor qui compte
+
+- Rochers (Obstacle extends Vehicle) évités avec avoid() par les poissons et les requins.
+- Algues qui ondulent (Seaweed extends Vehicle) : un poisson caché est invisible pour les requins.
+- boundaries() du cours corrigée (renvoie la force, coins) et utilisée à la place de edges().
+- Vérification Chrome via Live Server sans erreur de console, 60 images/s avec 150 poissons.
+
 ## 2026-11-24 · Arrival · Tâche 14 · Écosystème proies / prédateurs
 
 - Poissons qui grandissent en mangeant et pondent 2 petits au seuil de taille ; population maximale réglable.

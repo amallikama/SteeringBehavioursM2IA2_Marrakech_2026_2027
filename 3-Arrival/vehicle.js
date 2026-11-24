@@ -184,20 +184,23 @@ class Vehicle {
       vitesseDesiree = createVector(-this.maxSpeed, this.vel.y);
     }
 
+    // Correction (tâche 15) : dans un coin, on garde la composante x déjà
+    // corrigée au lieu de l'écraser par vel.x.
     if (this.pos.y < yBordHaut) {
-      vitesseDesiree = createVector(this.vel.x, this.maxSpeed);
+      vitesseDesiree = createVector(vitesseDesiree ? vitesseDesiree.x : this.vel.x, this.maxSpeed);
     } else if (this.pos.y > yBordBas) {
-      vitesseDesiree = createVector(this.vel.x, -this.maxSpeed);
+      vitesseDesiree = createVector(vitesseDesiree ? vitesseDesiree.x : this.vel.x, -this.maxSpeed);
     }
 
     if (vitesseDesiree !== null) {
       vitesseDesiree.setMag(this.maxSpeed);
       const force = p5.Vector.sub(vitesseDesiree, this.vel);
       force.limit(this.maxForce);
-      return vitesseDesiree;
+      // Correction (tâche 15) : le cours renvoyait vitesseDesiree au lieu de la force.
+      return force;
     }
 
-    if (Vehicle.debug) {
+    if (Vehicle.debug && this.dessinerReperes) {
       // dessin du cadre de la zone
       push();
 
@@ -347,6 +350,68 @@ class Vehicle {
     let force = p5.Vector.sub(desiredSpeed, this.vel);
     force.limit(this.maxForce);
     return force;
+  }
+
+  // Containment dans l'aquarium du scénario 7 (tâche 15) : boundaries du cours
+  // sur le canvas, sans le sable, avec la marge CONFIG.margeAquarium.
+  resterDansAquarium() {
+    return this.boundaries(0, 0, width, height - CONFIG.hauteurSable, CONFIG.margeAquarium);
+  }
+
+  // Évitement d'obstacles de Reynolds (tâche 15). On projette deux points devant
+  // le véhicule, d'autant plus loin qu'il va vite :
+  //   ahead  = pos + unitaire(vel) × distanceVue × |vel| / maxSpeed
+  //   ahead2 = pos + unitaire(vel) × distanceVue × |vel| / maxSpeed / 2
+  // Un obstacle menace si ahead, ahead2 ou pos est dans son disque élargi du
+  // rayon du véhicule. Pour la menace la plus proche, la vitesse désirée part
+  // du centre de l'obstacle vers le point détecté :
+  //   force = limiter(maxSpeed × unitaire(point − centre) − vel, maxForce)
+  // Force nulle sans menace. ahead et ahead2 sont gardés pour le debug.
+  avoid(obstacles, distanceVue) {
+    const v = this.vel.mag();
+    if (!this.ahead) {
+      this.ahead = createVector();
+      this.ahead2 = createVector();
+    }
+    // pos + vel × (distanceVue / maxSpeed) = pos + unitaire(vel) × distanceVue × |vel| / maxSpeed
+    const k = v > 0.0001 ? distanceVue / max(this.maxSpeed, 0.0001) : 0;
+    this.ahead.set(this.pos.x + this.vel.x * k, this.pos.y + this.vel.y * k);
+    this.ahead2.set(this.pos.x + this.vel.x * k / 2, this.pos.y + this.vel.y * k / 2);
+    let menace = null;
+    let point = null;
+    let dMin = Infinity;
+    for (const o of obstacles) {
+      const R = o.r + this.r;
+      // Point détecté le plus proche du véhicule d'abord : pos, puis ahead2, puis ahead.
+      const candidat = [this.pos, this.ahead2, this.ahead].find(p => p.dist(o.pos) <= R);
+      if (!candidat) continue;
+      const d = this.pos.dist(o.pos);
+      if (d < dMin) {
+        dMin = d;
+        menace = o;
+        point = candidat;
+      }
+    }
+    this.obstacleMenacant = menace; // (nom distinct de Fish.menace())
+    if (!menace) return createVector(0, 0);
+    const desiredSpeed = p5.Vector.sub(point, menace.pos);
+    desiredSpeed.setMag(this.maxSpeed);
+    const force = p5.Vector.sub(desiredSpeed, this.vel);
+    force.limit(this.maxForce);
+    return force;
+  }
+
+  // Debug de avoid : ligne vers ahead, points ahead et ahead2, en rouge si menace.
+  showAvoidDebug() {
+    if (!this.ahead) return;
+    push();
+    stroke(this.obstacleMenacant ? color(255, 80, 80) : color(255, 255, 255, 150));
+    line(this.pos.x, this.pos.y, this.ahead.x, this.ahead.y);
+    noStroke();
+    fill(this.obstacleMenacant ? color(255, 80, 80) : color(255));
+    circle(this.ahead.x, this.ahead.y, 6);
+    circle(this.ahead2.x, this.ahead2.y, 4);
+    pop();
   }
 
   // Séparation de Reynolds (tâche 11) : chaque voisin à moins de `rayon`

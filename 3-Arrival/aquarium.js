@@ -8,6 +8,8 @@ class Aquarium {
     this.requins = [];
     this.miettes = [];
     this.bulles = [];
+    this.rochers = []; // Tâche 15 : Obstacle.
+    this.algues = []; // Tâche 15 : Seaweed.
     this.manges = 0;
     this.naissances = 0; // Tâche 14.
     this.miettesMangees = 0;
@@ -22,6 +24,7 @@ class Aquarium {
     this.prochaineMesure = 0;
     this.ocean = null;
     this.creerOcean();
+    this.creerDecor();
     this.ajusterPoissons();
     this.requins.push(new Shark(width * 0.15, height * 0.75, "pursue"));
     this.majRequins();
@@ -33,7 +36,7 @@ class Aquarium {
   // ---------------------------------------------------------------------------
 
   ajusterPoissons() {
-    ajusterNombre(this.poissons, CONFIG.nbPoissons, () => new Fish(random(width), random(height * 0.3, height)));
+    ajusterNombre(this.poissons, CONFIG.nbPoissons, () => new Fish(random(80, width - 80), random(height * 0.3, height * 0.7)));
   }
 
   // Requin principal (pursue) toujours présent ; case « 2 requins » : un second
@@ -80,9 +83,38 @@ class Aquarium {
     if (this.bulles.length < CONFIG.maxBulles) this.bulles.push(bulle);
   }
 
-  // Poissons que les requins peuvent voir (tâche 15 : pas ceux cachés dans les algues).
+  // Poissons que les requins peuvent voir : pas ceux cachés dans les algues (tâche 15).
   proiesVisibles() {
-    return this.poissons;
+    return this.poissons.filter(p => !this.estCache(p));
+  }
+
+  estCache(poisson) {
+    return this.algues.some(algue => algue.cache(poisson));
+  }
+
+  // Tâche 15 : rochers posés sur le fond (sans chevauchement) et touffes d'algues
+  // sur le sable entre eux. Recréés au redimensionnement.
+  creerDecor() {
+    this.rochers = [];
+    const fond = height - CONFIG.hauteurSable;
+    for (let essai = 0; essai < 200 && this.rochers.length < CONFIG.nbRochers; essai++) {
+      const r = random(50, 85);
+      const x = random(r + 80, width - r - 80);
+      const y = fond - random(0, r * 0.6);
+      if (this.rochers.every(o => dist(x, y, o.pos.x, o.pos.y) > o.r + r + 120)) {
+        this.rochers.push(new Obstacle(x, y, r));
+      }
+    }
+    this.algues = [];
+    for (let essai = 0; essai < 200 && this.algues.length < CONFIG.nbAlgues; essai++) {
+      const largeur = random(60, 95);
+      const x = random(largeur, width - largeur);
+      const loinDesRochers = this.rochers.every(o => abs(x - o.pos.x) > o.r + largeur / 2 + 10);
+      const loinDesAlgues = this.algues.every(a => abs(x - a.pos.x) > (a.largeur + largeur) / 2 + 40);
+      if (loinDesRochers && loinDesAlgues) {
+        this.algues.push(new Seaweed(x, fond + 6, largeur, random(170, 260)));
+      }
+    }
   }
 
   // Nourriture d'un poisson : la miette la plus proche s'il y en a, sinon la
@@ -134,22 +166,17 @@ class Aquarium {
   etape(dt) {
     // 1. Décisions : toutes les forces à partir des positions de cette image.
     const proies = this.proiesVisibles();
-    for (const requin of this.requins) requin.applyBehaviors(proies, dt);
+    for (const requin of this.requins) requin.applyBehaviors(proies, dt, this.rochers);
     for (const poisson of this.poissons) {
-      poisson.applyBehaviors(this.nourriturePour(poisson), this.requins, this.poissons);
+      poisson.applyBehaviors(this.nourriturePour(poisson), this.requins, this.poissons, this.rochers);
     }
     for (const miette of this.miettes) miette.applyBehaviors();
     for (const bulle of this.bulles) bulle.applyBehaviors();
 
-    // 2. Déplacements (edges du cours : on réapparaît de l'autre côté).
-    for (const requin of this.requins) {
-      requin.update();
-      requin.edges();
-    }
-    for (const poisson of this.poissons) {
-      poisson.update();
-      poisson.edges();
-    }
+    // 2. Déplacements. Depuis la tâche 15, boundaries (dans les forces) remplace
+    // edges : on reste dans l'aquarium au lieu de réapparaître de l'autre côté.
+    for (const requin of this.requins) requin.update();
+    for (const poisson of this.poissons) poisson.update();
     for (const miette of this.miettes) miette.update();
     for (const bulle of this.bulles) bulle.update();
 
@@ -275,10 +302,24 @@ class Aquarium {
   }
 
   dessiner() {
+    for (const rocher of this.rochers) rocher.show();
     for (const miette of this.miettes) miette.show();
     for (const poisson of this.poissons) dessinerVehicule(poisson);
     for (const requin of this.requins) dessinerVehicule(requin);
+    // Algues après les poissons : un poisson caché apparaît derrière les tiges.
+    for (const algue of this.algues) algue.show();
     for (const bulle of this.bulles) bulle.show();
+    if (Vehicle.debug) {
+      // Cadre de l'aquarium (zone de containment) et poissons cachés.
+      push();
+      noFill();
+      stroke(255, 255, 255, 90);
+      const m = CONFIG.margeAquarium;
+      rect(m, m, width - 2 * m, height - CONFIG.hauteurSable - 2 * m);
+      stroke(120, 255, 140, 200);
+      for (const p of this.poissons) if (this.estCache(p)) circle(p.pos.x, p.pos.y, p.r * 3);
+      pop();
+    }
     if (Vehicle.debug) this.dessinerVoisinage();
     if (sourisSurCanvas && this.miettes.length === 0) {
       // La souris est la nourriture tant qu'il n'y a pas de miette.
@@ -335,6 +376,7 @@ class Aquarium {
     circle(p.pos.x, p.pos.y, R * 2);
     circle(p.pos.x, p.pos.y, p.r * 4); // Repère du poisson sélectionné.
     pop();
+    p.showAvoidDebug(); // ahead / ahead2 du poisson sélectionné (tâche 15).
   }
 
   statut() {
