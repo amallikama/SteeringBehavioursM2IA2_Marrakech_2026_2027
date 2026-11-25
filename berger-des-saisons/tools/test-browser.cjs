@@ -10,6 +10,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     args: ['--autoplay-policy=no-user-gesture-required']
   });
   const results = [];
+  const shots = []; // [fichier, image] des captures, écrites à la fin.
   const errors = [];
   const consoleMessages = [];
   try {
@@ -357,7 +358,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       return {
         moyenneAuBelier: Math.round(d.reduce((a, b) => a + b, 0) / d.length),
         suiveurs: free.filter(s => s.behaviors.getBehavior('followLeader').active ||
-          s.behaviors.getBehavior('evadeFront').active).length,
+          s.behaviors.getBehavior('evadeFront').active || s.behaviors.getBehavior('graze').active).length,
+        brouteurs: free.filter(s => s.behaviors.getBehavior('graze').active).length,
         libres: free.length, ramOutside,
         belierSansSuivi: !ram.behaviors.getBehavior('followLeader') && !!ram.behaviors.getBehavior('wander')
       };
@@ -426,28 +428,124 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert(pen.compteur >= 1);
     results.push({ test: 'Commutation à l’entrée de l’enclos : seul « place » reste actif, l’animal rejoint sa place', ...pen });
 
-    // Mesure indicative, sans assertion (issue aléatoire) : un chien piloté par script se place
-    // derrière l’animal libre le plus éloigné de la porte, par rapport à la porte.
+    // Jouabilité avec un chien « berger » scripté : il amène l’animal libre le plus éloigné devant la
+    // porte, puis le pousse dedans. Victoires et temps : mesure indicative (issue aléatoire). Entrées
+    // par un mur : doivent rester à 0 grâce à la contrainte de collision des piquets.
     const jouabilite = await page.evaluate(() => {
       const manches = [];
       for (let t = 0; t < 3; t++) {
         restart(); dog.pos.set(150, 400);
-        const gate = createVector(enclosure.x + 30, enclosure.y + enclosure.h / 2);
+        const mid = (enclosure.gateTop + enclosure.gateBottom) / 2;
+        const g1 = createVector(enclosure.x - 80, mid), g2 = createVector(enclosure.x + 60, mid);
         for (let i = 0; i < 60 * 180 && !round.won; i++) {
           let far = null;
-          for (const a of herd) if (!a.penned && (!far || a.pos.dist(gate) > far.pos.dist(gate))) far = a;
+          for (const a of herd) if (!a.penned && (!far || a.pos.dist(g1) > far.pos.dist(g1))) far = a;
           if (far) {
-            const away = p5.Vector.sub(far.pos, gate).setMag(70);
+            const goal = far.pos.dist(g1) < 50 ? g2 : g1;
+            const away = p5.Vector.sub(far.pos, goal).setMag(60);
             target.set(constrain(far.pos.x + away.x, 30, width - 30), constrain(far.pos.y + away.y, 30, height - 30));
           }
           stepWorld(1 / 60);
         }
-        manches.push({ gagne: round.won, secondes: Math.round(round.elapsed), rentres: enclosure.pennedCount(), total: herd.length });
+        manches.push({ gagne: round.won, secondes: Math.round(round.elapsed), rentres: enclosure.pennedCount(), total: herd.length,
+          parLaPorte: entries.gate, parUnMur: entries.wall });
       }
       restart();
       return manches;
     });
-    results.push({ test: 'Jouabilité (mesure indicative, chien scripté, 3 manches de 180 s au plus)', manches: jouabilite });
+    assert(jouabilite.every(m => m.parUnMur === 0), JSON.stringify(jouabilite));
+    results.push({ test: 'Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs', manches: jouabilite });
+
+    // ---------------- Étape 3 : obstacles, clôture, coins, clic droit, fleurs, poids du chien ----------------
+    const step3 = await page.evaluate(() => {
+      restart();
+      const o = obstacles.find(x => !x.placedByPlayer);
+      const posts = enclosure.posts;
+      // Ouvertures de la clôture : écarts entre piquets voisins plus grands que 2 × rayon + 4 px.
+      const gaps = [];
+      const ordered = posts.map(p => p.pos);
+      for (const a of ordered) {
+        const nearest = ordered.filter(b => b !== a).reduce((m, b) => Math.min(m, a.dist(b)), Infinity);
+        if (nearest > 2 * CONFIG.enclosure.postRadius + 4) gaps.push([Math.round(a.x), Math.round(a.y)]);
+      }
+      const corners = obstacles.filter(x => x.r === CONFIG.corners.radius).map(x => [x.pos.x, x.pos.y]);
+      return {
+        obstacleEstVehicle: o instanceof Vehicle && o.maxSpeed === 0,
+        piquets: posts.length, piquetsIsoles: gaps.length,
+        porte: Math.round(enclosure.gateBottom - enclosure.gateTop),
+        coins: corners.length,
+        rayons: { chien: dog.r, belier: ram.r, mouton: sheep[0].r, agneau: lambs[0]?.r, zoneMouton: sheep[0].largeurZoneEvitementDevantVaisseau },
+        poidsChien: Object.fromEntries([...dog.behaviors.entries.values()].map(b => [b.name, b.weight])),
+        evitementActif: herd.every(a => a.behaviors.getBehavior('avoid').active),
+        cles: [CONFIG.bestTimeKey, CONFIG.saveKeys.dog, CONFIG.saveKeys.flock]
+      };
+    });
+    assert(step3.obstacleEstVehicle);
+    assert.equal(step3.porte, 120);
+    assert.equal(step3.coins, 4);
+    assert.deepEqual(step3.rayons, { chien: 18, belier: 16, mouton: 12, agneau: 8, zoneMouton: 6 });
+    // « Arrivée » a été réglée à 0.7 plus haut (test de sauvegarde) : défaut lu dans config.js.
+    const { arrive: arriveReglee, ...autresPoids } = step3.poidsChien;
+    assert.deepEqual(autresPoids, { avoid: 3, separate: 0.2, boundaries: 3 });
+    assert.match(fs.readFileSync(path.join(__dirname, '../config.js'), 'utf8'), /weights: \{ arrive: 0\.5, avoid: 3, separate: 0\.2, boundaries: 3 \}/);
+    assert(step3.evitementActif);
+    assert.match(step3.cles[0], /etape-3$/);
+    results.push({ test: 'Étape 3 : Obstacle extends Vehicle, clôture à une seule ouverture (porte 120 px), 4 buissons, rayons par espèce, poids du chien 0.5/3/0.2/3', ...step3 });
+
+    const gateWalk = await page.evaluate(() => {
+      // Un mouton seul devant la porte, qui vise une place au fond de l’enclos, passe par la porte.
+      restart();
+      dog.pos.set(40, 40); target.set(40, 40);
+      const s = sheep[0];
+      for (const a of herd) if (a !== s) a.pos.set(80 + Math.random() * 300, 600 + Math.random() * 80);
+      for (const a of herd) if (a !== s) a.vel.set(0, 0);
+      s.leader = null; s.behaviors.deactivate('followLeader'); s.canGraze = false;
+      s.pos.set(enclosure.x - 120, (enclosure.gateTop + enclosure.gateBottom) / 2);
+      s.vel.set(0, 0);
+      s.behaviors.add('test', () => s.arrive(createVector(enclosure.x + enclosure.w - 30, s.pos.y), 0), 2);
+      for (let i = 0; i < 900 && !s.penned; i++) stepWorld(1 / 60);
+      return { rentre: s.penned, parLaPorte: entries.gate, parUnMur: entries.wall };
+    });
+    assert(gateWalk.rentre && gateWalk.parLaPorte >= 1 && gateWalk.parUnMur === 0, JSON.stringify(gateWalk));
+    results.push({ test: 'Porte franchissable : un mouton qui vise le fond de l’enclos entre par la porte', ...gateWalk });
+
+    const graze = await page.evaluate(() => {
+      // Broutage : un mouton calme près d’une fleur la rejoint, la broute 2 s, puis elle repousse ailleurs.
+      restart();
+      dog.pos.set(40, 40); target.set(40, 40);
+      const s = sheep[0];
+      const f = flowers[0];
+      for (const other of flowers) if (other !== f) other.pos.set(-500, -500);
+      s.leader = null; s.behaviors.deactivate('followLeader');
+      s.pos.set(f.pos.x + 40, f.pos.y);
+      s.vel.set(0, 0);
+      const before = f.pos.copy();
+      let chosen = false, seconds = 0;
+      for (let i = 0; i < 900; i++) {
+        stepWorld(1 / 60);
+        if (s.flower === f) chosen = true;
+        if (chosen && !f.pos.equals(before)) { seconds = +(i / 60).toFixed(2); break; }
+      }
+      return { choisie: chosen, repousseeAilleurs: !f.pos.equals(before), apres_s: seconds,
+        horsEnclos: !enclosure.overlapsCircle(f.pos, 10, 0), libre: f.claimedBy === null };
+    });
+    assert(graze.choisie && graze.repousseeAilleurs && graze.horsEnclos && graze.libre, JSON.stringify(graze));
+    assert(graze.apres_s >= 2, JSON.stringify(graze));
+    results.push({ test: 'Fleurs : un mouton calme rejoint la fleur (arrive), la broute 2 s, elle repousse ailleurs', ...graze });
+
+    const fearGraze = await page.evaluate(() => {
+      // La peur interrompt le broutage : la fleur est rendue.
+      const s = sheep[1];
+      const f = flowers[1];
+      s.pos.set(f.pos.x + 5, f.pos.y); s.vel.set(0, 0);
+      s.prepare(1 / 60);
+      const had = s.flower === f;
+      dog.pos.set(s.pos.x + 20, s.pos.y);
+      s.prepare(1 / 60);
+      return { avait: had, rendue: s.flower === null && f.claimedBy === null, grazeInactif: !s.behaviors.getBehavior('graze').active };
+    });
+    assert.deepEqual(fearGraze, { avait: true, rendue: true, grazeInactif: true });
+    results.push({ test: 'Fleurs : la peur du chien interrompt le broutage', ...fearGraze });
 
     // Un mouton rentré n’a plus que « place » d’actif : Enregistrer prend un mouton libre.
     await page.locator('#save').click();
@@ -471,7 +569,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.equal(victory.penned, victory.total);
     assert(Math.abs(victory.stored - victory.elapsed) < 1e-9);
     assert.match(victory.bannerText, /Nouveau record/);
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-2-victoire.png'), fullPage: true });
+    shots.push([path.join(__dirname, '../verification/etape-3-victoire.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('r');
     await page.waitForTimeout(100);
     const afterR = await page.evaluate(() => ({ won: round.won, penned: enclosure.pennedCount(),
@@ -500,6 +598,25 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('#debug').check();
     for (let i = 0; i < 40; i++) await page.waitForTimeout(25);
     results.push('Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.');
+    // Clic droit réel sur le canvas : pose, retrait par un second clic droit, refus contre l’enclos.
+    const canvasBox = await page.locator('canvas.p5Canvas').boundingBox();
+    const toScreen = (x, y) => [canvasBox.x + (x / 1280) * canvasBox.width, canvasBox.y + (y / 720) * canvasBox.height];
+    const n0 = await page.evaluate(() => playerObstacles().length);
+    await page.mouse.click(...toScreen(500, 600), { button: 'right' });
+    const added = await page.evaluate(() => playerObstacles().map(o => ({ x: Math.round(o.pos.x), y: Math.round(o.pos.y), r: o.r })));
+    assert.equal(added.length, n0 + 1);
+    assert(added[0].r >= 20 && added[0].r <= 100);
+    await page.mouse.click(...toScreen(500, 600), { button: 'right' });
+    assert.equal(await page.evaluate(() => playerObstacles().length), n0);
+    await page.mouse.click(...toScreen(1010, 360), { button: 'right' });
+    assert.equal(await page.evaluate(() => playerObstacles().length), n0);
+    await page.mouse.click(...toScreen(400, 620), { button: 'right' });
+    await page.mouse.click(...toScreen(250, 450), { button: 'right' });
+    await page.keyboard.press('r');
+    assert.equal(await page.evaluate(() => playerObstacles().length), 2);
+    await page.locator('#clear-obstacles').click();
+    assert.equal(await page.evaluate(() => playerObstacles().length), 0);
+    results.push({ test: 'Clic droit : pose (rayon 20 à 100), retrait sur un obstacle posé, refus devant la porte ; R garde les obstacles, le bouton les retire', premier: added[0] });
     // Retouches du début de l’étape 3 : effacer le record, longueur des vecteurs, panneau compact.
     await page.locator('#clear-best').click();
     assert(await page.evaluate(() => round.best === null && localStorage.getItem(CONFIG.bestTimeKey) === null));
@@ -513,16 +630,19 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     });
     assert(panel.ratio < 0.5, JSON.stringify(panel));
     results.push({ test: 'Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact', ...panel });
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-2-debug.png'), fullPage: true });
+    shots.push([path.join(__dirname, '../verification/etape-3-debug.png'), await page.screenshot({ fullPage: true })]);
     await page.locator('#debug').uncheck();
     await page.locator('summary').click();
-    await page.screenshot({ path: path.join(__dirname, '../verification/etape-2.png'), fullPage: true });
+    shots.push([path.join(__dirname, '../verification/etape-3.png'), await page.screenshot({ fullPage: true })]);
     await page.setViewportSize({ width: 680, height: 1000 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     results.push('Accordéon, captures avec/sans debug et absence de débordement à 680 px.');
     assert.deepEqual(errors, []);
-    const report = { date: '2026-11-24', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-2.json'), JSON.stringify(report, null, 2) + '\n');
+    // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test
+    // déclenche le rechargement automatique de Live Server et fausse la suite du parcours.
+    for (const [file, buffer] of shots) fs.writeFileSync(file, buffer);
+    const report = { date: '2026-11-25', results, errors, consoleMessages };
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-3.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

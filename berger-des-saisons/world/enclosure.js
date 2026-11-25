@@ -1,9 +1,9 @@
 // L’enclos est fixe, comme Path : ce n’est pas un Vehicle. Il possède une grille de places,
-// cibles de l’arrive des animaux rentrés. À l’étape 3, sa clôture sera faite d’Obstacle
-// (sous-classes de Vehicle) avec la porte comme seule entrée ; d’ici là les murs sont dessinés
-// mais pas solides : un animal compte comme rentré dès qu’il est dans le rectangle.
+// cibles de l’arrive des animaux rentrés, et une clôture faite de piquets Obstacle (sous-classes
+// de Vehicle) que tous les animaux évitent avec avoidCorrige. La porte, au milieu du côté gauche,
+// est la seule ouverture : un animal ne peut entrer dans le rectangle que par là.
 class Enclosure {
-  constructor({ x, y, w, h, gateWidth, spacing }) {
+  constructor({ x, y, w, h, gateWidth, spacing, postRadius, postSpacing, postColor }) {
     Object.assign(this, { x, y, w, h, gateWidth, spacing });
     // La porte est au milieu du côté gauche, face au pré.
     this.gateTop = y + (h - gateWidth) / 2;
@@ -16,11 +16,67 @@ class Enclosure {
         this.places.push({ pos: createVector(px, py), animal: null });
       }
     }
+    // Piquets de la clôture : haut, droite, bas, puis le côté gauche en deux morceaux autour de
+    // la porte. Les deux piquets qui bordent la porte sont à gateTop et gateBottom.
+    this.posts = [];
+    const seen = new Set(); // Un coin partagé par deux côtés ne reçoit qu’un piquet.
+    const addSegment = (x1, y1, x2, y2) => {
+      const length = Math.hypot(x2 - x1, y2 - y1);
+      const n = Math.max(1, Math.ceil(length / postSpacing));
+      for (let i = 0; i <= n; i++) {
+        const px = x1 + ((x2 - x1) * i) / n;
+        const py = y1 + ((y2 - y1) * i) / n;
+        const key = `${Math.round(px)},${Math.round(py)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        this.posts.push(new Obstacle(px, py, postRadius, postColor));
+      }
+    };
+    addSegment(x, y, x + w, y);
+    addSegment(x + w, y, x + w, y + h);
+    addSegment(x + w, y + h, x, y + h);
+    addSegment(x, y, x, this.gateTop);
+    addSegment(x, this.gateBottom, x, y + h);
   }
 
   // Vrai si la position est à l’intérieur du rectangle de l’enclos.
   contains(pos) {
     return pos.x > this.x && pos.x < this.x + this.w && pos.y > this.y && pos.y < this.y + this.h;
+  }
+
+  // Vrai si la position est dans l’ouverture de la porte (bande verticale autour du côté gauche).
+  inGate(pos, depth = 30) {
+    return Math.abs(pos.x - this.x) < depth && pos.y > this.gateTop && pos.y < this.gateBottom;
+  }
+
+  // Vrai si un disque (centre, rayon) passe à moins de `margin` px de l’enclos : sert à refuser
+  // un obstacle du joueur qui boucherait la clôture ou la porte.
+  overlapsCircle(center, radius, margin) {
+    const left = this.x - margin;
+    const top = this.y - margin;
+    const right = this.x + this.w + margin;
+    const bottom = this.y + this.h + margin;
+    const nx = Math.max(left, Math.min(center.x, right));
+    const ny = Math.max(top, Math.min(center.y, bottom));
+    return (center.x - nx) ** 2 + (center.y - ny) ** 2 < radius * radius;
+  }
+
+  // Contrainte physique de collision, appliquée APRÈS le déplacement et en dernier recours, comme
+  // edges() du cours : avoidCorrige ne regarde que devant l’animal, et les poussées latérales du
+  // troupeau le collent aux piquets jusqu’à les traverser (97 traversées sur 4 manches mesurées
+  // sans contrainte, 0 avec). Un animal libre qui chevauche un piquet est replacé à sa surface.
+  resolvePostCollisions(animals) {
+    for (const animal of animals) {
+      if (animal.penned) continue;
+      for (const post of this.posts) {
+        const d = animal.pos.dist(post.pos);
+        const min = post.r + animal.r_pourDessin;
+        if (d > 0 && d < min) {
+          const out = p5.Vector.sub(animal.pos, post.pos).setMag(min);
+          animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).
+        }
+      }
+    }
   }
 
   // On remplit depuis le fond (colonne la plus à droite) pour laisser la porte dégagée ;
@@ -48,26 +104,17 @@ class Enclosure {
     return this.places.filter(p => p.animal).length;
   }
 
-  // Clôture en bois avec une ouverture à gauche ; en vision IA, les places libres et occupées.
+  // Sol de l’enclos et nom ; les piquets sont dessinés avec les autres obstacles (show du
+  // professeur). En vision IA, les places libres et occupées.
   show() {
     push();
     noStroke();
     fill(190, 168, 112, 60);
     rect(this.x, this.y, this.w, this.h, 6);
-    stroke('#8a6a3d');
-    strokeWeight(5);
-    strokeCap(ROUND);
-    const { x, y, w, h } = this;
-    line(x, y, x + w, y);
-    line(x + w, y, x + w, y + h);
-    line(x + w, y + h, x, y + h);
-    line(x, y, x, this.gateTop); // Côté gauche, au-dessus de la porte.
-    line(x, this.gateBottom, x, y + h); // Côté gauche, au-dessous de la porte.
-    noStroke();
     fill('#61764f');
     textSize(12);
     textAlign(CENTER);
-    text('ENCLOS', x + w / 2, y - 10);
+    text('ENCLOS', this.x + this.w / 2, this.y + this.h + 24);
     if (Vehicle.debug) {
       for (const p of this.places) {
         fill(p.animal ? 'rgba(57,126,72,0.7)' : 'rgba(37,59,49,0.25)');

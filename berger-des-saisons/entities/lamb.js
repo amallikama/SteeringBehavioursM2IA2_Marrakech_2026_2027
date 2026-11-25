@@ -5,8 +5,9 @@ class Lamb extends Sheep {
     super(x, y, dog, flock, null);
     this.mother = mother;
     this.r_pourDessin = CONFIG.lamb.radius;
-    this.r = this.r_pourDessin * 3;
+    this.r = CONFIG.lamb.avoidRadius; // Rayon d’évitement de l’espèce (paramètre), zone = r / 2.
     this.largeurZoneEvitementDevantVaisseau = this.r / 2;
+    this.canGraze = false; // L’agneau reste avec sa mère.
     this.rayonZoneDeFreinage = CONFIG.lamb.slowRadius; // Freinage plus court : il reste collé à sa mère.
     // Pas d’alignement ni de cohésion : l’agneau ne regarde que sa mère.
     this.behaviors.remove('align').remove('cohesion').remove('followLeader').remove('evadeFront');

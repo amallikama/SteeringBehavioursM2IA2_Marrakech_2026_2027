@@ -1,16 +1,21 @@
 // Le chien combine les forces du cours ; le sprint ne change que ses paramètres.
+// Étape 3 : il évite les obstacles et garde ses distances au troupeau (poids du dossier 6).
 class Dog extends Vehicle {
   constructor(x, y, target) {
     super(x, y);
     this.target = target; // Repère souris partagé, en coordonnées du terrain.
     this.r_pourDessin = CONFIG.dog.radius;
-    this.r = this.r_pourDessin * 3; // Convention géométrique du dossier 6.
+    this.r = CONFIG.dog.avoidRadius; // Rayon d’évitement de l’espèce (paramètre), zone = r / 2.
     this.largeurZoneEvitementDevantVaisseau = this.r / 2;
     this.endurance = 1; // Réserve normalisée, pleine au départ.
     this.exhausted = false;
     this.sprinting = false;
     this.heading = 0; // Conserve le dernier cap lorsque le chien s’arrête.
+    // Même combinaison que applyBehaviors du dossier 6 : arrive 0.2, avoid 3, separate 0.2, boundaries 3.
+    // avoid utilise avoidCorrige (version corrigée du dossier 6) ; separate garde ses distances au troupeau.
     this.behaviors.add('arrive', () => this.arrive(this.target, 0), CONFIG.weights.arrive);
+    this.behaviors.add('avoid', () => this.avoidCorrige(obstacles), CONFIG.weights.avoid);
+    this.behaviors.add('separate', () => this.separate(herd), CONFIG.weights.separate);
     this.behaviors.add('boundaries',
       () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), CONFIG.weights.boundaries);
   }

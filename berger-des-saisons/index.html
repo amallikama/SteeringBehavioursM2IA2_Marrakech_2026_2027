@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#253b31">
   <link rel="icon" href="data:,">
-  <title>Le Berger des Saisons — Le bélier et l’enclos</title>
+  <title>Le Berger des Saisons — Clôture, obstacles et fleurs</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f4f1e6; color: #253b31; font-family: system-ui, sans-serif; }
@@ -57,11 +57,11 @@
 <body>
   <main>
     <header>
-      <div><div class="eyebrow">Le laboratoire du berger · étape 02</div><h1>Le Berger des Saisons</h1><p>Le troupeau suit le bélier. Guidez le chien pour pousser le bélier, puis tout le troupeau, dans l’enclos.</p></div>
+      <div><div class="eyebrow">Le laboratoire du berger · étape 03</div><h1>Le Berger des Saisons</h1><p>Le troupeau suit le bélier et s’arrête brouter les fleurs. Guidez le chien pour tout faire entrer par la porte de l’enclos. Clic droit : poser ou retirer un obstacle.</p></div>
       <div class="badge" id="mode">À vous de guider</div>
     </header>
     <div class="stage">
-    <div id="terrain" aria-label="Pré interactif : chien guidé à la souris, troupeau mené par le bélier, enclos à droite"></div>
+    <div id="terrain" aria-label="Pré interactif : chien guidé à la souris, troupeau mené par le bélier, enclos clôturé à droite, fleurs et obstacles"></div>
     <details id="controls">
       <summary>Réglages du chien et du troupeau</summary>
       <div class="settings">
@@ -72,6 +72,7 @@
           <button id="save" type="button">Enregistrer les réglages</button>
           <button id="load" type="button">Restaurer les réglages</button>
           <button id="clear-best" type="button">Effacer le record</button>
+          <button id="clear-obstacles" type="button">Retirer les obstacles</button>
           <span id="status" role="status" aria-live="polite"></span>
         </div>
       </div>
@@ -90,7 +91,7 @@
     </div>
     </div>
     <footer>
-      <span><kbd>Maj</kbd> sprint &nbsp; <kbd>D</kbd> vision IA &nbsp; <kbd>TAB</kbd> maintenir &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>R</kbd> recommencer</span>
+      <span><kbd>Maj</kbd> sprint &nbsp; <kbd>clic droit</kbd> obstacle &nbsp; <kbd>D</kbd> vision IA &nbsp; <kbd>TAB</kbd> maintenir &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>R</kbd> recommencer</span>
       <span id="fps">60 images/s visées</span>
       <div class="legend" aria-label="Couleurs des forces">
         <span style="--color:#448bdd" title="Séparation + alignement + cohésion">Troupeau</span><span style="--color:#397e48">Arrivée</span><span style="--color:#d84940">Fuite</span><span style="--color:#e88732">Évitement</span><span style="--color:#9362bc">Chemin</span>
@@ -105,6 +106,8 @@
   <script src="vehicle.js"></script>
   <script src="path.js"></script>
   <script src="entities/dog.js"></script>
+  <script src="entities/obstacle.js"></script>
+  <script src="entities/flower.js"></script>
   <script src="entities/sheep.js"></script>
   <script src="entities/ram.js"></script>
   <script src="entities/lamb.js"></script>

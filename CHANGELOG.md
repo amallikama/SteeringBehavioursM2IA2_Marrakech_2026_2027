@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 3 · Clôture, obstacles et fleurs
+
+- Obstacle extends Vehicle (show du professeur) ; clôture de 84 piquets, porte de 120 px seule entrée, contrainte de collision sur les piquets (0 traversée mesurée, 97 sans).
+- avoidCorrige (dossier 6, inchangé) pour tous les animaux, rayons par espèce dans CONFIG ; 4 buissons dans les coins.
+- Chien : arrive 0,5, avoid 3, separate 0,2, boundaries 3.
+- Clic droit pour poser/retirer un obstacle, bouton « Retirer les obstacles » ; fleurs broutées par les moutons calmes.
+- Records et sauvegardes sur de nouvelles clés. compare-prof.sh OK ; Chrome headless sans erreur. Aucun push.
+
 ## 2026-11-24 · Berger des Saisons · Retouches avant l’étape 3
 
 - Bouton « Effacer le record ».

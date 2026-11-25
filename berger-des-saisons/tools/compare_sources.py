@@ -45,6 +45,9 @@ for record in records:
         original = extract(source, record['original'], record['kind'])
         copied = extract(target, record['game'], record['kind'])
         label = record['game'] + (' (fonction)' if record['kind'] == 'function' else '')
+        # Méthodes copiées hors de vehicle.js : le fichier distingue par exemple deux « constructor ».
+        if record.get('gameFile', 'vehicle.js') != 'vehicle.js':
+            label += f" — {record['gameFile']}"
     diff = ''.join(difflib.unified_diff(original.splitlines(True), copied.splitlines(True),
                                       fromfile='prof-buffa/' + record['source'],
                                       tofile='berger-des-saisons/' + record.get('gameFile', 'vehicle.js')))
@@ -73,12 +76,13 @@ report.insert(3, f'Bilan : **{identical} éléments identiques**, **{changed} é
 # Les sous-classes (entities/) ne sont pas des copies, mais leurs écarts au cours
 # doivent aussi être tracés : on liste chaque ligne marquée MODIF, avec son numéro.
 entity_lines = []
-for path in sorted((project / 'entities').glob('*.js')):
+for path in sorted((project / 'entities').glob('*.js')) + sorted((project / 'world').glob('*.js')):
     for number, line in enumerate(path.read_text().splitlines(), 1):
         if '// MODIF' in line:
-            entity_lines.append(f'- `entities/{path.name}:{number}` — `{line.strip()}`')
+            entity_lines.append(f'- `{path.parent.name}/{path.name}:{number}` — `{line.strip()}`')
 report.append('## Écarts au cours hors des méthodes copiées\n\n'
-              'Lignes `// MODIF` des sous-classes de `entities/` (calculs absents du code du professeur).\n\n'
+              'Lignes `// MODIF` de `entities/` et `world/` (calculs absents du code du professeur, '
+              'dont la contrainte de collision de la clôture).\n\n'
               + ('\n'.join(entity_lines) if entity_lines else 'Aucune.') + '\n')
 if audit_errors:
     raise SystemExit('ÉCHEC de la traçabilité :\n' + '\n'.join(audit_errors))

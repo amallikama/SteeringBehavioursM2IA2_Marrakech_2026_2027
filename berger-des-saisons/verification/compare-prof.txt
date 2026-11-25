@@ -275,13 +275,13 @@ IDENTIQUE (diff vide)
 IDENTIQUE (diff vide)
 === path.js ===
 IDENTIQUE (diff vide)
-=== getFrontExclusionCenter ===
+=== getFrontExclusionCenter — entities/ram.js ===
 IDENTIQUE (diff vide)
-=== getFormationSlot ===
+=== getFormationSlot — entities/ram.js ===
 IDENTIQUE (diff vide)
-=== update ===
+=== update — entities/ram.js ===
 IDENTIQUE (diff vide)
-=== leaderFollowing ===
+=== leaderFollowing — entities/sheep.js ===
 --- prof-buffa/3-Arrival/cockroachSoldier.js
 +++ berger-des-saisons/entities/sheep.js
 @@ -1,4 +1,4 @@
@@ -309,5 +309,19 @@ IDENTIQUE (diff vide)
 +    this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.
    }
 
+=== constructor — entities/obstacle.js ===
+--- prof-buffa/6-ObstacleAvoidance/obstacle.js
++++ berger-des-saisons/entities/obstacle.js
+@@ -1,5 +1,6 @@
+   constructor(x, y, r, couleur) {
+-    this.pos = createVector(x, y);
++    super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).
+     this.r = r;
+     this.color = couleur;
++    this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.
+   }
+
+=== show — entities/obstacle.js ===
+IDENTIQUE (diff vide)
 AUDIT OK : chaque ligne ajoutée/remplacée est marquée // MODIF ; aucune suppression isolée.
-OK : 23 identiques, 13 adaptations conformes au rapport enregistré.
+OK : 24 identiques, 14 adaptations conformes au rapport enregistré.

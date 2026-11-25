@@ -2,14 +2,16 @@
 
 ## Périmètre et moteur
 
-Étape 2 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
+Étape 3 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Flower, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
 
-Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
+Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
 ```mermaid
 classDiagram
     Vehicle <|-- Dog
     Vehicle <|-- Sheep
+    Vehicle <|-- Obstacle
+    Vehicle <|-- Flower
     Sheep <|-- Ram
     Sheep <|-- Lamb
     Sheep ..> Dog : perception de peur
@@ -18,6 +20,9 @@ classDiagram
     Lamb ..> Sheep : arrive(mère.pos, d)
     Sheep ..> Enclosure : place attribuée
     HerdRound ..> Enclosure : animaux rentrés
+    Enclosure *-- Obstacle : piquets de la clôture
+    Sheep ..> Obstacle : avoidCorrige
+    Sheep ..> Flower : broute (arrive)
     Vehicle *-- BehaviorManager : behaviors
     Vehicle ..> Path : follow
     UI ..> Vehicle : réglages
@@ -54,7 +59,7 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 2** : Wolf, Bee, Obstacle, Flower héritent de Vehicle. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
@@ -100,6 +105,7 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 | Ram.getFrontExclusionCenter | 3-Arrival/cockroachLeader.js | Centre du cercle avant = p + 85 × (cos a, sin a), a = direction du dernier déplacement |
 | Ram.getFormationSlot | 3-Arrival/cockroachLeader.js | p − (48 + 30 × rang) × avant + (colonne − 1,5) × 34 × droite ; appelée avec (0, 1.5) : 48 px derrière |
 | Ram.update | 3-Arrival/cockroachLeader.js | update de Vehicle, puis direction a = atan2 du déplacement s’il dépasse 0,2 px |
+| Obstacle.constructor, Obstacle.show | 6-ObstacleAvoidance/obstacle.js | Disque de rayon r, contour noir, point noir central ; seule adaptation : `super(x, y)` et vitesse max 0 (Obstacle hérite de Vehicle) |
 | Sheep.leaderFollowing | 3-Arrival/cockroachSoldier.js (applyBehaviors) | Dans le cercle avant : flee(centre) × 1,6 ; sinon arrive(place, 0). Forces mémorisées et commutation evadeFront / followLeader |
 | drawArrow (fonction globale) | 2-PursueEvade/vehicle.js | Dépendance graphique exacte de pursuePerfect ; distincte de this.drawArrow |
 
@@ -155,9 +161,33 @@ Les dessins de Dog et Sheep sont composés de formes simples. Ils utilisent un c
 
 **Agneaux.** Lamb suit sa mère, tirée au hasard parmi les adultes, comme un anneau de serpent suit le précédent dans `3-Arrival_correction/snake.js` : `arrive(mère.pos, d)`, d = 20 px par défaut (curseur). Il garde `separation`, la fuite du chien et `boundaries`, sans `align` ni `cohesion`. Son rayon de freinage est de 30 px : derrière une mère qui marche à 1,8 px/image, `arrive` se stabilise où `map(distance, d, R, 0, 2,2) = 1,8`, soit d + 0,82 (R − d) ; avec R = 60 l’agneau restait vers 53 px, avec R = 30 il reste vers 28 px (médiane mesurée : 26 px).
 
-**Enclos et commutation.** Enclosure est une classe simple, pas un Vehicle, comme Path : un rectangle fixe avec une porte au milieu du côté gauche et une grille de places (22 px). Son fond touche la bordure du pré, pour qu’aucun animal ne se coince dans un couloir derrière lui. À chaque image, un animal libre dont la position est dans le rectangle reçoit une place (colonne libre la plus au fond, puis la plus proche en hauteur) ; `enterEnclosure()` désactive tous ses comportements et active `place` = `arrive(place, 0)`. Il ne ressort plus. **Limite de l’étape 2 :** les murs sont dessinés mais pas solides ; un animal compte comme rentré même s’il passe par un mur, et le bélier peut entrer seul en errant, entraînant le troupeau. **À l’étape 3**, la clôture sera faite d’Obstacle (sous-classes de Vehicle) avec la porte comme seule entrée.
+**Enclos et commutation.** Enclosure est une classe simple, pas un Vehicle, comme Path : un rectangle fixe avec une porte au milieu du côté gauche et une grille de places (22 px). Son fond touche la bordure du pré, pour qu’aucun animal ne se coince dans un couloir derrière lui. À chaque image, un animal libre dont la position est dans le rectangle reçoit une place (colonne libre la plus au fond, puis la plus proche en hauteur) ; `enterEnclosure()` désactive tous ses comportements et active `place` = `arrive(place, 0)`. Il ne ressort plus. **Limite de l’étape 2 :** les murs sont dessinés mais pas solides ; un animal compte comme rentré même s’il passe par un mur, et le bélier peut entrer seul en errant, entraînant le troupeau. **Résolu à l’étape 3** : clôture faite d’Obstacle avec la porte comme seule entrée (voir la section suivante).
 
 **Manche.** HerdRound compte le temps hors pause et déclare la victoire quand tous les animaux (bélier, moutons, agneaux) occupent une place. Le meilleur temps est conservé dans localStorage (`CONFIG.bestTimeKey`) et affiché avec le temps de la manche dans le bandeau de victoire. R relance la manche ; changer le nombre de moutons ou d’agneaux reconstruit le troupeau et relance aussi la manche. Enregistrer/Restaurer prend un mouton encore libre (un mouton rentré n’a plus que `place` d’actif) ; les poids restaurés s’appliquent à tout le troupeau, les états actifs seulement aux moutons libres.
+
+## Clôture, obstacles, coins, fleurs et chien (étape 3)
+
+**Obstacle extends Vehicle.** Le constructeur `(x, y, r, couleur)` et `show()` sont copiés de `6-ObstacleAvoidance/obstacle.js` ; `show()` est identique, le constructeur appelle `super(x, y)` et fixe une vitesse max à 0 (deux lignes `// MODIF`). Piquets de la clôture, buissons des coins et obstacles posés au clic droit sont tous des Obstacle, réunis dans le tableau global `obstacles`.
+
+**Évitement.** Chien, bélier, moutons et agneaux ont un comportement `avoid` = `avoidCorrige(obstacles)` du dossier 6, **identique au professeur**, de poids 3. Les animaux rentrés n’ont plus que `place`.
+
+**Rayons par espèce.** `avoidCorrige` réagit quand un point anticipé est à moins de `obstacle.r + largeurZoneEvitementDevantVaisseau + r` du centre de l’obstacle. Avec la convention du dossier 6, r = 3 × r_pourDessin (mouton : 27 px, zone 13,5 px) : avec des piquets de rayon 8, le seuil vaut 48,5 px de chaque côté de la porte, et une porte de 100 px était bouchée. Les rayons sont donc des **paramètres** de CONFIG (`avoidRadius`) : chien 18, bélier 16, mouton 12, agneau 8, zone = r / 2 comme dans le cours. Avec une porte de 120 px, il reste un passage de 68 px pour un mouton (120 − 2 × 26), 56 px pour le bélier et 50 px pour le chien. `avoidCorrige` n’est pas modifié : seules les valeurs qu’il lit changent.
+
+**Clôture et contrainte de collision.** L’enclos crée 84 piquets Obstacle (rayon 8, tous les 12 px) sur ses côtés, la porte de 120 px restant la seule ouverture. `avoidCorrige` ne regarde que devant l’animal, le long de sa vitesse ; or les poussées latérales du troupeau (séparation, écart devant le bélier, agneau attiré par sa mère rentrée) collent les animaux aux piquets jusqu’à les traverser, souvent avec le chien à plus de 200 px. Mesures avec un chien scripté qui amène chaque animal devant la porte (4 manches de 180 s au plus) : **97 entrées par un mur sans contrainte, 0 avec**, 3 victoires sur 4 dans les deux cas. `separate` du dossier 6 appliqué aux piquets réduisait les traversées (119 → 28 avec un poids de 3, → 17 avec 6, sur 5 manches) sans les supprimer, et faisait baisser les victoires. D’où, sur décision du propriétaire, une **contrainte physique de collision**, du même type que `edges()` du cours : après l’intégration, en dernier recours, un animal libre qui chevauche un piquet est replacé à sa surface (`Enclosure.resolvePostCollisions`, ligne marquée `// MODIF`, listée dans l’inventaire). C’est le seul écart à la règle « le mouvement passe par des forces » ; `avoidCorrige` reste le comportement d’évitement normal.
+
+**Solution de secours testée, laissée désactivée.** `CONFIG.sheep.followPennedLeader = false` fait désactiver `followLeader` aux suiveurs quand le bélier est rentré, le chien ramenant le reste. Mesurée sur 5 manches (chien scripté simple) : 2 victoires sans renfort de clôture, 0 avec `separate` sur les piquets (poids 3 ou 6), contre 4, 3 et 2 avec le suivi fidèle. Elle aggrave la jouabilité ; `followPennedLeader` reste à `true`.
+
+**Coins.** `boundaries` du cours, conservé tel quel, ne corrige qu’un axe dans un coin (le test sur y remplace celui sur x). Quatre buissons Obstacle de rayon 45, centrés sur les coins, en éloignent les animaux par `avoidCorrige`.
+
+**Clic droit.** Il retire l’obstacle du joueur sous la souris, sinon il en pose un de rayon `random(20, 100)` (comme `mousePressed` du dossier 6), sauf à moins de 40 px de l’enclos (porte comprise), pour ne jamais rendre la manche impossible. Le menu contextuel est bloqué sur le canvas seulement. R garde les obstacles posés ; le bouton « Retirer les obstacles » les efface (clôture et buissons restent).
+
+**Fleurs.** Flower extends Vehicle, immobile. Un mouton adulte sans peur choisit la fleur libre la plus proche à moins de 80 px, quitte le suivi du bélier par commutation (`graze` actif, `followLeader` et `evadeFront` coupés), la rejoint avec `arrive(fleur, 0)`, la broute 2 s une fois à moins de 14 px, puis elle repousse ailleurs dans le pré (hors enclos et obstacles). La peur ou l’entrée dans l’enclos rend la fleur ; il abandonne après 6 s s’il ne l’atteint pas. Rayon, durée, distance et abandon sont dans `CONFIG.flower`. Le bélier et les agneaux ne broutent pas.
+
+**Chien.** Comportements et poids de `applyBehaviors` du dossier 6 : arrive, avoid (`avoidCorrige`) 3, separate (avec le troupeau) 0,2, boundaries 3. **arrive vaut 0,5 et non 0,2** : le professeur règle 0,2 pour un véhicule de force max 0,2 ; notre chien a une force max de 0,4, et 0,5 × 0,4 = 0,2 redonne la même force d’arrivée. Mesures du chien seul : avec 0,2, demi-tour en 0,82 s et 186 px de retard derrière une souris qui tourne ; avec 0,5, 0,32 s et 80 px ; au-delà, presque aucun gain (1 : 0,17 s et 79 px). L’évitement reste 6 fois plus fort que l’arrivée.
+
+**Records et sauvegardes.** Clé du meilleur temps `…meilleur-temps.etape-3` : les records obtenus avant la clôture solide ne sont plus lus. Les combinaisons enregistrées ont de nouvelles clés (`chien-etape-3`, `troupeau-etape-3`) : `load` désactive les comportements absents, et une ancienne combinaison sans `avoid` aurait coupé l’évitement.
+
+**Limites du cours conservées.** `getObstacleLePlusProche` compare les distances aux centres : un gros obstacle proche peut perdre face à un petit piquet dont le centre est plus près. `avoidCorrige` ne considère que cet obstacle le plus proche.
 
 ## Panneau et lecture du debug
 
@@ -243,9 +273,12 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:858` — `steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.`
 - `vehicle.js:972` — `// MODIF : somme retournée, sans application ; orchestration par BehaviorManager.`
 - `vehicle.js:973` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
-- `entities/sheep.js:65` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:72` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:104` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:105` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:123` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:124` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
+- `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
+- `entities/sheep.js:129` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:136` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:168` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:169` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:187` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:188` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `world/enclosure.js:76` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`

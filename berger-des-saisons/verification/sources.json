@@ -217,5 +217,19 @@
   "game": "leaderFollowing",
   "kind": "method",
   "gameFile": "entities/sheep.js"
+ },
+ {
+  "source": "6-ObstacleAvoidance/obstacle.js",
+  "original": "constructor",
+  "game": "constructor",
+  "kind": "method",
+  "gameFile": "entities/obstacle.js"
+ },
+ {
+  "source": "6-ObstacleAvoidance/obstacle.js",
+  "original": "show",
+  "game": "show",
+  "kind": "method",
+  "gameFile": "entities/obstacle.js"
  }
 ]

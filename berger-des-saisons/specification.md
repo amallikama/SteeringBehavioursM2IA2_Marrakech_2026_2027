@@ -9,7 +9,7 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [DONE] Étape 0 — arborescence, bibliothèques p5 locales, bibliothèque Vehicle copiée, BehaviorManager, panneau et vision IA, scène minimale arrive vers la souris, documentation et comparaisons. Vérifiée dans Chrome headless via Live Server le 24 novembre 2026. Validée par le propriétaire avant l’étape 1.
 - [DONE] Étape 1 — Dog piloté à la souris, sprint Maj et endurance ; Sheep : separation, align, cohesion, flee proportionnel à la proximité et boundaries. Nombre de moutons 10 à 60 et poids réglables. Commencée par Codex, finalisée le 24 novembre 2026 (MODIF de fleeDog, sauvegarde du troupeau, panneau à 70 %, étiquettes de fuite). Vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 24 novembre 2026.
 - [DONE] Étape 2 — Ram en wander, suivi derrière le leader avec évitement du cercle avant ; Lamb en arrive derrière sa mère ; Enclosure, places, commutation des comportements, compteur, chronomètre et victoire. Faite le 24 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 24 novembre 2026.
-- [CURRENT] Étape 3 — Retouches faites le 24 novembre 2026 (bouton « Effacer le record », vecteurs de la vision IA à ×80 avec curseur « Longueur des vecteurs », panneau compact sur 6 colonnes) ; plan à valider avant le code. Clôture de l’enclos faite d’Obstacle (Vehicle), la porte comme seule entrée, pour que les animaux ne traversent plus les murs ; Obstacle extends Vehicle, show du professeur, évitement corrigé, rayons propres à chaque espèce, poids 0.2/3/0.2/3, clic droit (rayon 20 à 100), fleurs et renforcement du confinement dans les coins.
+- [DONE] Étape 3 — Retouches (effacer le record, vecteurs ×80 réglables, panneau compact) ; Obstacle extends Vehicle (show du professeur), clôture de l’enclos en piquets Obstacle avec la porte de 120 px comme seule entrée, avoidCorrige (poids 3) pour tous les animaux, rayons par espèce, contrainte de collision sur les piquets, poids du chien 0.5/3/0.2/3, clic droit (rayon 20 à 100), buissons dans les coins, fleurs à brouter. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
 - [TODO] Étape 4 — aboiement clic gauche/Espace, fuite 1 s, recharge 3 s, personnalités courageux/peureux/paresseux et propagation de la peur.
 - [TODO] Étape 5 — Spring : rentrer tout le troupeau, pré fleuri et pétales.
 - [TODO] Étape 6 — Summer : transhumance, Path et follow de 5-3, pont en file indienne, courant et abeilles en wander.
@@ -17,7 +17,7 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [TODO] Étape 8 — Winter : vent, vision limitée, congères et approche de la bergerie.
 - [TODO] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
 
-Les étapes 0, 1 et 2 sont validées. Les étapes 3 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
+Les étapes 0, 1 et 2 sont validées ; l’étape 3 est terminée et attend la validation du propriétaire. Les étapes 4 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -62,6 +62,18 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - Enclosure : classe simple (pas un Vehicle), comme Path ; porte à gauche, places en grille. Entrée dans le rectangle → place attribuée, seul `place` (arrive) actif, l’animal ne ressort plus.
 - **Étape 3 :** la clôture sera faite d’Obstacle (Vehicle) avec la porte comme seule entrée, pour que les animaux ne traversent plus les murs. D’ici là, les murs ne sont pas solides et le bélier peut entrer seul en errant.
 - HerdRound : compteur, chronomètre hors pause, victoire quand tout le troupeau est rentré ; meilleur temps dans localStorage, affiché avec le temps de la manche dans le bandeau de victoire. R relance.
+
+## Recette de l’étape 3
+
+- Obstacle extends Vehicle : constructeur et show copiés de `6-ObstacleAvoidance/obstacle.js` (show identique ; `super(x, y)` et vitesse max 0 marqués MODIF), déclarés dans `sources.json`.
+- Clôture : 84 piquets Obstacle (rayon 8, tous les 12 px), porte de 120 px seule ouverture. Contrainte physique de collision sur les piquets après le déplacement, en dernier recours, comme `edges()` du cours (97 entrées par un mur sans elle, 0 avec ; détails dans ARCHITECTURE.md). avoidCorrige reste identique et reste le comportement d’évitement normal.
+- Rayons par espèce dans CONFIG (chien 18, bélier 16, mouton 12, agneau 8, zone = r / 2) : avec r = 3 × r_pourDessin, la porte était bouchée.
+- Solution de secours (`followPennedLeader = false`) mesurée et laissée désactivée : elle aggrave la jouabilité.
+- Chien : arrive 0,5 (0,5 × force max 0,4 = 0,2, la force d’arrivée du sketch du professeur), avoid 3, separate 0,2, boundaries 3.
+- Clic droit : pose un obstacle de rayon random(20, 100) ou retire celui qu’on a posé ; refusé près de l’enclos. R garde les obstacles, bouton « Retirer les obstacles ».
+- Coins : 4 buissons Obstacle (rayon 45) ; boundaries du cours reste inchangé.
+- Fleurs : Flower extends Vehicle ; un mouton calme fait arrive vers la fleur libre la plus proche (80 px), la broute 2 s, elle repousse ailleurs ; réglages dans `CONFIG.flower`.
+- Records remis à zéro (nouvelle clé) ; nouvelles clés de sauvegarde.
 
 ## [TODO] Étape 10 — bonus vue 3D, seulement après l’étape 9
 

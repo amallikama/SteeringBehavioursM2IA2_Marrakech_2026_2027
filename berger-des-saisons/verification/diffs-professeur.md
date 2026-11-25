@@ -4,7 +4,7 @@ Rapport reproductible : `python3 berger-des-saisons/tools/compare_sources.py --c
 
 Les commentaires de provenance placés au-dessus des méthodes sont exclus de la comparaison. Tous les autres écarts, y compris les commentaires MODIF, sont affichés.
 
-Bilan : **23 éléments identiques**, **13 éléments adaptés**.
+Bilan : **24 éléments identiques**, **14 éléments adaptés**.
 
 ## seekOriginal
 
@@ -423,25 +423,25 @@ Source : `5-3-PathFollowingComplex/path.js`. SHA-256 de l’extrait : `3f859584b
 
 **Identique — diff vide.**
 
-## getFrontExclusionCenter
+## getFrontExclusionCenter — entities/ram.js
 
 Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `e06983f0c3d9fd4d0248b606d521f24235460258aecceeb390680f7e2289291a`.
 
 **Identique — diff vide.**
 
-## getFormationSlot
+## getFormationSlot — entities/ram.js
 
 Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `737b14c2e5e8fd80b29aab965754c4c3abac6298a35ed98c4ca1cf6e287e752f`.
 
 **Identique — diff vide.**
 
-## update
+## update — entities/ram.js
 
 Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `c3d252530ee0c737218a79d853d3fe594c798fbd15d83bb1f022654edebc9aab`.
 
 **Identique — diff vide.**
 
-## leaderFollowing
+## leaderFollowing — entities/sheep.js
 
 Source : `3-Arrival/cockroachSoldier.js`. SHA-256 de l’extrait : `ee803e1b52a9a86649e25ae1916d4fb0f40b478be89c09c575a7392a640e9743`.
 
@@ -474,13 +474,39 @@ Source : `3-Arrival/cockroachSoldier.js`. SHA-256 de l’extrait : `ee803e1b52a9
    }
 ```
 
+## constructor — entities/obstacle.js
+
+Source : `6-ObstacleAvoidance/obstacle.js`. SHA-256 de l’extrait : `35fb4083a2546b16e54ce6a8a57a3cedc99ee4c9c93a832b8a95c3dba4a3a13c`.
+
+```diff
+--- prof-buffa/6-ObstacleAvoidance/obstacle.js
++++ berger-des-saisons/entities/obstacle.js
+@@ -1,5 +1,6 @@
+   constructor(x, y, r, couleur) {
+-    this.pos = createVector(x, y);
++    super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).
+     this.r = r;
+     this.color = couleur;
++    this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.
+   }
+```
+
+## show — entities/obstacle.js
+
+Source : `6-ObstacleAvoidance/obstacle.js`. SHA-256 de l’extrait : `45b03912f5920dff045be46b940055faa084b2fa745e8239842e35c87f8b65a5`.
+
+**Identique — diff vide.**
+
 ## Écarts au cours hors des méthodes copiées
 
-Lignes `// MODIF` des sous-classes de `entities/` (calculs absents du code du professeur).
+Lignes `// MODIF` de `entities/` et `world/` (calculs absents du code du professeur, dont la contrainte de collision de la clôture).
 
-- `entities/sheep.js:65` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:72` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:104` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:105` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:123` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:124` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
+- `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
+- `entities/sheep.js:129` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:136` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:168` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:169` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:187` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:188` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `world/enclosure.js:76` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`

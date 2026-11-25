@@ -1,35 +1,58 @@
-// Paramètres du chien, du troupeau et de l’enclos : les réglages du panneau modifient cet objet en direct.
+// Paramètres du chien, du troupeau, de l’enclos et des obstacles : les réglages du panneau modifient cet objet en direct.
 const CONFIG = {
   width: 1280,
   height: 720,
   vehicle: { maxSpeed: 4, maxForce: 0.2, slowRadius: 100 },
-  // Les poids d’obstacles du cours sont réservés à l’étape 3.
-  weights: { arrive: 1, avoid: 3, separate: 0.2, boundaries: 3 },
-  dog: { radius: 13, maxSpeed: 4, maxForce: 0.4, sprintMultiplier: 1.8,
+  // Poids du chien d’après prof-buffa/6-ObstacleAvoidance/vehicle.js (applyBehaviors) :
+  // avoid 3, separate 0.2, boundaries 3. arrive passe de 0.2 à 0.5 : le professeur règle 0.2 pour
+  // un véhicule de maxForce 0.2 ; notre chien a maxForce 0.4, et 0.5 × 0.4 = 0.2 redonne la même
+  // force d’arrivée (mesuré : demi-tour 0,82 s → 0,32 s, retard derrière la souris 186 → 80 px).
+  weights: { arrive: 0.5, avoid: 3, separate: 0.2, boundaries: 3 },
+  // avoidRadius : rayon r de chaque espèce pour avoidCorrige (zone = r / 2, convention du cours).
+  // Ce sont des paramètres : avoidCorrige reste identique (voir ARCHITECTURE.md).
+  dog: { radius: 13, avoidRadius: 18, maxSpeed: 4, maxForce: 0.4, sprintMultiplier: 1.8,
     sprintSeconds: 4, recoverySeconds: 6, recoveryThreshold: 0.25 },
-  sheep: { count: 30, minCount: 10, maxCount: 60, radius: 9,
+  sheep: { count: 30, minCount: 10, maxCount: 60, radius: 9, avoidRadius: 12,
     maxSpeed: 1.8, maxForce: 0.2, initialSpeed: 1,
-    perceptionRadius: 60, fearRadius: 140 },
+    perceptionRadius: 60, fearRadius: 140,
+    // Vrai : les suiveurs visent encore la place du bélier quand il est rentré (suivi fidèle).
+    // Faux : solution de secours, followLeader est désactivé tant que le bélier est dans l’enclos.
+    followPennedLeader: true },
   // Bélier : il erre (wander) un peu moins vite que le troupeau pour que les suiveurs le rattrapent.
-  ram: { radius: 12, maxSpeed: 1.3, maxForce: 0.15 },
+  ram: { radius: 12, avoidRadius: 16, maxSpeed: 1.3, maxForce: 0.15 },
   // Agneaux : un peu plus rapides que leur mère pour la rattraper ; d = distance gardée derrière elle
   // (valeur 20 de prof-buffa/3-Arrival_correction/snake.js). Rayon de freinage court : derrière une
   // mère qui marche à 1,8, arrive se stabilise où map(dist, d, R, 0, 2,2) = 1,8, soit d + 0,82 (R − d).
-  lamb: { count: 4, minCount: 0, maxCount: 10, radius: 6, maxSpeed: 2.2, maxForce: 0.25,
+  lamb: { count: 4, minCount: 0, maxCount: 10, radius: 6, avoidRadius: 8, maxSpeed: 2.2, maxForce: 0.25,
     distance: 20, slowRadius: 30 },
+  // Fleurs : un mouton sans peur fait arrive vers la fleur libre la plus proche dans `radius`,
+  // la broute `grazeSeconds` une fois à moins de `eatDistance`, puis elle repousse ailleurs.
+  // Il abandonne s’il ne l’a pas atteinte après `giveUpSeconds`.
+  flower: { count: 8, radius: 80, grazeSeconds: 2, eatDistance: 14, giveUpSeconds: 6 },
   // Poids partagés par tout le troupeau ; un animal n’utilise que les comportements qu’il possède.
   flockWeights: { separation: 1.6, align: 1, cohesion: 0.7, flee: 3.5, boundaries: 3,
-    followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1 },
-  // Enclos à droite du pré, porte sur le côté gauche ; places espacées en grille. Son fond
+    followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5 },
+  // Enclos à droite du pré, porte de 120 px sur le côté gauche ; places espacées en grille. Son fond
   // touche la bordure du pré (1050 + 202 = 1252) : aucun couloir où coincer un animal derrière.
-  enclosure: { x: 1050, y: 190, w: 202, h: 340, gateWidth: 100, spacing: 22 },
-  bestTimeKey: 'berger-des-saisons.meilleur-temps.etape-2',
+  // La clôture est faite de piquets Obstacle (rayon postRadius, tous les postSpacing px).
+  enclosure: { x: 1050, y: 190, w: 202, h: 340, gateWidth: 120, spacing: 22,
+    postRadius: 8, postSpacing: 12, postColor: '#8a6a3d' },
+  // Buissons Obstacle centrés sur les 4 coins : boundaries du cours ne corrige qu’un axe dans un coin.
+  corners: { radius: 45, color: '#4f7a3a' },
+  // Obstacles posés au clic droit : rayon random(20, 100) comme le mousePressed du professeur ;
+  // interdits à moins de `enclosureMargin` px de l’enclos (porte comprise).
+  playerObstacles: { minRadius: 20, maxRadius: 100, color: 'green', enclosureMargin: 40 },
+  // Nouvelle clé à l’étape 3 : les records d’avant la clôture solide (murs traversables) ne comptent plus.
+  bestTimeKey: 'berger-des-saisons.meilleur-temps.etape-3',
+  // Clés des combinaisons enregistrées : changées à l’étape 3, car une combinaison sans « avoid »
+  // désactiverait l’évitement au chargement (load désactive les comportements absents).
+  saveKeys: { dog: 'chien-etape-3', flock: 'troupeau-etape-3' },
   boundariesDistance: 25,
   debug: { scale: 80, colors: { // scale : longueur des vecteurs de force en vision IA (curseur).
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',
     followLeader: '#397e48', followMother: '#397e48', place: '#397e48', evadeFront: '#c2410c',
-    wander: '#9362bc',
+    wander: '#9362bc', graze: '#d4a017', separate: '#448bdd',
     avoid: '#e88732', follow: '#9362bc'
   } },
   palette: { field: '#dce8bd', ink: '#253b31', vehicle: '#f4bc55' },

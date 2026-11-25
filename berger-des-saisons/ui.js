@@ -38,7 +38,7 @@ class UI {
       () => CONFIG.sheep.perceptionRadius, v => CONFIG.sheep.perceptionRadius = v);
     for (const [name, label] of [['separation', 'Séparation'], ['align', 'Alignement'],
       ['cohesion', 'Cohésion'], ['flee', 'Fuite'], ['boundaries', 'Confinement'],
-      ['followLeader', 'Suivi du bélier'], ['evadeFront', 'Écart devant le bélier']]) {
+      ['followLeader', 'Suivi du bélier'], ['evadeFront', 'Écart devant le bélier'], ['avoid', 'Évitement']]) {
       this.slider(label, 'poids', 0, 6, 0.1, () => CONFIG.flockWeights[name], v => {
         CONFIG.flockWeights[name] = v;
         this.applyFlockWeight(name, v);
@@ -51,25 +51,26 @@ class UI {
     this.active.addEventListener('change', () => {
       this.vehicle.behaviors[this.active.checked ? 'activate' : 'deactivate']('arrive');
     });
-    // Le chien garde la clé « socle » de l’étape 0. Les moutons adultes partagent la même
-    // combinaison « troupeau » : on l’enregistre depuis un mouton encore libre, car un mouton
-    // rentré n’a plus que « place » d’actif.
+    // Le chien et les moutons adultes ont chacun leur combinaison (clés de CONFIG.saveKeys,
+    // changées à l’étape 3 : une ancienne combinaison sans « avoid » désactiverait l’évitement).
+    // On enregistre le troupeau depuis un mouton encore libre : un mouton rentré n’a plus que
+    // « place » d’actif.
     document.getElementById('save').addEventListener('click', () => {
-      const chien = this.vehicle.behaviors.save('socle');
+      const chien = this.vehicle.behaviors.save(CONFIG.saveKeys.dog);
       const libre = sheep.find(s => !s.penned);
-      const troupeau = libre ? libre.behaviors.save('troupeau')
+      const troupeau = libre ? libre.behaviors.save(CONFIG.saveKeys.flock)
         : { ok: false, message: 'tous les moutons sont déjà rentrés.' };
       this.status.textContent = `Chien : ${chien.message} Troupeau : ${troupeau.message}`;
     });
     document.getElementById('load').addEventListener('click', () => {
-      const chien = this.vehicle.behaviors.load('socle');
+      const chien = this.vehicle.behaviors.load(CONFIG.saveKeys.dog);
       CONFIG.weights.arrive = this.vehicle.behaviors.require('arrive').weight;
       // load valide tout avant de modifier : si le premier mouton libre refuse, aucun ne change.
       const libres = sheep.filter(s => !s.penned);
-      const troupeau = libres.length ? libres[0].behaviors.load('troupeau')
+      const troupeau = libres.length ? libres[0].behaviors.load(CONFIG.saveKeys.flock)
         : { ok: false, message: 'tous les moutons sont déjà rentrés.' };
       if (troupeau.ok) {
-        for (const animal of libres.slice(1)) animal.behaviors.load('troupeau');
+        for (const animal of libres.slice(1)) animal.behaviors.load(CONFIG.saveKeys.flock);
         // Les poids restaurés deviennent ceux de tout le troupeau (bélier, agneaux, rentrés,
         // moutons créés ensuite) ; les états actifs ne changent que pour les moutons libres.
         for (const name of Object.keys(CONFIG.flockWeights)) {
@@ -86,6 +87,11 @@ class UI {
     document.getElementById('clear-best').addEventListener('click', () => {
       round.clearBest();
       this.status.textContent = 'Record effacé.';
+    });
+    // Retire les obstacles posés au clic droit ; la clôture et les buissons des coins restent.
+    document.getElementById('clear-obstacles').addEventListener('click', () => {
+      clearPlayerObstacles();
+      this.status.textContent = 'Obstacles retirés.';
     });
     this.refresh();
   }

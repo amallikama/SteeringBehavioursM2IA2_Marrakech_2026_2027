@@ -2,14 +2,14 @@
 
 Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
 
-**État : étape 2 — le bélier et l’enclos.** Le troupeau suit le bélier, qui erre dans le pré ; les agneaux suivent leur mère. Guidez le chien (souris, Maj pour sprinter) pour pousser le bélier et tout le troupeau dans l’enclos, à droite. Un compteur et un chronomètre mesurent la manche, et le meilleur temps est conservé. Les saisons viendront ensuite. Les étapes 0 et 1 ont été validées.
+**État : étape 3 — clôture, obstacles et fleurs.** Le troupeau suit le bélier ; les moutons calmes s’arrêtent brouter les fleurs, et les agneaux suivent leur mère. L’enclos a une vraie clôture de piquets : on n’y entre que par la porte. Tous les animaux évitent les obstacles ; le clic droit en pose ou en retire. Guidez le chien (souris, Maj pour sprinter) pour tout faire entrer ; compteur, chronomètre et meilleur temps. Les étapes 0 à 2 ont été validées.
 
 ## Lancer et tester
 
 Depuis la racine du dépôt, ouvrir `berger-des-saisons/index.html` avec **Live Server**. Avec la configuration actuelle : [ouvrir la prairie](http://127.0.0.1:5501/berger-des-saisons/).
 
 1. Déplacer la souris dans le pré : le chien suit le repère et ralentit à l’approche. Le troupeau réagit à sa proximité et suit le bélier (le plus gros, avec des cornes).
-2. Pousser le bélier vers la porte de l’enclos (côté gauche) : le troupeau suit. Chaque animal entré rejoint sa place et n’en ressort plus. Le compteur « x / N dans l’enclos » et le chronomètre sont en bas ; quand tout le troupeau est rentré, un bandeau donne le temps et le record.
+2. Pousser le bélier vers la porte de l’enclos (côté gauche, seule entrée de la clôture) : le troupeau suit. Chaque animal entré rejoint sa place et n’en ressort plus. Le compteur « x / N dans l’enclos » et le chronomètre sont en bas ; quand tout le troupeau est rentré, un bandeau donne le temps et le record.
 3. Maintenir **Maj** : sprint à 1,8 fois la vitesse normale. La réserve se vide en 4 s et se recharge en 6 s. Après épuisement, relâcher Maj et récupérer au moins 25 % pour repartir.
 4. Ouvrir « Réglages du chien et du troupeau » : le panneau semi-transparent est **par-dessus le canvas**, repliable. Régler vitesse/force du chien, nombre de moutons, peur, voisinage et poids des comportements.
 5. Régler de 10 à 60 moutons et de 0 à 10 agneaux : le troupeau est reconstruit et la manche relancée. Régler la distance d des agneaux et les poids de séparation, alignement, cohésion, fuite, confinement, suivi du bélier et écart devant le bélier.
@@ -23,10 +23,11 @@ Depuis la racine du dépôt, ouvrir `berger-des-saisons/index.html` avec **Live 
 | Maj maintenue | Sprint, consommation de l’endurance |
 | D / checkbox | Verrou de vision IA |
 | TAB maintenue | Vision IA temporaire ; navigation native conservée dans le panneau |
+| Clic droit dans le pré | Poser un obstacle (rayon 20 à 100) ; sur un obstacle posé, le retirer ; refusé près de l’enclos |
 | P | Pause / reprise |
-| R | Nouvelle manche : chien replacé, réserve rechargée, troupeau recréé, chronomètre remis à zéro |
+| R | Nouvelle manche : chien replacé, réserve rechargée, troupeau et fleurs recréés, chronomètre remis à zéro ; les obstacles posés restent (bouton « Retirer les obstacles ») |
 
-Le HUD indique les animaux rentrés, les animaux alertés, le temps, le record et l’endurance. Le bouton « Effacer le record » du panneau oublie le meilleur temps ; le curseur « Longueur des vecteurs » règle la taille des forces dessinées en vision IA (×80 par défaut). En vision IA, un mouton n’a pas d’étiquette tant qu’il suit le troupeau ; « fuite » (chien) ou « écart » (cercle devant le bélier) s’affiche seulement quand cette force devient dominante. Le chien affiche « arrive » et « bords » lorsque le confinement agit. Chaque force reste dessinée séparément. Les couleurs violet/chemin et évitement anticipent des étapes futures.
+Le HUD indique les animaux rentrés, les animaux alertés, le temps, le record et l’endurance. Le bouton « Effacer le record » du panneau oublie le meilleur temps ; le curseur « Longueur des vecteurs » règle la taille des forces dessinées en vision IA (×80 par défaut). « broute » s’affiche au-dessus d’un mouton quand le broutage domine. En vision IA, un mouton n’a pas d’étiquette tant qu’il suit le troupeau ; « fuite » (chien) ou « écart » (cercle devant le bélier) s’affiche seulement quand cette force devient dominante. Le chien affiche « arrive » et « bords » lorsque le confinement agit. Chaque force reste dessinée séparément. Les couleurs violet/chemin et évitement anticipent des étapes futures.
 
 La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, puis le poids du BehaviorManager est appliqué. Les trois méthodes de groupe sont copiées à l’identique ; toutes les forces sont calculées avant le déplacement du premier animal. Les moutons démarrent à 1,8 px/image maximum et maxForce 0,2. Le confinement est une force, pas un mur : ses limites aux coins restent celles du code original.
 
@@ -39,6 +40,7 @@ La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, 
 | seek principal, arrive(target, d), applyForce, update | 3-Arrival/vehicle.js |
 | Ram : getFrontExclusionCenter, getFormationSlot, update | 3-Arrival/cockroachLeader.js |
 | Sheep.leaderFollowing (règle du soldat) | 3-Arrival/cockroachSoldier.js |
+| Obstacle : constructor, show | 6-ObstacleAvoidance/obstacle.js |
 | Agneau : arrive(précédent.pos, d) | 3-Arrival_correction/snake.js (même méthode arrive) |
 | wander, drawWanderDebug, drawArrow | 4-Wander/vehicle.js |
 | Path, follow, findProjection | **5-3-PathFollowingComplex/** |
@@ -53,7 +55,7 @@ Voir [l’architecture](ARCHITECTURE.md), [les étapes](specification.md) et **[
 scripts/compare-prof.sh
 ```
 
-Le script extrait les méthodes copiées de `vehicle.js`, `entities/ram.js` et `entities/sheep.js`, imprime les vrais diffs et refuse toute ligne ajoutée/remplacée sans `// MODIF :`, ainsi que les suppressions isolées. Il lit `../prof-buffa/` et ne l’écrit jamais. Pour une autre localisation : `--source /chemin/vers/prof-buffa`. Il contrôle que le rapport enregistré correspond encore aux sources et aux copies, sans masquer les changements autorisés.
+Le script extrait les méthodes copiées de `vehicle.js`, `entities/ram.js`, `entities/sheep.js` et `entities/obstacle.js`, imprime les vrais diffs et refuse toute ligne ajoutée/remplacée sans `// MODIF :`, ainsi que les suppressions isolées. Il lit `../prof-buffa/` et ne l’écrit jamais. Pour une autre localisation : `--source /chemin/vers/prof-buffa`. Il contrôle que le rapport enregistré correspond encore aux sources et aux copies, sans masquer les changements autorisés.
 
 Le test navigateur nécessite Live Server, Node, Playwright et Chrome. Si Playwright n’est pas résolu par Node, fournir `PLAYWRIGHT_MODULE` avec son chemin local ; `CHROME_BIN` et `BERGER_URL` sont également configurables :
 
@@ -61,7 +63,7 @@ Le test navigateur nécessite Live Server, Node, Playwright et Chrome. Si Playwr
 node berger-des-saisons/tools/test-browser.cjs
 ```
 
-[Résultats navigateur de l’étape 2](verification/browser-results-etape-2.json) · [Capture normale](verification/etape-2.png) · [Capture vision IA](verification/etape-2-debug.png) · [Capture victoire](verification/etape-2-victoire.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
+[Résultats navigateur de l’étape 3](verification/browser-results-etape-3.json) · [Capture normale](verification/etape-3.png) · [Capture vision IA](verification/etape-3-debug.png) · [Capture victoire](verification/etape-3-victoire.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
 
 La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.
 

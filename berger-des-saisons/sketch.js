@@ -1,8 +1,13 @@
-// Étape 2 : chien piloté à la souris, troupeau mené par le bélier, enclos et manche chronométrée.
+// Étape 3 : chien piloté à la souris, troupeau mené par le bélier, enclos à clôture solide,
+// obstacles (clôture, coins, clic droit), fleurs à brouter et manche chronométrée.
 let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round;
 const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
 const sheep = []; // Moutons adultes, suiveurs du bélier et mères possibles des agneaux.
 const lambs = [];
+const obstacles = []; // Tous les Obstacle évités par avoidCorrige : piquets, buissons, obstacles du joueur.
+const flowers = []; // Fleurs du pré.
+// Mesure de contrôle : par où les animaux sont entrés dans l’enclos (la porte doit être la seule voie).
+const entries = { gate: 0, wall: 0 };
 let paused = false;
 let sprintRequested = false;
 
@@ -14,8 +19,16 @@ function setup() {
   target = createVector(310, height * 0.58);
   dog = new Dog(210, height * 0.58, target);
   enclosure = new Enclosure(CONFIG.enclosure);
+  obstacles.push(...enclosure.posts);
+  // Buissons centrés sur les 4 coins : avoidCorrige en éloigne les animaux, là où boundaries
+  // du cours ne corrige qu’un axe (le test sur y remplace celui sur x).
+  for (const [cx, cy] of [[0, 0], [width, 0], [0, height], [width, height]]) {
+    obstacles.push(new Obstacle(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
+  }
   round = new HerdRound(CONFIG.bestTimeKey);
   buildHerd();
+  // Le clic droit pose ou retire un obstacle : pas de menu contextuel sur le terrain.
+  gameCanvas.elt.addEventListener('contextmenu', event => event.preventDefault());
   debugView = new DebugView();
   ui = new UI(dog, debugView);
   // Décor immobile pré-rendu, indépendant des agents et de leurs forces.
@@ -47,9 +60,58 @@ function freeSpot(minX, maxX, minY, maxY) {
   for (let attempt = 0; attempt < 200; attempt++) {
     x = random(minX, maxX);
     y = random(minY, maxY);
-    if (!herd.some(a => (a.pos.x - x) ** 2 + (a.pos.y - y) ** 2 < 24 ** 2)) break;
+    if (!herd.some(a => (a.pos.x - x) ** 2 + (a.pos.y - y) ** 2 < 24 ** 2) && !insideObstacle(x, y, 10)) break;
   }
   return [x, y];
+}
+
+// Vrai si le point est à moins de `margin` px d’un obstacle.
+function insideObstacle(x, y, margin) {
+  return obstacles.some(o => (o.pos.x - x) ** 2 + (o.pos.y - y) ** 2 < (o.r + margin) ** 2);
+}
+
+// Place libre pour une fleur : dans le pré, hors de l’enclos et loin des obstacles.
+function freeFlowerSpot() {
+  let x, y;
+  for (let attempt = 0; attempt < 200; attempt++) {
+    x = random(70, width - 70);
+    y = random(70, height - 70);
+    if (!enclosure.overlapsCircle(createVector(x, y), 10, 40) && !insideObstacle(x, y, 20)) break;
+  }
+  return createVector(x, y);
+}
+
+// Obstacles posés au clic droit (les piquets et buissons ne sont jamais retirés).
+function playerObstacles() {
+  return obstacles.filter(o => o.placedByPlayer);
+}
+
+// Clic droit : retire l’obstacle du joueur sous la souris, sinon en pose un de rayon
+// random(20, 100) comme le mousePressed du dossier 6, sauf contre l’enclos ou sa porte.
+function rightClick(x, y) {
+  const here = createVector(x, y);
+  const mine = playerObstacles().find(o => o.pos.dist(here) < o.r);
+  if (mine) {
+    obstacles.splice(obstacles.indexOf(mine), 1);
+    return 'removed';
+  }
+  const c = CONFIG.playerObstacles;
+  const r = random(c.minRadius, c.maxRadius);
+  if (enclosure.overlapsCircle(here, r, c.enclosureMargin)) return 'refused';
+  const obstacle = new Obstacle(x, y, r, c.color);
+  obstacle.placedByPlayer = true;
+  obstacles.push(obstacle);
+  return 'added';
+}
+
+function clearPlayerObstacles() {
+  for (const o of playerObstacles()) obstacles.splice(obstacles.indexOf(o), 1);
+}
+
+function mousePressed(event) {
+  if (event?.target !== gameCanvas.elt || mouseButton !== RIGHT) return;
+  rightClick(mouseX, mouseY);
+  return false;
 }
 
 // Nouvelle manche : le bélier, les moutons, puis les agneaux près de leur mère tirée au hasard.
@@ -60,6 +122,14 @@ function buildHerd() {
   lambs.length = 0;
   enclosure.reset();
   round.reset();
+  entries.gate = 0;
+  entries.wall = 0;
+  // Nouvelles fleurs à chaque manche ; les obstacles posés par le joueur sont conservés.
+  flowers.length = 0;
+  for (let i = 0; i < CONFIG.flower.count; i++) {
+    const spot = freeFlowerSpot();
+    flowers.push(new Flower(spot.x, spot.y));
+  }
   ram = new Ram(...freeSpot(width * 0.45, width * 0.55, height * 0.45, height * 0.6), dog, herd);
   herd.push(ram);
   for (let i = 0; i < CONFIG.sheep.count; i++) {
@@ -89,24 +159,29 @@ function setLambCount(count) {
 function stepWorld(dt) {
   dog.prepare(dt, sprintRequested);
   // Le bélier se prépare d’abord : les suiveurs lisent ensuite sa zone avant et sa place.
-  for (const animal of herd) animal.prepare();
+  for (const animal of herd) animal.prepare(dt);
   // Toutes les forces sont calculées AVANT le déplacement du moindre agent.
   // Ainsi chaque mouton voit le même état du troupeau et la même position du chien.
   dog.applyBehaviors();
   for (const animal of herd) animal.applyBehaviors();
+  const before = herd.map(a => a.pos.copy());
   dog.update();
   for (const animal of herd) animal.update();
+  // Dernier recours après l’intégration : aucun animal ne traverse un piquet de la clôture.
+  enclosure.resolvePostCollisions(herd);
   // Le cap est un état de simulation, le rendu ne le modifie pas.
   for (const animal of [dog, ...herd]) {
     if (animal.vel.magSq() > 0.001) animal.heading = animal.vel.heading();
   }
   // Commutation : un animal entré dans l’enclos reçoit une place et n’en ressort plus.
-  for (const animal of herd) {
+  herd.forEach((animal, i) => {
     if (!animal.penned && enclosure.contains(animal.pos)) {
+      // Contrôle : l’animal venait-il de la porte ou a-t-il franchi un mur ?
+      entries[enclosure.inGate(before[i]) || enclosure.inGate(animal.pos) ? 'gate' : 'wall']++;
       const place = enclosure.assignPlace(animal);
       if (place) animal.enterEnclosure(place);
     }
-  }
+  });
   round.tick(dt, enclosure.pennedCount(), herd.length);
 }
 
@@ -124,6 +199,8 @@ function draw() {
   line(target.x, target.y - 15, target.x, target.y + 15);
   pop();
   enclosure.show();
+  for (const flower of flowers) flower.show();
+  for (const obstacle of obstacles) obstacle.show();
   for (const animal of herd) animal.show();
   dog.show();
   for (const animal of herd) debugView.show(animal);

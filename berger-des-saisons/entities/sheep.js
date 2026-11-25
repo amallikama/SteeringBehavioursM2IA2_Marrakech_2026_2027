@@ -1,5 +1,6 @@
 // Le mouton choisit et combine les méthodes de Vehicle, sans réécrire le flocking.
 // Étape 2 : il suit le bélier (leader following de Reynolds) et rejoint une place dans l’enclos.
+// Étape 3 : il évite les obstacles (avoidCorrige du dossier 6) et broute les fleurs quand il est calme.
 class Sheep extends Vehicle {
   constructor(x, y, dog, flock, leader = null) {
     super(x, y);
@@ -7,7 +8,8 @@ class Sheep extends Vehicle {
     this.flock = flock; // Référence au tableau de tout le troupeau, conservée quand l’effectif change.
     this.leader = leader; // Le bélier suivi ; null pour le bélier lui-même et les agneaux.
     this.r_pourDessin = CONFIG.sheep.radius;
-    this.r = this.r_pourDessin * 3;
+    // Rayon d’évitement propre à l’espèce (paramètre) ; zone = r / 2 comme dans le dossier 6.
+    this.r = CONFIG.sheep.avoidRadius;
     this.largeurZoneEvitementDevantVaisseau = this.r / 2;
     this.maxSpeed = CONFIG.sheep.maxSpeed;
     this.maxForce = CONFIG.sheep.maxForce;
@@ -24,6 +26,10 @@ class Sheep extends Vehicle {
     this.evadeFrontForce = createVector(0, 0);
     this.penned = false; // Vrai une fois l’animal entré dans l’enclos.
     this.place = null; // Place attribuée dans l’enclos (p5.Vector).
+    this.canGraze = true; // Le bélier et les agneaux ne broutent pas.
+    this.flower = null; // Fleur choisie pour brouter.
+    this.grazeTime = 0; // Secondes passées à brouter la fleur.
+    this.seekTime = 0; // Secondes passées à rejoindre la fleur.
     const w = CONFIG.flockWeights;
     this.behaviors.add('separation', () => this.separation(this.flock), w.separation);
     this.behaviors.add('align', () => this.align(this.flock), w.align);
@@ -34,7 +40,11 @@ class Sheep extends Vehicle {
     this.behaviors.add('followLeader', () => this.followLeaderForce, w.followLeader);
     this.behaviors.add('evadeFront', () => this.evadeFrontForce, w.evadeFront);
     this.behaviors.add('place', () => this.arrive(this.place, 0), w.place);
+    // obstacles : tableau global du sketch (piquets, buissons des coins, obstacles du joueur).
+    this.behaviors.add('avoid', () => this.avoidCorrige(obstacles), w.avoid);
+    this.behaviors.add('graze', () => this.arrive(this.flower.pos, 0), w.graze);
     this.behaviors.deactivate('flee');
+    this.behaviors.deactivate('graze');
     this.behaviors.deactivate('evadeFront');
     this.behaviors.deactivate('place');
     if (!leader) this.behaviors.deactivate('followLeader');
@@ -44,8 +54,8 @@ class Sheep extends Vehicle {
   settings() { return CONFIG.sheep; }
 
   // Sélection d’action de Reynolds, avant tout calcul de force de l’image :
-  // menace dans R => activer flee ; puis règle du suivi du leader.
-  prepare() {
+  // menace dans R => activer flee ; calme => brouter une fleur proche ; sinon suivre le bélier.
+  prepare(dt = 0) {
     const s = this.settings();
     this.maxSpeed = s.maxSpeed;
     this.maxForce = s.maxForce;
@@ -56,7 +66,61 @@ class Sheep extends Vehicle {
     const distance = Math.sqrt(dx * dx + dy * dy);
     this.fear = Math.max(0, 1 - distance / CONFIG.sheep.fearRadius);
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
-    if (this.leader) this.leaderFollowing(this.leader);
+    this.updateGrazing(dt);
+    if (this.flower) {
+      // Commutation : il quitte le suivi du bélier pour brouter.
+      this.behaviors.activate('graze');
+      if (this.behaviors.getBehavior('followLeader')) this.behaviors.deactivate('followLeader').deactivate('evadeFront');
+      return;
+    }
+    this.behaviors.deactivate('graze');
+    if (!this.leader) return;
+    if (this.leader.penned && !CONFIG.sheep.followPennedLeader) {
+      // Solution de secours : le bélier est rentré, on ne vise plus sa place ; le chien ramène le reste.
+      this.behaviors.deactivate('followLeader').deactivate('evadeFront');
+      return;
+    }
+    this.leaderFollowing(this.leader);
+  }
+
+  // Broutage : choisir la fleur libre la plus proche dans le rayon, la rejoindre (arrive),
+  // la brouter grazeSeconds une fois assez près, puis elle repousse ailleurs.
+  updateGrazing(dt) {
+    const f = CONFIG.flower;
+    if (!this.canGraze || this.fear > 0) { this.releaseFlower(); return; }
+    if (!this.flower) {
+      let best = null;
+      let bestDistance = f.radius;
+      for (const flower of flowers) {
+        if (flower.claimedBy) continue;
+        const d = this.pos.dist(flower.pos);
+        if (d < bestDistance) { bestDistance = d; best = flower; }
+      }
+      if (!best) return;
+      this.flower = best;
+      best.claimedBy = this;
+      this.grazeTime = 0;
+      this.seekTime = 0;
+    }
+    if (this.pos.dist(this.flower.pos) < f.eatDistance) {
+      this.grazeTime += dt;
+      this.flower.progress = Math.min(1, this.grazeTime / f.grazeSeconds);
+      if (this.grazeTime >= f.grazeSeconds) {
+        this.flower.regrow(freeFlowerSpot());
+        this.flower = null;
+      }
+    } else {
+      this.seekTime += dt;
+      if (this.seekTime > f.giveUpSeconds) this.releaseFlower(); // Fleur inaccessible : abandon.
+    }
+  }
+
+  // Rend la fleur choisie (peur, entrée dans l’enclos, abandon).
+  releaseFlower() {
+    if (!this.flower) return;
+    this.flower.claimedBy = null;
+    this.flower.progress = 0;
+    this.flower = null;
   }
 
   // flee du dossier 1, inchangé, multiplié par la peur = 1 − distance / R.
@@ -127,6 +191,7 @@ class Sheep extends Vehicle {
   // Commutation à l’entrée de l’enclos : tous les comportements s’éteignent sauf « place »,
   // un arrive (dossier 3) vers la place attribuée. L’animal ne ressort plus.
   enterEnclosure(place) {
+    this.releaseFlower();
     this.penned = true;
     this.place = place;
     this.fear = 0;
@@ -136,15 +201,15 @@ class Sheep extends Vehicle {
     }
   }
 
-  // Vision IA : le troupeau est l’état par défaut, sans étiquette. On écrit « fuite » (chien)
-  // ou « écart » (cercle devant le bélier) seulement quand cette force pondérée domine.
+  // Vision IA : le troupeau est l’état par défaut, sans étiquette. On écrit « fuite » (chien),
+  // « écart » (cercle devant le bélier) ou « broute » seulement quand cette force pondérée domine.
   debugLabels() {
     let dominant = null;
     let best = 0;
     for (const [name, force] of this.behaviors.lastForces) {
       if (force.magSq() > best) { best = force.magSq(); dominant = name; }
     }
-    const label = { flee: 'fuite', evadeFront: 'écart' }[dominant];
+    const label = { flee: 'fuite', evadeFront: 'écart', graze: 'broute' }[dominant];
     return label ? [label] : [];
   }
 
