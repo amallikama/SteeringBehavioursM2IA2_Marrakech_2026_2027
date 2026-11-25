@@ -228,6 +228,18 @@ Signe permanent : le courageux a la laine sombre (le « mouton noir » têtu). E
 
 **Difficulté.** Avec 12 fleurs, le troupeau se disperse davantage : le chien scripté du test ne gagne plus qu’une partie de ses manches de 180 s (0 sur 3 dans un passage, avec 24 à 34 animaux rentrés). Le nombre de fleurs et les seuils d’étoiles sont dans CONFIG, à ajuster après des parties réelles.
 
+## Corrections après validation de l’étape 5
+
+**Mode test.** Avec `?test` dans l’adresse, `config.js` suffixe les clés localStorage (records `….test`, réglages `berger-des-saisons.test.behaviors.`). Le test navigateur ouvre toujours la page avec `?test` et efface ces clés à la fin ; il tourne en plus dans un profil Chrome temporaire de Playwright, isolé du navigateur habituel. Un test ne peut donc jamais écrire dans les vrais records.
+
+**Places dans l’enclos.** Vérifié en partie réelle (4 manches jouées par le chien scripté, puis 15 s) : chaque animal rentré est sur sa place (0 à plus de 3 px), places occupées sur toute la hauteur (y de 206 à 514) dans les 3 colonnes du fond. L’entassement visible sur l’ancienne capture venait du test, qui photographiait des animaux téléportés une image plus tôt ; la capture est maintenant prise après 10 s de simulation.
+
+**Commencer replie le panneau** de réglages, qui cachait le haut de l’enclos.
+
+**Limite du `flee` du cours.** `flee` de 1-Seek vaut `seek(cible).mult(-1)`, soit `vitesse − désirée` : il inverse la force, pas la vitesse désirée. Pour un mouton qui court vers le chien à pleine vitesse, vitesse = désirée et la force de fuite est **nulle** (mesuré : 0,000 ; 0,2 s’il est immobile, de côté ou s’éloigne). Effet sur l’aboiement (12 essais) : quand le troupeau marchait vers le chien, recul de 41 à 77 px, contre 91 à 116 px sinon ; troupeau au repos : 69 à 111 px. La méthode reste identique au professeur ; une correction (inverser la vitesse désirée, `// MODIF`) est proposée au propriétaire.
+
+**Test de fuite à l’aboiement.** Distribution sur 40 essais (troupeau en marche) : direction sur une fenêtre d’1 s min 0,32, médiane 0,92 ; cohérence min 0,59, médiane 0,81 ; étalement 56 à 244 px ; recul 26 à 128 px. Le test, troupeau mis au repos juste avant l’aboiement (pour isoler l’aboiement de l’élan et de la limite de `flee`), exige sur 8 essais : direction médiane > 0,65, recul médian > 50 px, cohérence moyenne > 0,5, et au moins 7 essais avec direction > 0,2, recul > 15 px, étalement < 300 px. Trois passages consécutifs : 8 essais conformes sur 8, direction médiane 0,98 à 0,99.
+
 ## Panneau et lecture du debug
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.

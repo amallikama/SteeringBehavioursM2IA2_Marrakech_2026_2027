@@ -1,3 +1,10 @@
+## Berger des Saisons — corrections après l’étape 5, le 25 novembre 2026
+
+- (1) Mode test : `?test` dans l’adresse suffixe les clés localStorage (records et réglages) ; le test navigateur l’utilise toujours et efface ces clés à la fin (il tourne aussi dans un profil Chrome temporaire). (2) Places vérifiées en partie réelle : 4 manches, chaque animal rentré sur sa place (0 hors place), toute la hauteur de l’enclos occupée ; la capture de victoire est prise après 10 s de simulation. (3) « Commencer » replie le panneau. (4) Test de fuite : direction moyenne sur une fenêtre d’1 s, 8 essais, médianes et règle des 7 sur 8, seuils tirés d’une distribution de 40 essais.
+- Découverte : le `flee` du cours inverse la force (`vitesse − désirée`) et donne une force nulle à un mouton qui court vers le chien (mesuré 0,000) ; l’aboiement recule alors de 41 à 77 px au lieu de 91 à 116. Méthode laissée identique ; correction proposée au propriétaire. Le test de fuite met le troupeau au repos avant d’aboyer.
+- Vérifications : trois passages consécutifs, 42 groupes, 0 erreur, 0 avertissement ; compare-prof.sh code 0 ; tous les chemins d’index.html existent avec la casse exacte (prêt pour GitHub Pages).
+- Commit local, puis push de `berger` sur `origin` (fork), demandé par le propriétaire. Prochaine étape : plan de l’étape 6.
+
 ## Berger des Saisons — étape 5 (Printemps) terminée le 25 novembre 2026
 
 - Décisions du propriétaire : architecture Season / Spring ; pétales en pluie (wander + descente constante MODIF) et en gerbe au broutage, 40 au plus ; étoiles 3 / 2 / 1 avec seuils 90 et 150 s dans CONFIG ; 12 fleurs ; carte de départ « Commencer » ; séparation adoucie pendant le broutage.
@@ -7,7 +14,7 @@
 - Tests : suite étendue (carte de départ, pétales, étoiles, écran de victoire, broutage, enregistrement) ; plusieurs tests anciens rendus indépendants de l’état laissé par les précédents (rayon de peur restauré à 140, étiquettes isolées du broutage, direction de fuite jugée sur le déplacement du centre, étalement en pixels). Trois passages consécutifs réussis : 41 groupes, 0 erreur, 0 avertissement. compare-prof.sh code 0.
 - Jouabilité : avec 12 fleurs, le chien scripté ne gagne plus qu’une partie de ses manches de 180 s (0 sur 3 dans un passage) ; à ajuster après des parties réelles (fleurs, étoiles dans CONFIG).
 - Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, lire la carte puis Commencer (ou Espace), rentrer le troupeau, voir l’écran de victoire et les étoiles, Rejouer.
-- Commit local de l’étape 5 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 6.
+- Commit local de l’étape 5 sur `berger` (`3018ee6`). **Étape 5 validée par le propriétaire.**
 
 ## Berger des Saisons — calques de la vision IA, le 25 novembre 2026
 

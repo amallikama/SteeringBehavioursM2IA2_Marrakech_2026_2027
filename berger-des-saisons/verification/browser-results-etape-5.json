@@ -43,11 +43,11 @@
       "test": "Sprint : déplacement réel plus rapide, vitesses bornées",
       "distances": [
         201.80000000000013,
-        305.80000000596056
+        305.6120310464482
       ],
       "speeds": [
         3.999999999999909,
-        7.199999994039535
+        7.089510679118714
       ]
     },
     {
@@ -71,8 +71,8 @@
       "outside": 0,
       "maxExcursion": 0,
       "finalOutside": 0,
-      "maxSpeed": 1.8000000000000005,
-      "minPairDistance": 10.807248851759374,
+      "maxSpeed": 1.8000000000000003,
+      "minPairDistance": 11.531042245938105,
       "boundary": [
         0.2,
         0
@@ -106,7 +106,7 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 110,
+      "moyenneAuBelier": 157,
       "suiveurs": 30,
       "brouteurs": 0,
       "libres": 30,
@@ -129,7 +129,7 @@
     {
       "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
       "agneaux": 4,
-      "mediane": 26,
+      "mediane": 28,
       "d": 20
     },
     {
@@ -140,33 +140,33 @@
       ],
       "distancePlace": 0,
       "compteur": 1,
-      "hud": "Objectif : 1 / 35 dans l’enclos · 2 alertés"
+      "hud": "Objectif : 1 / 35 dans l’enclos · 0 alertés"
     },
     {
       "test": "Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs",
       "manches": [
         {
-          "gagne": true,
-          "secondes": 49,
-          "rentres": 35,
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 25,
           "total": 35,
-          "parLaPorte": 35,
+          "parLaPorte": 25,
           "parUnMur": 0
         },
         {
           "gagne": false,
           "secondes": 180,
-          "rentres": 26,
+          "rentres": 33,
           "total": 35,
-          "parLaPorte": 26,
+          "parLaPorte": 33,
           "parUnMur": 0
         },
         {
           "gagne": false,
           "secondes": 180,
-          "rentres": 32,
+          "rentres": 34,
           "total": 35,
-          "parLaPorte": 32,
+          "parLaPorte": 34,
           "parUnMur": 0
         }
       ]
@@ -196,7 +196,7 @@
       },
       "evitementActif": true,
       "cles": [
-        "berger-des-saisons.meilleur-temps.printemps",
+        "berger-des-saisons.meilleur-temps.printemps.test",
         "chien-etape-3",
         "troupeau-etape-3"
       ]
@@ -211,7 +211,7 @@
       "test": "Fleurs : un mouton calme rejoint la fleur (arrive), la broute 2 s, elle repousse ailleurs",
       "choisie": true,
       "repousseeAilleurs": true,
-      "apres_s": 3.4,
+      "apres_s": 3,
       "horsEnclos": true,
       "rendueParLeBrouteur": true
     },
@@ -274,40 +274,70 @@
       ]
     },
     {
-      "test": "Aboiement : fuite cohérente sans éparpiller (à 1 s, chaque essai : centre déplacé de plus de 30 px dans une direction à moins de 45° de « loin du chien », étalement < 200 px ; moyenne : cohérence > 0,6)",
+      "test": "Aboiement sur le troupeau au repos : fuite cohérente sans éparpiller (8 essais, fenêtre d’1 s ; médianes : direction cos > 0,65, recul > 50 px ; cohérence moyenne > 0,5 ; au moins 7 essais sur 8 avec cos > 0,2, recul > 15 px, étalement < 300 px)",
+      "conformes": 8,
       "essais": [
         {
-          "cosDeplacement": 1,
-          "cos": 0.96,
-          "coherence": 0.75,
-          "etalementAvant": 137,
-          "etalementApres": 191,
-          "ratioEtalement": 1.4,
-          "deplacementCentre": 89
+          "belierTouche": true,
+          "cosFenetre": 0.99,
+          "coherenceMoyenne": 0.95,
+          "etalementApres": 61,
+          "deplacementCentre": 116
         },
         {
-          "cosDeplacement": 0.96,
-          "cos": 1,
-          "coherence": 0.62,
-          "etalementAvant": 121,
-          "etalementApres": 146,
-          "ratioEtalement": 1.21,
-          "deplacementCentre": 71
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.65,
+          "etalementApres": 178,
+          "deplacementCentre": 76
         },
         {
-          "cosDeplacement": 0.9,
-          "cos": 0.97,
-          "coherence": 0.93,
-          "etalementAvant": 57,
-          "etalementApres": 69,
-          "ratioEtalement": 1.23,
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.88,
+          "etalementApres": 111,
+          "deplacementCentre": 106
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.96,
+          "coherenceMoyenne": 0.89,
+          "etalementApres": 94,
           "deplacementCentre": 101
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.98,
+          "coherenceMoyenne": 0.97,
+          "etalementApres": 49,
+          "deplacementCentre": 117
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.97,
+          "coherenceMoyenne": 0.97,
+          "etalementApres": 62,
+          "deplacementCentre": 115
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.97,
+          "coherenceMoyenne": 0.88,
+          "etalementApres": 117,
+          "deplacementCentre": 102
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.76,
+          "etalementApres": 132,
+          "deplacementCentre": 91
         }
       ],
       "moyennes": {
-        "cosDeplacement": 0.95,
-        "cos": 0.98,
-        "coherence": 0.77
+        "cosFenetreMediane": 0.98,
+        "reculMedian": 104,
+        "coherenceMoyenne": 0.87
       }
     },
     {
@@ -315,7 +345,7 @@
       "saison": "Printemps",
       "fleurs": 12,
       "petalesPluie": 30,
-      "vitesseVerticaleMoyenne": 0.71,
+      "vitesseVerticaleMoyenne": 0.42,
       "apresUneGerbe": 38,
       "plafond": 40,
       "apresDisparitionDesGerbes": 30,
@@ -332,7 +362,7 @@
       "mangees": 25,
       "abandons": 2,
       "reussite": 93,
-      "separationDesBrouteurs": 0.3,
+      "separationDesBrouteurs": null,
       "separationDesAutres": 1.6
     },
     {
@@ -348,6 +378,14 @@
       "suivanteDesactivee": true,
       "hud": "Objectif : 35 / 35 dans l’enclos · 0 alertés",
       "carteDeDepartMasquee": true
+    },
+    {
+      "test": "Places : chaque animal rentré rejoint sa place (10 s après la victoire)",
+      "horsPlace3px": 0,
+      "placesY": [
+        206,
+        514
+      ]
     },
     {
       "test": "Victoire : bandeau avec temps et record, R relance, meilleur temps relu après rechargement",
@@ -372,7 +410,7 @@
       "premier": {
         "x": 500,
         "y": 600,
-        "r": 93.6434438267403
+        "r": 89.16701231039039
       }
     },
     {

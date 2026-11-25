@@ -21,7 +21,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       if (msg.type() === 'error') errors.push(msg.text());
     });
     page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`); });
-    await page.goto(process.env.BERGER_URL || 'http://127.0.0.1:5501/berger-des-saisons/');
+    // « ?test » : clés localStorage à part (records et réglages), jamais celles du joueur. Le profil
+    // Chrome de Playwright est de toute façon temporaire et isolé du navigateur habituel.
+    await page.goto(process.env.BERGER_URL || 'http://127.0.0.1:5501/berger-des-saisons/?test');
     await page.waitForFunction(() => typeof ui !== 'undefined' && ui && frameCount > 5);
     assert.deepEqual(await page.evaluate(() => [width, height]), [1280, 720]);
     results.push('Canvas 1280 × 720, scripts et bibliothèques chargés.');
@@ -35,14 +37,16 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     });
     assert(intro.carteVisible && intro.simulationFigee && intro.imagesDessinees > 5, JSON.stringify(intro));
     assert.equal(intro.titre, 'Printemps');
+    assert(await page.evaluate(() => round.storageKey.endsWith('.test') && CONFIG.storagePrefix.includes('.test.')));
     shots.push([path.join(__dirname, '../verification/etape-5-depart.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('Space');
     const afterStart = await page.evaluate(async () => {
       const t0 = round.elapsed;
       await new Promise(r => setTimeout(r, 400));
-      return { started, carteMasquee: document.getElementById('intro').hidden, chronoAvance: round.elapsed > t0, ondes: waves.length };
+      return { started, carteMasquee: document.getElementById('intro').hidden, chronoAvance: round.elapsed > t0, ondes: waves.length,
+        panneauReplie: !document.getElementById('controls').open };
     });
-    assert.deepEqual(afterStart, { started: true, carteMasquee: true, chronoAvance: true, ondes: 0 });
+    assert.deepEqual(afterStart, { started: true, carteMasquee: true, chronoAvance: true, ondes: 0, panneauReplie: true });
     results.push({ test: 'Carte de départ du printemps : objectif affiché, simulation figée ; Espace démarre (sans aboyer), le chronomètre avance', ...intro });
 
     const physics = await page.evaluate(() => {
@@ -160,7 +164,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(await page.evaluate(() => [dog.pos.x, dog.pos.y]), pos1);
     await page.keyboard.press('r');
     assert.equal(await page.evaluate(() => paused), false);
-    await page.evaluate(() => startRound()); // carte de départ : la simulation attend « Commencer »
+    await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; }); // « Commencer » sans changer l’état du panneau pour la suite du test
     results.push('Souris, D + checkbox, TAB maintenu/relâché, pause et reprise par R vérifiés.');
     const endurance = await page.evaluate(() => {
       const test = new Dog(200, 200, createVector(700, 200));
@@ -304,7 +308,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('#arrive-active').check();
     await page.reload();
     await page.waitForFunction(() => typeof ui !== 'undefined' && ui);
-    await page.evaluate(() => startRound()); // carte de départ : la simulation attend « Commencer »
+    await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; }); // « Commencer » sans changer l’état du panneau pour la suite du test
     await page.locator('summary').click();
     await page.locator('#load').click();
     assert.equal(await page.evaluate(() => dog.behaviors.getBehavior('arrive').weight), 0.7);
@@ -521,7 +525,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.deepEqual(autresPoids, { avoid: 3, separate: 0.2, boundaries: 3 });
     assert.match(fs.readFileSync(path.join(__dirname, '../config.js'), 'utf8'), /weights: \{ arrive: 0\.5, avoid: 3, separate: 0\.2, boundaries: 3 \}/);
     assert(step3.evitementActif);
-    assert.match(step3.cles[0], /printemps$/);
+    assert.match(step3.cles[0], /printemps\.test$/); // clé de test (?test)
     results.push({ test: 'Étape 3 : Obstacle extends Vehicle, clôture à une seule ouverture (porte 120 px), 4 buissons, rayons par espèce, poids du chien 0.5/3/0.2/3', ...step3 });
 
     const gateWalk = await page.evaluate(() => {
@@ -608,7 +612,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     // Aboiement par la touche Espace (focus sur la page), recharge de 3 s.
     await page.evaluate(() => {
       restart();
-      startRound(); // sinon le premier Espace sert à « Commencer »
+      { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; } // sinon le premier Espace sert à « Commencer » ; panneau inchangé
       dog.pos.set(640, 400); target.set(640, 400); dog.barkCooldown = 0;
       herd.forEach((a, i) => a.pos.set(i < 10 ? 640 + 60 + i * 8 : 100 + i * 5, i < 10 ? 400 : 660));
       document.activeElement?.blur?.();
@@ -650,7 +654,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     results.push({ test: 'Panique : 0,5 s (courageux), 1,5 s (peureux) ; vitesse max × 1,3 pendant la panique seulement', ...panic });
 
     // Clic gauche : aboiement sur le pré, rien sur le panneau (la manche doit avoir commencé).
-    await page.evaluate(() => startRound()); // carte de départ : la simulation attend « Commencer »
+    await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; }); // « Commencer » sans changer l’état du panneau pour la suite du test
     await page.evaluate(() => { dog.barkCooldown = 0; waves.length = 0; });
     const pre = await page.locator('canvas.p5Canvas').boundingBox();
     const panelWasOpen = await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; d.open = true; return was; });
@@ -685,42 +689,55 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     results.push({ test: 'Propagation de la peur : décroît de voisin en voisin (facteur 0,6 au-delà du rayon de peur), s’éteint quand le chien part', ...propagation });
 
     const coherence = await page.evaluate(() => {
-      // Le troupeau regroupé, le chien à 120 px à l’ouest de son centre, un aboiement : mesures à 1 s.
+      // Le troupeau regroupé, le chien à 120 px à l’ouest de son centre, un aboiement. Direction de fuite
+      // = moyenne, sur toute la seconde de panique, des déplacements image par image du centre ; 5 essais.
       const contains = enclosure.contains; enclosure.contains = () => false;
       const essais = [];
-      for (let t = 0; t < 3; t++) {
+      for (let t = 0; t < 8; t++) {
         restart();
         dog.pos.set(30, 30); target.set(30, 30);
         for (const f of flowers) f.pos.set(-500, -500);
         for (let i = 0; i < 600; i++) stepWorld(1 / 60);
         const centre = () => herd.reduce((s, a) => s.add(a.pos), createVector(0, 0)).div(herd.length);
         const spread = c => herd.reduce((s, a) => s + a.pos.dist(c), 0) / herd.length;
-        const c0 = centre(), s0 = spread(c0);
+        const c0 = centre();
         dog.pos.set(c0.x - 120, c0.y); dog.vel.set(0, 0); target.set(dog.pos.x, dog.pos.y); dog.barkCooldown = 0;
         const away = p5.Vector.sub(c0, dog.pos).normalize();
+        const belierTouche = ram.pos.dist(dog.pos) < CONFIG.bark.radius;
+        // Troupeau au repos avant l’aboiement : le flee du cours (seek inversé) donne une force nulle à un
+        // mouton qui court vers le chien ; on isole ainsi l’effet de l’aboiement de l’élan du troupeau.
+        for (const a of herd) a.vel.set(0, 0);
         bark();
-        for (let i = 0; i < 60; i++) stepWorld(1 / 60);
-        const units = herd.filter(a => a.vel.mag() > 0.05).map(a => a.vel.copy().normalize());
-        const mean = units.reduce((s, u) => s.add(u), createVector(0, 0)).div(units.length);
+        const mean = createVector(0, 0);
+        let previous = c0.copy(), coherenceSum = 0;
+        for (let i = 0; i < 60; i++) {
+          stepWorld(1 / 60);
+          const c = centre();
+          const step = p5.Vector.sub(c, previous);
+          if (step.magSq() > 0) mean.add(step.normalize());
+          previous = c;
+          const units = herd.filter(a => a.vel.mag() > 0.05).map(a => a.vel.copy().normalize());
+          coherenceSum += units.reduce((s, u) => s.add(u), createVector(0, 0)).div(Math.max(1, units.length)).mag();
+        }
         const c1 = centre();
-        const shift = p5.Vector.sub(c1, c0);
-        essais.push({ cosDeplacement: +shift.copy().normalize().dot(away).toFixed(2), cos: +mean.copy().normalize().dot(away).toFixed(2), coherence: +mean.mag().toFixed(2),
-          etalementAvant: Math.round(s0), etalementApres: Math.round(spread(c1)),
-          ratioEtalement: +(spread(c1) / s0).toFixed(2), deplacementCentre: Math.round(p5.Vector.sub(c1, c0).dot(away)) });
+        essais.push({ belierTouche, cosFenetre: +mean.copy().normalize().dot(away).toFixed(2), coherenceMoyenne: +(coherenceSum / 60).toFixed(2),
+          etalementApres: Math.round(spread(c1)), deplacementCentre: Math.round(p5.Vector.sub(c1, c0).dot(away)) });
       }
       enclosure.contains = contains;
       return essais;
     });
-    // Direction jugée sur le déplacement du centre pendant la seconde de panique (la vitesse instantanée
-    // à 1 s est bruitée : les moutons commencent à se retourner vers le bélier) ; cohérence des vitesses
-    // sur la moyenne des 3 essais ; cos instantané rapporté.
+    // Seuils tirés d’une distribution de 40 essais (ARCHITECTURE.md), avec marge : direction moyenne sur
+    // une fenêtre d’1 s (min. observé par paquet de 5 : 0,71), cohérence (min. 0,59), recul (min. 26 px),
+    // étalement (max. 244 px). Moyennes sur 8 essais, plus un plancher par essai.
+    // Médianes (un essai rare où le bélier, hors du rayon, ramène le troupeau ne doit pas tout fausser)
+    // et au moins 7 essais sur 8 au-dessus des planchers.
     const mean = key => coherence.reduce((t, e) => t + e[key], 0) / coherence.length;
-    assert(mean('coherence') > 0.6, JSON.stringify(coherence));
-    // « Sans éparpiller » : étalement absolu (distance moyenne au centre) < 200 px à 1 s ; le rapport
-    // avant/après est rapporté mais pas exigé (un troupeau très serré avant l’aboiement le gonfle).
-    for (const e of coherence) assert(e.cosDeplacement > 0.7 && e.etalementApres < 200 && e.deplacementCentre > 30, JSON.stringify(coherence));
-    results.push({ test: 'Aboiement : fuite cohérente sans éparpiller (à 1 s, chaque essai : centre déplacé de plus de 30 px dans une direction à moins de 45° de « loin du chien », étalement < 200 px ; moyenne : cohérence > 0,6)',
-      essais: coherence, moyennes: { cosDeplacement: +mean('cosDeplacement').toFixed(2), cos: +mean('cos').toFixed(2), coherence: +mean('coherence').toFixed(2) } });
+    const median = key => { const v = coherence.map(e => e[key]).sort((a, b) => a - b); return (v[3] + v[4]) / 2; };
+    assert(median('cosFenetre') > 0.65 && median('deplacementCentre') > 50 && mean('coherenceMoyenne') > 0.5, JSON.stringify(coherence));
+    const conformes = coherence.filter(e => e.cosFenetre > 0.2 && e.etalementApres < 300 && e.deplacementCentre > 15).length;
+    assert(conformes >= 7, JSON.stringify(coherence));
+    results.push({ test: 'Aboiement sur le troupeau au repos : fuite cohérente sans éparpiller (8 essais, fenêtre d’1 s ; médianes : direction cos > 0,65, recul > 50 px ; cohérence moyenne > 0,5 ; au moins 7 essais sur 8 avec cos > 0,2, recul > 15 px, étalement < 300 px)', conformes,
+      essais: coherence, moyennes: { cosFenetreMediane: +median('cosFenetre').toFixed(2), reculMedian: Math.round(median('deplacementCentre')), coherenceMoyenne: +mean('coherenceMoyenne').toFixed(2) } });
 
     // ---------------- Étape 5 : printemps, pétales, étoiles, broutage ----------------
     const spring = await page.evaluate(() => {
@@ -815,6 +832,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.match(levelScreen.animaux, /^35 \/ 35 animaux/);
     assert.match(levelScreen.hud, /^Objectif : 35 \/ 35 dans l’enclos/);
     results.push({ test: 'Écran de victoire du niveau : « Printemps réussi ! », étoiles, animaux, Rejouer, Saison suivante désactivée ; objectif dans le HUD', ...levelScreen });
+    // Les animaux posés dans l’enclos rejoignent leur place (10 s simulées) avant la capture.
+    const settled = await page.evaluate(() => {
+      for (let i = 0; i < 600; i++) stepWorld(1 / 60);
+      redraw();
+      const d = herd.map(a => a.pos.dist(a.place));
+      return { horsPlace3px: d.filter(x => x > 3).length, placesY: [Math.min(...herd.map(a => a.place.y)), Math.max(...herd.map(a => a.place.y))] };
+    });
+    assert.equal(settled.horsPlace3px, 0);
+    results.push({ test: 'Places : chaque animal rentré rejoint sa place (10 s après la victoire)', ...settled });
     shots.push([path.join(__dirname, '../verification/etape-5-victoire.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('r');
     await page.waitForTimeout(100);
@@ -824,7 +850,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert(Math.abs(afterR.best - victory.stored) < 1e-9);
     await page.reload();
     await page.waitForFunction(() => typeof ui !== 'undefined' && ui && frameCount > 2);
-    await page.evaluate(() => startRound()); // carte de départ : la simulation attend « Commencer »
+    await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; }); // « Commencer » sans changer l’état du panneau pour la suite du test
     const bestAfterReload = await page.evaluate(() => round.best);
     assert(Math.abs(bestAfterReload - victory.stored) < 1e-9);
     results.push({ test: 'Victoire : bandeau avec temps et record, R relance, meilleur temps relu après rechargement',
@@ -875,7 +901,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.mouse.click(...toScreen(400, 620), { button: 'right' });
     await page.mouse.click(...toScreen(250, 450), { button: 'right' });
     await page.keyboard.press('r');
-    await page.evaluate(() => startRound()); // carte de départ : la simulation attend « Commencer »
+    await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; }); // « Commencer » sans changer l’état du panneau pour la suite du test
     assert.equal(await page.evaluate(() => playerObstacles().length), 2);
     await page.locator('#clear-obstacles').click();
     assert.equal(await page.evaluate(() => playerObstacles().length), 0);
@@ -893,7 +919,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     });
     assert(panel.ratio < 0.5, JSON.stringify(panel));
     results.push({ test: 'Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact', ...panel });
-await page.evaluate(() => startRound()); // carte de départ : la simulation attend « Commencer »
+await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; startRound(); d.open = was; }); // « Commencer » sans changer l’état du panneau pour la suite du test
     await page.waitForTimeout(300);
     shots.push([path.join(__dirname, '../verification/etape-5-debug.png'), await page.screenshot({ fullPage: true })]);
     await page.locator('#debug').uncheck();
@@ -907,6 +933,8 @@ await page.evaluate(() => startRound()); // carte de départ : la simulation att
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test
     // déclenche le rechargement automatique de Live Server et fausse la suite du parcours.
     for (const [file, buffer] of shots) fs.writeFileSync(file, buffer);
+    // Les clés de test sont effacées en fin de parcours.
+    await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('.test')).forEach(k => localStorage.removeItem(k)));
     const report = { date: '2026-11-25', results, errors, consoleMessages };
     fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-5.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));

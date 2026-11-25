@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Corrections après le Printemps
+
+- Clés localStorage de test (`?test`) : les tests n’écrivent plus jamais dans les vrais records.
+- Places vérifiées en partie réelle ; capture de victoire après 10 s de simulation.
+- « Commencer » replie le panneau de réglages.
+- Test de fuite robuste (fenêtre d’1 s, 8 essais, médianes) ; limite du flee du cours documentée.
+
 ## 2026-11-25 · Berger des Saisons · Étape 5 · Printemps
 
 - Season / Spring ; pré fleuri (12 fleurs) ; pétales en pluie et en gerbe (40 au plus, descente MODIF).

@@ -64,6 +64,8 @@ Le test navigateur nécessite Live Server, Node, Playwright et Chrome. Si Playwr
 node berger-des-saisons/tools/test-browser.cjs
 ```
 
+Le test ouvre la page avec `?test` : records et réglages y sont enregistrés sous des clés à part, effacées à la fin, dans un profil Chrome temporaire. Il n’écrit jamais dans les records du joueur.
+
 [Résultats navigateur de l’étape 5](verification/browser-results-etape-5.json) · [Carte de départ](verification/etape-5-depart.png) · [Capture normale](verification/etape-5.png) · [Capture vision IA](verification/etape-5-debug.png) · [Victoire du niveau](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
 
 La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.

@@ -148,8 +148,10 @@ class UI {
     this.banner.hidden = true;
   }
 
+  // « Commencer » : la carte disparaît et le panneau de réglages se replie (il cache le haut de l’enclos).
   hideIntro() {
     this.intro.hidden = true;
+    document.getElementById('controls').open = false;
   }
 
   // Un poids s’applique à tous les animaux qui possèdent ce comportement.

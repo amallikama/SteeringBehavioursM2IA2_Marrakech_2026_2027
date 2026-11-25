@@ -91,3 +91,10 @@ const CONFIG = {
   palette: { field: '#dce8bd', ink: '#253b31', vehicle: '#f4bc55' },
   storagePrefix: 'berger-des-saisons.behaviors.'
 };
+
+// Mode test (« ?test » dans l’adresse) : records et réglages enregistrés sous des clés à part,
+// pour qu’un test automatique n’écrive jamais dans les vrais records du joueur.
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('test')) {
+  CONFIG.storagePrefix = 'berger-des-saisons.test.behaviors.';
+  for (const season of Object.values(CONFIG.seasons)) season.bestTimeKey += '.test';
+}
