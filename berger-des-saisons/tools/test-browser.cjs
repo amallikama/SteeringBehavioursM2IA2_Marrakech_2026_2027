@@ -1048,6 +1048,8 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     shots.push([path.join(__dirname, '../verification/etape-6-ete.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('d'); // vision IA (le panneau est replié après « Commencer »)
     await page.waitForTimeout(300);
+    assert.match(await page.locator('#path-legend').textContent(), /segment de retour du chemin fermé, jamais suivi/);
+    assert(await page.locator('#path-legend').isVisible());
     shots.push([path.join(__dirname, '../verification/etape-6-ete-debug.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('d');
     assert.deepEqual(errors, []);

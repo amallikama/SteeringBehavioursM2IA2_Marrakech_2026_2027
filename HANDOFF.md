@@ -1,3 +1,10 @@
+## Berger des Saisons — segment de retour en pointillés, le 25 novembre 2026
+
+- Demande du propriétaire : en vision IA, `Path.display(returnFrom)` dessine le sentier visible en trait plein et le segment de retour du chemin fermé en pointillés gris discrets (lignes `// MODIF` d’affichage seulement, `follow` inchangé) ; légende « Pointillés gris : segment de retour du chemin fermé, jamais suivi » (calque « suivi du bélier »). L’inventaire des MODIF inclut désormais `path.js`.
+- Vérifications : compare-prof.sh code 0 (path.js passe dans les adaptations, toutes ses lignes ajoutées marquées MODIF, vérifié) ; test Chrome headless : 46 groupes, 0 erreur, 0 avertissement ; légende vérifiée visible en vision IA l’été.
+- Pour le plan de l’étape 7 : `evade` et `evadePerfect` du cours inversent la force de pursue (même limite que l’ancien `flee`) ; correction proposée au propriétaire.
+- Commit local séparé, sans push. Prochaine étape : plan de l’étape 7.
+
 ## Berger des Saisons — étape 6 (Été, transhumance) terminée le 25 novembre 2026
 
 - Décisions du propriétaire : retour du chemin fermé hors du pré (follow identique) ; le bélier seul suit le sentier ; rivière traversable mais coûteuse ; file indienne par commutation sur le pont ; abeilles fuies seulement. Puis, après mesures : roseaux le long des rives sauf au pont et au gué ; sentier arrêté 120 px avant la porte (le bélier attend, le chien le fait entrer) ; arrive(précédent, d) gardé puis remplacé par la variante « point 22 px derrière le précédent, dans l’axe », la règle du propriétaire (plus de 4 de front) ayant été atteinte.
@@ -6,7 +13,7 @@
 - Vérifications : `scripts/compare-prof.sh` code 0 ; test Chrome headless via Live Server, trois passages consécutifs puis un passage final : 46 groupes, 0 erreur, 0 avertissement. Le test « Saison suivante » attend désormais un bouton actif au printemps.
 - Points ouverts : bouchon d’entrée du pont à surveiller ; en vision IA, `Path.display` montre le segment qui sort du pré depuis la fin du sentier (jamais suivi par le bélier) ; `berger` toujours à pousser par le propriétaire (trousseau macOS).
 - Test manuel : `http://127.0.0.1:5501/berger-des-saisons/?saison=ete` (ou victoire du printemps puis « Saison suivante »), Commencer, guider le chien autour du troupeau, faire entrer le bélier.
-- Commit local de l’étape 6 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 7.
+- Commit local de l’étape 6 sur `berger` (`b2fd6c4`). **Étape 6 validée par le propriétaire** (bouchon d’entrée du pont gardé tel quel).
 
 ## Fusion avec upstream et correction de flee, le 25 novembre 2026
 

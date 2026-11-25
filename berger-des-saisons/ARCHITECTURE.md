@@ -100,7 +100,7 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 | drawWanderDebug, drawArrow (méthode) | 4-Wander/vehicle.js | Repères du cercle, cible, vitesse et force de wander ; aucun déplacement |
 | follow | 5-3-PathFollowingComplex/vehicle.js | prediction = p + 25 × u(v) ; projection sur tous les segments du chemin fermé ; cible avancée de 25 px ; seek hors du couloir, zéro dedans |
 | findProjection | 5-3-PathFollowingComplex/vehicle.js | a + u(b−a) × ((p−a) · u(b−a)) |
-| Path | 5-3-PathFollowingComplex/path.js | Liste points, addPoint et affichage fermé ; radius = demi-largeur |
+| Path | 5-3-PathFollowingComplex/path.js | Liste points, addPoint et affichage fermé ; radius = demi-largeur. `display(returnFrom)` (MODIF, affichage seulement, après l’étape 6) : le segment de retour du chemin fermé en pointillés gris |
 | findProjectionObstacle | 6-ObstacleAvoidance/vehicle.js | pos + u(b−pos) × ((a−pos) · u(b−pos)), autre convention d’arguments |
 | avoid | 6-ObstacleAvoidance/vehicle.js | ahead = 30v, ahead2 = 15v ; comparaison des distances aux points et au centre ; répulsion de norme F/2 dans la branche obstacle |
 | avoidCorrige | 6-ObstacleAvoidance/vehicle.js | Deux points anticipés ; seuil obstacle.r + largeurZone + r ; limiter(V × u(point − obstacle.pos) − v, F) |
@@ -258,7 +258,7 @@ Troupeau au repos : 69 à 111 px avant, 46 à 112 px après. Jouabilité indicat
 
 **Saisons.** `setSeason(saison)` reconstruit les obstacles (clôture, buissons, obstacles de la saison ; ceux posés par le joueur sont retirés), repeint le décor, change de record et relance une manche. `Season` fournit des valeurs par défaut (celles du printemps) : zone de départ, départ du chien, terrain, places des fleurs, menaces, réglage du bélier, saison suivante. « Saison suivante » mène du printemps à l’été ; l’adresse `?saison=ete` ouvre l’été directement.
 
-**Sentier (Path et follow de 5-3, identiques).** Le bélier suit le sentier (`follow`) au lieu d’errer ; le troupeau le suit par le suivi du leader. `follow` traite le chemin comme fermé : les points ajoutés après la fin du sentier font passer le retour au-delà du bord du pré (x = 1500, y = 950, x = −250). Le segment qui part de la fin du sentier traverse forcément le pré pour en sortir (on le voit en vision IA, dessiné par `Path.display`), mais le bélier ne le suit jamais : arrivé à moins de 30 px de la fin, il passe de `follow` à `wait` = `arrive(fin, 0)` (commutation). Dans le couloir, `follow` ne pousse pas ; le rayon du sentier du bélier est donc de 6 px, pour que `follow` vise presque toujours le point 25 px plus loin. **Le sentier s’arrête 120 px avant la porte** : le bélier y attend, et c’est au chien de le faire entrer puis de ramener traînards et nageurs (aucune victoire sans le chien en 3 manches de 120 s).
+**Sentier (Path et follow de 5-3, identiques).** Le bélier suit le sentier (`follow`) au lieu d’errer ; le troupeau le suit par le suivi du leader. `follow` traite le chemin comme fermé : les points ajoutés après la fin du sentier font passer le retour au-delà du bord du pré (x = 1500, y = 950, x = −250). Le segment qui part de la fin du sentier traverse forcément le pré pour en sortir ; en vision IA, `Path.display(returnFrom)` le dessine en pointillés gris discrets, avec la légende « segment de retour du chemin fermé, jamais suivi » (lignes `// MODIF` d’affichage seulement ; `follow` ne change pas). Le bélier ne le suit jamais : arrivé à moins de 30 px de la fin, il passe de `follow` à `wait` = `arrive(fin, 0)` (commutation). Dans le couloir, `follow` ne pousse pas ; le rayon du sentier du bélier est donc de 6 px, pour que `follow` vise presque toujours le point 25 px plus loin. **Le sentier s’arrête 120 px avant la porte** : le bélier y attend, et c’est au chien de le faire entrer puis de ramener traînards et nageurs (aucune victoire sans le chien en 3 manches de 120 s).
 
 **Rivière, roseaux et gué.** Bande d’eau verticale ; dans l’eau, vitesse max × 0,5 et courant vers l’aval (force constante, ligne `// MODIF`) ; le chien est ralenti aussi, sans courant. Les deux rives sont bordées de roseaux (`Reed extends Obstacle`, solides, contrainte de collision), sauf au pont et au **gué** en aval (y de 590 au bas du pré). Mesure (3 manches de 120 s, chien inactif) : 0 traversée ailleurs qu’au pont et au gué.
 
@@ -365,6 +365,21 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:864` — `steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.`
 - `vehicle.js:978` — `// MODIF : somme retournée, sans application ; orchestration par BehaviorManager.`
 - `vehicle.js:979` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
+- `path.js:15` — `display(returnFrom) { // MODIF : affichage seulement ; si returnFrom est donné, les segments qui suivent ce point (retour du chemin fermé) sont dessinés en pointillés gris.`
+- `path.js:18` — `const shown = returnFrom === undefined ? this.points : this.points.slice(0, returnFrom + 1); // MODIF : affichage seulement, points du sentier visible.`
+- `path.js:19` — `const close = returnFrom === undefined ? CLOSE : undefined; // MODIF : affichage seulement, sentier ouvert quand le retour est dessiné à part.`
+- `path.js:26` — `for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).`
+- `path.js:29` — `endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).`
+- `path.js:36` — `for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).`
+- `path.js:39` — `endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).`
+- `path.js:40` — `if (returnFrom !== undefined) { // MODIF : affichage seulement, segment de retour du chemin fermé (jamais suivi).`
+- `path.js:41` — `drawingContext.setLineDash([4, 6]); // MODIF : affichage seulement, pointillés.`
+- `path.js:42` — `stroke(120, 120, 120, 110); // MODIF : affichage seulement, gris discret.`
+- `path.js:43` — `beginShape(); // MODIF : affichage seulement.`
+- `path.js:44` — `for (let i = returnFrom; i <= this.points.length; i++) vertex(this.points[i % this.points.length].x, this.points[i % this.points.length].y); // MODIF : affichage seulement, retour jusqu’au premier point.`
+- `path.js:45` — `endShape(); // MODIF : affichage seulement.`
+- `path.js:46` — `drawingContext.setLineDash([]); // MODIF : affichage seulement, trait plein rétabli.`
+- `path.js:47` — `} // MODIF : affichage seulement.`
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
 - `entities/petal.js:18` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`

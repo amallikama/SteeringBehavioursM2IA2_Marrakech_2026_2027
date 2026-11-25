@@ -109,7 +109,8 @@ class Summer extends Season {
       circle(hx, hy + 2, 5);
     }
     pop();
-    if (Vehicle.debug && CONFIG.debugLayers.leader) this.path.display();
+    // Sentier visible en trait plein, segment de retour du chemin fermé en pointillés gris (jamais suivi).
+    if (Vehicle.debug && CONFIG.debugLayers.leader) this.path.display(CONFIG.summer.pathEnd);
     for (const bee of this.bees) bee.show();
   }
 

@@ -25,6 +25,7 @@
     progress { accent-color: #6a883f; width: 110px; height: 9px; margin-right: 8px; }
     #bark { accent-color: #d9a032; width: 80px; }
     .legend[hidden] { display: none; }
+    .legend .dashed::before { width: 18px; height: 0; border-radius: 0; background: none; border-top: 2px dashed #8a8a8a; vertical-align: middle; }
     /* Cartes de départ et de victoire, centrées sur le pré, sous le panneau quand il est ouvert. */
     .card { position: absolute; z-index: 3; top: 60%; left: 50%; transform: translate(-50%, -50%);
       background: #fffdf2f2; border: 1px solid #b6beaa; border-radius: 14px; padding: 22px 34px;
@@ -119,6 +120,9 @@
       <span id="fps">60 images/s visées</span>
       <div class="legend" id="personalities" aria-label="Personnalités des moutons" hidden>
         <span style="--color:#d84940">Courageux (laine sombre)</span><span style="--color:#3b7dd8">Peureux</span><span style="--color:#e0b11f">Paresseux</span>
+      </div>
+      <div class="legend" id="path-legend" aria-label="Sentier du bélier" hidden>
+        <span class="dashed">Pointillés gris : segment de retour du chemin fermé, jamais suivi</span>
       </div>
       <div class="legend" aria-label="Couleurs des forces">
         <span style="--color:#448bdd" title="Séparation + alignement + cohésion">Troupeau</span><span style="--color:#397e48">Arrivée</span><span style="--color:#d84940">Fuite</span><span style="--color:#e88732">Évitement</span><span style="--color:#9362bc">Chemin</span>

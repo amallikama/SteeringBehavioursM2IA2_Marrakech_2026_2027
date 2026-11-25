@@ -202,6 +202,8 @@ class UI {
     this.barkText.textContent = cooldown > 0 ? `Aboiement dans ${cooldown.toFixed(1)} s` : 'Aboiement prêt';
     // Légende des personnalités : seulement en vision IA (D / TAB).
     this.personalityLegend.hidden = !(Vehicle.debug && CONFIG.debugLayers.personalities);
+    // Légende du sentier (été) : vision IA, calque « suivi du bélier ».
+    document.getElementById('path-legend').hidden = !(Vehicle.debug && CONFIG.debugLayers.leader && season.path);
     this.staminaText.textContent = this.vehicle.exhausted ? 'Repos · relâchez Maj' :
       this.vehicle.sprinting ? 'Sprint' : `Endurance ${Math.round(this.vehicle.endurance * 100)} %`;
     // Mesure rafraîchie deux fois par seconde, sans multiplier les écritures DOM.

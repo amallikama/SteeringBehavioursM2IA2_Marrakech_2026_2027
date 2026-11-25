@@ -1,5 +1,9 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Retour du chemin en pointillés
+
+- Vision IA de l’été : segment de retour du chemin fermé en pointillés gris (Path.display, MODIF d’affichage seulement) et légende.
+
 ## 2026-11-25 · Berger des Saisons · Étape 6 · Été (transhumance)
 
 - Summer : sentier suivi par le bélier (Path et follow de 5-3), arrêt 120 px avant la porte ; le chien fait entrer le bélier.

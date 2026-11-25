@@ -72,7 +72,7 @@
       "maxExcursion": 0,
       "finalOutside": 0,
       "maxSpeed": 1.8000000000000003,
-      "minPairDistance": 16.055951126718004,
+      "minPairDistance": 16.233687559672852,
       "boundary": [
         0.2,
         0
@@ -106,7 +106,7 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 108,
+      "moyenneAuBelier": 121,
       "suiveurs": 30,
       "brouteurs": 0,
       "libres": 30,
@@ -129,7 +129,7 @@
     {
       "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
       "agneaux": 4,
-      "mediane": 27,
+      "mediane": 26,
       "d": 20
     },
     {
@@ -148,25 +148,25 @@
         {
           "gagne": false,
           "secondes": 180,
-          "rentres": 34,
-          "total": 35,
-          "parLaPorte": 34,
-          "parUnMur": 0
-        },
-        {
-          "gagne": false,
-          "secondes": 180,
           "rentres": 32,
           "total": 35,
           "parLaPorte": 32,
           "parUnMur": 0
         },
         {
-          "gagne": true,
-          "secondes": 69,
-          "rentres": 35,
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 22,
           "total": 35,
-          "parLaPorte": 35,
+          "parLaPorte": 22,
+          "parUnMur": 0
+        },
+        {
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 30,
+          "total": 35,
+          "parLaPorte": 30,
           "parUnMur": 0
         }
       ]
@@ -275,69 +275,69 @@
     },
     {
       "test": "Aboiement sur le troupeau au repos : fuite cohérente sans éparpiller (8 essais, fenêtre d’1 s ; médianes : direction cos > 0,65, recul > 50 px ; cohérence moyenne > 0,5 ; au moins 7 essais sur 8 avec cos > 0,2, recul > 15 px, étalement < 300 px)",
-      "conformes": 7,
+      "conformes": 8,
       "essais": [
         {
           "belierTouche": true,
-          "cosFenetre": 0.98,
-          "coherenceMoyenne": 0.75,
-          "etalementApres": 171,
-          "deplacementCentre": 76
-        },
-        {
-          "belierTouche": false,
-          "cosFenetre": 1,
-          "coherenceMoyenne": 0.83,
-          "etalementApres": 150,
-          "deplacementCentre": 95
-        },
-        {
-          "belierTouche": false,
-          "cosFenetre": 0.97,
-          "coherenceMoyenne": 0.84,
-          "etalementApres": 193,
-          "deplacementCentre": 91
+          "cosFenetre": 0.95,
+          "coherenceMoyenne": 0.86,
+          "etalementApres": 93,
+          "deplacementCentre": 97
         },
         {
           "belierTouche": true,
           "cosFenetre": 1,
           "coherenceMoyenne": 0.97,
-          "etalementApres": 118,
-          "deplacementCentre": 106
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": 0.98,
-          "coherenceMoyenne": 0.96,
-          "etalementApres": 78,
-          "deplacementCentre": 108
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": -0.91,
-          "coherenceMoyenne": 0.07,
-          "etalementApres": 216,
-          "deplacementCentre": -2
+          "etalementApres": 60,
+          "deplacementCentre": 113
         },
         {
           "belierTouche": true,
           "cosFenetre": 1,
-          "coherenceMoyenne": 0.74,
-          "etalementApres": 146,
-          "deplacementCentre": 84
+          "coherenceMoyenne": 0.9,
+          "etalementApres": 117,
+          "deplacementCentre": 105
         },
         {
           "belierTouche": true,
           "cosFenetre": 1,
           "coherenceMoyenne": 0.93,
-          "etalementApres": 132,
-          "deplacementCentre": 104
+          "etalementApres": 66,
+          "deplacementCentre": 108
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.95,
+          "coherenceMoyenne": 0.56,
+          "etalementApres": 137,
+          "deplacementCentre": 66
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.94,
+          "etalementApres": 57,
+          "deplacementCentre": 111
+        },
+        {
+          "belierTouche": false,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.78,
+          "etalementApres": 193,
+          "deplacementCentre": 88
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.94,
+          "etalementApres": 80,
+          "deplacementCentre": 110
         }
       ],
       "moyennes": {
-        "cosFenetreMediane": 0.99,
-        "reculMedian": 93,
-        "coherenceMoyenne": 0.76
+        "cosFenetreMediane": 1,
+        "reculMedian": 107,
+        "coherenceMoyenne": 0.86
       }
     },
     {
@@ -345,7 +345,7 @@
       "saison": "Printemps",
       "fleurs": 12,
       "petalesPluie": 30,
-      "vitesseVerticaleMoyenne": 0.57,
+      "vitesseVerticaleMoyenne": 0.72,
       "apresUneGerbe": 38,
       "plafond": 40,
       "apresDisparitionDesGerbes": 30,
@@ -359,9 +359,9 @@
     },
     {
       "test": "Broutage : séparation à 0,3 vers la fleur puis 1,6 au départ ; réussite sur 60 s (mesure : 55 % → 97 %)",
-      "mangees": 41,
-      "abandons": 4,
-      "reussite": 91,
+      "mangees": 28,
+      "abandons": 1,
+      "reussite": 97,
       "separationDesBrouteurs": 0.3,
       "separationDesAutres": 1.6
     },
@@ -410,7 +410,7 @@
       "premier": {
         "x": 500,
         "y": 600,
-        "r": 89.91306470054026
+        "r": 94.71598460364797
       }
     },
     {
@@ -433,19 +433,19 @@
     {
       "test": "Transhumance (120 s, chien inactif) : bélier sur le sentier puis en attente, file indienne sur le pont (cible 22 px derrière le précédent dans l’axe ; ≤ 2 de front sur le tablier ; bouchon d’entrée rapporté), traversées par le pont et le gué seulement, pas de victoire sans le chien",
       "gagneSansChien": false,
-      "belierSurLePontA_s": 7.6,
-      "belierAttendA_s": 13.3,
+      "belierSurLePontA_s": 7.9,
+      "belierAttendA_s": 13.9,
       "belierRentre": false,
       "traversees": {
-        "pont": 18,
-        "gue": 2,
+        "pont": 17,
+        "gue": 14,
         "ailleurs": 0
       },
-      "maxSurLePont": 6,
-      "maxDeFrontTablier": 2,
-      "maxDeFrontExtremites": 4,
-      "partTempsA3OuPlus": 1,
-      "traverseePontMoyenne_s": 1.9
+      "maxSurLePont": 7,
+      "maxDeFrontTablier": 1,
+      "maxDeFrontExtremites": 5,
+      "partTempsA3OuPlus": 3.8,
+      "traverseePontMoyenne_s": 1.8
     },
     {
       "test": "Été : commutation du pont (flocking → arrive, évitement gardé), gué lent avec courant vers l’aval, fuite devant une abeille transmise au voisin",

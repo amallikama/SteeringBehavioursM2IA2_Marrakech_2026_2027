@@ -4,7 +4,7 @@ Rapport reproductible : `python3 berger-des-saisons/tools/compare_sources.py --c
 
 Les commentaires de provenance placés au-dessus des méthodes sont exclus de la comparaison. Tous les autres écarts, y compris les commentaires MODIF, sont affichés.
 
-Bilan : **24 éléments identiques**, **14 éléments adaptés**.
+Bilan : **23 éléments identiques**, **15 éléments adaptés**.
 
 ## seekOriginal
 
@@ -425,7 +425,55 @@ Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `e390314ac8e323f0a
 
 Source : `5-3-PathFollowingComplex/path.js`. SHA-256 de l’extrait : `3f859584b75f9a7761d64a5affa840debf272f383b9a1f77e2b3d398b8d8dae5`.
 
-**Identique — diff vide.**
+```diff
+--- prof-buffa/5-3-PathFollowingComplex/path.js
++++ berger-des-saisons/path.js
+@@ -10,29 +10,39 @@
+     this.points.push(point);
+   }
+ 
+-  display() {
++  display(returnFrom) { // MODIF : affichage seulement ; si returnFrom est donné, les segments qui suivent ce point (retour du chemin fermé) sont dessinés en pointillés gris.
+     push();
+     strokeJoin(ROUND);
++    const shown = returnFrom === undefined ? this.points : this.points.slice(0, returnFrom + 1); // MODIF : affichage seulement, points du sentier visible.
++    const close = returnFrom === undefined ? CLOSE : undefined; // MODIF : affichage seulement, sentier ouvert quand le retour est dessiné à part.
+ 
+     // Route grise de largeur 2 * radius
+     stroke(175);
+     strokeWeight(this.radius * 2);
+     noFill();
+     beginShape();
+-    for (const v of this.points) {
++    for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).
+       vertex(v.x, v.y);
+     }
+-    endShape(CLOSE);
++    endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).
+ 
+     // Ligne centrale noire
+     stroke(0);
+     strokeWeight(1);
+     noFill();
+     beginShape();
+-    for (const v of this.points) {
++    for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).
+       vertex(v.x, v.y);
+     }
+-    endShape(CLOSE);
++    endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).
++    if (returnFrom !== undefined) { // MODIF : affichage seulement, segment de retour du chemin fermé (jamais suivi).
++      drawingContext.setLineDash([4, 6]); // MODIF : affichage seulement, pointillés.
++      stroke(120, 120, 120, 110); // MODIF : affichage seulement, gris discret.
++      beginShape(); // MODIF : affichage seulement.
++      for (let i = returnFrom; i <= this.points.length; i++) vertex(this.points[i % this.points.length].x, this.points[i % this.points.length].y); // MODIF : affichage seulement, retour jusqu’au premier point.
++      endShape(); // MODIF : affichage seulement.
++      drawingContext.setLineDash([]); // MODIF : affichage seulement, trait plein rétabli.
++    } // MODIF : affichage seulement.
+     pop();
+   }
+ }
+```
 
 ## getFrontExclusionCenter — entities/ram.js
 
