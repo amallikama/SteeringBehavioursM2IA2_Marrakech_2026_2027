@@ -1,12 +1,20 @@
-// Étape 3 : chien piloté à la souris, troupeau mené par le bélier, enclos à clôture solide,
-// obstacles (clôture, coins, clic droit), fleurs à brouter et manche chronométrée.
-let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round;
+// Étape 5 : la saison du Printemps. Chien piloté à la souris, troupeau mené par le bélier, enclos à
+// clôture solide, obstacles, fleurs à brouter, pétales, aboiement, carte de départ et victoire du niveau.
+let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round, season;
+let started = false; // La simulation et le chronomètre attendent « Commencer ».
 const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
 const sheep = []; // Moutons adultes, suiveurs du bélier et mères possibles des agneaux.
 const lambs = [];
 const obstacles = []; // Tous les Obstacle évités par avoidCorrige : piquets, buissons, obstacles du joueur.
 const flowers = []; // Fleurs du pré.
 const waves = []; // Ondes d’aboiement en cours d’affichage.
+// Mesure du broutage : fleurs choisies, mangées, abandonnées, et secondes du choix à la fin.
+const grazeStats = { chosen: 0, eaten: 0, gaveUp: 0, secondsToEat: 0 };
+
+// Une fleur vient d’être mangée : la saison peut réagir (gerbe de pétales au printemps).
+function onFlowerEaten(pos) {
+  if (typeof season !== 'undefined' && season) season.onFlowerEaten(pos);
+}
 // Mesure de contrôle : par où les animaux sont entrés dans l’enclos (la porte doit être la seule voie).
 const entries = { gate: 0, wall: 0 };
 let paused = false;
@@ -26,26 +34,17 @@ function setup() {
   for (const [cx, cy] of [[0, 0], [width, 0], [0, height], [width, height]]) {
     obstacles.push(new Bush(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
   }
-  round = new HerdRound(CONFIG.bestTimeKey);
+  season = new Spring();
+  round = new HerdRound(season.bestTimeKey());
   buildHerd();
   // Le clic droit pose ou retire un obstacle : pas de menu contextuel sur le terrain.
   gameCanvas.elt.addEventListener('contextmenu', event => event.preventDefault());
   debugView = new DebugView();
   ui = new UI(dog, debugView);
-  // Décor immobile pré-rendu, indépendant des agents et de leurs forces.
+  // Décor immobile pré-rendu par la saison, indépendant des agents et de leurs forces.
   field = createGraphics(width, height);
-  field.background(CONFIG.palette.field);
-  field.noFill();
-  field.stroke(153, 177, 113, 55);
-  field.strokeWeight(1);
-  for (let x = -height; x < width; x += 48) field.line(x, 0, x + height, height);
-  field.stroke('#829868');
-  field.strokeWeight(2);
-  field.rect(28, 28, width - 56, height - 56, 18);
-  field.noStroke();
-  field.fill('#61764f');
-  field.textSize(12);
-  field.text('LE PRÉ COMMUN  /  RAMENEZ TOUT LE TROUPEAU DANS L’ENCLOS', 48, height - 72);
+  season.drawBackground(field);
+  ui.showIntro(season);
   // Une perte de focus ne doit laisser ni TAB ni Maj dans un état maintenu.
   window.addEventListener('blur', () => {
     sprintRequested = false;
@@ -125,7 +124,7 @@ function bark() {
 function mousePressed(event) {
   if (event?.target !== gameCanvas.elt) return;
   if (mouseButton === RIGHT) rightClick(mouseX, mouseY);
-  else if (mouseButton === LEFT) bark();
+  else if (mouseButton === LEFT && started) bark();
   return false;
 }
 
@@ -153,9 +152,10 @@ function buildHerd() {
   round.reset();
   entries.gate = 0;
   entries.wall = 0;
-  // Nouvelles fleurs à chaque manche ; les obstacles posés par le joueur sont conservés.
+  for (const k in grazeStats) grazeStats[k] = 0;
+  // Nouvelles fleurs à chaque manche (nombre fixé par la saison) ; les obstacles posés restent.
   flowers.length = 0;
-  for (let i = 0; i < CONFIG.flower.count; i++) {
+  for (let i = 0; i < season.flowerCount(); i++) {
     const spot = freeFlowerSpot();
     flowers.push(new Flower(spot.x, spot.y));
   }
@@ -175,6 +175,13 @@ function buildHerd() {
   }
   assignPersonalities();
   waves.length = 0;
+  season.setup();
+}
+
+// « Commencer » (bouton de la carte ou Espace) : la simulation et le chronomètre démarrent.
+function startRound() {
+  started = true;
+  ui.hideIntro();
 }
 
 function setSheepCount(count) {
@@ -218,6 +225,7 @@ function stepWorld(dt) {
       if (place) animal.enterEnclosure(place);
     }
   });
+  season.update(dt);
   round.tick(dt, enclosure.pennedCount(), herd.length);
 }
 
@@ -225,7 +233,7 @@ function draw() {
   image(field, 0, 0);
   // Les méthodes copiées dessinent encore leur debug lors du calcul des forces.
   // À l’étape 10, cette couche sera projetée au sol sans toucher aux algorithmes.
-  if (!paused) stepWorld(Math.min(deltaTime / 1000, 0.1));
+  if (!paused && started) stepWorld(Math.min(deltaTime / 1000, 0.1));
   push();
   noFill();
   stroke('#687d51');
@@ -242,6 +250,7 @@ function draw() {
   for (const animal of herd) animal.show();
   for (const wave of waves) wave.show();
   dog.show();
+  season.show(); // Pétales au-dessus des animaux.
   for (const animal of herd) debugView.show(animal);
   debugView.show(dog);
   ui.update(paused);
@@ -266,8 +275,12 @@ function restart() {
   sprintRequested = false;
   target.set(310, height * 0.58);
   dog.behaviors.lastForces.clear();
+  dog.barkCooldown = 0;
   buildHerd();
   paused = false;
+  // Nouvelle manche : la carte de départ revient, la simulation attend « Commencer ».
+  started = false;
+  ui.showIntro(season);
 }
 
 function keyPressed(event) {
@@ -279,10 +292,11 @@ function keyPressed(event) {
   if (keyCode === TAB) { debugView.hold(true); return false; }
   if (keyCode === SHIFT) { sprintRequested = true; return; }
   if (event?.repeat) return;
-  // Espace : aboiement, sauf sur un bouton ou le titre du panneau (Espace les active).
+  // Espace : « Commencer » sur la carte de départ, sinon aboiement, sauf sur un bouton ou le
+  // titre du panneau (Espace les active).
   if (key === ' ') {
     if (['BUTTON', 'SUMMARY'].includes(tag)) return;
-    bark();
+    if (!started) startRound(); else bark();
     return false; // Empêche le défilement de la page.
   }
   if (key.toLowerCase() === 'd') { debugView.toggle(); ui.refresh(); }

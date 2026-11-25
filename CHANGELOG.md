@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 5 · Printemps
+
+- Season / Spring ; pré fleuri (12 fleurs) ; pétales en pluie et en gerbe (40 au plus, descente MODIF).
+- Carte de départ « Commencer » ; objectif dans le HUD ; écran de victoire du niveau avec étoiles et record du printemps.
+- Séparation adoucie pendant le broutage (réussite 55 % → 97 %) ; correctif de l’enregistrement des réglages.
+- compare-prof.sh OK ; Chrome headless sans erreur ni avertissement (trois passages). Aucun push.
+
 ## 2026-11-25 · Berger des Saisons · Calques de la vision IA
 
 - Cases par calque dans la vision IA ; repères d’avoidCorrige masqués par défaut (condition de calque seulement, MODIF).

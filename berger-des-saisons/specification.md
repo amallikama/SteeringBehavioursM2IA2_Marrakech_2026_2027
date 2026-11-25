@@ -11,13 +11,13 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [DONE] Étape 2 — Ram en wander, suivi derrière le leader avec évitement du cercle avant ; Lamb en arrive derrière sa mère ; Enclosure, places, commutation des comportements, compteur, chronomètre et victoire. Faite le 24 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 24 novembre 2026.
 - [DONE] Étape 3 — Retouches (effacer le record, vecteurs ×80 réglables, panneau compact) ; Obstacle extends Vehicle (show du professeur), clôture de l’enclos en piquets Obstacle avec la porte de 120 px comme seule entrée, avoidCorrige (poids 3) pour tous les animaux, rayons par espèce, contrainte de collision sur les piquets, poids du chien 0.5/3/0.2/3, clic droit (rayon 20 à 100), buissons dans les coins, fleurs à brouter. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 ; ensuite, dessins propres pour la clôture (Post extends Obstacle) et les buissons (Bush extends Obstacle), show d’Obstacle inchangé.
 - [DONE] Étape 4 — Aboiement au clic gauche ou Espace (onde BarkWave, rayon 220 px, panique 1 s avec vitesse × 1,3, recharge 3 s) ; personnalités courageux / peureux / paresseux par paramètres (40 % normaux, 20 % de chaque ; courageux à laine sombre, marques en vision IA) ; propagation de la peur entre voisins (facteur 0,6, MODIF). Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 ; ensuite, calques de la vision IA (évitement masqué par défaut) et marques en losange.
-- [TODO] Étape 5 — Spring : rentrer tout le troupeau, pré fleuri et pétales.
+- [DONE] Étape 5 — Spring : rentrer tout le troupeau ; Season / Spring ; pré fleuri (12 fleurs) ; pétales (pluie wander + descente MODIF, gerbe au broutage, 40 au plus) ; carte de départ « Commencer » ; objectif dans le HUD ; écran de victoire du niveau (étoiles, record du printemps) ; séparation adoucie pendant le broutage. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
 - [TODO] Étape 6 — Summer : transhumance, Path et follow de 5-3, pont en file indienne, courant et abeilles en wander.
 - [TODO] Étape 7 — Autumn : protéger 2 minutes puis rentrer le troupeau ; loups en wander/pursuePerfect, moutons en evade, rôles de meute, aboiement et pertes.
 - [TODO] Étape 8 — Winter : vent, vision limitée, congères et approche de la bergerie.
 - [TODO] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
 
-Les étapes 0 à 4 sont validées. Les étapes 5 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
+Les étapes 0 à 4 sont validées ; l’étape 5 est terminée et attend la validation du propriétaire. Les étapes 6 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season et Spring. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -81,6 +81,14 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - Personnalités des adultes : 40 % normaux, 20 % courageux, 20 % peureux, 20 % paresseux (`CONFIG.personalities`) ; bélier et agneaux normaux ; multiplicateurs de paramètres seulement. Courageux à laine sombre ; marques colorées et légende en vision IA uniquement.
 - Propagation de la peur : max(proximité, peur reçue des voisins × 0,6 × transmission, panique), en deux passes ; ligne `// MODIF`, inventaire des écarts.
 - Mesure de cohérence d’un aboiement (direction, cohérence, étalement, déplacement du centre) dans le test navigateur.
+
+## Recette de l’étape 5
+
+- Season (classe simple) et Spring extends Season ; réglages dans `CONFIG.seasons.spring` (nom, objectif, 12 fleurs, étoiles [90, 150], clé du record, palette).
+- Pétales : Petal extends Vehicle ; pluie de 30 (wander + descente constante `// MODIF`), gerbe de 8 quand un mouton finit de brouter, 40 au plus ; réglages dans `CONFIG.spring`.
+- Carte de départ : objectif affiché, simulation et chronomètre attendent « Commencer » (bouton ou Espace) ; objectif permanent dans le HUD.
+- Écran de victoire : « Printemps réussi ! », étoiles, temps, record du printemps, animaux, Rejouer, Saison suivante désactivée.
+- Broutage : séparation à 0,3 vers la fleur et pendant le broutage (`CONFIG.flower.grazeSeparationWeight`), remise à la normale au départ ; mesure 55 % → 97 % de réussite. Enregistrer ne capture plus la séparation temporaire d’un brouteur.
 
 ## [TODO] Étape 10 — bonus vue 3D, seulement après l’étape 9
 

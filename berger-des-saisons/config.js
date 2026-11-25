@@ -28,7 +28,9 @@ const CONFIG = {
   // Fleurs : un mouton sans peur fait arrive vers la fleur libre la plus proche dans `radius`,
   // la broute `grazeSeconds` une fois à moins de `eatDistance`, puis elle repousse ailleurs.
   // Il abandonne s’il ne l’a pas atteinte après `giveUpSeconds`.
-  flower: { count: 8, radius: 80, grazeSeconds: 2, eatDistance: 14, giveUpSeconds: 6 },
+  // grazeSeparationWeight : poids de la séparation d’un mouton qui va vers sa fleur ou la broute
+  // (sinon ses voisins l’empêchent d’approcher) ; remis à flockWeights.separation quand il repart.
+  flower: { count: 8, radius: 80, grazeSeconds: 2, eatDistance: 14, giveUpSeconds: 6, grazeSeparationWeight: 0.3 },
   // Aboiement (clic gauche ou Espace) : onde de rayon `radius` qui grandit en `waveSeconds` ;
   // chaque animal libre touché panique `panicSeconds` (× sa personnalité) : peur au maximum et
   // vitesse max × `panicSpeedMultiplier` pendant la panique seulement. Recharge `cooldownSeconds`.
@@ -60,8 +62,19 @@ const CONFIG = {
   // Obstacles posés au clic droit : rayon random(20, 100) comme le mousePressed du professeur ;
   // interdits à moins de `enclosureMargin` px de l’enclos (porte comprise).
   playerObstacles: { minRadius: 20, maxRadius: 100, color: 'green', enclosureMargin: 40 },
-  // Nouvelle clé à l’étape 3 : les records d’avant la clôture solide (murs traversables) ne comptent plus.
-  bestTimeKey: 'berger-des-saisons.meilleur-temps.etape-3',
+  // Saisons (niveaux). Chaque saison a son objectif, ses fleurs, son record (clé localStorage)
+  // et ses seuils d’étoiles en secondes : 3 étoiles sous stars[0], 2 sous stars[1], 1 au-delà.
+  seasons: {
+    spring: { name: 'Printemps', objective: 'Rentrez tout le troupeau dans l’enclos', flowerCount: 12,
+      stars: [90, 150], bestTimeKey: 'berger-des-saisons.meilleur-temps.printemps',
+      palette: { field: '#e1eec4', stripes: 'rgba(150, 180, 110, 0.22)', border: '#8aa16c', text: '#61764f',
+        tufts: ['#f4b6c8', '#ffffff', '#f6d860', '#c9b3ec'] } }
+  },
+  // Pétales du printemps : pluie continue (ambientPetals) et gerbes, au plus maxPetals en tout.
+  // petalFall : descente constante par image (MODIF, absente du cours).
+  spring: { ambientPetals: 30, maxPetals: 40, burstPetals: 8, burstSeconds: 1.5,
+    petalFall: 0.012, petalMaxSpeed: 1.2, petalMaxForce: 0.05,
+    petalColors: ['#f7b8cb', '#fbd3df', '#ffffff', '#f3a5bd'] },
   // Clés des combinaisons enregistrées : changées à l’étape 3, car une combinaison sans « avoid »
   // désactiverait l’évitement au chargement (load désactive les comportements absents).
   saveKeys: { dog: 'chien-etape-3', flock: 'troupeau-etape-3' },

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#253b31">
   <link rel="icon" href="data:,">
-  <title>Le Berger des Saisons — Aboiement et personnalités</title>
+  <title>Le Berger des Saisons — Printemps</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f4f1e6; color: #253b31; font-family: system-ui, sans-serif; }
@@ -25,12 +25,17 @@
     progress { accent-color: #6a883f; width: 110px; height: 9px; margin-right: 8px; }
     #bark { accent-color: #d9a032; width: 80px; }
     .legend[hidden] { display: none; }
-    #victory { position: absolute; z-index: 3; top: 62%; left: 50%; transform: translate(-50%, -50%);
+    /* Cartes de départ et de victoire, centrées sur le pré, sous le panneau quand il est ouvert. */
+    .card { position: absolute; z-index: 3; top: 60%; left: 50%; transform: translate(-50%, -50%);
       background: #fffdf2f2; border: 1px solid #b6beaa; border-radius: 14px; padding: 22px 34px;
-      text-align: center; box-shadow: 0 10px 30px #253b3133; }
-    #victory[hidden] { display: none; }
-    #victory h2 { font: 30px/1.1 Georgia, serif; margin: 0 0 8px; }
-    #victory p { margin: 4px 0; font-size: 14px; }
+      text-align: center; box-shadow: 0 10px 30px #253b3133; min-width: 340px; }
+    .card[hidden] { display: none; }
+    .card h2 { font: 30px/1.1 Georgia, serif; margin: 4px 0 8px; }
+    .card p { margin: 6px 0; font-size: 14px; }
+    .card .hint { color: #6b765d; font-size: 12px; }
+    .card button { font-size: 13px; padding: 7px 14px; }
+    .card button:disabled { opacity: .5; cursor: not-allowed; }
+    .stars { font-size: 28px; letter-spacing: 4px; color: #d9a032; }
     summary { padding: 8px 14px; cursor: pointer; font-size: 12px; font-weight: 650; }
     .settings { padding: 0 14px 8px; }
     /* Panneau compact : 6 colonnes, libellé et valeur sur une ligne, curseur fin dessous. */
@@ -61,7 +66,7 @@
 <body>
   <main>
     <header>
-      <div><div class="eyebrow">Le laboratoire du berger · étape 04</div><h1>Le Berger des Saisons</h1><p>Guidez le chien et aboyez (clic ou Espace) pour faire fuir le troupeau vers la porte de l’enclos. Chaque mouton a son caractère, et la peur se transmet. Clic droit : poser ou retirer un obstacle.</p></div>
+      <div><div class="eyebrow">Le laboratoire du berger · étape 05 · printemps</div><h1>Le Berger des Saisons</h1><p>Le pré est en fleurs : rentrez tout le troupeau dans l’enclos. Guidez le chien, aboyez (clic ou Espace) ; chaque mouton a son caractère. Clic droit : poser ou retirer un obstacle.</p></div>
       <div class="badge" id="mode">À vous de guider</div>
     </header>
     <div class="stage">
@@ -91,11 +96,22 @@
       <span><progress id="bark" max="1" value="1" aria-label="Recharge de l’aboiement"></progress><span id="bark-text">Aboiement prêt</span>
         &nbsp; <progress id="stamina" max="1" value="1" aria-label="Endurance du chien"></progress><span id="stamina-text">Endurance 100 %</span></span>
     </div>
-    <div id="victory" role="status" aria-live="polite" hidden>
-      <h2>Troupeau rentré !</h2>
-      <p>Temps : <strong id="victory-time">00:00.0</strong></p>
-      <p id="victory-best">Record : —</p>
-      <p><kbd>R</kbd> pour rejouer</p>
+    <div id="intro" class="card" role="dialog" aria-labelledby="intro-title">
+      <div class="eyebrow">Saison</div>
+      <h2 id="intro-title">Printemps</h2>
+      <p id="intro-objective">Rentrez tout le troupeau dans l’enclos.</p>
+      <p class="hint">Souris : le chien · clic ou Espace : aboyer · Maj : sprint</p>
+      <button id="start-round" type="button">Commencer</button> <span class="hint"><kbd>Espace</kbd></span>
+    </div>
+    <div id="victory" class="card" role="status" aria-live="polite" hidden>
+      <div class="eyebrow">Niveau terminé</div>
+      <h2 id="victory-title">Printemps réussi !</h2>
+      <p class="stars" id="victory-stars" aria-label="Étoiles">★★★</p>
+      <p>Temps : <strong id="victory-time">00:00.0</strong> · <span id="victory-best">Record : —</span></p>
+      <p id="victory-animals">35 / 35 animaux dans l’enclos</p>
+      <p><button id="replay" type="button">Rejouer (R)</button>
+        <button id="next-season" type="button" disabled title="L’été arrive à l’étape 6">Saison suivante</button></p>
+      <p class="hint">L’été arrive à l’étape 6.</p>
     </div>
     </div>
     <footer>
@@ -122,11 +138,14 @@
   <script src="entities/bush.js"></script>
   <script src="entities/flower.js"></script>
   <script src="entities/barkWave.js"></script>
+  <script src="entities/petal.js"></script>
   <script src="entities/sheep.js"></script>
   <script src="entities/ram.js"></script>
   <script src="entities/lamb.js"></script>
   <script src="world/enclosure.js"></script>
   <script src="world/herdRound.js"></script>
+  <script src="world/season.js"></script>
+  <script src="world/spring.js"></script>
   <script src="debugView.js"></script>
   <script src="ui.js"></script>
   <script src="sketch.js"></script>

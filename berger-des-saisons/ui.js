@@ -17,6 +17,9 @@ class UI {
     this.barkText = document.getElementById('bark-text');
     this.personalityLegend = document.getElementById('personalities');
     this.banner = document.getElementById('victory');
+    this.intro = document.getElementById('intro');
+    document.getElementById('start-round').addEventListener('click', () => startRound());
+    document.getElementById('replay').addEventListener('click', () => restart());
     this.fields = [];
     this.slider('Vitesse du chien', 'px / image', 0.5, 10, 0.1,
       () => CONFIG.dog.maxSpeed, v => CONFIG.dog.maxSpeed = v);
@@ -60,9 +63,17 @@ class UI {
     // « place » d’actif.
     document.getElementById('save').addEventListener('click', () => {
       const chien = this.vehicle.behaviors.save(CONFIG.saveKeys.dog);
-      const libre = sheep.find(s => !s.penned);
+      // Un mouton qui broute a une séparation temporaire (CONFIG.flower.grazeSeparationWeight) :
+      // on préfère un mouton libre qui ne broute pas, sinon on enregistre avec la séparation normale.
+      const libre = sheep.find(s => !s.penned && !s.flower) || sheep.find(s => !s.penned);
+      let temporaire = null;
+      if (libre?.flower) {
+        temporaire = libre.behaviors.require('separation').weight;
+        libre.behaviors.changeWeight('separation', CONFIG.flockWeights.separation);
+      }
       const troupeau = libre ? libre.behaviors.save(CONFIG.saveKeys.flock)
         : { ok: false, message: 'tous les moutons sont déjà rentrés.' };
+      if (temporaire !== null) libre.behaviors.changeWeight('separation', temporaire);
       this.status.textContent = `Chien : ${chien.message} Troupeau : ${troupeau.message}`;
     });
     document.getElementById('load').addEventListener('click', () => {
@@ -129,6 +140,18 @@ class UI {
     refresh();
   }
 
+  // Carte de départ : nom et objectif de la saison ; elle masque l’écran de victoire.
+  showIntro(currentSeason) {
+    this.intro.querySelector('#intro-title').textContent = currentSeason.name;
+    this.intro.querySelector('#intro-objective').textContent = `${currentSeason.objective}.`;
+    this.intro.hidden = false;
+    this.banner.hidden = true;
+  }
+
+  hideIntro() {
+    this.intro.hidden = true;
+  }
+
   // Un poids s’applique à tous les animaux qui possèdent ce comportement.
   applyFlockWeight(name, weight) {
     for (const animal of herd) {
@@ -146,14 +169,20 @@ class UI {
     this.checkbox.checked = this.debugView.pinned;
     this.mode.textContent = paused ? 'En pause' : Vehicle.debug ? 'Vision IA' : 'À vous de guider';
     const penned = enclosure.pennedCount();
-    this.count.textContent = `${penned} / ${herd.length} dans l’enclos · ${herd.filter(a => a.fear > 0).length} alertés`;
+    this.count.textContent = `Objectif : ${penned} / ${herd.length} dans l’enclos · ${herd.filter(a => a.fear > 0).length} alertés`;
     this.chrono.textContent = `Temps ${HerdRound.format(round.elapsed)} · Record ${HerdRound.format(round.best)}`;
-    // Bandeau de victoire : temps de la manche et meilleur temps conservé.
+    // Écran de victoire du niveau : temps, record de la saison, animaux rentrés et étoiles.
     this.banner.hidden = !round.won;
     if (round.won) {
+      this.intro.hidden = true; // L’écran de victoire n’est jamais superposé à la carte de départ.
+      const stars = season.stars(round.elapsed);
+      this.banner.querySelector('#victory-title').textContent = `${season.name} réussi !`;
+      this.banner.querySelector('#victory-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      this.banner.querySelector('#victory-stars').setAttribute('aria-label', `${stars} étoile${stars > 1 ? 's' : ''} sur 3`);
       this.banner.querySelector('#victory-time').textContent = HerdRound.format(round.elapsed);
       this.banner.querySelector('#victory-best').textContent = round.newRecord
         ? 'Nouveau record !' : `Record : ${HerdRound.format(round.best)}`;
+      this.banner.querySelector('#victory-animals').textContent = `${penned} / ${herd.length} animaux dans l’enclos`;
     }
     this.stamina.value = this.vehicle.endurance;
     // Aboiement : barre pleine quand il est prêt, qui se remplit pendant la recharge.

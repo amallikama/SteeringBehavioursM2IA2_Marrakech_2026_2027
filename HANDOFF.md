@@ -1,3 +1,14 @@
+## Berger des Saisons — étape 5 (Printemps) terminée le 25 novembre 2026
+
+- Décisions du propriétaire : architecture Season / Spring ; pétales en pluie (wander + descente constante MODIF) et en gerbe au broutage, 40 au plus ; étoiles 3 / 2 / 1 avec seuils 90 et 150 s dans CONFIG ; 12 fleurs ; carte de départ « Commencer » ; séparation adoucie pendant le broutage.
+- Code : `world/season.js`, `world/spring.js`, `entities/petal.js` ; `sketch.js` (saison, `startRound`, `started`, décor par la saison, compteurs de broutage) ; `entities/sheep.js` (séparation adoucie, compteurs, gerbe) ; `ui.js` et `index.html` (carte de départ, écran de victoire du niveau, objectif dans le HUD, enregistrement depuis un mouton qui ne broute pas) ; `config.js` (`seasons.spring`, `spring`, `flower.grazeSeparationWeight`).
+- Mesures : broutage avec séparation adoucie, 4 manches de 60 s : réussite 55 % → 97 %, abandons 15,5 → 0,8 par minute. Aboiement (test, 9 essais sur 3 passages) : centre déplacé de 71 à 118 px, direction à moins de 45° de « loin du chien », étalement ≤ 191 px.
+- Bug trouvé par le test et corrigé : « Enregistrer les réglages » pouvait capturer la séparation temporaire (0,3) d’un mouton en train de brouter, qui devenait ensuite celle de tout le troupeau à la restauration.
+- Tests : suite étendue (carte de départ, pétales, étoiles, écran de victoire, broutage, enregistrement) ; plusieurs tests anciens rendus indépendants de l’état laissé par les précédents (rayon de peur restauré à 140, étiquettes isolées du broutage, direction de fuite jugée sur le déplacement du centre, étalement en pixels). Trois passages consécutifs réussis : 41 groupes, 0 erreur, 0 avertissement. compare-prof.sh code 0.
+- Jouabilité : avec 12 fleurs, le chien scripté ne gagne plus qu’une partie de ses manches de 180 s (0 sur 3 dans un passage) ; à ajuster après des parties réelles (fleurs, étoiles dans CONFIG).
+- Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, lire la carte puis Commencer (ou Espace), rentrer le troupeau, voir l’écran de victoire et les étoiles, Rejouer.
+- Commit local de l’étape 5 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 6.
+
 ## Berger des Saisons — calques de la vision IA, le 25 novembre 2026
 
 - Demande du propriétaire après validation de l’étape 4 : cases par calque (évitement, forces du troupeau, peur et panique, personnalités, suivi du bélier, enclos et places), toutes visibles par défaut sauf l’évitement. `avoidCorrige` inchangé : ses trois `if (Vehicle.debug)` reçoivent seulement `&& CONFIG.debugLayers.avoid` (MODIF, inventaire régénéré). Marques de personnalité en losange cerné de blanc, légende en losanges.

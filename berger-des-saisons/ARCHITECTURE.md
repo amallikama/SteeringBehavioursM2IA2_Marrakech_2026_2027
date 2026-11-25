@@ -2,7 +2,7 @@
 
 ## Périmètre et moteur
 
-Étape 4 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Flower, BarkWave, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Flower, BarkWave, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
+Étape 5 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Flower, BarkWave, Petal, Sheep, Ram, Lamb, Enclosure, HerdRound, Season, Spring, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Flower, BarkWave, Petal, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season et Spring ; `assets/` reste réservé.
 
 Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
@@ -15,6 +15,9 @@ classDiagram
     Obstacle <|-- Bush
     Vehicle <|-- Flower
     Vehicle <|-- BarkWave
+    Vehicle <|-- Petal
+    Season <|-- Spring
+    Spring *-- Petal : pluie et gerbes
     Sheep <|-- Ram
     Sheep <|-- Lamb
     Sheep ..> Dog : perception de peur
@@ -62,7 +65,7 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Spring, Summer, Autumn, Winter héritent de Season. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Summer, Autumn et Winter hériteront de Season (Spring existe depuis l’étape 5). Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
@@ -211,6 +214,20 @@ Signe permanent : le courageux a la laine sombre (le « mouton noir » têtu). E
 
 **Mesures.** File de 5 moutons espacés de 40 px, chien près du premier : peurs 0,714 ; 0,429 ; 0,257 ; 0,154 ; 0,093 (rapport 0,6 à chaque voisin, les deux derniers hors du rayon de peur) ; toutes à 0 après le départ du chien. Aboiement sur le troupeau regroupé, chien à 120 px à l’ouest de son centre (27 à 35 animaux touchés sur 35), à 1 s : direction moyenne de fuite alignée sur « loin du chien » (cosinus 0,91 à 1,0), cohérence des directions 0,67 à 0,96, 86 à 97 % des animaux qui s’éloignent, étalement × 1,0 à × 1,8, centre du troupeau déplacé de +61 à +106 px. Ensuite, les suiveurs plus rapides reviennent vers la place du bélier : à 3 s, le centre reste à +71 à +192 px du point de départ, et revient vers le chien quand le bélier est parti dans l’autre sens (suivi du leader).
 
+## Printemps, saisons, pétales et victoire du niveau (étape 5)
+
+**Saisons.** `Season` (`world/season.js`) décrit un niveau et n’est pas un Vehicle : nom, objectif, nombre de fleurs, clé du record, seuils d’étoiles et palette, lus dans `CONFIG.seasons`. Méthodes : `setup()` (nouvelle manche), `update(dt)`, `show()`, `onFlowerEaten(pos)`, `isWon(rentrés, total)`, `stars(secondes)` et `drawBackground(g)` (décor peint une fois dans un tampon). `Spring extends Season` (`world/spring.js`) : pré de printemps semé de touffes de fleurs (décor fixe), 12 fleurs à brouter (`flowerCount`, réglable), pluie de pétales. Le jeu démarre au printemps ; les autres saisons et le menu viendront aux étapes 6 à 9.
+
+**Pétales.** `Petal extends Vehicle`. Pluie de 30 pétales (`CONFIG.spring.ambientPetals`) qui dérivent avec `wander` (dossier 4, cercle plus petit) et descendent par une **force constante** (`petalFall`, gravité absente du cours : ligne `// MODIF`, dans l’inventaire). Un pétale sorti par le bas repart du haut. Quand un mouton finit de brouter, une gerbe de 8 pétales part de la fleur, avec une vitesse initiale vers l’extérieur, puis s’efface en 1,5 s. Au plus 40 pétales en tout. Ils n’agissent sur aucun animal. Leurs repères de wander ne sont pas dessinés (`drawWanderDebug` vide dans Petal).
+
+**Carte de départ et objectif.** Au début de chaque manche (chargement, R, Rejouer), une carte affiche la saison et son objectif ; la simulation et le chronomètre attendent « Commencer » (bouton ou Espace, qui n’aboie pas à ce moment-là). Le HUD affiche l’objectif en permanence : « Objectif : x / N dans l’enclos ».
+
+**Victoire du niveau.** Écran « Printemps réussi ! » : étoiles (3 sous 90 s, 2 sous 150 s, 1 au-delà, seuils dans `CONFIG.seasons.spring.stars`), temps, record du printemps (clé `…meilleur-temps.printemps`, nouvelle), animaux rentrés, boutons « Rejouer (R) » et « Saison suivante » (désactivé : l’été arrive à l’étape 6). Il masque toujours la carte de départ.
+
+**Broutage : séparation adoucie.** Un mouton qui va vers sa fleur ou la broute passe sa séparation à `CONFIG.flower.grazeSeparationWeight` = 0,3 (`changeWeight` du BehaviorManager), puis revient à `flockWeights.separation` quand il repart. Mesure sur 4 manches de 60 s, 12 fleurs, chien à l’écart : réussite 55 % → 97 %, abandons 15,5 → 0,8 par minute, fleurs mangées 19,3 → 24,5 par minute, temps du choix à la fin 4,5 → 4,2 s. Conséquence corrigée : « Enregistrer les réglages » prend un mouton libre qui ne broute pas, sinon enregistre avec la séparation normale (sans cela, la valeur 0,3 d’un brouteur devenait celle de tout le troupeau à la restauration).
+
+**Difficulté.** Avec 12 fleurs, le troupeau se disperse davantage : le chien scripté du test ne gagne plus qu’une partie de ses manches de 180 s (0 sur 3 dans un passage, avec 24 à 34 animaux rentrés). Le nombre de fleurs et les seuils d’étoiles sont dans CONFIG, à ajuster après des parties réelles.
+
 ## Panneau et lecture du debug
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
@@ -301,11 +318,12 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:973` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
+- `entities/petal.js:18` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
 - `entities/sheep.js:78` — `received = Math.max(received, other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit); // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
-- `entities/sheep.js:162` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:169` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:201` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:202` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:220` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:221` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:170` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:177` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:209` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:210` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:228` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:229` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `world/enclosure.js:84` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`

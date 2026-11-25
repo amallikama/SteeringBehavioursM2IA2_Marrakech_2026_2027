@@ -100,6 +100,10 @@ class Sheep extends Vehicle {
     this.fear = Math.min(1, Math.max(own, this.receivedFear(), panicking ? 1 : 0));
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
     this.updateGrazing(dt);
+    // Séparation adoucie vers la fleur et pendant le broutage, normale sinon (BehaviorManager).
+    if (this.behaviors.getBehavior('separation')) {
+      this.behaviors.changeWeight('separation', this.flower ? CONFIG.flower.grazeSeparationWeight : CONFIG.flockWeights.separation);
+    }
     if (this.flower) {
       // Commutation : il quitte le suivi du bélier pour brouter.
       this.behaviors.activate('graze');
@@ -134,17 +138,21 @@ class Sheep extends Vehicle {
       best.claimedBy = this;
       this.grazeTime = 0;
       this.seekTime = 0;
+      grazeStats.chosen++;
     }
     if (this.pos.dist(this.flower.pos) < f.eatDistance) {
       this.grazeTime += dt;
       this.flower.progress = Math.min(1, this.grazeTime / f.grazeSeconds);
       if (this.grazeTime >= f.grazeSeconds) {
+        grazeStats.eaten++;
+        grazeStats.secondsToEat += this.seekTime + this.grazeTime;
+        onFlowerEaten(this.flower.pos.copy()); // Gerbe de pétales (saison).
         this.flower.regrow(freeFlowerSpot());
         this.flower = null;
       }
     } else {
       this.seekTime += dt;
-      if (this.seekTime > f.giveUpSeconds) this.releaseFlower(); // Fleur inaccessible : abandon.
+      if (this.seekTime > f.giveUpSeconds) { grazeStats.gaveUp++; this.releaseFlower(); } // Fleur inaccessible : abandon.
     }
   }
 

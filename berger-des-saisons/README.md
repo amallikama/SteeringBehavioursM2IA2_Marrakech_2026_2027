@@ -2,7 +2,7 @@
 
 Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
 
-**État : étape 4 — aboiement et personnalités.** Le troupeau suit le bélier ; les moutons calmes broutent, les agneaux suivent leur mère. Le chien aboie (clic gauche ou Espace) : une onde fait paniquer le troupeau proche, qui fuit, puis l’aboiement se recharge 3 s. Chaque mouton a un caractère (le courageux, à laine sombre, a moins peur ; le peureux fuit plus loin ; le paresseux traîne) et la peur se transmet de voisin en voisin. L’enclos a une clôture en bois : on n’y entre que par la porte. Les étapes 0 à 3 ont été validées.
+**État : étape 5 — le Printemps.** Une carte présente la saison et son objectif ; « Commencer » (ou Espace) lance la manche. Le pré est en fleurs (12 fleurs à brouter) et des pétales tombent, avec une gerbe quand un mouton finit une fleur. Rentrez tout le troupeau par la porte de l’enclos : l’écran de victoire donne le temps, le record du printemps et jusqu’à 3 étoiles. Aboiement, personnalités, peur contagieuse, clôture et obstacles restent ceux des étapes précédentes. Les étapes 0 à 4 ont été validées.
 
 ## Lancer et tester
 
@@ -64,7 +64,7 @@ Le test navigateur nécessite Live Server, Node, Playwright et Chrome. Si Playwr
 node berger-des-saisons/tools/test-browser.cjs
 ```
 
-[Résultats navigateur de l’étape 4](verification/browser-results-etape-4.json) · [Capture normale](verification/etape-4.png) · [Capture vision IA](verification/etape-4-debug.png) · [Capture victoire](verification/etape-4-victoire.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
+[Résultats navigateur de l’étape 5](verification/browser-results-etape-5.json) · [Carte de départ](verification/etape-5-depart.png) · [Capture normale](verification/etape-5.png) · [Capture vision IA](verification/etape-5-debug.png) · [Victoire du niveau](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
 
 La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.
 
