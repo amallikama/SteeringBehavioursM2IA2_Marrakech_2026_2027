@@ -444,6 +444,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
             const goal = far.pos.dist(g1) < 50 ? g2 : g1;
             const away = p5.Vector.sub(far.pos, goal).setMag(60);
             target.set(constrain(far.pos.x + away.x, 30, width - 30), constrain(far.pos.y + away.y, 30, height - 30));
+            if (dog.pos.dist(far.pos) < 90 && far.pos.dist(g1) > 150) bark(); // aboie pour relancer un animal loin de la porte
           }
           stepWorld(1 / 60);
         }
@@ -531,9 +532,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         if (chosen && !f.pos.equals(before)) { seconds = +(i / 60).toFixed(2); break; }
       }
       return { choisie: chosen, repousseeAilleurs: !f.pos.equals(before), apres_s: seconds,
-        horsEnclos: !enclosure.overlapsCircle(f.pos, 10, 0), libre: f.claimedBy === null };
+        horsEnclos: !enclosure.overlapsCircle(f.pos, 10, 0),
+        // Une fleur repoussée peut être choisie aussitôt par un autre mouton calme : on vérifie seulement
+        // que le mouton qui l’a broutée l’a rendue.
+        rendueParLeBrouteur: s.flower !== f && f.claimedBy !== s };
     });
-    assert(graze.choisie && graze.repousseeAilleurs && graze.horsEnclos && graze.libre, JSON.stringify(graze));
+    assert(graze.choisie && graze.repousseeAilleurs && graze.horsEnclos && graze.rendueParLeBrouteur, JSON.stringify(graze));
     assert(graze.apres_s >= 2, JSON.stringify(graze));
     results.push({ test: 'Fleurs : un mouton calme rejoint la fleur (arrive), la broute 2 s, elle repousse ailleurs', ...graze });
 
@@ -550,6 +554,127 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     });
     assert.deepEqual(fearGraze, { avait: true, rendue: true, grazeInactif: true });
     results.push({ test: 'Fleurs : la peur du chien interrompt le broutage', ...fearGraze });
+
+    // ---------------- Étape 4 : aboiement, personnalités, propagation de la peur ----------------
+    const persona = await page.evaluate(() => {
+      restart();
+      const count = name => sheep.filter(s => s.personality === name).length;
+      return { normal: count('normal'), courageux: count('courageux'), peureux: count('peureux'), paresseux: count('paresseux'),
+        belierEtAgneauxNormaux: ram.personality === 'normal' && lambs.every(l => l.personality === 'normal'),
+        traitsPeureux: sheep.find(s => s.personality === 'peureux').traits.fearRadius };
+    });
+    assert.deepEqual([persona.normal, persona.courageux, persona.peureux, persona.paresseux], [12, 6, 6, 6]);
+    assert(persona.belierEtAgneauxNormaux);
+    assert.equal(persona.traitsPeureux, 1.4);
+    results.push({ test: 'Personnalités : 40 % normaux, 20 % courageux, peureux, paresseux ; bélier et agneaux normaux', ...persona });
+
+    // Aboiement par la touche Espace (focus sur la page), recharge de 3 s.
+    await page.evaluate(() => {
+      restart();
+      const contains = enclosure.contains;
+      dog.pos.set(640, 400); target.set(640, 400); dog.barkCooldown = 0;
+      herd.forEach((a, i) => a.pos.set(i < 10 ? 640 + 60 + i * 8 : 100 + i * 5, i < 10 ? 400 : 660));
+      document.activeElement?.blur?.();
+    });
+    await page.keyboard.press('Space');
+    const barkKey = await page.evaluate(() => ({
+      ondes: waves.length, recharge: +dog.barkCooldown.toFixed(2),
+      paniquesDansRayon: herd.slice(0, 10).every(a => a.panicTime > 0),
+      horsRayonCalmes: herd.slice(10).every(a => a.panicTime === 0)
+    }));
+    await page.keyboard.press('Space');
+    const secondBark = await page.evaluate(() => waves.length);
+    assert.equal(barkKey.ondes, 1);
+    assert(barkKey.recharge > 2.5 && barkKey.recharge <= 3);
+    assert(barkKey.paniquesDansRayon && barkKey.horsRayonCalmes, JSON.stringify(barkKey));
+    assert.equal(secondBark, 1);
+    results.push({ test: 'Aboiement (Espace) : une onde, panique dans le rayon de 220 px seulement, second aboiement ignoré pendant la recharge', ...barkKey });
+
+    const panic = await page.evaluate(() => {
+      restart();
+      const brave = sheep.find(s => s.personality === 'courageux');
+      const shy = sheep.find(s => s.personality === 'peureux');
+      herd.forEach((a, i) => a.pos.set(60 + (i % 20) * 12, 650 + Math.floor(i / 20) * 12)); // garés à des places distinctes
+      brave.pos.set(700, 400); shy.pos.set(720, 420);
+      dog.pos.set(640, 400); target.set(640, 400); dog.barkCooldown = 0;
+      bark();
+      const durations = { courageux: brave.panicTime, peureux: shy.panicTime };
+      shy.prepare(0);
+      const speedPanic = shy.maxSpeed;
+      for (let i = 0; i < 120; i++) { dog.pos.set(40, 40); stepWorld(1 / 60); }
+      shy.prepare(0);
+      return { durations, vitessePanique: +speedPanic.toFixed(3), vitesseApres: +shy.maxSpeed.toFixed(3),
+        attendu: +(CONFIG.sheep.maxSpeed * 1.1 * 1.3).toFixed(3), attenduApres: +(CONFIG.sheep.maxSpeed * 1.1).toFixed(3),
+        rechargeApres2s: +dog.barkCooldown.toFixed(2) };
+    });
+    assert.deepEqual(panic.durations, { courageux: 0.5, peureux: 1.5 });
+    assert.equal(panic.vitessePanique, panic.attendu);
+    assert.equal(panic.vitesseApres, panic.attenduApres);
+    results.push({ test: 'Panique : 0,5 s (courageux), 1,5 s (peureux) ; vitesse max × 1,3 pendant la panique seulement', ...panic });
+
+    // Clic gauche : aboiement sur le pré, rien sur le panneau.
+    await page.evaluate(() => { dog.barkCooldown = 0; waves.length = 0; });
+    const pre = await page.locator('canvas.p5Canvas').boundingBox();
+    const panelWasOpen = await page.evaluate(() => { const d = document.getElementById('controls'); const was = d.open; d.open = true; return was; });
+    await page.locator('.settings').click({ position: { x: 4, y: 4 } }); // marge intérieure du panneau, au-dessus du pré
+    const onPanel = await page.evaluate(() => waves.length);
+    await page.mouse.click(pre.x + pre.width * 0.4, pre.y + pre.height * 0.8);
+    const onField = await page.evaluate(() => waves.length);
+    await page.evaluate(was => { document.getElementById('controls').open = was; }, panelWasOpen); // état d’avant
+    assert.deepEqual([onPanel, onField], [0, 1]);
+    results.push('Clic gauche : aboie sur le pré, pas sur le panneau.');
+
+    const propagation = await page.evaluate(() => {
+      // Une file de 5 moutons normaux espacés de 40 px (< 60 px de perception), le chien près du premier.
+      restart();
+      const contains = enclosure.contains; enclosure.contains = () => false;
+      herd.forEach((a, i) => { a.pos.set(60 + (i % 20) * 12, 650 + Math.floor(i / 20) * 12); a.fear = 0; }); // garés à des places distinctes
+      const line = sheep.slice(0, 5);
+      line.forEach((s, i) => { s.setPersonality('normal'); s.pos.set(300 + i * 40, 300); s.vel.set(0, 0); s.fear = 0; });
+      dog.pos.set(260, 300);
+      const run = frames => { for (let k = 0; k < frames; k++) { for (const a of herd) a.fearPrev = a.fear; for (const a of line) a.prepare(1 / 60); } };
+      run(10);
+      const fears = line.map(s => +s.fear.toFixed(3));
+      dog.pos.set(1200, 60);
+      run(30);
+      const after = line.map(s => +s.fear.toFixed(4));
+      enclosure.contains = contains;
+      return { peurs: fears, rapports: fears.slice(1).map((f, i) => +(f / fears[i]).toFixed(2)), apresDepart: after };
+    });
+    assert(propagation.peurs.every((f, i, a) => i === 0 || f < a[i - 1]), JSON.stringify(propagation));
+    assert(propagation.peurs[4] > 0, JSON.stringify(propagation));
+    assert(propagation.apresDepart.every(f => f < 1e-3), JSON.stringify(propagation));
+    results.push({ test: 'Propagation de la peur : décroît de voisin en voisin (facteur 0,6 au-delà du rayon de peur), s’éteint quand le chien part', ...propagation });
+
+    const coherence = await page.evaluate(() => {
+      // Le troupeau regroupé, le chien à 120 px à l’ouest de son centre, un aboiement : mesures à 1 s.
+      const contains = enclosure.contains; enclosure.contains = () => false;
+      const essais = [];
+      for (let t = 0; t < 3; t++) {
+        restart();
+        dog.pos.set(30, 30); target.set(30, 30);
+        for (const f of flowers) f.pos.set(-500, -500);
+        for (let i = 0; i < 600; i++) stepWorld(1 / 60);
+        const centre = () => herd.reduce((s, a) => s.add(a.pos), createVector(0, 0)).div(herd.length);
+        const spread = c => herd.reduce((s, a) => s + a.pos.dist(c), 0) / herd.length;
+        const c0 = centre(), s0 = spread(c0);
+        dog.pos.set(c0.x - 120, c0.y); dog.vel.set(0, 0); target.set(dog.pos.x, dog.pos.y); dog.barkCooldown = 0;
+        const away = p5.Vector.sub(c0, dog.pos).normalize();
+        bark();
+        for (let i = 0; i < 60; i++) stepWorld(1 / 60);
+        const units = herd.filter(a => a.vel.mag() > 0.05).map(a => a.vel.copy().normalize());
+        const mean = units.reduce((s, u) => s.add(u), createVector(0, 0)).div(units.length);
+        const c1 = centre();
+        essais.push({ cos: +mean.copy().normalize().dot(away).toFixed(2), coherence: +mean.mag().toFixed(2),
+          ratioEtalement: +(spread(c1) / s0).toFixed(2), deplacementCentre: Math.round(p5.Vector.sub(c1, c0).dot(away)) });
+      }
+      enclosure.contains = contains;
+      return essais;
+    });
+    for (const e of coherence) {
+      assert(e.cos > 0.8 && e.coherence > 0.6 && e.ratioEtalement < 3 && e.deplacementCentre > 30, JSON.stringify(coherence));
+    }
+    results.push({ test: 'Aboiement : fuite dans une direction cohérente sans éparpiller (à 1 s : cos > 0,8, cohérence > 0,6, étalement < × 3, centre > +30 px)', essais: coherence });
 
     // Un mouton rentré n’a plus que « place » d’actif : Enregistrer prend un mouton libre.
     await page.locator('#save').click();
@@ -573,7 +698,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.equal(victory.penned, victory.total);
     assert(Math.abs(victory.stored - victory.elapsed) < 1e-9);
     assert.match(victory.bannerText, /Nouveau record/);
-    shots.push([path.join(__dirname, '../verification/etape-3-victoire.png'), await page.screenshot({ fullPage: true })]);
+    shots.push([path.join(__dirname, '../verification/etape-4-victoire.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('r');
     await page.waitForTimeout(100);
     const afterR = await page.evaluate(() => ({ won: round.won, penned: enclosure.pennedCount(),
@@ -602,6 +727,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.locator('#debug').check();
     for (let i = 0; i < 40; i++) await page.waitForTimeout(25);
     results.push('Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.');
+    assert.equal(await page.locator('#personalities').isVisible(), true); // vision IA cochée juste avant
     // Clic droit réel sur le canvas : pose, retrait par un second clic droit, refus contre l’enclos.
     const canvasBox = await page.locator('canvas.p5Canvas').boundingBox();
     const toScreen = (x, y) => [canvasBox.x + (x / 1280) * canvasBox.width, canvasBox.y + (y / 720) * canvasBox.height];
@@ -636,19 +762,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     });
     assert(panel.ratio < 0.5, JSON.stringify(panel));
     results.push({ test: 'Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact', ...panel });
-    shots.push([path.join(__dirname, '../verification/etape-3-debug.png'), await page.screenshot({ fullPage: true })]);
+    shots.push([path.join(__dirname, '../verification/etape-4-debug.png'), await page.screenshot({ fullPage: true })]);
     await page.locator('#debug').uncheck();
     await page.locator('summary').click();
-    shots.push([path.join(__dirname, '../verification/etape-3.png'), await page.screenshot({ fullPage: true })]);
+    shots.push([path.join(__dirname, '../verification/etape-4.png'), await page.screenshot({ fullPage: true })]);
     await page.setViewportSize({ width: 680, height: 1000 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     results.push('Accordéon, captures avec/sans debug et absence de débordement à 680 px.');
     assert.deepEqual(errors, []);
+    assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test
     // déclenche le rechargement automatique de Live Server et fausse la suite du parcours.
     for (const [file, buffer] of shots) fs.writeFileSync(file, buffer);
     const report = { date: '2026-11-25', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-3.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-4.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

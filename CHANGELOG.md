@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 4 · Aboiement et personnalités
+
+- Aboiement au clic gauche ou Espace : onde BarkWave, panique 1 s (vitesse × 1,3), recharge 3 s.
+- Personnalités courageux / peureux / paresseux par paramètres (40/20/20/20 %) ; courageux à laine sombre.
+- Propagation de la peur entre voisins (facteur 0,6, MODIF).
+- compare-prof.sh OK ; Chrome headless sans erreur ni avertissement. Aucun push.
+
 ## 2026-11-25 · Berger des Saisons · Clôture en bois et buissons
 
 - Post extends Obstacle : piquets et planches en bois ; Bush extends Obstacle : buissons des coins.

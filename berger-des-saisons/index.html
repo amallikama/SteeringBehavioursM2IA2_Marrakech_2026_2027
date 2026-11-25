@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#253b31">
   <link rel="icon" href="data:,">
-  <title>Le Berger des Saisons — Clôture, obstacles et fleurs</title>
+  <title>Le Berger des Saisons — Aboiement et personnalités</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f4f1e6; color: #253b31; font-family: system-ui, sans-serif; }
@@ -23,6 +23,8 @@
       justify-content: space-between; gap: 14px; pointer-events: none; font-size: 12px; }
     .hud > span { background: #fffdf2d9; padding: 10px 14px; border-radius: 6px; }
     progress { accent-color: #6a883f; width: 110px; height: 9px; margin-right: 8px; }
+    #bark { accent-color: #d9a032; width: 80px; }
+    .legend[hidden] { display: none; }
     #victory { position: absolute; z-index: 3; top: 62%; left: 50%; transform: translate(-50%, -50%);
       background: #fffdf2f2; border: 1px solid #b6beaa; border-radius: 14px; padding: 22px 34px;
       text-align: center; box-shadow: 0 10px 30px #253b3133; }
@@ -57,7 +59,7 @@
 <body>
   <main>
     <header>
-      <div><div class="eyebrow">Le laboratoire du berger · étape 03</div><h1>Le Berger des Saisons</h1><p>Le troupeau suit le bélier et s’arrête brouter les fleurs. Guidez le chien pour tout faire entrer par la porte de l’enclos. Clic droit : poser ou retirer un obstacle.</p></div>
+      <div><div class="eyebrow">Le laboratoire du berger · étape 04</div><h1>Le Berger des Saisons</h1><p>Guidez le chien et aboyez (clic ou Espace) pour faire fuir le troupeau vers la porte de l’enclos. Chaque mouton a son caractère, et la peur se transmet. Clic droit : poser ou retirer un obstacle.</p></div>
       <div class="badge" id="mode">À vous de guider</div>
     </header>
     <div class="stage">
@@ -81,7 +83,8 @@
     <div class="hud">
       <span id="count">0 / 35 dans l’enclos</span>
       <span id="chrono">Temps 00:00.0</span>
-      <span><progress id="stamina" max="1" value="1" aria-label="Endurance du chien"></progress><span id="stamina-text">Endurance 100 %</span></span>
+      <span><progress id="bark" max="1" value="1" aria-label="Recharge de l’aboiement"></progress><span id="bark-text">Aboiement prêt</span>
+        &nbsp; <progress id="stamina" max="1" value="1" aria-label="Endurance du chien"></progress><span id="stamina-text">Endurance 100 %</span></span>
     </div>
     <div id="victory" role="status" aria-live="polite" hidden>
       <h2>Troupeau rentré !</h2>
@@ -91,8 +94,11 @@
     </div>
     </div>
     <footer>
-      <span><kbd>Maj</kbd> sprint &nbsp; <kbd>clic droit</kbd> obstacle &nbsp; <kbd>D</kbd> vision IA &nbsp; <kbd>TAB</kbd> maintenir &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>R</kbd> recommencer</span>
+      <span><kbd>clic</kbd> / <kbd>Espace</kbd> aboyer &nbsp; <kbd>Maj</kbd> sprint &nbsp; <kbd>clic droit</kbd> obstacle &nbsp; <kbd>D</kbd> vision IA &nbsp; <kbd>TAB</kbd> maintenir &nbsp; <kbd>P</kbd> pause &nbsp; <kbd>R</kbd> recommencer</span>
       <span id="fps">60 images/s visées</span>
+      <div class="legend" id="personalities" aria-label="Personnalités des moutons" hidden>
+        <span style="--color:#d84940">Courageux (laine sombre)</span><span style="--color:#3b7dd8">Peureux</span><span style="--color:#e0b11f">Paresseux</span>
+      </div>
       <div class="legend" aria-label="Couleurs des forces">
         <span style="--color:#448bdd" title="Séparation + alignement + cohésion">Troupeau</span><span style="--color:#397e48">Arrivée</span><span style="--color:#d84940">Fuite</span><span style="--color:#e88732">Évitement</span><span style="--color:#9362bc">Chemin</span>
       </div>
@@ -110,6 +116,7 @@
   <script src="entities/post.js"></script>
   <script src="entities/bush.js"></script>
   <script src="entities/flower.js"></script>
+  <script src="entities/barkWave.js"></script>
   <script src="entities/sheep.js"></script>
   <script src="entities/ram.js"></script>
   <script src="entities/lamb.js"></script>

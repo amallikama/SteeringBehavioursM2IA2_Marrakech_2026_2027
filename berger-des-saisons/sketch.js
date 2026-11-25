@@ -6,6 +6,7 @@ const sheep = []; // Moutons adultes, suiveurs du bélier et mères possibles de
 const lambs = [];
 const obstacles = []; // Tous les Obstacle évités par avoidCorrige : piquets, buissons, obstacles du joueur.
 const flowers = []; // Fleurs du pré.
+const waves = []; // Ondes d’aboiement en cours d’affichage.
 // Mesure de contrôle : par où les animaux sont entrés dans l’enclos (la porte doit être la seule voie).
 const entries = { gate: 0, wall: 0 };
 let paused = false;
@@ -108,10 +109,38 @@ function clearPlayerObstacles() {
   for (const o of playerObstacles()) obstacles.splice(obstacles.indexOf(o), 1);
 }
 
+// Aboiement : onde visible depuis le chien ; chaque animal libre dans le rayon panique.
+// Ignoré pendant la recharge. Retourne vrai si le chien a aboyé.
+function bark() {
+  if (dog.barkCooldown > 0) return false;
+  dog.barkCooldown = CONFIG.bark.cooldownSeconds;
+  waves.push(new BarkWave(dog.pos.x, dog.pos.y));
+  for (const animal of herd) {
+    if (!animal.penned && animal.pos.dist(dog.pos) < CONFIG.bark.radius) animal.startPanic();
+  }
+  return true;
+}
+
+// Clic gauche dans le pré : aboiement ; clic droit : obstacle. Le panneau n’est jamais concerné.
 function mousePressed(event) {
-  if (event?.target !== gameCanvas.elt || mouseButton !== RIGHT) return;
-  rightClick(mouseX, mouseY);
+  if (event?.target !== gameCanvas.elt) return;
+  if (mouseButton === RIGHT) rightClick(mouseX, mouseY);
+  else if (mouseButton === LEFT) bark();
   return false;
+}
+
+// Personnalités des moutons adultes selon les proportions de CONFIG, réparties au hasard.
+function assignPersonalities() {
+  const proportions = CONFIG.personalities.proportions;
+  const names = [];
+  for (const [name, share] of Object.entries(proportions)) {
+    if (name === 'normal') continue;
+    for (let i = 0; i < Math.round(share * sheep.length); i++) names.push(name);
+  }
+  while (names.length < sheep.length) names.push('normal');
+  names.length = sheep.length;
+  shuffle(names, true);
+  sheep.forEach((animal, i) => animal.setPersonality(names[i]));
 }
 
 // Nouvelle manche : le bélier, les moutons, puis les agneaux près de leur mère tirée au hasard.
@@ -144,6 +173,8 @@ function buildHerd() {
     lambs.push(lamb);
     herd.push(lamb);
   }
+  assignPersonalities();
+  waves.length = 0;
 }
 
 function setSheepCount(count) {
@@ -158,6 +189,11 @@ function setLambCount(count) {
 
 function stepWorld(dt) {
   dog.prepare(dt, sprintRequested);
+  // Propagation en deux passes : chaque mouton lit la peur de ses voisins à l’image précédente,
+  // pour que le résultat ne dépende pas de l’ordre du tableau.
+  for (const animal of herd) animal.fearPrev = animal.fear;
+  for (const wave of waves) wave.tick(dt);
+  for (let i = waves.length - 1; i >= 0; i--) if (waves[i].finished()) waves.splice(i, 1);
   // Le bélier se prépare d’abord : les suiveurs lisent ensuite sa zone avant et sa place.
   for (const animal of herd) animal.prepare(dt);
   // Toutes les forces sont calculées AVANT le déplacement du moindre agent.
@@ -204,6 +240,7 @@ function draw() {
   for (const post of enclosure.posts) post.show();
   for (const obstacle of obstacles) if (!(obstacle instanceof Post)) obstacle.show();
   for (const animal of herd) animal.show();
+  for (const wave of waves) wave.show();
   dog.show();
   for (const animal of herd) debugView.show(animal);
   debugView.show(dog);
@@ -242,6 +279,12 @@ function keyPressed(event) {
   if (keyCode === TAB) { debugView.hold(true); return false; }
   if (keyCode === SHIFT) { sprintRequested = true; return; }
   if (event?.repeat) return;
+  // Espace : aboiement, sauf sur un bouton ou le titre du panneau (Espace les active).
+  if (key === ' ') {
+    if (['BUTTON', 'SUMMARY'].includes(tag)) return;
+    bark();
+    return false; // Empêche le défilement de la page.
+  }
   if (key.toLowerCase() === 'd') { debugView.toggle(); ui.refresh(); }
   if (key.toLowerCase() === 'p') paused = !paused;
   if (key.toLowerCase() === 'r') restart();

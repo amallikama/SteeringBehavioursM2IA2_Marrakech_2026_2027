@@ -1,6 +1,7 @@
 // Le mouton choisit et combine les méthodes de Vehicle, sans réécrire le flocking.
 // Étape 2 : il suit le bélier (leader following de Reynolds) et rejoint une place dans l’enclos.
 // Étape 3 : il évite les obstacles (avoidCorrige du dossier 6) et broute les fleurs quand il est calme.
+// Étape 4 : il a une personnalité (paramètres), panique à l’aboiement et reçoit la peur de ses voisins.
 class Sheep extends Vehicle {
   constructor(x, y, dog, flock, leader = null) {
     super(x, y);
@@ -30,14 +31,17 @@ class Sheep extends Vehicle {
     this.flower = null; // Fleur choisie pour brouter.
     this.grazeTime = 0; // Secondes passées à brouter la fleur.
     this.seekTime = 0; // Secondes passées à rejoindre la fleur.
+    this.setPersonality('normal'); // Le sketch attribue ensuite les personnalités des adultes.
+    this.fearPrev = 0; // Peur de l’image précédente, lue par les voisins (propagation en deux passes).
+    this.panicTime = 0; // Secondes de panique restantes après un aboiement.
     const w = CONFIG.flockWeights;
     this.behaviors.add('separation', () => this.separation(this.flock), w.separation);
     this.behaviors.add('align', () => this.align(this.flock), w.align);
     this.behaviors.add('cohesion', () => this.cohesion(this.flock), w.cohesion);
-    this.behaviors.add('flee', () => this.fleeDog(), w.flee);
+    this.behaviors.add('flee', () => this.fleeDog().mult(this.traits.flee), w.flee);
     this.behaviors.add('boundaries',
       () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), w.boundaries);
-    this.behaviors.add('followLeader', () => this.followLeaderForce, w.followLeader);
+    this.behaviors.add('followLeader', () => this.followLeaderForce.copy().mult(this.traits.followLeader), w.followLeader);
     this.behaviors.add('evadeFront', () => this.evadeFrontForce, w.evadeFront);
     this.behaviors.add('place', () => this.arrive(this.place, 0), w.place);
     // obstacles : tableau global du sketch (piquets, buissons des coins, obstacles du joueur).
@@ -53,18 +57,47 @@ class Sheep extends Vehicle {
   // Paramètres de l’espèce ; le bélier et l’agneau renvoient les leurs.
   settings() { return CONFIG.sheep; }
 
+  // Personnalité : nom et multiplicateurs de paramètres lus dans CONFIG.personalities.
+  setPersonality(name) {
+    this.personality = name;
+    this.traits = CONFIG.personalities[name];
+  }
+
+  // Aboiement reçu : panique pendant panicSeconds × personnalité.
+  startPanic() {
+    if (this.penned) return;
+    this.panicTime = CONFIG.bark.panicSeconds * this.traits.panic;
+  }
+
+  // Plus grande peur transmise par un voisin, d’après les peurs de l’image précédente.
+  receivedFear() {
+    let received = 0;
+    for (const other of this.flock) {
+      if (other === this || other.penned || other.fearPrev <= 0) continue;
+      if (this.pos.dist(other.pos) >= this.perceptionRadius) continue;
+      received = Math.max(received, other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit); // MODIF : propagation de la peur entre voisins, absente du code du professeur.
+    }
+    return received;
+  }
+
   // Sélection d’action de Reynolds, avant tout calcul de force de l’image :
   // menace dans R => activer flee ; calme => brouter une fleur proche ; sinon suivre le bélier.
   prepare(dt = 0) {
     const s = this.settings();
-    this.maxSpeed = s.maxSpeed;
+    const panicking = this.panicTime > 0;
+    // Vitesse max : espèce × personnalité, × 1,3 pendant la panique seulement.
+    this.maxSpeed = s.maxSpeed * this.traits.maxSpeed * (panicking ? CONFIG.bark.panicSpeedMultiplier : 1);
     this.maxForce = s.maxForce;
     this.perceptionRadius = CONFIG.sheep.perceptionRadius;
-    if (this.penned) return; // Dans l’enclos, seul le comportement « place » reste actif.
+    if (this.penned) { this.fear = 0; this.panicTime = 0; return; } // Dans l’enclos, seul « place » reste actif.
+    if (panicking) this.panicTime = Math.max(0, this.panicTime - dt);
     const dx = this.pos.x - this.dog.pos.x;
     const dy = this.pos.y - this.dog.pos.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    this.fear = Math.max(0, 1 - distance / CONFIG.sheep.fearRadius);
+    // Peur = la plus grande de : proximité du chien (rayon × personnalité), peur reçue des voisins,
+    // panique d’aboiement (peur maximale).
+    const own = Math.max(0, 1 - distance / (CONFIG.sheep.fearRadius * this.traits.fearRadius));
+    this.fear = Math.min(1, Math.max(own, this.receivedFear(), panicking ? 1 : 0));
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
     this.updateGrazing(dt);
     if (this.flower) {
@@ -90,7 +123,7 @@ class Sheep extends Vehicle {
     if (!this.canGraze || this.fear > 0) { this.releaseFlower(); return; }
     if (!this.flower) {
       let best = null;
-      let bestDistance = f.radius;
+      let bestDistance = f.radius * this.traits.grazeRadius;
       for (const flower of flowers) {
         if (flower.claimedBy) continue;
         const d = this.pos.dist(flower.pos);
@@ -209,12 +242,25 @@ class Sheep extends Vehicle {
     for (const [name, force] of this.behaviors.lastForces) {
       if (force.magSq() > best) { best = force.magSq(); dominant = name; }
     }
+    if (this.panicTime > 0) return ['panique'];
     const label = { flee: 'fuite', evadeFront: 'écart', graze: 'broute' }[dominant];
     return label ? [label] : [];
   }
 
-  // Formes simples vues du dessus ; le cap provient de la simulation uniquement.
+  // Formes simples vues du dessus ; le cap provient de la simulation uniquement. Le courageux
+  // a la laine sombre (le « mouton noir » têtu). En vision IA : halo rouge selon la peur et
+  // marque de couleur de la personnalité.
   show() {
+    if (Vehicle.debug && !this.penned) {
+      push();
+      noStroke();
+      if (this.fear > 0) {
+        fill(216, 73, 64, 120 * this.fear);
+        circle(this.pos.x, this.pos.y, this.r_pourDessin * 4);
+      }
+      pop();
+    }
+    const wool = this.personality === 'courageux' ? '#55574f' : '#fbf8e9';
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.heading);
@@ -225,7 +271,7 @@ class Sheep extends Vehicle {
     fill('#43483a');
     ellipse(-r * 0.3, -r * 0.65, 5, 7);
     ellipse(-r * 0.3, r * 0.65, 5, 7);
-    fill('#fbf8e9');
+    fill(wool);
     ellipse(-r * 0.1, 0, r * 2.5, r * 1.9);
     circle(-r * 0.7, -r * 0.45, r);
     circle(-r * 0.7, r * 0.45, r);
@@ -238,6 +284,12 @@ class Sheep extends Vehicle {
     fill('#fffaf1');
     circle(r * 1.2, -r * 0.18, 2);
     circle(r * 1.2, r * 0.18, 2);
+    if (Vehicle.debug && this.traits.mark) {
+      fill(this.traits.mark);
+      stroke(255);
+      strokeWeight(1);
+      circle(-r * 0.2, 0, r * 0.8); // Marque de personnalité sur le dos.
+    }
     pop();
   }
 }

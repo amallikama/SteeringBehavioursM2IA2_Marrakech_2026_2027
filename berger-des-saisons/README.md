@@ -2,7 +2,7 @@
 
 Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
 
-**État : étape 3 — clôture, obstacles et fleurs.** Le troupeau suit le bélier ; les moutons calmes s’arrêtent brouter les fleurs, et les agneaux suivent leur mère. L’enclos a une vraie clôture en bois (Post) : on n’y entre que par la porte. Des buissons (Bush) occupent les coins. Tous les animaux évitent les obstacles ; le clic droit en pose ou en retire. Guidez le chien (souris, Maj pour sprinter) pour tout faire entrer ; compteur, chronomètre et meilleur temps. Les étapes 0 à 2 ont été validées.
+**État : étape 4 — aboiement et personnalités.** Le troupeau suit le bélier ; les moutons calmes broutent, les agneaux suivent leur mère. Le chien aboie (clic gauche ou Espace) : une onde fait paniquer le troupeau proche, qui fuit, puis l’aboiement se recharge 3 s. Chaque mouton a un caractère (le courageux, à laine sombre, a moins peur ; le peureux fuit plus loin ; le paresseux traîne) et la peur se transmet de voisin en voisin. L’enclos a une clôture en bois : on n’y entre que par la porte. Les étapes 0 à 3 ont été validées.
 
 ## Lancer et tester
 
@@ -20,6 +20,7 @@ Depuis la racine du dépôt, ouvrir `berger-des-saisons/index.html` avec **Live 
 | Commande | Action |
 | --- | --- |
 | Souris dans le terrain | Cible du chien ; sur le panneau, la cible ne change pas |
+| Clic gauche dans le pré / Espace | Aboiement (recharge 3 s, barre dans le HUD) |
 | Maj maintenue | Sprint, consommation de l’endurance |
 | D / checkbox | Verrou de vision IA |
 | TAB maintenue | Vision IA temporaire ; navigation native conservée dans le panneau |
@@ -63,7 +64,7 @@ Le test navigateur nécessite Live Server, Node, Playwright et Chrome. Si Playwr
 node berger-des-saisons/tools/test-browser.cjs
 ```
 
-[Résultats navigateur de l’étape 3](verification/browser-results-etape-3.json) · [Capture normale](verification/etape-3.png) · [Capture vision IA](verification/etape-3-debug.png) · [Capture victoire](verification/etape-3-victoire.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
+[Résultats navigateur de l’étape 4](verification/browser-results-etape-4.json) · [Capture normale](verification/etape-4.png) · [Capture vision IA](verification/etape-4-debug.png) · [Capture victoire](verification/etape-4-victoire.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
 
 La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.
 

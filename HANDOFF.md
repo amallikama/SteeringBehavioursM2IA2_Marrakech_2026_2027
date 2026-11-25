@@ -1,3 +1,13 @@
+## Berger des Saisons — étape 4 terminée le 25 novembre 2026
+
+- Décisions du propriétaire : personnalités 40 % normaux / 20 % courageux / 20 % peureux / 20 % paresseux, bélier et agneaux normaux ; courageux à laine sombre, marques colorées et légende en vision IA seulement ; valeurs du tableau et facteur 0,6 ; vitesse max × 1,3 pendant la panique.
+- Code : `entities/barkWave.js` (BarkWave extends Vehicle), `entities/sheep.js` (personnalité, `startPanic`, `receivedFear` marqué MODIF, laine et marques), `entities/dog.js` (recharge), `sketch.js` (`bark()`, ondes, `assignPersonalities()`, peurs de l’image précédente), `ui.js` et `index.html` (barre d’aboiement, légende en vision IA, raccourcis), `config.js` (`bark`, `personalities`, `fearPropagation`).
+- Mesures : propagation 0,714 → 0,429 → 0,257 → 0,154 → 0,093 (rapport 0,6), extinction après le départ du chien ; aboiement sur le troupeau regroupé, à 1 s : cosinus de fuite 0,91 à 1,0, cohérence 0,67 à 0,96, étalement × 1,0 à × 1,8, centre +61 à +106 px ; ensuite retour partiel vers la place du bélier (suivi du leader).
+- Vérifications : `scripts/compare-prof.sh` code 0 (24 identiques, 14 adaptations ; aucune méthode copiée modifiée) ; syntaxe ; test Chrome headless via Live Server : 35 groupes réussis, 0 erreur, 0 avertissement (le test échoue désormais sur tout avertissement p5 ; des avertissements « divide by 0 » venaient de tests qui empilaient des animaux au même point, corrigés). Jouabilité indicative avec chien scripté qui aboie : 1 victoire sur 3, 0 entrée par un mur.
+- Remarque : en vision IA, les repères de `avoidCorrige` (méthode du professeur, dessinés pour chaque animal) chargent la vue et leur point rouge ressemble à la marque des courageux.
+- Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, aboyer (clic ou Espace) près du troupeau, observer la fuite et la recharge, D pour voir personnalités, peur et panique.
+- Commit local de l’étape 4 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 5.
+
 ## Berger des Saisons — clôture en bois et buissons, le 25 novembre 2026
 
 - Demande du propriétaire après validation de l’étape 3 : `entities/post.js` (Post extends Obstacle, piquets bruns reliés par deux planches) et `entities/bush.js` (Bush extends Obstacle, touffes et baies). Les deux ne redéfinissent que `show()` ; le `show()` d’Obstacle, celui du professeur, reste utilisé par les obstacles du clic droit. L’enclos relie chaque piquet au suivant du même côté (jamais à travers la porte).

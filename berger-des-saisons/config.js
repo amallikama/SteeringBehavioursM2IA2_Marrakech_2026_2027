@@ -29,6 +29,24 @@ const CONFIG = {
   // la broute `grazeSeconds` une fois à moins de `eatDistance`, puis elle repousse ailleurs.
   // Il abandonne s’il ne l’a pas atteinte après `giveUpSeconds`.
   flower: { count: 8, radius: 80, grazeSeconds: 2, eatDistance: 14, giveUpSeconds: 6 },
+  // Aboiement (clic gauche ou Espace) : onde de rayon `radius` qui grandit en `waveSeconds` ;
+  // chaque animal libre touché panique `panicSeconds` (× sa personnalité) : peur au maximum et
+  // vitesse max × `panicSpeedMultiplier` pendant la panique seulement. Recharge `cooldownSeconds`.
+  bark: { radius: 220, panicSeconds: 1, cooldownSeconds: 3, waveSeconds: 0.4, panicSpeedMultiplier: 1.3 },
+  // Personnalités des moutons adultes (le bélier et les agneaux restent « normal »).
+  // proportions : part de chaque personnalité dans le troupeau. Les autres valeurs sont des
+  // multiplicateurs de paramètres : rayon de peur, force de fuite, durée de panique, vitesse max,
+  // suivi du bélier, rayon de broutage, peur transmise aux voisins. Aucune méthode du cours ne change.
+  personalities: {
+    proportions: { normal: 0.4, courageux: 0.2, peureux: 0.2, paresseux: 0.2 },
+    normal: { fearRadius: 1, flee: 1, panic: 1, maxSpeed: 1, followLeader: 1, grazeRadius: 1, fearTransmit: 1, mark: null },
+    courageux: { fearRadius: 0.6, flee: 0.7, panic: 0.5, maxSpeed: 1, followLeader: 1, grazeRadius: 1, fearTransmit: 0.5, mark: '#d84940' },
+    peureux: { fearRadius: 1.4, flee: 1.3, panic: 1.5, maxSpeed: 1.1, followLeader: 1, grazeRadius: 1, fearTransmit: 1.3, mark: '#3b7dd8' },
+    paresseux: { fearRadius: 1, flee: 1, panic: 1, maxSpeed: 0.7, followLeader: 0.6, grazeRadius: 1.5, fearTransmit: 1, mark: '#e0b11f' }
+  },
+  // Propagation de la peur : un mouton reçoit la peur d’un voisin (dans son rayon de perception)
+  // multipliée par ce facteur (< 1 : elle s’atténue de voisin en voisin et s’éteint).
+  fearPropagation: 0.6,
   // Poids partagés par tout le troupeau ; un animal n’utilise que les comportements qu’il possède.
   flockWeights: { separation: 1.6, align: 1, cohesion: 0.7, flee: 3.5, boundaries: 3,
     followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5 },

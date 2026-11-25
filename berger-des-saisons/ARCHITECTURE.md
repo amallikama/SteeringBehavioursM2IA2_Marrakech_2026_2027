@@ -2,7 +2,7 @@
 
 ## Périmètre et moteur
 
-Étape 3 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Flower, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
+Étape 4 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Flower, BarkWave, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Flower, BarkWave, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
 
 Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
@@ -14,6 +14,7 @@ classDiagram
     Obstacle <|-- Post
     Obstacle <|-- Bush
     Vehicle <|-- Flower
+    Vehicle <|-- BarkWave
     Sheep <|-- Ram
     Sheep <|-- Lamb
     Sheep ..> Dog : perception de peur
@@ -191,6 +192,25 @@ Les dessins de Dog et Sheep sont composés de formes simples. Ils utilisent un c
 
 **Limites du cours conservées.** `getObstacleLePlusProche` compare les distances aux centres : un gros obstacle proche peut perdre face à un petit piquet dont le centre est plus près. `avoidCorrige` ne considère que cet obstacle le plus proche.
 
+## Aboiement, personnalités et propagation de la peur (étape 4)
+
+**Aboiement.** Clic gauche dans le pré (jamais sur le panneau) ou Espace (sauf sur un bouton ou le titre du panneau, qu’Espace active). Si la recharge est finie, une onde `BarkWave extends Vehicle` part du chien (anneau qui grandit jusqu’à 220 px en 0,4 s puis s’efface) et chaque animal libre dans ce rayon, bélier et agneaux compris, panique : peur au maximum pendant 1 s × sa personnalité, et vitesse max × 1,3 pendant cette panique seulement. La fuite reste `fleeDog` (flee du dossier 1). Recharge de 3 s, affichée dans le HUD. Paramètres : `CONFIG.bark`.
+
+**Personnalités.** À chaque manche, les moutons adultes reçoivent une personnalité selon `CONFIG.personalities.proportions` : 40 % normaux, 20 % courageux, 20 % peureux, 20 % paresseux (30 moutons : 12, 6, 6, 6) ; le bélier et les agneaux restent normaux. Ce sont des **multiplicateurs de paramètres**, appliqués hors des méthodes du cours : rayon de peur, force de fuite (dans la fonction du comportement `flee`), durée de panique, vitesse max, suivi du bélier (dans la fonction de `followLeader`), rayon de broutage et peur transmise.
+
+| | Rayon de peur | Fuite | Panique | Vitesse max | Suivi du bélier | Broutage | Peur transmise |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| normal | ×1 | ×1 | 1 s | ×1 | ×1 | ×1 | ×1 |
+| courageux | ×0,6 | ×0,7 | 0,5 s | ×1 | ×1 | ×1 | ×0,5 |
+| peureux | ×1,4 | ×1,3 | 1,5 s | ×1,1 | ×1 | ×1 | ×1,3 |
+| paresseux | ×1 | ×1 | 1 s | ×0,7 | ×0,6 | ×1,5 | ×1 |
+
+Signe permanent : le courageux a la laine sombre (le « mouton noir » têtu). En vision IA seulement : marque colorée sur le dos (rouge courageux, bleu peureux, jaune paresseux), légende sous le pré, halo rouge proportionnel à la peur, étiquette « panique ».
+
+**Propagation de la peur.** Peur d’un mouton = la plus grande de : proximité du chien `1 − d / (rayonPeur × personnalité)`, peur reçue, panique (1). Peur reçue = max sur les voisins libres à moins du rayon de perception (60 px) de `peurVoisin × 0,6 × peurTransmise(voisin)`. Calcul en deux passes : chaque mouton lit les peurs de l’image précédente (`fearPrev`), donc le résultat ne dépend pas de l’ordre du tableau. Le facteur étant inférieur à 1 (0,78 au plus pour un peureux), la peur s’atténue de voisin en voisin et s’éteint quand le chien s’éloigne. La peur reçue active `flee` comme la peur directe. Ce calcul est **absent du code du professeur** : ligne `// MODIF` de `Sheep.receivedFear`, listée dans l’inventaire. Il ne fait que moduler le poids de flee, comme `fleeDog`.
+
+**Mesures.** File de 5 moutons espacés de 40 px, chien près du premier : peurs 0,714 ; 0,429 ; 0,257 ; 0,154 ; 0,093 (rapport 0,6 à chaque voisin, les deux derniers hors du rayon de peur) ; toutes à 0 après le départ du chien. Aboiement sur le troupeau regroupé, chien à 120 px à l’ouest de son centre (27 à 35 animaux touchés sur 35), à 1 s : direction moyenne de fuite alignée sur « loin du chien » (cosinus 0,91 à 1,0), cohérence des directions 0,67 à 0,96, 86 à 97 % des animaux qui s’éloignent, étalement × 1,0 à × 1,8, centre du troupeau déplacé de +61 à +106 px. Ensuite, les suiveurs plus rapides reviennent vers la place du bélier : à 3 s, le centre reste à +71 à +192 px du point de départ, et revient vers le chien quand le bélier est parti dans l’autre sens (suivi du leader).
+
 ## Panneau et lecture du debug
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
@@ -277,10 +297,11 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:973` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
-- `entities/sheep.js:129` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:136` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:168` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:169` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:187` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:188` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:78` — `received = Math.max(received, other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit); // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
+- `entities/sheep.js:162` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:169` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:201` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:202` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:220` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:221` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `world/enclosure.js:84` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`

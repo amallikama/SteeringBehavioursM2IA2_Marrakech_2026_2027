@@ -11,6 +11,7 @@ class Dog extends Vehicle {
     this.exhausted = false;
     this.sprinting = false;
     this.heading = 0; // Conserve le dernier cap lorsque le chien s’arrête.
+    this.barkCooldown = 0; // Secondes avant de pouvoir aboyer de nouveau.
     // Même combinaison que applyBehaviors du dossier 6 : arrive 0.2, avoid 3, separate 0.2, boundaries 3.
     // avoid utilise avoidCorrige (version corrigée du dossier 6) ; separate garde ses distances au troupeau.
     this.behaviors.add('arrive', () => this.arrive(this.target, 0), CONFIG.weights.arrive);
@@ -22,6 +23,7 @@ class Dog extends Vehicle {
 
   // Endurance en secondes ; la locomotion conserve les unités par image du cours.
   prepare(dt, sprintRequested) {
+    this.barkCooldown = Math.max(0, this.barkCooldown - dt);
     if (!sprintRequested && this.endurance >= CONFIG.dog.recoveryThreshold) this.exhausted = false;
     this.sprinting = sprintRequested && !this.exhausted && this.endurance > 0;
     if (this.sprinting) {

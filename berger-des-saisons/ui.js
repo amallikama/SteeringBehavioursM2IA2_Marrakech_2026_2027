@@ -13,6 +13,9 @@ class UI {
     this.stamina = document.getElementById('stamina');
     this.staminaText = document.getElementById('stamina-text');
     this.chrono = document.getElementById('chrono');
+    this.barkBar = document.getElementById('bark');
+    this.barkText = document.getElementById('bark-text');
+    this.personalityLegend = document.getElementById('personalities');
     this.banner = document.getElementById('victory');
     this.fields = [];
     this.slider('Vitesse du chien', 'px / image', 0.5, 10, 0.1,
@@ -140,6 +143,12 @@ class UI {
         ? 'Nouveau record !' : `Record : ${HerdRound.format(round.best)}`;
     }
     this.stamina.value = this.vehicle.endurance;
+    // Aboiement : barre pleine quand il est prêt, qui se remplit pendant la recharge.
+    const cooldown = this.vehicle.barkCooldown;
+    this.barkBar.value = 1 - cooldown / CONFIG.bark.cooldownSeconds;
+    this.barkText.textContent = cooldown > 0 ? `Aboiement dans ${cooldown.toFixed(1)} s` : 'Aboiement prêt';
+    // Légende des personnalités : seulement en vision IA (D / TAB).
+    this.personalityLegend.hidden = !Vehicle.debug;
     this.staminaText.textContent = this.vehicle.exhausted ? 'Repos · relâchez Maj' :
       this.vehicle.sprinting ? 'Sprint' : `Endurance ${Math.round(this.vehicle.endurance * 100)} %`;
     // Mesure rafraîchie deux fois par seconde, sans multiplier les écritures DOM.
