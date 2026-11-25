@@ -35,11 +35,11 @@
       "test": "Sprint : déplacement réel plus rapide, vitesses bornées",
       "distances": [
         201.80000000000013,
-        305.80000000596056
+        305.574164265767
       ],
       "speeds": [
         3.999999999999909,
-        7.199999994039535
+        7.122691774599461
       ]
     },
     {
@@ -64,7 +64,7 @@
       "maxExcursion": 0,
       "finalOutside": 0,
       "maxSpeed": 1.8000000000000005,
-      "minPairDistance": 16.69397886827365,
+      "minPairDistance": 18.484633498518463,
       "boundary": [
         0.2,
         0
@@ -80,7 +80,7 @@
     {
       "test": "Mesure du rendu normal à 60 moutons (headless)",
       "sheep": 60,
-      "fps": 60.00600060006001,
+      "fps": 59.99880002399953,
       "frames": 100
     },
     "D reste synchronisé après un clic sur la checkbox du panneau.",
@@ -98,9 +98,9 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 129,
+      "moyenneAuBelier": 133,
       "suiveurs": 30,
-      "brouteurs": 3,
+      "brouteurs": 0,
       "libres": 30,
       "ramOutside": 0,
       "belierSansSuivi": true
@@ -121,7 +121,7 @@
     {
       "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
       "agneaux": 4,
-      "mediane": 27,
+      "mediane": 28,
       "d": 20
     },
     {
@@ -131,34 +131,34 @@
         "place"
       ],
       "distancePlace": 0,
-      "compteur": 23,
-      "hud": "23 / 35 dans l’enclos · 2 alertés"
+      "compteur": 1,
+      "hud": "1 / 35 dans l’enclos · 2 alertés"
     },
     {
       "test": "Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs",
       "manches": [
         {
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 33,
+          "total": 35,
+          "parLaPorte": 33,
+          "parUnMur": 0
+        },
+        {
           "gagne": true,
-          "secondes": 43,
+          "secondes": 42,
           "rentres": 35,
           "total": 35,
           "parLaPorte": 35,
           "parUnMur": 0
         },
         {
-          "gagne": false,
-          "secondes": 180,
-          "rentres": 9,
+          "gagne": true,
+          "secondes": 145,
+          "rentres": 35,
           "total": 35,
-          "parLaPorte": 9,
-          "parUnMur": 0
-        },
-        {
-          "gagne": false,
-          "secondes": 180,
-          "rentres": 30,
-          "total": 35,
-          "parLaPorte": 30,
+          "parLaPorte": 35,
           "parUnMur": 0
         }
       ]
@@ -266,27 +266,31 @@
       ]
     },
     {
-      "test": "Aboiement : fuite dans une direction cohérente sans éparpiller (à 1 s : cos > 0,8, cohérence > 0,6, étalement < × 3, centre > +30 px)",
+      "test": "Aboiement : fuite cohérente sans éparpiller (à 1 s, moyenne : cos > 0,75, cohérence > 0,6 ; chaque essai : cos > 0,5, étalement < × 3, centre > +30 px)",
       "essais": [
         {
-          "cos": 0.95,
-          "coherence": 0.67,
-          "ratioEtalement": 1.11,
-          "deplacementCentre": 77
+          "cos": 0.96,
+          "coherence": 0.86,
+          "ratioEtalement": 1.38,
+          "deplacementCentre": 82
         },
         {
-          "cos": 0.92,
-          "coherence": 0.96,
-          "ratioEtalement": 1.22,
-          "deplacementCentre": 91
+          "cos": 1,
+          "coherence": 0.78,
+          "ratioEtalement": 0.96,
+          "deplacementCentre": 101
         },
         {
-          "cos": 0.98,
-          "coherence": 0.87,
-          "ratioEtalement": 1.28,
-          "deplacementCentre": 94
+          "cos": 0.93,
+          "coherence": 0.85,
+          "ratioEtalement": 0.96,
+          "deplacementCentre": 107
         }
-      ]
+      ],
+      "moyennes": {
+        "cos": 0.96,
+        "coherence": 0.83
+      }
     },
     {
       "test": "Victoire : bandeau avec temps et record, R relance, meilleur temps relu après rechargement",
@@ -296,16 +300,27 @@
     },
     "Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.",
     {
+      "test": "Calques de la vision IA : défaut (évitement masqué), cases liées à CONFIG, légende selon le calque personnalités",
+      "defaut": {
+        "avoid": false,
+        "forces": true,
+        "fear": true,
+        "personalities": true,
+        "leader": true,
+        "enclosure": true
+      }
+    },
+    {
       "test": "Clic droit : pose (rayon 20 à 100), retrait sur un obstacle posé, refus devant la porte ; R garde les obstacles, le bouton les retire",
       "premier": {
         "x": 500,
         "y": 600,
-        "r": 35.63276443131949
+        "r": 20.888574526789483
       }
     },
     {
       "test": "Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact",
-      "ratio": 0.23,
+      "ratio": 0.27,
       "background": "rgba(255, 253, 242, 0.7)"
     },
     "Accordéon, captures avec/sans debug et absence de débordement à 680 px."

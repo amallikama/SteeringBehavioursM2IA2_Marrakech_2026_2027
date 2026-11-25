@@ -14,9 +14,12 @@ class DebugView {
   show(vehicle) {
     if (!Vehicle.debug) return;
     push();
-    for (const [name, force] of vehicle.behaviors.lastForces) {
-      const col = CONFIG.debug.colors[name] || CONFIG.debug.colors.flock;
-      vehicle.drawVector(vehicle.pos, force.copy().mult(CONFIG.debug.scale), col);
+    // Calque « forces du troupeau » : contributions pondérées de chaque comportement.
+    if (CONFIG.debugLayers.forces) {
+      for (const [name, force] of vehicle.behaviors.lastForces) {
+        const col = CONFIG.debug.colors[name] || CONFIG.debug.colors.flock;
+        vehicle.drawVector(vehicle.pos, force.copy().mult(CONFIG.debug.scale), col);
+      }
     }
     // Un agent peut choisir ses propres étiquettes (le mouton n’affiche que sa fuite) ;
     // sinon on liste ses comportements actifs.
@@ -34,6 +37,7 @@ class DebugView {
 
   // Étiquettes par défaut (le chien) : comportements actifs, avec leur nom en français.
   activeLabels(vehicle) {
+    if (!CONFIG.debugLayers.forces) return []; // Étiquettes de comportements : calque « forces ».
     const labels = [];
     for (const behavior of vehicle.behaviors.entries.values()) {
       if (!behavior.active) continue;

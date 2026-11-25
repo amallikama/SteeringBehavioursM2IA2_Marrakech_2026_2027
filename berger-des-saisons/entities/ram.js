@@ -70,7 +70,7 @@ class Ram extends Sheep {
   // Mouton plus gros, tête plus sombre et cornes enroulées ; en vision IA, le cercle avant
   // (rouge) et la place visée par les suiveurs (verte).
   show() {
-    if (Vehicle.debug && !this.penned) {
+    if (Vehicle.debug && CONFIG.debugLayers.leader && !this.penned) { // Calque « suivi du bélier ».
       const front = this.getFrontExclusionCenter();
       const slot = this.getFormationSlot(0, 1.5);
       push();

@@ -19,7 +19,7 @@ class Lamb extends Sheep {
 
   // En vision IA, un trait relie l’agneau à sa mère tant qu’il la suit.
   show() {
-    if (Vehicle.debug && !this.penned) {
+    if (Vehicle.debug && CONFIG.debugLayers.leader && !this.penned) { // Calque « suivi du bélier ».
       push();
       stroke(57, 126, 72, 120);
       strokeWeight(1);

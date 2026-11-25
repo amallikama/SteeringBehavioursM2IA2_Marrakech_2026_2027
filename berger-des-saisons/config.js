@@ -66,6 +66,8 @@ const CONFIG = {
   // désactiverait l’évitement au chargement (load désactive les comportements absents).
   saveKeys: { dog: 'chien-etape-3', flock: 'troupeau-etape-3' },
   boundariesDistance: 25,
+  // Calques de la vision IA (cases du panneau) : tous visibles sauf l’évitement (repères d’avoidCorrige).
+  debugLayers: { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true },
   debug: { scale: 80, colors: { // scale : longueur des vecteurs de force en vision IA (curseur).
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',

@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Calques de la vision IA
+
+- Cases par calque dans la vision IA ; repères d’avoidCorrige masqués par défaut (condition de calque seulement, MODIF).
+- Marques de personnalité en losange ; légende mise à jour.
+- Tests stabilisés ; trois passages consécutifs sans erreur ni avertissement.
+
 ## 2026-11-25 · Berger des Saisons · Étape 4 · Aboiement et personnalités
 
 - Aboiement au clic gauche ou Espace : onde BarkWave, panique 1 s (vitesse × 1,3), recharge 3 s.

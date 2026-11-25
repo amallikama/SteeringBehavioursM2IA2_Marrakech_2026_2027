@@ -123,7 +123,7 @@ class Enclosure {
     textSize(12);
     textAlign(CENTER);
     text('ENCLOS', this.x + this.w / 2, this.y + this.h + 24);
-    if (Vehicle.debug) {
+    if (Vehicle.debug && CONFIG.debugLayers.enclosure) { // Calque « enclos et places ».
       for (const p of this.places) {
         fill(p.animal ? 'rgba(57,126,72,0.7)' : 'rgba(37,59,49,0.25)');
         circle(p.pos.x, p.pos.y, 4);

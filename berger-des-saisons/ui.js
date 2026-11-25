@@ -86,6 +86,19 @@ class UI {
       this.status.textContent = `Chien : ${chien.message} Troupeau : ${troupeau.message}`;
       this.refresh();
     });
+    // Calques de la vision IA : une case par calque, liée à CONFIG.debugLayers.
+    const layers = document.getElementById('layers');
+    for (const [name, label] of [['avoid', 'Évitement'], ['forces', 'Forces du troupeau'], ['fear', 'Peur et panique'],
+      ['personalities', 'Personnalités'], ['leader', 'Suivi du bélier'], ['enclosure', 'Enclos et places']]) {
+      const wrapper = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.id = `layer-${name}`;
+      box.checked = CONFIG.debugLayers[name];
+      box.addEventListener('change', () => { CONFIG.debugLayers[name] = box.checked; });
+      wrapper.append(box, ` ${label}`);
+      layers.append(wrapper);
+    }
     // Efface le meilleur temps enregistré (par exemple un record obtenu avant la clôture solide).
     document.getElementById('clear-best').addEventListener('click', () => {
       round.clearBest();
@@ -148,7 +161,7 @@ class UI {
     this.barkBar.value = 1 - cooldown / CONFIG.bark.cooldownSeconds;
     this.barkText.textContent = cooldown > 0 ? `Aboiement dans ${cooldown.toFixed(1)} s` : 'Aboiement prêt';
     // Légende des personnalités : seulement en vision IA (D / TAB).
-    this.personalityLegend.hidden = !Vehicle.debug;
+    this.personalityLegend.hidden = !(Vehicle.debug && CONFIG.debugLayers.personalities);
     this.staminaText.textContent = this.vehicle.exhausted ? 'Repos · relâchez Maj' :
       this.vehicle.sprinting ? 'Sprint' : `Endurance ${Math.round(this.vehicle.endurance * 100)} %`;
     // Mesure rafraîchie deux fois par seconde, sans multiplier les écritures DOM.

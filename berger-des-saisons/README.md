@@ -22,7 +22,7 @@ Depuis la racine du dépôt, ouvrir `berger-des-saisons/index.html` avec **Live 
 | Souris dans le terrain | Cible du chien ; sur le panneau, la cible ne change pas |
 | Clic gauche dans le pré / Espace | Aboiement (recharge 3 s, barre dans le HUD) |
 | Maj maintenue | Sprint, consommation de l’endurance |
-| D / checkbox | Verrou de vision IA |
+| D / checkbox | Verrou de vision IA ; la ligne « Calques de la vision IA » du panneau choisit ce qui est dessiné (évitement masqué par défaut) |
 | TAB maintenue | Vision IA temporaire ; navigation native conservée dans le panneau |
 | Clic droit dans le pré | Poser un obstacle (rayon 20 à 100) ; sur un obstacle posé, le retirer ; refusé près de l’enclos |
 | P | Pause / reprise |

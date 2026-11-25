@@ -205,7 +205,7 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c0bd97d4b2f
  
      // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
 -    this.drawVector(this.pos, ahead, "yellow");
-+    if (Vehicle.debug) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé.
++    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.
 +      push(); // MODIF : isoler les dessins du debug, sans changer la force.
 +      this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
 +      this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
@@ -218,7 +218,7 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c0bd97d4b2f
  
  
      // On dessine le point au bout du vecteur ahead pour debugger
-+    if (Vehicle.debug) { // MODIF : isoler les points et la zone du debug.
++    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.
 +      push(); // MODIF : isoler les dessins du debug, sans changer la force.
      fill("red");
      circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
@@ -241,7 +241,7 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c0bd97d4b2f
        }
        // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
 -      this.drawVector(obstacleLePlusProche.pos, force, "yellow");
-+      if (Vehicle.debug) { // MODIF : force visible uniquement en vision IA.
++      if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».
 +        push(); // MODIF : isoler les dessins du debug, sans changer la force.
 +        this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
 +        pop(); // MODIF : isoler les dessins du debug, sans changer la force.

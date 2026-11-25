@@ -215,6 +215,10 @@ Signe permanent : le courageux a la laine sombre (le « mouton noir » têtu). E
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
 
+**Calques de la vision IA** (après validation de l’étape 4). Une ligne de cases sous les réglages, liée à `CONFIG.debugLayers` : évitement (repères d’`avoidCorrige`), forces du troupeau (vecteurs pondérés et étiquettes de comportement), peur et panique (halo, étiquette « panique »), personnalités (losanges et légende), suivi du bélier (cercle avant, place, trait agneau → mère), enclos et places. Tous sont visibles par défaut **sauf l’évitement**, activable. `avoidCorrige` n’est pas modifié : ses trois tests `Vehicle.debug` restent et reçoivent seulement la condition `&& CONFIG.debugLayers.avoid` (lignes `// MODIF` de l’inventaire). Les autres repères du professeur (cercle de freinage d’arrive, cercle de wander, cadre de boundaries) restent liés à `Vehicle.debug` seul. Les marques de personnalité sont des **losanges** cernés de blanc, pour ne plus se confondre avec les points rouges d’`avoidCorrige`.
+
+**Limite de jeu observée** : un mouton entouré de voisins à moins de 60 px atteint mal sa fleur, car la séparation du dossier 7 pousse à pleine force alors que l’arrive freine près de la fleur ; il abandonne après 6 s et en choisit une autre.
+
 Un agent peut fournir ses étiquettes par `debugLabels()`. Le mouton n’en affiche aucune tant qu’il suit le troupeau, son état par défaut ; il affiche « fuite » seulement quand la force de fuite pondérée est la plus grande de ses contributions (changement de comportement dominant). Le chien utilise les étiquettes par défaut de `DebugView.activeLabels()` : ses comportements actifs, « bords » seulement lorsque le confinement produit une force non nulle. Les contributions restent dessinées individuellement, en bleu pour le trio, rouge pour flee, vert pour arrive et orange pour boundaries.
 
 ## Étape 10 prévue : séparation simulation / rendu
@@ -273,18 +277,18 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:491` — `push(); // MODIF : isoler les styles du debug.`
 - `vehicle.js:508` — `pop(); // MODIF : restaurer les styles du debug.`
 - `vehicle.js:523` — `avoid(obstacles, vehicules = []) { // MODIF : véhicules passés explicitement, sans globale.`
-- `vehicle.js:641` — `if (Vehicle.debug) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé.`
+- `vehicle.js:641` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.`
 - `vehicle.js:642` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:643` — `this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:644` — `this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.`
 - `vehicle.js:645` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:646` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:667` — `if (Vehicle.debug) { // MODIF : isoler les points et la zone du debug.`
+- `vehicle.js:667` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.`
 - `vehicle.js:668` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:671` — `fill("lightblue"); // MODIF : adaptation visuelle demandée.`
 - `vehicle.js:680` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:681` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:699` — `if (Vehicle.debug) { // MODIF : force visible uniquement en vision IA.`
+- `vehicle.js:699` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».`
 - `vehicle.js:700` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:701` — `this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:702` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`

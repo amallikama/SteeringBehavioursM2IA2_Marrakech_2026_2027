@@ -242,7 +242,8 @@ class Sheep extends Vehicle {
     for (const [name, force] of this.behaviors.lastForces) {
       if (force.magSq() > best) { best = force.magSq(); dominant = name; }
     }
-    if (this.panicTime > 0) return ['panique'];
+    if (this.panicTime > 0 && CONFIG.debugLayers.fear) return ['panique']; // Calque « peur et panique ».
+    if (!CONFIG.debugLayers.forces) return []; // Comportement dominant : calque « forces ».
     const label = { flee: 'fuite', evadeFront: 'écart', graze: 'broute' }[dominant];
     return label ? [label] : [];
   }
@@ -251,7 +252,7 @@ class Sheep extends Vehicle {
   // a la laine sombre (le « mouton noir » têtu). En vision IA : halo rouge selon la peur et
   // marque de couleur de la personnalité.
   show() {
-    if (Vehicle.debug && !this.penned) {
+    if (Vehicle.debug && CONFIG.debugLayers.fear && !this.penned) {
       push();
       noStroke();
       if (this.fear > 0) {
@@ -284,11 +285,14 @@ class Sheep extends Vehicle {
     fill('#fffaf1');
     circle(r * 1.2, -r * 0.18, 2);
     circle(r * 1.2, r * 0.18, 2);
-    if (Vehicle.debug && this.traits.mark) {
+    if (Vehicle.debug && CONFIG.debugLayers.personalities && this.traits.mark) {
+      // Marque de personnalité : un losange cerné de blanc sur le dos (jamais un point, pour ne pas
+      // la confondre avec les points rouges des repères d’avoidCorrige).
       fill(this.traits.mark);
       stroke(255);
-      strokeWeight(1);
-      circle(-r * 0.2, 0, r * 0.8); // Marque de personnalité sur le dos.
+      strokeWeight(1.5);
+      const m = r * 0.55;
+      quad(-r * 0.2 - m, 0, -r * 0.2, -m, -r * 0.2 + m, 0, -r * 0.2, m);
     }
     pop();
   }

@@ -53,6 +53,8 @@
     kbd { font: inherit; color: #253b31; border: 1px solid #c6cebb; padding: 2px 5px; border-radius: 3px; }
     .legend { display: flex; gap: 18px; flex-wrap: wrap; }
     .legend span::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--color); margin-right: 6px; }
+    /* Personnalités : losanges cernés de blanc, comme les marques dessinées sur les moutons. */
+    #personalities span::before { border-radius: 0; transform: rotate(45deg); outline: 1.5px solid #fff; box-shadow: 0 0 0 2.5px #9aa38c; }
     @media (max-width: 760px) { main { padding: 18px 12px; } h1 { font-size: 30px; } header { align-items: start; } .badge { display: none; } #sliders { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
   </style>
 </head>
@@ -76,6 +78,9 @@
           <button id="clear-best" type="button">Effacer le record</button>
           <button id="clear-obstacles" type="button">Retirer les obstacles</button>
           <span id="status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="actions" id="layers" aria-label="Calques de la vision IA">
+          <span>Calques de la vision IA :</span>
         </div>
       </div>
     </details>
