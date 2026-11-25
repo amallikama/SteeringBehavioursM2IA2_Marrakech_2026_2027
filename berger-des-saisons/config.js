@@ -54,12 +54,17 @@ const CONFIG = {
     followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5,
     bridge: 2, current: 1, wind: 1 },
   // Enclos à droite du pré, porte de 120 px sur le côté gauche ; places espacées en grille. Son fond
-  // touche la bordure du pré (1050 + 202 = 1252) : aucun couloir où coincer un animal derrière.
+  // (1050 + 202 = 1252, piquets jusqu’à 1260) laisse une bande de 20 px jusqu’au bord : elle est bouchée
+  // par corners.backStrip et Enclosure.keepInField (étape 9 ; des animaux y restaient coincés).
   // La clôture est faite de piquets Obstacle (rayon postRadius, tous les postSpacing px).
   enclosure: { x: 1050, y: 190, w: 202, h: 340, gateWidth: 120, spacing: 22,
     postRadius: 8, postSpacing: 12, postColor: '#7a5a33' },
   // Buissons Obstacle centrés sur les 4 coins : boundaries du cours ne corrige qu’un axe dans un coin.
-  corners: { radius: 45, color: '#4f7a3a' },
+  // backStrip : deux buissons qui bouchent les deux bouts de la bande de 20 px entre le fond de l’enclos
+  // (piquets jusqu’à x = 1260) et le bord du pré, où le chien ne passe pas (mesuré : des animaux y
+  // restaient coincés, déjà à l’étape 7). Ils débordent du pré ; avec Enclosure.keepInField, la bande
+  // est inaccessible. Centrés sur la ligne de clôture, ils la rencontrent à angle droit (aucun coin aigu).
+  corners: { radius: 45, color: '#4f7a3a', backStrip: [[1276, 190], [1276, 530]], backStripRadius: 30 },
   // Obstacles posés au clic droit : rayon random(20, 100) comme le mousePressed du professeur ;
   // interdits à moins de `enclosureMargin` px de l’enclos (porte comprise).
   playerObstacles: { minRadius: 20, maxRadius: 100, color: 'green', enclosureMargin: 40 },
@@ -92,16 +97,22 @@ const CONFIG = {
     // Hiver : étoiles selon le temps (stars), limitées par les pertes (lossStars, comme en automne).
     winter: { name: 'Hiver', objective: 'Ramenez le troupeau à la bergerie malgré la nuit et le vent', flowerCount: 0,
       stars: [120, 200], lossStars: [0, 2], bestTimeKey: 'berger-des-saisons.meilleur-temps.hiver', enclosureLabel: 'BERGERIE',
+      nextHint: 'Dernière saison de l’année.',
       palette: { field: '#e9eef5', stripes: 'rgba(150, 170, 200, 0.16)', border: '#9fb0c6', text: '#5d6e86',
         ice: '#cfe3f2', iceEdge: '#a9c8de', cracks: 'rgba(255, 255, 255, 0.85)', drift: '#fbfdff', driftShadow: 'rgba(120, 145, 185, 0.35)' },
       shadow: { dx: 1, dy: 2, alpha: 22, color: [60, 75, 110] }, // Nuit : ombres très douces, bleutées.
       scenery: { look: 'winter', trees: [[200, 120, 26], [740, 605, 26], [960, 110, 24], [150, 585, 26]], weather: 'snow' } }
   },
-  // Décor animé commun : bergerie au-dessus de l’enclos (Sheepfold, obstacle solide qui touche la
-  // clôture : aucun couloir où coincer un animal) et sa fumée (SmokePuff : un Petal à descente négative,
-  // il monte), balancement des arbres (Tree) en px, styles d’arbres par saison.
+  // L’année du berger (étape 9) : ordre des saisons (touches 1 à 4) et clé du meilleur bilan.
+  // Les meilleures étoiles de chaque saison sont sous la clé de son record, « meilleures-etoiles ».
+  campaign: { order: ['spring', 'summer', 'autumn', 'winter'], bestKey: 'berger-des-saisons.meilleur-bilan' },
+  // Décor animé commun : bergerie au-dessus de l’enclos (Sheepfold, obstacle solide) et sa fumée
+  // (SmokePuff : un Petal à descente négative, il monte), balancement des arbres (Tree) en px, styles
+  // d’arbres par saison. La bergerie laisse 49 px jusqu’aux piquets de l’enclos : un passage ouvert des
+  // deux côtés où le chien (26 px) passe. Tangente à la clôture (première version), elle formait deux
+  // coins où des animaux restaient coincés (mesuré avec le chien scripté).
   scenery: {
-    fold: { x: 1150, y: 134, r: 55, chimney: [28, -26] },
+    fold: { x: 1150, y: 88, r: 45, chimney: [24, -20] },
     treeSway: 3,
     smoke: { maxPuffs: 20, everySeconds: 0.3, burstSeconds: 4, burstPetals: 0, petalFall: -0.012, petalMaxSpeed: 0.7,
       petalMaxForce: 0.02, windCarry: 1, petalColors: ['#d9d6cf', '#cfcac0', '#e6e3dc'] },
@@ -201,4 +212,5 @@ const CONFIG = {
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('test')) {
   CONFIG.storagePrefix = 'berger-des-saisons.test.behaviors.';
   for (const season of Object.values(CONFIG.seasons)) season.bestTimeKey += '.test';
+  CONFIG.campaign.bestKey += '.test';
 }

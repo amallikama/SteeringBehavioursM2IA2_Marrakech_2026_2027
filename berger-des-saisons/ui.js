@@ -18,12 +18,22 @@ class UI {
     this.personalityLegend = document.getElementById('personalities');
     this.banner = document.getElementById('victory');
     this.intro = document.getElementById('intro');
+    this.welcome = document.getElementById('welcome');
+    this.summary = document.getElementById('summary');
+    this.cards = document.getElementById('season-cards');
     document.getElementById('start-round').addEventListener('click', () => startRound());
     document.getElementById('replay').addEventListener('click', () => restart());
-    document.getElementById('next-season').addEventListener('click', () => {
-      const next = season.nextSeason();
-      if (next) setSeason(next);
+    document.getElementById('next-season').addEventListener('click', () => goToNextSeason());
+    // Accueil : l’année du berger, ou le choix d’une saison (4 cartes avec record et étoiles).
+    document.getElementById('start-campaign').addEventListener('click', () => startCampaign());
+    document.getElementById('choose-season').addEventListener('click', () => {
+      this.cards.hidden = !this.cards.hidden;
+      if (!this.cards.hidden) this.renderSeasonCards();
     });
+    for (const id of ['home-from-intro', 'home-from-victory', 'summary-home']) {
+      document.getElementById(id).addEventListener('click', () => showHome());
+    }
+    document.getElementById('summary-replay').addEventListener('click', () => startCampaign());
     this.fields = [];
     this.slider('Vitesse du chien', 'px / image', 0.5, 10, 0.1,
       () => CONFIG.dog.maxSpeed, v => CONFIG.dog.maxSpeed = v);
@@ -145,13 +155,94 @@ class UI {
     refresh();
   }
 
-  // Carte de départ : nom et objectif de la saison ; elle masque l’écran de victoire.
+  // Carte de départ : nom et objectif de la saison, rang dans l’année en campagne et troupeau
+  // (survivants de la saison précédente) ; elle masque l’écran de victoire.
   showIntro(currentSeason) {
     document.getElementById('season-name').textContent = currentSeason.name.toLowerCase();
+    this.intro.querySelector('#intro-eyebrow').textContent = campaign.active
+      ? `L’année du berger · ${campaign.index(currentSeason.key)} / 4` : 'Saison';
     this.intro.querySelector('#intro-title').textContent = currentSeason.name;
     this.intro.querySelector('#intro-objective').textContent = `${currentSeason.objective}.`;
+    this.intro.querySelector('#intro-herd').textContent = `Troupeau : ${herd.length} animaux` +
+      (campaign.active && campaign.entering ? ' (les survivants de la saison précédente)' : '');
     this.intro.hidden = false;
     this.banner.hidden = true;
+  }
+
+  // Accueil par-dessus le pré ; le meilleur bilan de l’année y est rappelé.
+  showWelcome() {
+    this.intro.hidden = true;
+    this.banner.hidden = true;
+    this.summary.hidden = true;
+    this.welcome.hidden = false;
+    this.cards.hidden = true;
+    const best = Campaign.readBest();
+    document.getElementById('best-summary').textContent = best
+      ? `Meilleure année : ${best.saved} / ${best.initial} animaux sauvés en ${HerdRound.format(best.time)} · ${best.stars} / ${best.maxStars} étoiles` : '';
+  }
+
+  hideWelcome() { this.welcome.hidden = true; }
+  hideSummary() { this.summary.hidden = true; }
+
+  // Vrai si l’accueil ou le bilan couvre le pré (les touches de jeu attendent).
+  overlayVisible() { return !this.welcome.hidden || !this.summary.hidden; }
+
+  // Cartes « Choisir une saison » : nom, objectif, record et meilleures étoiles de chaque saison.
+  renderSeasonCards() {
+    this.cards.replaceChildren();
+    CONFIG.campaign.order.forEach((key, i) => {
+      const s = CONFIG.seasons[key];
+      const stars = HerdRound.readNumber(Season.bestStarsKey(s)) || 0;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'season-card';
+      button.dataset.season = key;
+      const title = document.createElement('strong');
+      title.textContent = `${i + 1} · ${s.name}`;
+      const objective = document.createElement('span');
+      objective.textContent = s.objective;
+      const record = document.createElement('span');
+      record.className = 'record';
+      record.textContent = `Record ${HerdRound.format(HerdRound.readNumber(s.bestTimeKey))}`;
+      const starLine = document.createElement('span');
+      starLine.className = 'stars-small';
+      starLine.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+      starLine.setAttribute('aria-label', `${stars} étoile${stars > 1 ? 's' : ''} sur 3`);
+      button.append(title, objective, record, starLine);
+      button.addEventListener('click', () => playSeason(key));
+      this.cards.append(button);
+    });
+  }
+
+  // Bilan de l’année : une ligne par saison, puis le total ; meilleur bilan.
+  showSummary(year) {
+    this.banner.hidden = true;
+    this.intro.hidden = true;
+    const body = this.summary.querySelector('tbody');
+    body.replaceChildren();
+    const row = (cells, tag = 'td') => {
+      const tr = document.createElement('tr');
+      for (const c of cells) { const td = document.createElement(tag); td.textContent = c; tr.append(td); }
+      return tr;
+    };
+    for (const r of year.results) {
+      body.append(row([r.name, r.saved, r.lost, HerdRound.format(r.time), '★'.repeat(r.stars) + '☆'.repeat(3 - r.stars)]));
+    }
+    const t = year.totals();
+    const foot = this.summary.querySelector('tfoot');
+    foot.replaceChildren(row(['Année', `${t.saved} / ${t.initial}`, t.lost, HerdRound.format(t.time), `${t.stars} / ${t.maxStars}`], 'th'));
+    const best = Campaign.readBest();
+    document.getElementById('summary-best').textContent = year.newBest ? 'Nouvelle meilleure année !'
+      : best ? `Meilleure année : ${best.saved} / ${best.initial} sauvés en ${HerdRound.format(best.time)}` : '';
+    this.summary.hidden = false;
+  }
+
+  // Fondu à l’entrée d’une saison : le pré apparaît depuis le noir (animation CSS, purement visuelle).
+  fade() {
+    const veil = document.getElementById('fade');
+    veil.classList.remove('play');
+    void veil.offsetWidth; // Relance l’animation.
+    veil.classList.add('play');
   }
 
   // « Commencer » : la carte disparaît et le panneau de réglages se replie (il cache le haut de l’enclos).
@@ -182,8 +273,9 @@ class UI {
     const phase = season.phaseLabel();
     this.chrono.textContent = `${phase ? phase + ' · ' : ''}Temps ${HerdRound.format(round.elapsed)} · Record ${HerdRound.format(round.best)}`;
     // Écran de victoire du niveau : temps, record de la saison, animaux rentrés et étoiles.
-    this.banner.hidden = !round.won && !round.lost;
-    if (round.lost) {
+    // Jamais sous l’accueil ni sous le bilan de l’année.
+    this.banner.hidden = (!round.won && !round.lost) || this.overlayVisible();
+    if (this.overlayVisible()) { /* accueil ou bilan : rien à afficher sur l’écran de victoire */ } else if (round.lost) {
       // Défaite (automne) : trop de pertes.
       this.intro.hidden = true;
       this.banner.querySelector('#victory-title').textContent = `${season.name} perdu : trop de moutons emportés`;
@@ -192,7 +284,9 @@ class UI {
       this.banner.querySelector('#victory-best').textContent = `Pertes : ${season.losses}`;
       this.banner.querySelector('#victory-animals').textContent = `${herd.length} survivants`;
       this.banner.querySelector('#next-season').disabled = true;
-      this.banner.querySelector('#victory-hint').textContent = 'Rejouez pour mieux protéger le troupeau.';
+      this.banner.querySelector('#next-season').textContent = 'Saison suivante';
+      this.banner.querySelector('#victory-hint').textContent = campaign.active
+        ? 'Rejouez la saison pour continuer l’année.' : 'Rejouez pour mieux protéger le troupeau.';
     } else if (round.won) {
       this.intro.hidden = true; // L’écran de victoire n’est jamais superposé à la carte de départ.
       const stars = season.stars(round.elapsed);
@@ -204,10 +298,13 @@ class UI {
         ? 'Nouveau record !' : `Record : ${HerdRound.format(round.best)}`;
       this.banner.querySelector('#victory-animals').textContent = `${penned} / ${herd.length} animaux dans l’enclos` +
         (season.losses !== undefined ? ` · Pertes : ${season.losses}` : '');
-      // « Saison suivante » : actif s’il y a une suite (printemps → été), sinon un message.
+      // « Saison suivante » : actif s’il y a une suite ; après l’hiver de l’année, « Bilan de l’année ».
       const hasNext = Boolean(season.settings.next);
-      this.banner.querySelector('#next-season').disabled = !hasNext;
-      this.banner.querySelector('#victory-hint').textContent = hasNext ? '' : season.nextSeasonHint();
+      const yearDone = !hasNext && campaign.active && campaign.complete();
+      const next = this.banner.querySelector('#next-season');
+      next.disabled = !hasNext && !yearDone;
+      next.textContent = yearDone ? 'Bilan de l’année' : 'Saison suivante';
+      this.banner.querySelector('#victory-hint').textContent = hasNext || yearDone ? '' : season.nextSeasonHint();
     }
     this.stamina.value = this.vehicle.endurance;
     // Aboiement : barre pleine quand il est prêt, qui se remplit pendant la recharge.

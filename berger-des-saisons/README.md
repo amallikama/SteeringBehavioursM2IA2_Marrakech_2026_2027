@@ -1,89 +1,126 @@
 # Le Berger des Saisons
 
-Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
+Un chien de berger guide un troupeau autonome à travers les quatre saisons, grâce aux *steering behaviors* de Craig Reynolds étudiés dans le cours de Michel Buffa. Le joueur ne dirige que le chien ; chaque mouton décide seul, à chaque image, de ce qu’il fait (fuir, suivre le bélier, brouter, traverser le pont en file indienne, éviter un loup…) en combinant des comportements du cours.
 
-**État : étape 8 — les quatre saisons.** Après l’automne et ses loups vient l’hiver : une nuit de neige où l’on ne voit bien qu’autour du chien. La rivière est gelée (on y glisse), le vent souffle en rafales et pousse le troupeau, les congères ralentissent, et un loup solitaire rôde : dans le noir, on ne voit que ses yeux. La lanterne et la fumée de la bergerie guident vers l’enclos. Toutes les saisons ont un décor animé dessiné en p5.js : arbres qui se balancent (de vrais obstacles), bergerie qui fume, ombres selon la lumière de la saison, pluie fine et brouillard en automne, neige et glace qui scintille en hiver ; la case « Décor animé » le masque en vision IA. Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser. Les étapes 0 à 7 ont été validées.
+> **Brouillon du README final** (après l’étape 9, 25 novembre 2026). À relire par le propriétaire : liens de publication, vidéo, outils et section MON EXPERIENCE.
 
-## Lancer et tester
+**État : étapes 0 à 9 terminées.** Les étapes 0 à 7 sont validées ; les étapes 8 (décor animé et Hiver) et 9 (accueil, année du berger, bilan) attendent la validation. Une version 3D sera faite dans un dossier séparé (étape 10).
 
-Depuis la racine du dépôt, ouvrir `berger-des-saisons/index.html` avec **Live Server**. Avec la configuration actuelle : [ouvrir la prairie](http://127.0.0.1:5501/berger-des-saisons/).
+## Jouer
 
-1. Déplacer la souris dans le pré : le chien suit le repère et ralentit à l’approche. Le troupeau réagit à sa proximité et suit le bélier (le plus gros, avec des cornes).
-2. Pousser le bélier vers la porte de l’enclos (côté gauche, seule entrée de la clôture) : le troupeau suit. Chaque animal entré rejoint sa place et n’en ressort plus. Le compteur « x / N dans l’enclos » et le chronomètre sont en bas ; quand tout le troupeau est rentré, un bandeau donne le temps et le record.
-3. Maintenir **Maj** : sprint à 1,8 fois la vitesse normale. La réserve se vide en 4 s et se recharge en 6 s. Après épuisement, relâcher Maj et récupérer au moins 25 % pour repartir.
-4. Ouvrir « Réglages du chien et du troupeau » : le panneau semi-transparent est **par-dessus le canvas**, repliable. Régler vitesse/force du chien, nombre de moutons, peur, voisinage et poids des comportements.
-5. Régler de 10 à 60 moutons et de 0 à 10 agneaux : le troupeau est reconstruit et la manche relancée. Régler la distance d des agneaux et les poids de séparation, alignement, cohésion, fuite, confinement, suivi du bélier et écart devant le bélier.
-6. Activer D ou la checkbox : cercle de freinage au bon diamètre, forces colorées, cercle avant du bélier (rouge) et place visée derrière lui (verte), trait agneau → mère, places de l’enclos. TAB maintenue donne une vision temporaire lorsqu’on utilise le terrain.
-7. P met en pause, y compris l’endurance ; R remet le chien et le troupeau au départ avec les réglages choisis.
-8. Les boutons Enregistrer/Restaurer sauvegardent la **combinaison du chien** et celle du **troupeau** (poids et états, par `BehaviorManager.save`/`load`). Tous les moutons partagent la même combinaison ; elle se restaure aussi après rechargement et s’applique aux moutons ajoutés ensuite.
+- En local : ouvrir `berger-des-saisons/index.html` avec **Live Server** depuis la racine du dépôt ([ouvrir le jeu](http://127.0.0.1:5501/berger-des-saisons/) avec la configuration actuelle). Aucune compilation, aucune ressource réseau : p5.js est copié dans `libraries/`, et tout le décor est dessiné en p5.js, sans image.
+- En ligne (GitHub Pages) : *à renseigner après publication*.
+- Vidéo de démonstration : *à renseigner par le propriétaire*.
+
+L’accueil propose **L’année du berger** (les quatre saisons à la suite ; le troupeau de chaque saison est fait des survivants de la précédente) ou **Choisir une saison** (cartes avec record et meilleures étoiles). À la fin de l’année, un bilan donne les animaux sauvés, perdus et le temps de chaque saison, puis de l’année ; le meilleur bilan est gardé dans le navigateur.
+
+| Saison | Objectif | Ce qui change |
+| --- | --- | --- |
+| Printemps | Rentrer tout le troupeau dans l’enclos | Pré fleuri : les moutons calmes broutent les fleurs ; pluie de pétales. |
+| Été | Franchir le pont et rentrer le troupeau | Le bélier suit un sentier ; pont en file indienne ; rivière lente avec courant ; abeilles qui font peur. |
+| Automne | Protéger le troupeau 2 minutes, puis le rentrer | Trois loups (dominant, opportuniste, prudent) chassent le mouton isolé ; pertes et défaite possible ; pluie fine, brouillard, feuilles. |
+| Hiver | Ramener le troupeau à la bergerie | Nuit : on ne voit bien qu’autour du chien ; glace où l’on glisse ; vent en rafales ; congères ; un loup solitaire dont on ne voit que les yeux. |
+
+Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser (sans chien, aucune victoire).
+
+## Commandes
 
 | Commande | Action |
 | --- | --- |
-| Souris dans le terrain | Cible du chien ; sur le panneau, la cible ne change pas |
-| Clic gauche dans le pré / Espace | Aboiement (recharge 3 s, barre dans le HUD) |
-| Maj maintenue | Sprint, consommation de l’endurance |
-| D / checkbox | Verrou de vision IA ; la ligne « Calques de la vision IA » du panneau choisit ce qui est dessiné (évitement masqué par défaut) |
-| TAB maintenue | Vision IA temporaire ; navigation native conservée dans le panneau |
-| Clic droit dans le pré | Poser un obstacle (rayon 20 à 100) ; sur un obstacle posé, le retirer ; refusé près de l’enclos |
-| P | Pause / reprise |
-| R | Nouvelle manche : chien replacé, réserve rechargée, troupeau et fleurs recréés, chronomètre remis à zéro ; les obstacles posés restent (bouton « Retirer les obstacles ») |
+| Souris dans le pré | Cible du chien (arrive) |
+| Clic gauche / Espace | Aboyer : panique des moutons proches, fuite des loups (recharge 3 s) |
+| Maj maintenue | Sprint (endurance) |
+| Clic droit | Poser ou retirer un obstacle |
+| 1 à 4 | Printemps, Été, Automne, Hiver directement (troupeau complet) |
+| D / case « Vision IA » | Vision IA (forces, rayons, cibles), avec calques au choix |
+| TAB maintenue | Vision IA temporaire |
+| P | Pause |
+| R | Recommencer la saison |
 
-Le HUD indique les animaux rentrés, les animaux alertés, le temps, le record et l’endurance. Le bouton « Effacer le record » du panneau oublie le meilleur temps ; le curseur « Longueur des vecteurs » règle la taille des forces dessinées en vision IA (×80 par défaut). « broute » s’affiche au-dessus d’un mouton quand le broutage domine. En vision IA, un mouton n’a pas d’étiquette tant qu’il suit le troupeau ; « fuite » (chien) ou « écart » (cercle devant le bélier) s’affiche seulement quand cette force devient dominante. Le chien affiche « arrive » et « bords » lorsque le confinement agit. Chaque force reste dessinée séparément. Les couleurs violet/chemin et évitement anticipent des étapes futures.
+Le panneau « Réglages » (par-dessus le pré, repliable) règle le chien, l’effectif (10 à 60 moutons, 0 à 10 agneaux), les rayons et les poids des comportements, enregistre et restaure les combinaisons (`BehaviorManager.save`/`load`). La case « Décor animé » des calques masque, en vision IA, fumée, pluie, neige, brouillard et le balancement des arbres ; la nuit de l’hiver n’est jamais dessinée en vision IA.
 
-La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, puis le poids du BehaviorManager est appliqué. Les trois méthodes de groupe sont copiées à l’identique ; toutes les forces sont calculées avant le déplacement du premier animal. Les moutons démarrent à 1,8 px/image maximum et maxForce 0,2. Le confinement est une force, pas un mur : ses limites aux coins restent celles du code original.
+## Comportements par saison et dossier source
 
-## Sources du cours
+Tous les comportements viennent des dossiers du professeur (`prof-buffa/`), copiés à l’identique dans `vehicle.js` (ou dans la classe qui les utilise) ; les écarts nécessaires sont marqués `// MODIF` (liste plus bas). Chaque animal a un `BehaviorManager` qui fait la somme pondérée des comportements actifs, limitée à `maxForce`.
 
-| Fonctions | Origine dans `prof-buffa/` |
-| --- | --- |
-| seekOriginal, flee (corrigé : vitesse désirée inversée, `// MODIF`) | 1-Seek/vehicle.js |
-| pursue, evade (corrigé : vitesse désirée inversée, `// MODIF`), interceptions parfaites | 2-PursueEvade/vehicle.js |
-| seek principal, arrive(target, d), applyForce, update | 3-Arrival/vehicle.js |
-| Ram : getFrontExclusionCenter, getFormationSlot, update | 3-Arrival/cockroachLeader.js |
-| Sheep.leaderFollowing (règle du soldat) | 3-Arrival/cockroachSoldier.js |
-| Obstacle : constructor, show | 6-ObstacleAvoidance/obstacle.js |
-| Agneau : arrive(précédent.pos, d) | 3-Arrival_correction/snake.js (même méthode arrive) |
-| wander, drawWanderDebug, drawArrow | 4-Wander/vehicle.js |
-| Path, follow, findProjection (sentier du bélier en été) | **5-3-PathFollowingComplex/** |
-| wander des pétales, feuilles, gouttes, flocons, fumée, brouillard, abeilles et loups | 4-Wander/vehicle.js (méthode commune de Vehicle) |
-| avoid, avoidCorrige, boundaries, separate, voisinage, drawVector | 6-ObstacleAvoidance/vehicle.js |
-| align, separation, cohesion, flock | 7-Boids/boids.js |
+| Saison | Agent | Comportements | Dossier source |
+| --- | --- | --- | --- |
+| Toutes | Chien | arrive vers la souris | 3-Arrival |
+| | | avoidCorrige (obstacles), separate (troupeau), boundaries | 6-ObstacleAvoidance |
+| | Moutons | separation, align, cohesion | 7-Boids |
+| | | flee du chien (corrigé), proportionnel à la proximité | 1-Seek |
+| | | suivi du bélier : place derrière lui, fuite du cercle devant lui | 3-Arrival (cockroachLeader, cockroachSoldier) |
+| | | arrive vers sa place dans l’enclos | 3-Arrival |
+| | | avoidCorrige, boundaries | 6-ObstacleAvoidance |
+| | Bélier | wander | 4-Wander |
+| | Agneaux | arrive(mère, d) | 3-Arrival_correction (snake.js) |
+| | Obstacles, piquets, arbres, bergerie | Obstacle devenu Vehicle | 6-ObstacleAvoidance (obstacle.js) |
+| | Fumée de la bergerie | wander (+ montée) | 4-Wander |
+| Printemps | Moutons calmes | arrive vers une fleur (broutage) | 3-Arrival |
+| | Pétales | wander (+ descente) | 4-Wander |
+| Été | Bélier | follow du sentier (Path), puis arrive en fin de sentier | 5-3-PathFollowingComplex, 3-Arrival |
+| | Moutons sur le pont | arrive vers le point 22 px derrière le précédent (file indienne) | 3-Arrival |
+| | Abeilles | wander autour de la ruche, arrive pour y revenir | 4-Wander, 3-Arrival |
+| Automne | Loups | wander, pursuePerfect du mouton isolé, flee du chien, seek pour partir | 4-Wander, 2-PursueEvade, 1-Seek, 3-Arrival |
+| | Moutons | evade du loup (corrigé), peur transmise aux voisins | 2-PursueEvade |
+| | Feuilles, pluie | wander (+ chute) | 4-Wander |
+| | Brouillard | wander | 4-Wander |
+| Hiver | Loup solitaire | comme en automne (rôle « prudent ») | 4-Wander, 2-PursueEvade, 1-Seek, 3-Arrival |
+| | Moutons | comme toutes saisons, plus le vent ; glace (force max × 0,4) et congères (vitesse max × 0,6) changent seulement des paramètres | — |
+| | Neige | wander (+ chute, vent) | 4-Wander |
 
-Voir [l’architecture](ARCHITECTURE.md), [les étapes](specification.md) et **[les diffs complets par méthode](verification/diffs-professeur.md)**. Les commentaires originaux sont conservés dans les corps copiés ; les différences nécessaires sont marquées `// MODIF`.
+Sélection d’action (Reynolds) : chaque agent active ou désactive ses comportements selon la situation (menace proche → fuite ; calme → brouter ; sur le pont → file indienne ; loup : fuite, chasse ou errance ; entré dans l’enclos → seulement sa place).
 
-## Vérifications reproductibles
+## Écarts au code du professeur : les `// MODIF` justifiées
+
+100 lignes portent `// MODIF : raison`. `scripts/compare-prof.sh` vérifie à chaque étape que toute ligne ajoutée ou remplacée dans une méthode copiée en porte une, et qu’aucune ligne n’est supprimée sans contrepartie. Inventaire ligne par ligne : [ARCHITECTURE.md](ARCHITECTURE.md#inventaire-exact-des-lignes-modif) ; diffs complets : [verification/diffs-professeur.md](verification/diffs-professeur.md).
+
+| Fichier | Lignes | Écart | Justification |
+| --- | --- | --- | --- |
+| `vehicle.js` | 20 | Constructeur : initialisation des propriétés de tous les dossiers réunis, et du BehaviorManager | Les méthodes de 7 dossiers vivent dans une seule classe Vehicle. |
+| | 2 | Noms distincts : `seekOriginal` (1-Seek), `findProjectionObstacle` (6) | Deux versions du même nom coexistent. |
+| | 5 | `flee` : vitesse désirée inversée au lieu de la force | Implémentation correcte des slides : l’ancien `flee` donnait une force nulle à un mouton qui courait vers le chien (mesuré). Décision du propriétaire. |
+| | 3 | `evade` : même correction, vers le point prédit | Même défaut que `flee` (force nulle face au loup) ; décision du propriétaire. |
+| | 4 | `separate` : noms de propriétés (`maxspeed` → `maxSpeed`…) | Le code du cours appelait des propriétés inexistantes. |
+| | 2 | `flock` retourne la somme sans l’appliquer | C’est le BehaviorManager qui applique la force. |
+| | 1 | `avoid` reçoit les véhicules en paramètre | Pas de variable globale. |
+| | 32 | Dessins de debug isolés (`push`/`pop`), affichés seulement en vision IA, calque « évitement » ; diamètre du cercle de freinage | Affichage seulement : aucun calcul de force ne change. |
+| `path.js` | 15 | `display(returnFrom)` : segment de retour du chemin fermé en pointillés | Affichage seulement ; `follow` est identique. |
+| `entities/obstacle.js` | 2 | Obstacle hérite de Vehicle, vitesse max nulle | Règle du cours : tout objet est un Vehicle. |
+| `entities/petal.js` | 2 | Descente constante ; vent de l’hiver | Forces constantes absentes du cours (gravité des pétales, vent sur neige et fumée). |
+| `entities/sheep.js` | 2 | Courant de la rivière ; vent de l’hiver | Forces constantes absentes du cours. |
+| | 1 | Peur transmise aux voisins | Propagation de la peur, demandée par le propriétaire. |
+| | 1 | Fuite proportionnelle à la proximité de la menace (flee ou evade) | Demandée par le propriétaire. |
+| | 5 | Règle du soldat (cockroachSoldier) : nom distinct, forces mémorisées et commutation au lieu de `applyForce` | Le BehaviorManager applique la force. |
+| `world/enclosure.js` | 3 | Contraintes de position en dernier recours : piquets solides, loups (et bélier non poussé) hors de l’enclos, troupeau et chien dans le pré | Comme `edges()` : `avoidCorrige` ne regarde que devant, et les poussées du troupeau faisaient traverser la clôture (97 traversées sur 4 manches sans contrainte, 0 avec) ; la bande derrière l’enclos piégeait des animaux. |
+
+## Architecture
+
+Une classe par fichier ; tout objet animé est un Vehicle ou une sous-classe (animaux, obstacles, arbres, bergerie, pétales, feuilles, gouttes, flocons, fumée, brouillard, reflets de la glace) ; un BehaviorManager par véhicule. Les utilitaires sans mouvement (Path, Enclosure, HerdRound, Light, Scenery, WolfPack, Season et ses quatre sous-classes, Campaign, UI) ne sont pas des véhicules. Toutes les forces sont calculées avant le déplacement du premier agent. Tous les paramètres sont dans `config.js`. Détails, diagramme de classes et mesures : [ARCHITECTURE.md](ARCHITECTURE.md) ; étapes et décisions : [specification.md](specification.md).
+
+## Vérifications
 
 ```sh
-scripts/compare-prof.sh
+scripts/compare-prof.sh                         # copies identiques au cours, MODIF justifiées (code de retour 0 attendu)
+node berger-des-saisons/tools/test-browser.cjs  # parcours complet dans Chrome headless (Live Server, Playwright)
 ```
 
-Le script extrait les méthodes copiées de `vehicle.js`, `entities/ram.js`, `entities/sheep.js` et `entities/obstacle.js`, imprime les vrais diffs et refuse toute ligne ajoutée/remplacée sans `// MODIF :`, ainsi que les suppressions isolées. Il lit `../prof-buffa/` et ne l’écrit jamais. Pour une autre localisation : `--source /chemin/vers/prof-buffa`. Il contrôle que le rapport enregistré correspond encore aux sources et aux copies, sans masquer les changements autorisés.
+Le test ouvre la page avec `?test` : records, étoiles, bilan et réglages sont enregistrés sous des clés à part, effacées à la fin ; il échoue sur toute erreur ou tout avertissement de la console. `PLAYWRIGHT_MODULE`, `CHROME_BIN` et `BERGER_URL` sont configurables. Dernier passage : 60 groupes, 0 erreur, 0 avertissement ; `compare-prof.sh` : 22 méthodes identiques, 16 adaptations conformes.
 
-Le test navigateur nécessite Live Server, Node, Playwright et Chrome. Si Playwright n’est pas résolu par Node, fournir `PLAYWRIGHT_MODULE` avec son chemin local ; `CHROME_BIN` et `BERGER_URL` sont également configurables :
+Mesures principales (détails dans ARCHITECTURE.md) :
 
-```sh
-node berger-des-saisons/tools/test-browser.cjs
-```
+- 60 images/s dans les quatre saisons avec 60 moutons, 10 agneaux et tous les effets (3,4 à 3,9 ms de calcul par image, 4,6 à 5,0 ms en vision IA ; Chrome headless).
+- Automne, chien scripté : 1 à 6 pertes (médiane 2) ; sans chien : 7 à 13 pertes, aucune victoire.
+- Hiver, chien scripté : 5 victoires sur 5, aucune perte ; sans chien : aucune victoire.
 
-Le test ouvre la page avec `?test` : records et réglages y sont enregistrés sous des clés à part, effacées à la fin, dans un profil Chrome temporaire. Il n’écrit jamais dans les records du joueur.
+Résultats et captures : [étape 9](verification/browser-results-etape-9.json) · accueil : [capture](verification/etape-9-accueil.png), [choix des saisons](verification/etape-9-choix.png), [bilan de l’année](verification/etape-9-bilan.png) · hiver : [capture](verification/etape-8-hiver.png), [vision IA](verification/etape-8-hiver-debug.png) · décor : [automne](verification/etape-8-automne-decor.png), [printemps](verification/etape-8-printemps-decor.png) · automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · été : [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · printemps : [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · [sortie de compare-prof](verification/compare-prof.txt).
 
-[Résultats navigateur de l’étape 8](verification/browser-results-etape-8.json) · Hiver : [capture](verification/etape-8-hiver.png), [vision IA](verification/etape-8-hiver-debug.png) · Décor : [automne](verification/etape-8-automne-decor.png), [printemps](verification/etape-8-printemps-decor.png) · [Étape 7](verification/browser-results-etape-7.json) · Automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · Été : [carte](verification/etape-6-ete-depart.png), [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · Printemps : [carte](verification/etape-5-depart.png), [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
+## Outils
 
-La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.
-
-## Bonus prévu après l’étape 9 : vue 3D
-
-L’étape 10 est inscrite dans la [spécification](specification.md), **sans implémentation à ce stade**. La simulation restera en 2D ; Renderer2D et Renderer3D dessineront le même état. La vue WEBGL proposera une caméra inclinée suivant le chien, un zoom molette, des volumes simples, le debug projeté au sol et un HUD 2D avec police chargée. La souris sera convertie vers le plan du sol par intersection rayon/plan. Objectif : 45 FPS minimum pour 40 moutons.
-
-La touche 3 est demandée pour la bascule ; son conflit avec l’accès direct à Automne prévu à l’étape 9 sera réglé à l’étape 10. Aucun raccourci de saison ni renderer 3D n’est actif aujourd’hui.
-
-## Publication et outils
-
-- GitHub Pages : à renseigner après publication autorisée ; aucun déploiement effectué.
-- Vidéo YouTube : à renseigner par le propriétaire.
-- IDE : espace de travail VS Code, extension Live Server.
-- Assistant IA : Codex (famille GPT-6 ; identifiant précis non exposé dans cette session).
-- Bibliothèques : p5.js et p5.sound copiés localement depuis `prof-buffa/1-Seek/libraries/`.
+- IDE : Visual Studio Code, extension Live Server.
+- Assistants IA (*à vérifier par le propriétaire*) : Codex dans VS Code (modèle GPT-6.2 Astra), pour l’étape 0 et le début de l’étape 1 ; Claude Code dans VS Code (modèle Claude Opus 5.5, `claude-opus-5-5`), de la fin de l’étape 1 à l’étape 9.
+- Bibliothèques : p5.js et p5.sound, copiés localement depuis `prof-buffa/1-Seek/libraries/`.
+- Tests : Node, Playwright et Chrome headless.
 
 ## MON EXPERIENCE
 

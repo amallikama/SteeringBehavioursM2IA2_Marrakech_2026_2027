@@ -15,9 +15,9 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [DONE] Étape 6 — Summer : transhumance. Le bélier suit le sentier (Path et follow de 5-3) jusqu’à 120 px de la porte puis attend ; pont en file indienne (commutation, cible 22 px derrière le précédent dans l’axe) ; rivière lente à courant (MODIF), rives de roseaux sauf au pont et au gué ; abeilles en wander que les moutons fuient. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 (bouchon d’entrée du pont gardé, jugé réaliste) ; ensuite, segment de retour du chemin fermé en pointillés gris en vision IA, avec sa légende.
 - [DONE] Étape 7 — Autumn : protéger 2 minutes (porte fermée par une barrière de Post) puis rentrer le troupeau ; trois loups (une classe Wolf, rôles dominant / opportuniste / prudent dans CONFIG) en wander puis pursuePerfect sur le mouton isolé ; moutons en evade (corrigé, MODIF) ; l’aboiement fait fuir les loups ; pertes, défaite à 35 % du troupeau, étoiles selon les pertes ; le bélier n’entre que poussé par le chien. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 (4 et 5 pertes sur deux manches jugées acceptables avec un chien scripté basique).
 - [DONE] Étape 8 — décor animé commun (arbres obstacles qui se balancent, bergerie et fumée, ombres par saison, pluie et brouillard en automne, neige et rivière gelée en hiver ; case « Décor animé ») et Winter : glace, vent en rafales (MODIF), congères, nuit autour du chien, lanterne de la bergerie, loup solitaire (rôle prudent) dont on ne voit que les yeux dans la nuit. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Enchaînée avec l’étape 9 sans validation intermédiaire (décision du propriétaire) ; validation au rapport final.
-- [CURRENT] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
+- [DONE] Étape 9 — accueil, choix des saisons (cartes avec record et étoiles), l’année du berger (troupeau = survivants de la saison précédente), fondus, touches 1 à 4, bilan des sauvés/perdus/temps et meilleur bilan ; corrections du terrain trouvées en jouant l’année (bergerie déplacée, bande derrière l’enclos bouchée, troupeau tenu dans le pré, coins solides). Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire (rapport unique des étapes 8 et 9).
 
-Les étapes 0 à 7 sont validées ; l’étape 8 est terminée, l’étape 9 est en cours (rapport unique à la fin des deux). L’étape 10 sera une version 3D **dans un dossier séparé**, décrite par le propriétaire après l’étape 9 ; elle ne touchera pas ce dossier. `entities/` et `world/` contiennent les classes listées dans ARCHITECTURE.md, sans coquilles inutilisées.
+Les étapes 0 à 7 sont validées ; les étapes 8 et 9 sont terminées et attendent la validation du propriétaire (rapport unique). L’étape 10 sera une version 3D **dans un dossier séparé**, décrite par le propriétaire après l’étape 9 ; elle ne touchera pas ce dossier. `entities/` et `world/` contiennent les classes listées dans ARCHITECTURE.md, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -116,6 +116,17 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - Terrain centralisé (`Season.terrainFactors`) : eau, glace, congère ; appliqué au mouton, au chien et au loup.
 - Mesures : équilibrage de l’hiver (avec et sans chien scripté) et images/s avec 60 moutons et tous les effets (ARCHITECTURE.md).
 - Tests ajoutés : décor (classes, solides, fumée qui monte, masquage en vision IA), carte de l’hiver depuis l’automne, glace/congère/vent/neige, nuit et yeux du loup, sans chien pas de victoire en hiver.
+
+## Recette de l’étape 9
+
+- Accueil sans « ?saison » ; avec « ?saison=ete|automne|hiver », la carte de départ directement (tests et mesures).
+- « L’année du berger » : printemps → été → automne → hiver ; troupeau de chaque saison = survivants de la précédente ; « Rejouer » garde le troupeau d’entrée ; changer l’effectif interrompt l’année.
+- « Choisir une saison » et touches 1 à 4 : troupeau complet. Bouton « Accueil » sur les cartes de départ, de victoire et le bilan.
+- Fondu à l’entrée de chaque saison (CSS, visuel seulement, n’empêche aucun clic).
+- Bilan : par saison et pour l’année ; meilleur bilan et meilleures étoiles par saison dans localStorage (clés `.test` en mode test).
+- Corrections : bergerie (rayon 45, centre y = 88), deux buissons solides au bout de la bande derrière l’enclos, `Enclosure.keepInField` (MODIF), buissons de coin solides. Mesures avant/après dans ARCHITECTURE.md.
+- Tests ajoutés : accueil au chargement, cartes et touches, année complète avec pertes et survivants, bilan, meilleur bilan, interruption par l’effectif ; 6 buissons solides.
+- Après l’étape 9 : brouillon du README final (MON EXPERIENCE vide pour le propriétaire, IDE et modèles d’IA, comportements par saison et dossier source, liste des MODIF justifiées).
 
 ## Étape 10 — version 3D dans un dossier séparé (décision du 25 novembre 2026)
 

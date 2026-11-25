@@ -27,6 +27,14 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     await page.waitForFunction(() => typeof ui !== 'undefined' && ui && frameCount > 5);
     assert.deepEqual(await page.evaluate(() => [width, height]), [1280, 720]);
     results.push('Canvas 1280 × 720, scripts et bibliothèques chargés.');
+    // Étape 9 : sans « ?saison », l’accueil couvre le pré ; Espace n’y démarre rien ; la touche 1 lance le printemps.
+    const welcomeFirst = await page.evaluate(() => ({ accueil: !document.getElementById('welcome').hidden, carte: !document.getElementById('intro').hidden, started }));
+    assert.deepEqual(welcomeFirst, { accueil: true, carte: false, started: false });
+    await page.keyboard.press('Space');
+    assert.equal(await page.evaluate(() => started), false);
+    await page.keyboard.press('1');
+    await page.waitForTimeout(1000); // fin du fondu d’entrée
+    results.push({ test: 'Accueil au chargement (sans « ?saison ») ; Espace n’y démarre rien ; touche 1 : carte du printemps', ...welcomeFirst });
     // Étape 5 : carte de départ visible, simulation et chronomètre figés jusqu’à « Commencer ».
     const intro = await page.evaluate(async () => {
       const f0 = frameCount, x0 = ram.pos.x, t0 = round.elapsed;
@@ -346,14 +354,16 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const labels = await page.evaluate(() => {
       const s = sheep[0];
       const savedDog = dog.pos.copy();
-      dog.pos.set(s.pos.x + 12, s.pos.y);
-      s.prepare(); s.behaviors.getSteeringForce();
-      const near = s.debugLabels();
-      // Loin du chien ET hors du cercle avant du bélier : sur la place derrière lui ; sans fleur.
+      // Le mouton est posé sur sa place derrière le bélier, sans fleur : hors du cercle avant du bélier,
+      // sinon l’écart devant le bélier peut dominer (mouton courageux) et le test dépendrait du hasard.
       s.releaseFlower(); s.canGraze = false;
       const savedPos = s.pos.copy();
       const slot = ram.getFormationSlot(0, 1.5);
       s.pos.set(slot.x, slot.y);
+      dog.pos.set(s.pos.x + 12, s.pos.y);
+      s.prepare(); s.behaviors.getSteeringForce();
+      const near = s.debugLabels();
+      // Loin du chien, toujours sur la place derrière le bélier.
       dog.pos.set(s.pos.x + CONFIG.sheep.fearRadius + 50, s.pos.y);
       s.prepare(); s.behaviors.getSteeringForce();
       const far = s.debugLabels();
@@ -500,11 +510,12 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         const nearest = ordered.filter(b => b !== a).reduce((m, b) => Math.min(m, a.dist(b)), Infinity);
         if (nearest > 2 * CONFIG.enclosure.postRadius + 4) gaps.push([Math.round(a.x), Math.round(a.y)]);
       }
-      const corners = obstacles.filter(x => x.r === CONFIG.corners.radius).map(x => [x.pos.x, x.pos.y]);
+      const corners = obstacles.filter(x => x instanceof Bush && x.r === CONFIG.corners.radius).map(x => [x.pos.x, x.pos.y]);
       return {
         obstacleEstVehicle: o instanceof Vehicle && o.maxSpeed === 0,
         piquetsPost: posts.every(p => p instanceof Post && p instanceof Obstacle),
         buissonsBush: obstacles.filter(x => x instanceof Bush).length,
+        buissonsSolides: obstacles.filter(x => x instanceof Bush).every(b => b.solid),
         showProfConserve: Obstacle.prototype.show !== Post.prototype.show && Obstacle.prototype.show !== Bush.prototype.show,
         piquets: posts.length, piquetsIsoles: gaps.length,
         porte: Math.round(enclosure.gateBottom - enclosure.gateTop),
@@ -516,7 +527,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       };
     });
     assert(step3.obstacleEstVehicle && step3.piquetsPost && step3.showProfConserve);
-    assert.equal(step3.buissonsBush, 4);
+    assert.equal(step3.buissonsBush, 6); // 4 coins + 2 au bout de la bande derrière l’enclos (étape 9)
+    assert(step3.buissonsSolides); // solides depuis l’étape 9 (contrainte keepInField)
     assert.equal(step3.porte, 120);
     assert.equal(step3.coins, 4);
     assert.deepEqual(step3.rayons, { chien: 18, belier: 16, mouton: 12, agneau: 8, zoneMouton: 6 });
@@ -935,6 +947,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // « Saison suivante » depuis la victoire du printemps : on arrive sur la carte de l’été.
     await page.evaluate(() => { restart(); herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); /* le chien a poussé le bélier */ stepWorld(1 / 60); ui.update(false); });
     await page.locator('#next-season').click();
+    await page.waitForTimeout(1000); // fin du fondu d’entrée
     const summerCard = await page.evaluate(() => ({ saison: season.name, carte: !document.getElementById('intro').hidden,
       titre: document.getElementById('intro-title').textContent, cle: round.storageKey, roseaux: season.reeds.length,
       gardeCorps: season.rails.length, obstaclesSolides: obstacles.filter(o => o.solid).length, belierSuitLeSentier: !!ram.behaviors.getBehavior('follow') && !ram.behaviors.getBehavior('wander').active }));
@@ -1056,6 +1069,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // ---------------- Étape 7 : l’Automne (loups) ----------------
     await page.evaluate(() => { herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); /* le chien a poussé le bélier */ stepWorld(1 / 60); ui.update(false); });
     await page.locator('#next-season').click();
+    await page.waitForTimeout(1000); // fin du fondu d’entrée
     const autumnCard = await page.evaluate(() => ({ saison: season.name, titre: document.getElementById('intro-title').textContent, cle: round.storageKey,
       loups: season.wolves.map(w => w.role), barriereFermee: season.gatePosts.every(p => obstacles.includes(p) && p.solid), phase: season.phase }));
     assert.deepEqual([autumnCard.saison, autumnCard.titre, autumnCard.phase, autumnCard.barriereFermee], ['Automne', 'Automne', 1, true]);
@@ -1223,6 +1237,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // « Saison suivante » depuis la victoire de l’automne : on arrive sur la carte de l’hiver.
     await page.evaluate(() => { restart(); season.phase = 2; herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); stepWorld(1 / 60); ui.update(false); });
     await page.locator('#next-season').click();
+    await page.waitForTimeout(1000); // fin du fondu d’entrée
     const winterCard = await page.evaluate(() => ({ saison: season.name, titre: document.getElementById('intro-title').textContent, cle: round.storageKey,
       loups: season.wolves.map(w => w.role), flocons: season.scenery.weather.length, floconsSontDesPetal: season.scenery.weather.every(f => f instanceof Snowflake && f instanceof Petal),
       arbresNus: season.scenery.trees.every(t => t.style.bare), etiquette: season.settings.enclosureLabel }));
@@ -1294,6 +1309,95 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     shots.push([path.join(__dirname, '../verification/etape-8-automne-decor.png'), await page.screenshot({ fullPage: true })]);
     await page.evaluate(() => { setSeason(Season.create('spring')); startRound(); for (let i = 0; i < 60 * 8; i++) { stepWorld(1 / 60); season.scenery.update(1 / 60); } redraw(); });
     shots.push([path.join(__dirname, '../verification/etape-8-printemps-decor.png'), await page.screenshot({ fullPage: true })]);
+
+    // ---------------- Étape 9 : accueil, choix des saisons, année du berger, bilan ----------------
+    // Victoire immédiate de la saison en cours (troupeau posé dans l’enclos, chien près du bélier).
+    const winNow = () => page.evaluate(() => {
+      startRound();
+      if (season.phase === 1) season.phase = 2;
+      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20));
+      dog.pos.set(ram.pos.x - 20, ram.pos.y);
+      stepWorld(1 / 60);
+      ui.update(false);
+      const next = document.getElementById('next-season');
+      return { saison: season.name, gagne: round.won, troupeau: herd.length, bouton: next.textContent, actif: !next.disabled };
+    });
+    await page.evaluate(() => { localStorage.removeItem(CONFIG.campaign.bestKey); for (const s of Object.values(CONFIG.seasons)) localStorage.removeItem(Season.bestStarsKey(s)); });
+    await page.locator('#home-from-victory').evaluate(b => b.click()); // bouton Accueil de l’écran de victoire
+    assert.equal(await page.evaluate(() => !document.getElementById('welcome').hidden && !campaign.active && !started), true);
+    await page.locator('#choose-season').click();
+    const chooser = await page.evaluate(() => ({ accueil: !document.getElementById('welcome').hidden,
+      cartes: [...document.querySelectorAll('.season-card')].map(c => c.querySelector('strong').textContent),
+      etoiles: [...document.querySelectorAll('.season-card .stars-small')].map(e => e.textContent) }));
+    assert.deepEqual(chooser.cartes, ['1 · Printemps', '2 · Été', '3 · Automne', '4 · Hiver']);
+    assert.deepEqual(chooser.etoiles, ['☆☆☆', '☆☆☆', '☆☆☆', '☆☆☆']);
+    shots.push([path.join(__dirname, '../verification/etape-9-choix.png'), await page.screenshot({ fullPage: true })]);
+    await page.locator('.season-card[data-season="summer"]').click();
+    const viaCarte = await page.evaluate(() => ({ saison: season.name, accueilMasque: document.getElementById('welcome').hidden, troupeau: herd.length,
+      eyebrow: document.getElementById('intro-eyebrow').textContent, campagne: campaign.active, fondu: document.getElementById('fade').classList.contains('play') }));
+    assert.deepEqual(viaCarte, { saison: 'Été', accueilMasque: true, troupeau: 35, eyebrow: 'Saison', campagne: false, fondu: true });
+    const keys = {};
+    for (const [k, name] of [['3', 'Automne'], ['4', 'Hiver'], ['2', 'Été'], ['1', 'Printemps']]) {
+      await page.keyboard.press(k);
+      keys[k] = await page.evaluate(() => [season.name, herd.length, !document.getElementById('intro').hidden]);
+      assert.deepEqual(keys[k], [name, 35, true]);
+    }
+    results.push({ test: 'Choisir une saison : 4 cartes (record, étoiles) ; carte Été et touches 1 à 4 : saison directe, troupeau complet, avec fondu', chooser, viaCarte, touches: keys });
+
+    // L’année du berger : printemps → été → automne (3 pertes) → hiver avec 32 animaux → bilan.
+    await page.evaluate(() => showHome());
+    shots.push([path.join(__dirname, '../verification/etape-9-accueil.png'), await page.screenshot({ fullPage: true })]);
+    await page.locator('#start-campaign').click();
+    const year = { cartes: [], victoires: [] };
+    const card = () => page.evaluate(() => ({ saison: season.name, eyebrow: document.getElementById('intro-eyebrow').textContent, troupeau: document.getElementById('intro-herd').textContent }));
+    year.cartes.push(await card());
+    year.victoires.push(await winNow());
+    await page.locator('#next-season').click();
+    year.cartes.push(await card());
+    year.victoires.push(await winNow());
+    await page.locator('#next-season').click();
+    year.cartes.push(await card());
+    await page.evaluate(() => { for (const a of sheep.slice(0, 3)) { removeAnimal(a); season.losses++; } });
+    year.victoires.push(await winNow());
+    await page.locator('#next-season').click();
+    year.cartes.push(await card());
+    // Rejouer garde le troupeau d’entrée (32), et non un troupeau complet.
+    await page.keyboard.press('r');
+    year.apresR = await page.evaluate(() => herd.length);
+    year.victoires.push(await winNow());
+    assert.deepEqual(year.cartes.map(c => c.eyebrow), ['L’année du berger · 1 / 4', 'L’année du berger · 2 / 4', 'L’année du berger · 3 / 4', 'L’année du berger · 4 / 4']);
+    assert.match(year.cartes[3].troupeau, /^Troupeau : 32 animaux \(les survivants/);
+    assert.deepEqual(year.victoires.map(v => v.troupeau), [35, 35, 32, 32]);
+    assert.equal(year.apresR, 32);
+    assert.deepEqual(year.victoires.map(v => v.bouton), ['Saison suivante', 'Saison suivante', 'Saison suivante', 'Bilan de l’année']);
+    assert(year.victoires.every(v => v.gagne && v.actif), JSON.stringify(year.victoires));
+    await page.locator('#next-season').click();
+    await page.waitForTimeout(1000);
+    const bilan = await page.evaluate(() => ({ visible: !document.getElementById('summary').hidden, victoireMasquee: document.getElementById('victory').hidden,
+      lignes: [...document.querySelectorAll('#summary tbody tr')].map(tr => [...tr.children].slice(0, 3).map(td => td.textContent)),
+      total: [...document.querySelectorAll('#summary tfoot th')].map(th => th.textContent).slice(0, 3),
+      record: document.getElementById('summary-best').textContent, enregistre: JSON.parse(localStorage.getItem(CONFIG.campaign.bestKey)),
+      cleTest: CONFIG.campaign.bestKey.endsWith('.test') }));
+    assert(bilan.visible && bilan.victoireMasquee && bilan.cleTest, JSON.stringify(bilan));
+    assert.deepEqual(bilan.lignes, [['Printemps', '35', '0'], ['Été', '35', '0'], ['Automne', '32', '3'], ['Hiver', '32', '0']]);
+    assert.deepEqual(bilan.total, ['Année', '32 / 35', '3']);
+    assert.equal(bilan.record, 'Nouvelle meilleure année !');
+    assert.deepEqual([bilan.enregistre.saved, bilan.enregistre.lost, bilan.enregistre.initial], [32, 3, 35]);
+    shots.push([path.join(__dirname, '../verification/etape-9-bilan.png'), await page.screenshot({ fullPage: true })]);
+    results.push({ test: 'L’année du berger : 1/4 à 4/4, survivants de l’automne en hiver (32), R garde le troupeau d’entrée, « Bilan de l’année », bilan par saison et total, meilleur bilan enregistré (clé de test)', cartes: year.cartes, victoires: year.victoires, bilan: { lignes: bilan.lignes, total: bilan.total, record: bilan.record } });
+
+    // Retour à l’accueil : meilleur bilan rappelé, étoiles des saisons dans les cartes ; modifier
+    // l’effectif pendant l’année l’interrompt.
+    await page.locator('#summary-home').click();
+    await page.locator('#choose-season').click();
+    const after = await page.evaluate(() => ({ meilleur: document.getElementById('best-summary').textContent,
+      etoiles: [...document.querySelectorAll('.season-card .stars-small')].map(e => e.textContent) }));
+    assert.match(after.meilleur, /^Meilleure année : 32 \/ 35 animaux sauvés/);
+    assert.deepEqual(after.etoiles, ['★★★', '★★★', '★☆☆', '★★★']);
+    await page.locator('#start-campaign').click();
+    const interrupt = await page.evaluate(() => { const before = campaign.active; setSheepCount(31); const res = { avant: before, apres: campaign.active, message: ui.status.textContent }; setSheepCount(30); return res; });
+    assert.deepEqual([interrupt.avant, interrupt.apres], [true, false]);
+    results.push({ test: 'Accueil : meilleure année et meilleures étoiles par saison ; changer l’effectif interrompt l’année', ...after, interruption: interrupt });
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test
@@ -1302,7 +1406,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // Les clés de test sont effacées en fin de parcours.
     await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('.test')).forEach(k => localStorage.removeItem(k)));
     const report = { date: '2026-11-25', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-8.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-9.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -17,6 +17,17 @@ class Season {
   // Clé localStorage du meilleur temps de cette saison.
   bestTimeKey() { return this.settings.bestTimeKey; }
 
+  // Clé localStorage des meilleures étoiles (même clé que le record, « meilleures-etoiles »).
+  static bestStarsKey(settings) { return settings.bestTimeKey.replace('meilleur-temps', 'meilleures-etoiles'); }
+
+  // Enregistre les étoiles obtenues si elles battent les meilleures de la saison.
+  saveBestStars(stars) {
+    const key = Season.bestStarsKey(this.settings);
+    if (stars > (HerdRound.readNumber(key) || 0)) {
+      try { localStorage.setItem(key, String(stars)); } catch { /* stockage refusé */ }
+    }
+  }
+
   // Nouvelle manche (après buildHerd) : le décor animé repart (météo, fumée).
   setup() { this.scenery.reset(); }
 
@@ -70,13 +81,14 @@ class Season {
   // Départ du chien ; par défaut à gauche du milieu du pré.
   dogStart() { return [210, height * 0.58]; }
 
-  // Saison suivante (bouton de l’écran de victoire), ou null avec un message.
-  nextSeason() { return this.settings.next ? Season.create(this.settings.next) : null; }
+  // Message de l’écran de victoire quand il n’y a pas de saison suivante.
   nextSeasonHint() { return this.settings.nextHint || ''; }
 
-  // Fabrique une saison à partir de son nom de CONFIG.seasons.
+  // Fabrique une saison à partir de son nom de CONFIG.seasons ; key garde ce nom (campagne, touches).
   static create(name) {
-    return { spring: () => new Spring(), summer: () => new Summer(), autumn: () => new Autumn(), winter: () => new Winter() }[name]();
+    const created = { spring: () => new Spring(), summer: () => new Summer(), autumn: () => new Autumn(), winter: () => new Winter() }[name]();
+    created.key = name;
+    return created;
   }
 
   // Une image de simulation : rien par défaut.

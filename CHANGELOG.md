@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 9 · Accueil, année du berger, bilan
+
+- Accueil : « L’année du berger » (les quatre saisons, troupeau = survivants de la saison précédente) ou « Choisir une saison » (record et étoiles) ; touches 1 à 4 ; fondus.
+- Bilan de fin d’année (sauvés, perdus, temps, étoiles) et meilleur bilan gardé dans le navigateur.
+- Corrections : plus aucun animal coincé derrière l’enclos, dans un coin ou contre la bergerie ; plus d’avertissement « divide by 0 ».
+- Brouillon du README final. compare-prof.sh OK ; Chrome headless sans erreur ni avertissement. Aucun push.
+
 ## 2026-11-25 · Berger des Saisons · Étape 8 · Décor animé et Hiver
 
 - Décor animé dans toutes les saisons, sans image externe : arbres obstacles qui se balancent, bergerie et sa fumée, ombres selon la saison ; pluie fine et brouillard en automne ; neige, glace qui scintille en hiver. Case « Décor animé » en vision IA.

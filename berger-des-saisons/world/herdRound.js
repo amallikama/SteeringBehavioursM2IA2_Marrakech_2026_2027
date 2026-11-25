@@ -12,6 +12,7 @@ class HerdRound {
     this.won = false;
     this.lost = false;
     this.newRecord = false;
+    this.reported = false; // Vrai une fois la victoire signalée au sketch (étoiles, campagne).
   }
 
   // Appelée à chaque image non figée : avance le chronomètre, puis applique la victoire ou la défaite
@@ -42,6 +43,16 @@ class HerdRound {
   readBest() {
     try {
       const value = Number.parseFloat(localStorage.getItem(this.storageKey));
+      return Number.isFinite(value) && value > 0 ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // Lecture prudente d’un nombre enregistré (record ou étoiles d’une autre saison) : null si absent.
+  static readNumber(key) {
+    try {
+      const value = Number.parseFloat(localStorage.getItem(key));
       return Number.isFinite(value) && value > 0 ? value : null;
     } catch {
       return null;

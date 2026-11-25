@@ -1,8 +1,10 @@
-// Étape 8 : les quatre saisons. Chien piloté à la souris, troupeau mené par le bélier, enclos à
-// clôture solide, obstacles, fleurs, aboiement, carte de départ, victoire du niveau ; en été, sentier
-// (follow), pont en file indienne, rivière à courant et abeilles ; en automne, loups ; en hiver, glace,
-// vent, congères, nuit et loup solitaire. Décor animé commun : arbres, bergerie et fumée, météo.
-let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round, season;
+// Étape 9 : accueil, l’année du berger (les quatre saisons à la suite, troupeau = survivants de la
+// saison précédente), choix d’une saison (touches 1 à 4), fondus et bilan de fin d’année.
+// Chaque saison : chien piloté à la souris, troupeau mené par le bélier, enclos à clôture solide,
+// obstacles, fleurs, aboiement, carte de départ, victoire ; en été, sentier (follow), pont en file
+// indienne, rivière et abeilles ; en automne, loups ; en hiver, glace, vent, congères, nuit et loup
+// solitaire. Décor animé commun : arbres, bergerie et fumée, météo.
+let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round, season, campaign;
 let started = false; // La simulation et le chronomètre attendent « Commencer ».
 const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
 const sheep = []; // Moutons adultes, suiveurs du bélier et mères possibles des agneaux.
@@ -30,6 +32,7 @@ function setup() {
   target = createVector(310, height * 0.58);
   dog = new Dog(210, height * 0.58, target);
   enclosure = new Enclosure(CONFIG.enclosure);
+  campaign = new Campaign(); // Inactive tant que « L’année du berger » n’est pas choisie.
   // Le clic droit pose ou retire un obstacle : pas de menu contextuel sur le terrain.
   gameCanvas.elt.addEventListener('contextmenu', event => event.preventDefault());
   debugView = new DebugView();
@@ -41,7 +44,8 @@ function setup() {
   dog.pos.set(dogX, dogY);
   target.set(dogX + 100, dogY);
   ui = new UI(dog, debugView);
-  ui.showIntro(season);
+  // Accueil, sauf si l’adresse demande une saison : on arrive alors directement sur sa carte de départ.
+  if (asked) ui.showIntro(season); else ui.showWelcome();
   // Une perte de focus ne doit laisser ni TAB ni Maj dans un état maintenu.
   window.addEventListener('blur', () => {
     sprintRequested = false;
@@ -58,13 +62,70 @@ function setSeason(newSeason, showCard = true) {
   obstacles.push(...enclosure.posts);
   // Buissons centrés sur les 4 coins : avoidCorrige en éloigne les animaux, là où boundaries
   // du cours ne corrige qu’un axe (le test sur y remplace celui sur x).
+  // Solides (étape 9) : avec keepInField, un animal poussé dans un coin y restait coincé, et deux
+  // animaux ramenés au même point du coin faisaient diviser la séparation par zéro (mesuré).
   for (const [cx, cy] of [[0, 0], [width, 0], [0, height], [width, height]]) {
-    obstacles.push(new Bush(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
+    const bush = new Bush(cx, cy, CONFIG.corners.radius, CONFIG.corners.color);
+    bush.solid = true;
+    obstacles.push(bush);
+  }
+  // Deux buissons bouchent la bande étroite derrière l’enclos (aucun animal coincé hors de portée du chien) ;
+  // avec la contrainte keepInField, elle devient inaccessible.
+  for (const [bx, by] of CONFIG.corners.backStrip) {
+    const bush = new Bush(bx, by, CONFIG.corners.backStripRadius, CONFIG.corners.color);
+    bush.solid = true;
+    obstacles.push(bush);
   }
   obstacles.push(...season.extraObstacles());
   season.drawBackground(field);
   round = new HerdRound(season.bestTimeKey());
   if (showCard) restart(); else buildHerd();
+}
+
+// Accueil : la scène reste derrière (décor animé), la simulation attend ; la campagne s’arrête.
+function showHome() {
+  campaign.stop();
+  started = false;
+  paused = false;
+  ui.showWelcome();
+}
+
+// Une saison seule (touches 1 à 4, cartes « Choisir une saison ») : troupeau complet.
+function playSeason(name) {
+  campaign.stop();
+  enterSeason(name);
+}
+
+// « L’année du berger » : du printemps à l’hiver, avec le troupeau complet au départ.
+function startCampaign() {
+  campaign.start();
+  enterSeason('spring');
+}
+
+// Entrée dans une saison, avec un fondu : en campagne, son troupeau est celui des survivants.
+function enterSeason(name) {
+  if (campaign.active) campaign.enter();
+  ui.hideWelcome();
+  ui.hideSummary();
+  ui.fade();
+  setSeason(Season.create(name));
+}
+
+// Bouton « Saison suivante », ou « Bilan de l’année » après l’hiver de la campagne.
+function goToNextSeason() {
+  const next = season.settings.next;
+  if (next) enterSeason(next);
+  else if (campaign.active && campaign.complete()) ui.showSummary(campaign);
+}
+
+// Victoire signalée une seule fois : meilleures étoiles de la saison et, en campagne, résultat et
+// survivants (moutons et agneaux restants ; le bélier n’est jamais emporté).
+function seasonWon() {
+  const stars = season.stars(round.elapsed);
+  season.saveBestStars(stars);
+  if (!campaign.active) return;
+  campaign.record({ key: season.key, name: season.name, saved: enclosure.pennedCount(), lost: season.losses || 0, time: round.elapsed, stars },
+    { sheep: sheep.length, lambs: lambs.length });
 }
 
 // Position de départ tirée dans le pré, à l’écart des animaux déjà placés et de l’enclos.
@@ -173,7 +234,11 @@ function assignPersonalities() {
 
 // Nouvelle manche : le bélier, les moutons, puis les agneaux près de leur mère tirée au hasard.
 // Changer l’effectif reconstruit le troupeau et relance la manche (places et chronomètre).
+// En campagne, l’effectif est celui des survivants de la saison précédente.
 function buildHerd() {
+  const counts = campaign && campaign.active && campaign.entering;
+  const sheepCount = counts ? counts.sheep : CONFIG.sheep.count;
+  const lambCount = counts ? counts.lambs : CONFIG.lamb.count;
   herd.length = 0;
   sheep.length = 0;
   lambs.length = 0;
@@ -194,12 +259,12 @@ function buildHerd() {
   ram = new Ram(...freeSpot(cx - 40, cx + 40, cy - 40, cy + 40), dog, herd);
   season.setupRam(ram);
   herd.push(ram);
-  for (let i = 0; i < CONFIG.sheep.count; i++) {
+  for (let i = 0; i < sheepCount; i++) {
     const animal = new Sheep(...freeSpot(area.x[0], area.x[1], area.y[0], area.y[1]), dog, herd, ram);
     sheep.push(animal);
     herd.push(animal);
   }
-  for (let i = 0; i < CONFIG.lamb.count; i++) {
+  for (let i = 0; i < (sheep.length ? lambCount : 0); i++) {
     const mother = random(sheep);
     const lamb = new Lamb(...freeSpot(mother.pos.x - 40, mother.pos.x + 40, mother.pos.y - 40, mother.pos.y + 40),
       dog, herd, mother);
@@ -214,16 +279,26 @@ function buildHerd() {
 // « Commencer » (bouton de la carte ou Espace) : la simulation et le chronomètre démarrent.
 function startRound() {
   started = true;
+  ui.hideWelcome();
   ui.hideIntro();
+}
+
+// Changer l’effectif pendant l’année du berger l’interrompt : la partie devient libre.
+function leaveCampaignForCount() {
+  if (!campaign.active) return;
+  campaign.stop();
+  ui.status.textContent = 'Effectif modifié : l’année du berger est interrompue (partie libre).';
 }
 
 function setSheepCount(count) {
   CONFIG.sheep.count = Math.max(CONFIG.sheep.minCount, Math.min(CONFIG.sheep.maxCount, Math.round(count)));
+  leaveCampaignForCount();
   buildHerd();
 }
 
 function setLambCount(count) {
   CONFIG.lamb.count = Math.max(CONFIG.lamb.minCount, Math.min(CONFIG.lamb.maxCount, Math.round(count)));
+  leaveCampaignForCount();
   buildHerd();
 }
 
@@ -248,6 +323,7 @@ function stepWorld(dt) {
   // Piquets, garde-corps, roseaux, barrière : aussi pour les loups, tenus de plus hors de l’enclos.
   enclosure.resolvePostCollisions([...herd, ...season.predators()], obstacles.filter(o => o.solid));
   for (const wolf of season.predators()) enclosure.keepOut(wolf);
+  for (const animal of [dog, ...herd]) enclosure.keepInField(animal); // Jamais hors du pré (bande derrière l’enclos).
   // Le bélier n’entre dans l’enclos que poussé par le chien : tant que le chien n’est pas dans son
   // rayon de peur, la même contrainte que pour les loups le garde dehors. Sans chien, pas de victoire.
   if (!ram.penned && ram.pos.dist(dog.pos) >= CONFIG.sheep.fearRadius * ram.traits.fearRadius) enclosure.keepOut(ram);
@@ -266,6 +342,7 @@ function stepWorld(dt) {
   });
   season.update(dt);
   round.tick(dt, season.isWon(enclosure.pennedCount(), herd.length), season.isLost());
+  if (round.won && !round.reported) { round.reported = true; seasonWon(); }
 }
 
 function draw() {
@@ -338,6 +415,11 @@ function keyPressed(event) {
   if (keyCode === TAB) { debugView.hold(true); return false; }
   if (keyCode === SHIFT) { sprintRequested = true; return; }
   if (event?.repeat) return;
+  // Touches 1 à 4 : une saison directement (printemps, été, automne, hiver), troupeau complet.
+  const digit = ['1', '2', '3', '4'].indexOf(key);
+  if (digit >= 0) { playSeason(CONFIG.campaign.order[digit]); return false; }
+  // Accueil ou bilan affiché : les autres touches de jeu attendent.
+  if (ui.overlayVisible()) return;
   // Espace : « Commencer » sur la carte de départ, sinon aboiement, sauf sur un bouton ou le
   // titre du panneau (Espace les active).
   if (key === ' ') {

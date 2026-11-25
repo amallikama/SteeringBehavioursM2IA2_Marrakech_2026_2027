@@ -1,3 +1,13 @@
+## Berger des Saisons — étape 9 (accueil, année du berger, bilan) terminée le 25 novembre 2026
+
+- Code : `world/campaign.js` (année : résultats, troupeau d’entrée = survivants, meilleur bilan) ; `sketch.js` (accueil, `playSeason`, `startCampaign`, `enterSeason`, `goToNextSeason`, `seasonWon` signalé une fois, touches 1 à 4, effectif de campagne, buissons solides, `keepInField`) ; `ui.js` (accueil, cartes des saisons, bilan, fondu, carte de départ « L’année du berger · n / 4 ») ; `index.html` (accueil, bilan, fondu, boutons Accueil) ; `world/season.js` (clé de saison, meilleures étoiles), `world/herdRound.js` (`reported`, `readNumber`) ; `config.js` (`campaign`, bergerie, `corners.backStrip`).
+- Corrections trouvées en jouant l’année avec le chien scripté : bergerie de l’étape 8 tangente à la clôture → coins pièges (déplacée : y = 88, rayon 45) ; bande de 20 px derrière l’enclos, piège déjà présent à l’étape 7 (vérifié sur la version de l’étape 7 servie à part) → deux buissons solides et `Enclosure.keepInField` (MODIF) ; avertissements « divide by 0 » (deux moutons ramenés au même coin) → buissons de coin solides. 0 avertissement ensuite.
+- Mesures (géométrie finale) : automne, chien scripté 4 victoires sur 6, 1 à 6 pertes (médiane 2), sans chien 7 à 13 pertes, aucune victoire ; hiver, chien scripté 5 victoires sur 5 sans perte, sans chien aucune victoire ; 60 images/s avec 60 moutons et tous les effets. Le chien scripté ne sait pas faire l’été (rivière) : l’année complète est vérifiée par le test navigateur.
+- Point à signaler au propriétaire : une manche d’automne à 6 pertes (au-delà des 4 et 5 acceptés à l’étape 7) ; médiane 2 sur 17 manches.
+- Brouillon du README final dans `berger-des-saisons/README.md` (MON EXPERIENCE vide ; outils à vérifier).
+- Vérifications : compare-prof.sh code 0 ; test Chrome headless : 60 groupes, 0 erreur, 0 avertissement.
+- Commit local de l’étape 9 sur `berger`, sans push. **Les étapes 8 et 9 attendent la validation du propriétaire.** Ensuite : description de la version 3D (dossier séparé) par le propriétaire.
+
 ## Berger des Saisons — étape 8 (décor animé et Hiver) terminée le 25 novembre 2026
 
 - Décisions du propriétaire : étape 7 validée ; arbres = vrais obstacles (`avoidCorrige` inchangé) ; hiver avec vent, glace, congères, nuit et un loup solitaire (rôle « prudent ») dont on ne voit que les yeux dans la nuit ; « Décor animé » coché par défaut, jamais d’obscurité en vision IA ; campagne = survivants de la saison précédente (étape 9) ; fumée dans toutes les saisons ; étapes 8 et 9 enchaînées sans validation intermédiaire, un commit chacune ; l’étape 10 sera une 3D dans un dossier séparé (touches 1 à 4 libres pour les saisons).

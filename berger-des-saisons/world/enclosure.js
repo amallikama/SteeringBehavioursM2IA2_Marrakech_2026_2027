@@ -101,6 +101,15 @@ class Enclosure {
     if (k === 0) p.x = left; else if (k === 1) p.x = right; else if (k === 2) p.y = top; else p.y = bottom; // MODIF : contrainte de position, les loups restent hors de l’enclos (écart à « mouvement par forces seulement », comme edges()).
   }
 
+  // Le troupeau et le chien restent dans le pré : boundaries n’est qu’une force, et un animal poussé
+  // au-delà du bord droit pouvait contourner les buissons et entrer dans la bande étroite derrière
+  // l’enclos, hors de portée du chien (mesuré, dès l’étape 7). Même nature que keepOut (position, en
+  // dernier recours) ; les loups, qui entrent et sortent par les bords, n’y sont pas soumis.
+  keepInField(vehicle) {
+    const r = vehicle.r_pourDessin;
+    vehicle.pos.set(constrain(vehicle.pos.x, r, width - r), constrain(vehicle.pos.y, r, height - r)); // MODIF : contrainte de position, le troupeau et le chien restent dans le pré (écart à « mouvement par forces seulement », comme edges()).
+  }
+
   // On remplit depuis le fond (colonne la plus à droite) pour laisser la porte dégagée ;
   // dans cette colonne, on prend la place libre la plus proche de l’animal en hauteur.
   assignPlace(animal) {
