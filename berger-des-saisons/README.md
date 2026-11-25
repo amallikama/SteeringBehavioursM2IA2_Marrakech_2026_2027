@@ -36,7 +36,7 @@ La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, 
 
 | Fonctions | Origine dans `prof-buffa/` |
 | --- | --- |
-| seekOriginal, flee | 1-Seek/vehicle.js |
+| seekOriginal, flee (corrigé : vitesse désirée inversée, `// MODIF`) | 1-Seek/vehicle.js |
 | pursue, evade, interceptions parfaites | 2-PursueEvade/vehicle.js |
 | seek principal, arrive(target, d), applyForce, update | 3-Arrival/vehicle.js |
 | Ram : getFrontExclusionCenter, getFormationSlot, update | 3-Arrival/cockroachLeader.js |

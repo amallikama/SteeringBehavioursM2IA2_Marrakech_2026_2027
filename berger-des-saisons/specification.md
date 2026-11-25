@@ -21,7 +21,7 @@ Les étapes 0 à 5 sont validées. Les étapes 6 à 10 ne sont pas commencées ;
 
 ## Décisions de copie validées
 
-1. `seek` de 3-Arrival est principal ; celui de 1-Seek devient `seekOriginal`, utilisé par `flee`.
+1. `seek` de 3-Arrival est principal ; celui de 1-Seek est conservé sous le nom `seekOriginal`. `flee` est corrigé (après l’étape 5, décision du propriétaire) : il inverse la vitesse désirée et non la force (`// MODIF`).
 2. `flock` retourne sa somme pondérée limitée, sans appeler `applyForce`.
 3. `separate` corrige uniquement les propriétés `maxspeed`, `velocity`, `maxforce`.
 4. Debug isolé par `Vehicle.debug` et `push`/`pop` ; repères violet/bleu clair ajoutés à `avoidCorrige`.

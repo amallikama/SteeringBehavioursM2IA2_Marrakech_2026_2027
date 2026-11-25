@@ -121,10 +121,16 @@ class Vehicle {
   }
 
   // copié de prof-buffa/1-Seek/vehicle.js
-  // Reynolds : fuite obtenue en inversant exactement le seek du dossier 1.
+  // Reynolds : vitesse désirée = maxSpeed dans la direction opposée à la cible, puis F = désirée − vel.
+  // Le cours inverse la force du seek (vel − désirée) : nulle pour un véhicule qui fonce déjà sur la
+  // cible. Correction des slides (« implémentation correcte ») : on inverse la vitesse désirée.
   flee(target) {
     // inverse de seek !
-    return this.seekOriginal(target).mult(-1); // MODIF : raccordement au seek original du dossier 1.
+    let vitesseDesiree = p5.Vector.sub(this.pos, target); // MODIF : implémentation correcte des slides, on inverse la VITESSE DÉSIRÉE et non la force.
+    vitesseDesiree.setMag(this.maxSpeed); // MODIF : vitesse désirée de norme maxSpeed, à l’opposé de la cible.
+    let force = p5.Vector.sub(vitesseDesiree, this.vel); // MODIF : pilotage de Reynolds, désirée − vitesse.
+    force.limit(this.maxForce); // MODIF : force limitée à maxForce.
+    return force; // MODIF : force de fuite corrigée (non nulle quand le véhicule court vers la cible).
   }
 
   // copié de prof-buffa/3-Arrival/vehicle.js

@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Fusion upstream et correction de flee
+
+- Fusion de upstream/main refaite proprement (common/vehicle.js, 6-ObstacleAvoidance, 5-3, REPO_BRUNO_VASSELLE).
+- flee corrigé (MODIF) : la vitesse désirée est inversée, plus la force ; recul à l’aboiement quand le troupeau marchait vers le chien 41-77 px → 72-105 px.
+
 ## 2026-11-25 · Berger des Saisons · Corrections après le Printemps
 
 - Clés localStorage de test (`?test`) : les tests n’écrivent plus jamais dans les vrais records.

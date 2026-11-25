@@ -28,11 +28,15 @@ Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `840fba25fb3a0588d0f306e5
 ```diff
 --- prof-buffa/1-Seek/vehicle.js
 +++ berger-des-saisons/vehicle.js
-@@ -1,4 +1,4 @@
+@@ -1,4 +1,8 @@
    flee(target) {
      // inverse de seek !
 -    return this.seek(target).mult(-1);
-+    return this.seekOriginal(target).mult(-1); // MODIF : raccordement au seek original du dossier 1.
++    let vitesseDesiree = p5.Vector.sub(this.pos, target); // MODIF : implémentation correcte des slides, on inverse la VITESSE DÉSIRÉE et non la force.
++    vitesseDesiree.setMag(this.maxSpeed); // MODIF : vitesse désirée de norme maxSpeed, à l’opposé de la cible.
++    let force = p5.Vector.sub(vitesseDesiree, this.vel); // MODIF : pilotage de Reynolds, désirée − vitesse.
++    force.limit(this.maxForce); // MODIF : force limitée à maxForce.
++    return force; // MODIF : force de fuite corrigée (non nulle quand le véhicule court vers la cible).
    }
 ```
 
