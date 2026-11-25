@@ -104,7 +104,8 @@ class UI {
     // Calques de la vision IA : une case par calque, liée à CONFIG.debugLayers.
     const layers = document.getElementById('layers');
     for (const [name, label] of [['avoid', 'Évitement'], ['forces', 'Forces du troupeau'], ['fear', 'Peur et panique'],
-      ['personalities', 'Personnalités'], ['leader', 'Suivi du bélier'], ['enclosure', 'Enclos et places'], ['wolves', 'Loups']]) {
+      ['personalities', 'Personnalités'], ['leader', 'Suivi du bélier'], ['enclosure', 'Enclos et places'], ['wolves', 'Loups'],
+      ['scenery', 'Décor animé']]) {
       const wrapper = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox';
@@ -185,7 +186,7 @@ class UI {
     if (round.lost) {
       // Défaite (automne) : trop de pertes.
       this.intro.hidden = true;
-      this.banner.querySelector('#victory-title').textContent = `${season.name} perdu : la moitié du troupeau est emportée`;
+      this.banner.querySelector('#victory-title').textContent = `${season.name} perdu : trop de moutons emportés`;
       this.banner.querySelector('#victory-stars').textContent = '';
       this.banner.querySelector('#victory-time').textContent = HerdRound.format(round.elapsed);
       this.banner.querySelector('#victory-best').textContent = `Pertes : ${season.losses}`;

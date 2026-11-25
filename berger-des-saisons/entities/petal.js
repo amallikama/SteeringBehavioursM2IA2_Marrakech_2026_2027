@@ -19,6 +19,8 @@ class Petal extends Vehicle {
     this.vel = burst ? p5.Vector.random2D().mult(random(1, 2.2)) : createVector(random(-0.3, 0.3), random(0.2, 0.6));
     this.behaviors.add('wander', () => this.wander(), 1);
     this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.
+    // Vent de l’hiver (season.wind, nul dans les autres saisons) × windCarry du style (flocons, fumée).
+    this.behaviors.add('wind', () => (season.wind ? season.wind.copy().mult(c.windCarry || 0) : createVector(0, 0)), 1); // MODIF : vent de l’hiver (force constante), absent du code du professeur.
   }
 
   // Les repères de wander ne sont pas dessinés pour les pétales (40 cercles masqueraient le jeu).

@@ -2,7 +2,7 @@
 
 Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
 
-**État : étape 7 — Printemps, Été, Automne.** Après l’été vient l’automne : protégez le troupeau 2 minutes contre trois loups (dominant, opportuniste, prudent) qui chassent le mouton isolé, puis rentrez-le pendant qu’ils rôdent encore. Aboyer les fait fuir ; les moutons les évitent. Pertes comptées, défaite si un tiers du troupeau est emporté. Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser. Les étapes 0 à 6 ont été validées.
+**État : étape 8 — les quatre saisons.** Après l’automne et ses loups vient l’hiver : une nuit de neige où l’on ne voit bien qu’autour du chien. La rivière est gelée (on y glisse), le vent souffle en rafales et pousse le troupeau, les congères ralentissent, et un loup solitaire rôde : dans le noir, on ne voit que ses yeux. La lanterne et la fumée de la bergerie guident vers l’enclos. Toutes les saisons ont un décor animé dessiné en p5.js : arbres qui se balancent (de vrais obstacles), bergerie qui fume, ombres selon la lumière de la saison, pluie fine et brouillard en automne, neige et glace qui scintille en hiver ; la case « Décor animé » le masque en vision IA. Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser. Les étapes 0 à 7 ont été validées.
 
 ## Lancer et tester
 
@@ -45,6 +45,7 @@ La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, 
 | Agneau : arrive(précédent.pos, d) | 3-Arrival_correction/snake.js (même méthode arrive) |
 | wander, drawWanderDebug, drawArrow | 4-Wander/vehicle.js |
 | Path, follow, findProjection (sentier du bélier en été) | **5-3-PathFollowingComplex/** |
+| wander des pétales, feuilles, gouttes, flocons, fumée, brouillard, abeilles et loups | 4-Wander/vehicle.js (méthode commune de Vehicle) |
 | avoid, avoidCorrige, boundaries, separate, voisinage, drawVector | 6-ObstacleAvoidance/vehicle.js |
 | align, separation, cohesion, flock | 7-Boids/boids.js |
 
@@ -66,7 +67,7 @@ node berger-des-saisons/tools/test-browser.cjs
 
 Le test ouvre la page avec `?test` : records et réglages y sont enregistrés sous des clés à part, effacées à la fin, dans un profil Chrome temporaire. Il n’écrit jamais dans les records du joueur.
 
-[Résultats navigateur de l’étape 7](verification/browser-results-etape-7.json) · Automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · Été : [carte](verification/etape-6-ete-depart.png), [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · Printemps : [carte](verification/etape-5-depart.png), [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
+[Résultats navigateur de l’étape 8](verification/browser-results-etape-8.json) · Hiver : [capture](verification/etape-8-hiver.png), [vision IA](verification/etape-8-hiver-debug.png) · Décor : [automne](verification/etape-8-automne-decor.png), [printemps](verification/etape-8-printemps-decor.png) · [Étape 7](verification/browser-results-etape-7.json) · Automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · Été : [carte](verification/etape-6-ete-depart.png), [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · Printemps : [carte](verification/etape-5-depart.png), [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
 
 La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.
 

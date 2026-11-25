@@ -2,7 +2,7 @@
 
 ## Périmètre et moteur
 
-Étape 7 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Leaf, Wolf, Sheep, Ram, Lamb, Enclosure, HerdRound, Season, Spring, Summer, Autumn, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Leaf, Bee, Wolf, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring, Summer et Autumn ; `assets/` reste réservé.
+Étape 8 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution, aucune image externe (tout le décor est dessiné en p5.js). `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Leaf, Raindrop, Snowflake, SmokePuff, FogBank, Sparkle, Tree, Sheepfold, Wolf, Sheep, Ram, Lamb, Enclosure, HerdRound, Light, Scenery, WolfPack, Season, Spring, Summer, Autumn, Winter, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Reed, Tree, Sheepfold, Flower, BarkWave, Petal, Leaf, Raindrop, Snowflake, SmokePuff, FogBank, Sparkle, Bee, Wolf, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Light, Scenery, WolfPack, Season, Spring, Summer, Autumn et Winter ; `assets/` reste réservé.
 
 Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
@@ -19,9 +19,25 @@ classDiagram
     Season <|-- Spring
     Season <|-- Summer
     Season <|-- Autumn
+    Season <|-- Winter
     Petal <|-- Leaf
+    Petal <|-- Raindrop
+    Petal <|-- Snowflake
+    Petal <|-- SmokePuff
+    Vehicle <|-- FogBank
+    Vehicle <|-- Sparkle
+    Obstacle <|-- Tree
+    Obstacle <|-- Sheepfold
+    Season *-- Scenery : décor animé
+    Scenery *-- Tree
+    Scenery *-- Sheepfold
+    Scenery *-- SmokePuff : fumée
+    Scenery *-- FogBank : brouillard (automne)
+    Autumn *-- WolfPack
+    Winter *-- WolfPack
+    Winter *-- Sparkle : reflets de la glace
     Vehicle <|-- Wolf
-    Autumn *-- Wolf : meute (3 rôles)
+    WolfPack *-- Wolf : 3 rôles (automne), 1 prudent (hiver)
     Wolf ..> Sheep : pursuePerfect du mouton isolé
     Obstacle <|-- Reed
     Vehicle <|-- Bee
@@ -75,7 +91,7 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Winter héritera de Season (Spring depuis l’étape 5, Summer depuis l’étape 6, Autumn depuis l’étape 7). Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Les quatre saisons existent depuis l’étape 8 (Spring 5, Summer 6, Autumn 7, Winter 8). Light, Scenery et WolfPack ne sont pas des véhicules (rien ne s’y déplace) : ils créent et font agir des véhicules. Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
@@ -300,6 +316,48 @@ Avec la variante, 1 à 2 de front au plus sur le tablier intérieur (6 manches) 
 
 **Vision IA** (calque « Loups ») : cercle de wander, point prédit de `pursuePerfect` relié au mouton visé, rayon de peur du chien en pointillés avec le nom du rôle.
 
+## Décor animé commun et Hiver (étape 8)
+
+**Décor animé** (`world/scenery.js`, créé par chaque saison, dessiné en p5.js sans image). Tout élément animé est un Vehicle :
+
+| Élément | Classe | Principe |
+| --- | --- | --- |
+| Arbres | `Tree extends Obstacle` | Vrais obstacles : cercle de rayon r évité par `avoidCorrige` (inchangé), solide pour la contrainte de collision. Le feuillage se balance avec `sin(frameCount)` (3 px), affichage seulement. Feuillage par saison (fleuri, vert, roux, branches nues enneigées). 4 ou 5 arbres par saison, loin des passages. |
+| Bergerie | `Sheepfold extends Obstacle` | Toit vu du dessus, au-dessus de l’enclos, dans toutes les saisons ; cercle solide qui touche la clôture (aucun couloir). |
+| Fumée | `SmokePuff extends Petal` | Le style donne une « descente » négative : la bouffée monte en dérivant (wander), grossit et s’efface en 4 s ; une toutes les 0,3 s, 20 au plus. Dessinée en dernier : visible même dans la nuit de l’hiver. |
+| Pluie (automne) | `Raindrop extends Petal` | Style lourd et rapide (chute 0,6, vitesse 9), trait incliné ; 120 gouttes. |
+| Brouillard (automne) | `FogBank extends Vehicle` | 6 nappes translucides très lentes en wander ; revient par le côté opposé (pas de `boundaries`, qui dessinerait son cadre en vision IA). |
+| Neige (hiver) | `Snowflake extends Petal` | Chute lente ; 150 flocons, poussés par le vent. |
+| Reflets (hiver) | `Sparkle extends Vehicle` | 18 reflets immobiles sur la glace qui scintillent (`sin`). |
+| Ombres | `Light` (utilitaire) | Une seule fonction d’ombre pour tous : décalage dans le repère du pré (même direction de lumière pour tous), opacité et teinte par saison (`CONFIG.seasons.*.shadow`) : marquées en été, pâles en automne, très douces et bleutées en hiver. |
+
+Le vent de l’hiver pousse flocons et fumée par un comportement `wind` ajouté une fois dans `Petal` (ligne `// MODIF`, force nulle hors de l’hiver). **Vision IA** : la case « Décor animé » (cochée par défaut) masque, décochée, fumée, pluie, neige, brouillard, pétales, feuilles, reflets et le balancement des arbres ; les obstacles restent dessinés. La nuit de l’hiver n’est **jamais** dessinée en vision IA.
+
+**Hiver** (`Winter extends Season`, `?saison=hiver`, « Saison suivante » depuis l’automne). Le troupeau part du pâturage de gauche et doit rejoindre la bergerie (l’enclos, étiqueté « BERGERIE ») en traversant la rivière gelée.
+
+- Terrain, centralisé dans `Season.terrainFactors()` et appliqué au mouton, au chien et au loup : glace = force max × 0,4 (on glisse, on tourne mal), congère = vitesse max × 0,6, eau de l’été = vitesse × 0,5 (inchangé).
+- Vent en rafales : direction visée tirée toutes les 8 à 12 s, rotation d’au plus 0,6 rad/s, intensité 0,05 × (0,5 à 1, période 3 s). Comportement `wind` du troupeau (ligne `// MODIF`, comme le courant) ; le chien, guidé par le joueur, n’est pas poussé. Flèche et intensité dans le HUD.
+- Nuit : calque sombre percé d’un halo de 220 px autour du chien et de 110 px autour d’une lanterne à la porte de la bergerie ; les animaux au loin restent à peine visibles, et un petit repère au bord du halo indique les secteurs (10°) où se trouvent des animaux hors de vue.
+- Loup solitaire : `WolfPack` (extrait de l’automne sans changer son comportement) avec un seul Wolf de rôle « prudent », entré après 20 s. Dans la nuit, son corps n’est pas dessiné : seuls ses yeux brillent. Pertes, défaite à `defeatShare` comme en automne ; étoiles selon le temps (120 / 200 s), limitées par les pertes (comme en automne).
+
+**Équilibrage de l’hiver** (chien scripté de l’automne en phase 2 : protège contre le loup, pousse le bélier puis les traînards ; manches de 300 s au plus avec chien, 150 s sans) :
+
+| Loup entré après | Avec chien scripté | Sans chien |
+| --- | --- | --- |
+| 30 s (première série de 5, puis seconde série de 5) | 3 victoires puis 5 victoires (23 à 184 s), 0 perte | aucune victoire, 0 à 1 perte |
+| **20 s (retenu)** | **5 victoires sur 5** (20 à 184 s, médiane 38 s), **0 à 1 perte** | **aucune victoire** (bélier jamais rentré), **0 à 1 perte** |
+
+Le chien scripté voit tout le pré : il ne subit pas la nuit, principale difficulté pour un joueur. Le vent peut aussi pousser une partie du troupeau dans l’enclos sans chien (jusqu’à 31 sur 35), mais jamais le bélier.
+
+**Performances** (Chrome headless, rendu logiciel, 60 moutons + 10 agneaux + bélier, tous les effets, loups sur le pré, mesure sur 5 s de boucle réelle) :
+
+| Saison | Images/s | Calcul par image (hors / en vision IA) |
+| --- | --- | --- |
+| Printemps | 60 | 3,2 / 4,8 ms |
+| Été | 60 | 3,9 / 5,4 ms |
+| Automne (120 gouttes, 6 nappes, 3 loups) | 60 | 3,7 / 5,1 ms |
+| Hiver (150 flocons, nuit, loup) | 60 | 3,7 / 5,1 ms |
+
 ## Panneau et lecture du debug
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
@@ -316,7 +374,7 @@ Cette étape bonus est **planifiée uniquement**. Le monde conserve ses position
 
 Renderer3D utilisera WEBGL, caméra inclinée à 55° avec suivi lissé du chien et zoom molette. Les dessins 2D du sol seront transformés via rotateX(HALF_PI) puis translate(-width/2, -height/2). Les animaux et obstacles seront des volumes simples orientés selon vel.heading(), avec éclairage ambiant/directionnel et ombres elliptiques. HUD superposé et police loadFont pour les textes WEBGL.
 
-La souris donnera un rayon `r(t) = origine + t × direction`. Pour un plan de normale n passant par p0 : `t = dot(n, p0 − origine) / dot(n, direction)` ; traiter un dénominateur presque nul et une intersection derrière la caméra. Le point obtenu sera converti par l’inverse de la transformation du sol vers (x,y) du monde 2D, utilisé par arrive. Les détails seront commentés et testés à l’implémentation. Budget : ≥45 FPS pour 40 moutons ; simplifier les volumes si nécessaire. La touche 3 demandée entre en conflit avec le raccourci Automne prévu : décision reportée à l’étape 10.
+La souris donnera un rayon `r(t) = origine + t × direction`. Pour un plan de normale n passant par p0 : `t = dot(n, p0 − origine) / dot(n, direction)` ; traiter un dénominateur presque nul et une intersection derrière la caméra. Le point obtenu sera converti par l’inverse de la transformation du sol vers (x,y) du monde 2D, utilisé par arrive. Les détails seront commentés et testés à l’implémentation. Budget : ≥45 FPS pour 40 moutons ; simplifier les volumes si nécessaire. **Mise à jour du propriétaire (25 novembre 2026)** : l’étape 10 sera une version 3D dans un dossier séparé, décrite après l’étape 9 ; les touches 1 à 4 restent aux saisons, sans conflit.
 
 ## Comparaison systématique
 
@@ -413,13 +471,15 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
 - `entities/petal.js:21` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
+- `entities/petal.js:23` — `this.behaviors.add('wind', () => (season.wind ? season.wind.copy().mult(c.windCarry || 0) : createVector(0, 0)), 1); // MODIF : vent de l’hiver (force constante), absent du code du professeur.`
 - `entities/sheep.js:59` — `this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.`
-- `entities/sheep.js:93` — `const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
-- `entities/sheep.js:234` — `return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:241` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:273` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:274` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:292` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:293` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:61` — `this.behaviors.add('wind', () => season.wind.copy(), w.wind); // MODIF : vent de l’hiver (force constante), absent du code du professeur.`
+- `entities/sheep.js:96` — `const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
+- `entities/sheep.js:241` — `return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:248` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:280` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:281` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:299` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:300` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `world/enclosure.js:86` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`
 - `world/enclosure.js:101` — `if (k === 0) p.x = left; else if (k === 1) p.x = right; else if (k === 2) p.y = top; else p.y = bottom; // MODIF : contrainte de position, les loups restent hors de l’enclos (écart à « mouvement par forces seulement », comme edges()).`

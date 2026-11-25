@@ -1,5 +1,11 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 8 · Décor animé et Hiver
+
+- Décor animé dans toutes les saisons, sans image externe : arbres obstacles qui se balancent, bergerie et sa fumée, ombres selon la saison ; pluie fine et brouillard en automne ; neige, glace qui scintille en hiver. Case « Décor animé » en vision IA.
+- Winter : glace (on glisse), vent en rafales (MODIF), congères, nuit autour du chien, lanterne de la bergerie, loup solitaire dont on ne voit que les yeux.
+- 60 images/s avec 60 moutons et tous les effets. compare-prof.sh OK ; Chrome headless sans erreur ni avertissement. Aucun push.
+
 ## 2026-11-25 · Berger des Saisons · Étape 7 · Automne (loups)
 
 - Autumn : protéger 2 minutes (porte fermée), puis rentrer le troupeau ; pertes, défaite à 35 %, étoiles selon les pertes ; feuilles.

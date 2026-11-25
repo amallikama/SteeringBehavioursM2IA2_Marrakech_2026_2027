@@ -57,6 +57,9 @@ class Sheep extends Vehicle {
     this.behaviors.add('bridge', () => this.arrive(this.bridgeTarget(), 0), w.bridge);
     // Rivière (été) : courant vers l’aval.
     this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.
+    // Hiver : vent en rafales (season.wind), activé seulement quand la saison en a un.
+    this.behaviors.add('wind', () => season.wind.copy(), w.wind); // MODIF : vent de l’hiver (force constante), absent du code du professeur.
+    this.behaviors.deactivate('wind');
     this.behaviors.deactivate('bridge');
     this.behaviors.deactivate('current');
     this.behaviors.deactivate('flee');
@@ -154,10 +157,14 @@ class Sheep extends Vehicle {
     this.fear = Math.min(1, fear);
     this.threat = threat;
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
-    // Terrain de la saison : dans l’eau, vitesse max × 0,5 et courant ; sur le pont, file indienne.
+    // Terrain de la saison : dans l’eau, vitesse max × 0,5 et courant ; sur la glace, force max × 0,4 ;
+    // dans une congère, vitesse max × 0,6 ; sur le pont, file indienne. Vent en hiver.
     const terrain = season.terrainAt(this.pos);
-    if (terrain === 'water') this.maxSpeed *= CONFIG.summer.waterSpeed;
+    const factors = season.terrainFactors(terrain);
+    this.maxSpeed *= factors.speed;
+    this.maxForce *= factors.force;
     this.behaviors[terrain === 'water' ? 'activate' : 'deactivate']('current');
+    this.behaviors[season.wind ? 'activate' : 'deactivate']('wind');
     if (this.crossesInFile) {
       this.updateBridge(terrain === 'bridge');
       if (this.onBridge) return; // Sur le pont : ni broutage ni suivi du bélier.
@@ -335,13 +342,12 @@ class Sheep extends Vehicle {
       pop();
     }
     const wool = this.personality === 'courageux' ? '#55574f' : '#fbf8e9';
+    const r = this.r_pourDessin;
+    Light.shadow(this.pos.x, this.pos.y, this.heading, r * 2.9, r * 2);
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.heading);
-    const r = this.r_pourDessin;
     noStroke();
-    fill(45, 55, 32, 28);
-    ellipse(1, 3, r * 2.9, r * 2);
     fill('#43483a');
     ellipse(-r * 0.3, -r * 0.65, 5, 7);
     ellipse(-r * 0.3, r * 0.65, 5, 7);

@@ -14,11 +14,10 @@ class Bush extends Obstacle {
 
   // Ombre, touffes vert foncé puis reflets plus clairs, et quelques baies.
   show() {
+    Light.shadow(this.pos.x + 2, this.pos.y + 2, 0, this.r * 2, this.r * 2);
     push();
     translate(this.pos.x, this.pos.y);
     noStroke();
-    fill(45, 55, 32, 45);
-    circle(4, 6, this.r * 2);
     fill(this.color);
     for (const t of this.tufts) circle(t.x, t.y, t.size);
     fill('#6c9a4c');

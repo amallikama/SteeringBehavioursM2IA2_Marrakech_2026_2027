@@ -120,10 +120,13 @@ class Wolf extends Vehicle {
     this.setActive(this.prey ? 'hunt' : 'wander');
   }
 
-  // Une image : forces, intégration, cap.
+  // Une image : paramètres du terrain (glace, congère), forces, intégration, cap.
   step(dt, animals) {
     this.prepare(dt, animals);
     if (!this.onField()) return;
+    const f = season.terrainFactors(season.terrainAt(this.pos));
+    this.maxSpeed = CONFIG.wolves.maxSpeed * f.speed;
+    this.maxForce = CONFIG.wolves.maxForce * f.force;
     this.applyBehaviors();
     this.update();
     if (this.vel.magSq() > 0.001) this.heading = this.vel.heading();
@@ -131,8 +134,9 @@ class Wolf extends Vehicle {
 
   // Loup gris vu du dessus (corps, tête, oreilles, queue) ; il porte sa proie en partant. En vision IA
   // (calque « Loups ») : rayon de peur du chien du rôle, point prédit de pursuePerfect relié au mouton visé.
+  // Dans la nuit de l’hiver, hors du halo du chien, il n’est pas dessiné (seuls ses yeux brillent).
   show() {
-    if (!this.onField()) return;
+    if (!this.onField() || season.inDarkness(this.pos)) return;
     if (Vehicle.debug && CONFIG.debugLayers.wolves) {
       push();
       noFill();
@@ -156,13 +160,12 @@ class Wolf extends Vehicle {
       text(this.role, this.pos.x, this.pos.y - 22);
       pop();
     }
+    const r = this.r_pourDessin;
+    Light.shadow(this.pos.x, this.pos.y, this.heading, r * 3.2, r * 1.8);
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.heading || 0);
-    const r = this.r_pourDessin;
     noStroke();
-    fill(45, 55, 32, 40);
-    ellipse(2, 4, r * 3.2, r * 1.8);
     fill(this.traits.color);
     ellipse(-r * 1.5, 0, r * 1.4, r * 0.5); // Queue.
     ellipse(0, 0, r * 2.6, r * 1.5);

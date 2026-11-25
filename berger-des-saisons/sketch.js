@@ -1,6 +1,7 @@
-// Étape 6 : saisons Printemps et Été. Chien piloté à la souris, troupeau mené par le bélier, enclos à
+// Étape 8 : les quatre saisons. Chien piloté à la souris, troupeau mené par le bélier, enclos à
 // clôture solide, obstacles, fleurs, aboiement, carte de départ, victoire du niveau ; en été, sentier
-// (follow), pont en file indienne, rivière à courant et abeilles.
+// (follow), pont en file indienne, rivière à courant et abeilles ; en automne, loups ; en hiver, glace,
+// vent, congères, nuit et loup solitaire. Décor animé commun : arbres, bergerie et fumée, météo.
 let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round, season;
 let started = false; // La simulation et le chronomètre attendent « Commencer ».
 const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
@@ -33,9 +34,9 @@ function setup() {
   gameCanvas.elt.addEventListener('contextmenu', event => event.preventDefault());
   debugView = new DebugView();
   field = createGraphics(width, height);
-  // Saison de départ : le printemps, ou celle de l’adresse (« ?saison=ete » ou « ?saison=automne »).
+  // Saison de départ : le printemps, ou celle de l’adresse (« ?saison=ete », « automne » ou « hiver »).
   const asked = new URLSearchParams(location.search).get('saison');
-  setSeason(Season.create({ ete: 'summer', automne: 'autumn' }[asked] || 'spring'), false);
+  setSeason(Season.create({ ete: 'summer', automne: 'autumn', hiver: 'winter' }[asked] || 'spring'), false);
   const [dogX, dogY] = season.dogStart();
   dog.pos.set(dogX, dogY);
   target.set(dogX + 100, dogY);
@@ -269,9 +270,12 @@ function stepWorld(dt) {
 
 function draw() {
   image(field, 0, 0);
+  season.showGround(); // Reflets de la glace en hiver.
   // Les méthodes copiées dessinent encore leur debug lors du calcul des forces.
-  // À l’étape 10, cette couche sera projetée au sol sans toucher aux algorithmes.
-  if (!paused && started) stepWorld(Math.min(deltaTime / 1000, 0.1));
+  const dt = Math.min(deltaTime / 1000, 0.1);
+  if (!paused && started) stepWorld(dt);
+  // Le décor animé vit aussi avant « Commencer » (fumée, météo) ; il n’agit sur aucun animal.
+  if (!paused) season.scenery.update(dt);
   push();
   noFill();
   stroke('#687d51');
@@ -288,7 +292,10 @@ function draw() {
   for (const animal of herd) animal.show();
   for (const wave of waves) wave.show();
   dog.show();
-  season.show(); // Pétales au-dessus des animaux.
+  season.show(); // Pétales, feuilles, abeilles, loups au-dessus des animaux.
+  season.showNight(); // Nuit de l’hiver (jamais en vision IA).
+  season.scenery.showWeather(); // Pluie, neige, brouillard : la neige reste visible dans la nuit.
+  season.scenery.showSmoke(); // Fumée de la bergerie, visible même la nuit.
   for (const animal of herd) debugView.show(animal);
   debugView.show(dog);
   ui.update(paused);

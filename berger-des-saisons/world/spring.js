@@ -9,6 +9,7 @@ class Spring extends Season {
 
   // Nouvelle manche : la pluie de pétales repart de zéro, répartie sur toute la hauteur.
   setup() {
+    super.setup();
     this.petals.length = 0;
     for (let i = 0; i < CONFIG.spring.ambientPetals; i++) {
       this.petals.push(new Petal(random(width), random(-height, height), false));
@@ -35,7 +36,7 @@ class Spring extends Season {
   }
 
   show() {
-    for (const petal of this.petals) petal.show();
+    if (Scenery.animated()) for (const petal of this.petals) petal.show();
   }
 
   // Pré de printemps : herbe tendre, puis petites touffes de fleurs semées au hasard (décor fixe).

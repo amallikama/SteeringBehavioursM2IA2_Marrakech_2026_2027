@@ -1,10 +1,11 @@
 // Automne : protéger le troupeau pendant protectSeconds contre trois loups (un par rôle), porte de
 // l’enclos fermée par une barrière de Post ; puis la porte s’ouvre et il faut rentrer le troupeau,
 // les loups chassant toujours. Pertes comptées ; défaite si elles atteignent defeatShare du troupeau.
+// Décor : feuilles qui tombent, pluie fine et brouillard léger (Scenery).
 class Autumn extends Season {
   constructor() {
     super(CONFIG.seasons.autumn);
-    this.wolves = [];
+    this.pack = new WolfPack(); // Trois loups, un par rôle.
     this.leaves = [];
     this.losses = 0;
     this.phase = 1;
@@ -22,18 +23,21 @@ class Autumn extends Season {
     }
   }
 
-  // Barrière fermée en phase 1 (retirée des obstacles à l’ouverture).
-  extraObstacles() { return this.phase === 1 ? this.gatePosts : []; }
+  // Loups de la meute.
+  get wolves() { return this.pack.wolves; }
 
-  // Nouvelle manche : phase 1, barrière remise, pertes à zéro, loups hors du pré, feuilles.
+  // Arbres et bergerie ; barrière fermée en phase 1 (retirée des obstacles à l’ouverture).
+  extraObstacles() { return [...super.extraObstacles(), ...(this.phase === 1 ? this.gatePosts : [])]; }
+
+  // Nouvelle manche : phase 1, barrière remise, pertes à zéro, loups hors du pré, feuilles, pluie.
   setup() {
+    super.setup();
     this.phase = 1;
     this.protectLeft = CONFIG.autumn.protectSeconds;
     this.losses = 0;
     this.initialCount = herd.length;
     for (const post of this.gatePosts) if (!obstacles.includes(post)) obstacles.push(post);
-    const roles = Object.keys(CONFIG.wolves.roles);
-    this.wolves = roles.map((role, i) => new Wolf(role, CONFIG.wolves.entryTimes[i]));
+    this.pack.reset(Object.keys(CONFIG.wolves.roles), CONFIG.wolves.entryTimes);
     this.leaves = [];
     for (let i = 0; i < CONFIG.autumn.leaves.ambientPetals; i++) this.leaves.push(new Leaf(random(width), random(-height, height)));
   }
@@ -48,31 +52,17 @@ class Autumn extends Season {
         for (const post of this.gatePosts) { const i = obstacles.indexOf(post); if (i >= 0) obstacles.splice(i, 1); }
       }
     }
-    for (const wolf of this.wolves) {
-      wolf.step(dt, herd);
-      if (wolf.state === 'hunting' && wolf.prey && wolf.pos.dist(wolf.prey.pos) < CONFIG.wolves.captureDistance) {
-        const prey = wolf.prey;
-        removeAnimal(prey);
-        this.losses++;
-        wolf.leaveWith(prey);
-      }
-    }
+    this.losses += this.pack.update(dt);
     for (const leaf of this.leaves) {
       leaf.step(dt);
       if (leaf.pos.y > height + 10) leaf.respawnAtTop();
     }
   }
 
-  // Les loups sur le pré font peur aux moutons (evade, propagation de la peur).
-  threats() { return this.wolves.filter(w => w.onField() && w.state !== 'leaving'); }
-
-  // Prédateurs soumis à la contrainte des piquets et tenus hors de l’enclos.
-  predators() { return this.wolves.filter(w => w.onField()); }
-
-  // Aboiement : les loups dans le rayon fuient pendant la durée de leur rôle.
-  onBark(pos) {
-    for (const wolf of this.wolves) if (wolf.onField() && wolf.pos.dist(pos) < CONFIG.bark.radius) wolf.startFleeing();
-  }
+  // Menaces, prédateurs et aboiement : ceux de la meute.
+  threats() { return this.pack.threats(); }
+  predators() { return this.pack.predators(); }
+  onBark(pos) { this.pack.onBark(pos); }
 
   // Victoire seulement en phase 2, quand tous les survivants sont dans l’enclos.
   isWon(penned, total) { return this.phase === 2 && total > 0 && penned >= total; }
@@ -96,8 +86,8 @@ class Autumn extends Season {
   }
 
   show() {
-    for (const leaf of this.leaves) leaf.show();
-    for (const wolf of this.wolves) wolf.show();
+    if (Scenery.animated()) for (const leaf of this.leaves) leaf.show();
+    this.pack.show();
   }
 
   // Décor d’automne : herbe rousse et feuilles tombées (décor fixe).

@@ -23,9 +23,7 @@ class Post extends Obstacle {
       line(this.pos.x + ox, this.pos.y + oy, this.next.pos.x + ox, this.next.pos.y + oy);
       line(this.pos.x - ox, this.pos.y - oy, this.next.pos.x - ox, this.next.pos.y - oy);
     }
-    noStroke();
-    fill(45, 55, 32, 40);
-    circle(this.pos.x + 1.5, this.pos.y + 2, this.r * 1.5); // Ombre au sol.
+    Light.shadow(this.pos.x, this.pos.y, 0, this.r * 1.5, this.r * 1.5); // Ombre au sol.
     fill(this.color);
     stroke('#5c4426');
     strokeWeight(1.5);

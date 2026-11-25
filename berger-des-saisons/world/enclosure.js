@@ -136,7 +136,7 @@ class Enclosure {
     fill('#61764f');
     textSize(12);
     textAlign(CENTER);
-    text('ENCLOS', this.x + this.w / 2, this.y + this.h + 24);
+    text(season.settings.enclosureLabel || 'ENCLOS', this.x + this.w / 2, this.y + this.h + 24); // « BERGERIE » en hiver.
     if (Vehicle.debug && CONFIG.debugLayers.enclosure) { // Calque « enclos et places ».
       for (const p of this.places) {
         fill(p.animal ? 'rgba(57,126,72,0.7)' : 'rgba(37,59,49,0.25)');

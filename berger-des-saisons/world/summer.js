@@ -41,7 +41,7 @@ class Summer extends Season {
   }
 
   // Garde-corps du pont et roseaux : obstacles comme les autres (évitement et contrainte de collision).
-  extraObstacles() { return [...this.rails, ...this.reeds]; }
+  extraObstacles() { return [...super.extraObstacles(), ...this.rails, ...this.reeds]; }
 
   // Le troupeau part du pâturage de gauche, le chien derrière lui.
   spawnArea() { return CONFIG.summer.spawn; }
@@ -84,6 +84,7 @@ class Summer extends Season {
   }
 
   setup() {
+    super.setup();
     this.bees.length = 0;
     const c = CONFIG.summer;
     for (let i = 0; i < c.bees; i++) {
@@ -100,9 +101,8 @@ class Summer extends Season {
     // Ruches, puis abeilles ; en vision IA (calque « suivi du bélier »), le Path du cours.
     push();
     for (const [hx, hy] of CONFIG.summer.hives) {
+      Light.shadow(hx, hy, 0, 30, 18);
       noStroke();
-      fill(45, 55, 32, 40);
-      ellipse(hx + 3, hy + 5, 30, 18);
       fill('#d9a74a');
       for (let k = 0; k < 3; k++) ellipse(hx, hy - k * 7, 26 - k * 6, 10);
       fill('#5a3d1e');

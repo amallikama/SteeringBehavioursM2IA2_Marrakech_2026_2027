@@ -36,21 +36,21 @@ class Dog extends Vehicle {
       this.endurance = Math.min(1, this.endurance + dt / CONFIG.dog.recoverySeconds);
     }
     this.maxSpeed = CONFIG.dog.maxSpeed * (this.sprinting ? CONFIG.dog.sprintMultiplier : 1);
-    // L’eau ralentit aussi le chien (sans courant : c’est le joueur qui le dirige).
-    if (season.terrainAt(this.pos) === 'water') this.maxSpeed *= CONFIG.summer.waterSpeed;
-    this.maxForce = CONFIG.dog.maxForce;
+    // Le terrain agit aussi sur le chien (eau, glace, congère), mais ni courant ni vent : c’est le
+    // joueur qui le dirige.
+    const factors = season.terrainFactors(season.terrainAt(this.pos));
+    this.maxSpeed *= factors.speed;
+    this.maxForce = CONFIG.dog.maxForce * factors.force;
     this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius;
   }
 
   // Rendu seul : aucune modification de position, vitesse ou force dans show().
   show() {
+    const r = this.r_pourDessin;
+    Light.shadow(this.pos.x, this.pos.y, this.heading, r * 3, r * 1.8); // Ombre au sol.
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.heading);
-    const r = this.r_pourDessin;
-    noStroke();
-    fill(45, 55, 32, 30);
-    ellipse(1, 4, r * 3, r * 1.8); // Ombre au sol.
     stroke('#31342d');
     strokeWeight(4);
     line(-r, 0, -r * 1.7, -r * 0.4); // Queue.

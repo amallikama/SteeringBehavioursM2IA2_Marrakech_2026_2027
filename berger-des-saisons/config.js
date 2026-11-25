@@ -52,7 +52,7 @@ const CONFIG = {
   // Poids partagés par tout le troupeau ; un animal n’utilise que les comportements qu’il possède.
   flockWeights: { separation: 1.6, align: 1, cohesion: 0.7, flee: 3.5, boundaries: 3,
     followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5,
-    bridge: 2, current: 1 },
+    bridge: 2, current: 1, wind: 1 },
   // Enclos à droite du pré, porte de 120 px sur le côté gauche ; places espacées en grille. Son fond
   // touche la bordure du pré (1050 + 202 = 1252) : aucun couloir où coincer un animal derrière.
   // La clôture est faite de piquets Obstacle (rayon postRadius, tous les postSpacing px).
@@ -69,25 +69,73 @@ const CONFIG = {
     spring: { name: 'Printemps', objective: 'Rentrez tout le troupeau dans l’enclos', flowerCount: 12, next: 'summer',
       stars: [90, 150], bestTimeKey: 'berger-des-saisons.meilleur-temps.printemps',
       palette: { field: '#e1eec4', stripes: 'rgba(150, 180, 110, 0.22)', border: '#8aa16c', text: '#61764f',
-        tufts: ['#f4b6c8', '#ffffff', '#f6d860', '#c9b3ec'] } }
-,
+        tufts: ['#f4b6c8', '#ffffff', '#f6d860', '#c9b3ec'] },
+      // Ombres : décalage (lumière venant du haut à gauche), opacité et couleur.
+      shadow: { dx: 2, dy: 4, alpha: 34, color: [45, 55, 32] },
+      // Arbres [x, y, rayon] loin des passages ; pas de météo.
+      scenery: { look: 'spring', trees: [[150, 150, 30], [560, 92, 26], [880, 600, 28], [150, 590, 28], [790, 110, 24]] } },
     summer: { name: 'Été', objective: 'Franchissez le pont et rentrez tout le troupeau', flowerCount: 6,
       stars: [120, 200], bestTimeKey: 'berger-des-saisons.meilleur-temps.ete', next: 'autumn',
       palette: { field: '#e8e1ae', stripes: 'rgba(170, 150, 90, 0.18)', border: '#a89a62', text: '#7a6a3a',
-        trail: 'rgba(196, 168, 112, 0.55)', water: '#7fb3d5', waterLines: 'rgba(255, 255, 255, 0.45)', deck: '#b08a55' } },
+        trail: 'rgba(196, 168, 112, 0.55)', water: '#7fb3d5', waterLines: 'rgba(255, 255, 255, 0.45)', deck: '#b08a55' },
+      shadow: { dx: 4, dy: 6, alpha: 50, color: [60, 55, 25] }, // Soleil d’été : ombres plus longues et marquées.
+      scenery: { look: 'summer', trees: [[460, 120, 28], [800, 190, 26], [420, 590, 28], [985, 610, 24]] } },
     // Automne : étoiles selon les pertes (3 sans perte, 2 jusqu’à lossStars[1], 1 au-delà) ; le temps
     // sert de record.
     autumn: { name: 'Automne', objective: 'Protégez le troupeau 2 minutes, puis rentrez-le', flowerCount: 4,
-      lossStars: [0, 2], stars: [Infinity, Infinity], bestTimeKey: 'berger-des-saisons.meilleur-temps.automne',
-      nextHint: 'L’hiver arrive à l’étape 8.',
+      lossStars: [0, 2], stars: [Infinity, Infinity], bestTimeKey: 'berger-des-saisons.meilleur-temps.automne', next: 'winter',
       palette: { field: '#e6d3a8', stripes: 'rgba(160, 110, 60, 0.16)', border: '#a5824f', text: '#7a5530',
-        fallen: ['#c4551d', '#d9822b', '#e3b23c', '#9c4a1a'] } }
+        fallen: ['#c4551d', '#d9822b', '#e3b23c', '#9c4a1a'] },
+      shadow: { dx: 2, dy: 3, alpha: 28, color: [70, 50, 25] }, // Ciel couvert : ombres courtes et pâles.
+      // Pluie fine (Raindrop) et brouillard léger (FogBank).
+      scenery: { look: 'autumn', trees: [[160, 150, 30], [620, 84, 26], [900, 600, 28], [170, 590, 28]], weather: 'rain', fog: true } },
+    // Hiver : étoiles selon le temps (stars), limitées par les pertes (lossStars, comme en automne).
+    winter: { name: 'Hiver', objective: 'Ramenez le troupeau à la bergerie malgré la nuit et le vent', flowerCount: 0,
+      stars: [120, 200], lossStars: [0, 2], bestTimeKey: 'berger-des-saisons.meilleur-temps.hiver', enclosureLabel: 'BERGERIE',
+      palette: { field: '#e9eef5', stripes: 'rgba(150, 170, 200, 0.16)', border: '#9fb0c6', text: '#5d6e86',
+        ice: '#cfe3f2', iceEdge: '#a9c8de', cracks: 'rgba(255, 255, 255, 0.85)', drift: '#fbfdff', driftShadow: 'rgba(120, 145, 185, 0.35)' },
+      shadow: { dx: 1, dy: 2, alpha: 22, color: [60, 75, 110] }, // Nuit : ombres très douces, bleutées.
+      scenery: { look: 'winter', trees: [[200, 120, 26], [740, 605, 26], [960, 110, 24], [150, 585, 26]], weather: 'snow' } }
+  },
+  // Décor animé commun : bergerie au-dessus de l’enclos (Sheepfold, obstacle solide qui touche la
+  // clôture : aucun couloir où coincer un animal) et sa fumée (SmokePuff : un Petal à descente négative,
+  // il monte), balancement des arbres (Tree) en px, styles d’arbres par saison.
+  scenery: {
+    fold: { x: 1150, y: 134, r: 55, chimney: [28, -26] },
+    treeSway: 3,
+    smoke: { maxPuffs: 20, everySeconds: 0.3, burstSeconds: 4, burstPetals: 0, petalFall: -0.012, petalMaxSpeed: 0.7,
+      petalMaxForce: 0.02, windCarry: 1, petalColors: ['#d9d6cf', '#cfcac0', '#e6e3dc'] },
+    trees: {
+      spring: { trunk: '#6b4f33', leaves: '#5e9a45', light: '#86bd5f', blossoms: ['#f7b8cb', '#ffffff'] },
+      summer: { trunk: '#6b4f33', leaves: '#3f7a35', light: '#5f9a48' },
+      autumn: { trunk: '#6b4f33', leaves: '#c4551d', light: '#e3a03c', blossoms: ['#9c4a1a'] },
+      winter: { trunk: '#5a4632', bare: true, snow: '#f4f8ff' }
+    }
   },
   // Automne : protéger le troupeau protectSeconds (porte de l’enclos fermée par une barrière de Post),
   // puis le rentrer. Feuilles qui tombent : la même classe Petal, avec ce style (Leaf extends Petal).
   autumn: { protectSeconds: 120, gate: { postRadius: 8, spacing: 12 },
     leaves: { ambientPetals: 24, maxPetals: 32, burstPetals: 0, burstSeconds: 1, petalFall: 0.015,
-      petalMaxSpeed: 1.4, petalMaxForce: 0.05, petalColors: ['#d9822b', '#c4551d', '#e3b23c', '#9c4a1a'] } },
+      petalMaxSpeed: 1.4, petalMaxForce: 0.05, petalColors: ['#d9822b', '#c4551d', '#e3b23c', '#9c4a1a'] },
+    // Pluie fine : 120 gouttes (Raindrop extends Petal), chute rapide.
+    rain: { count: 120, burstSeconds: 1, petalFall: 0.6, petalMaxSpeed: 9, petalMaxForce: 0.6, petalColors: ['#8fa5bb', '#a9bccd'] },
+    // Brouillard léger : nappes (FogBank) très lentes et transparentes.
+    fog: { banks: 6, maxSpeed: 0.3, maxForce: 0.01, alpha: 26, size: [260, 420] } },
+  // Hiver. Rivière gelée (même bande que l’été) : force max × iceForce dessus. Congères [cx, cy, rx, ry] :
+  // vitesse max × driftSpeed dedans. Vent : force constante (MODIF) d’intensité strength × rafale
+  // (0,5 à 1 sur gustSeconds), direction visée changée toutes les minSeconds à maxSeconds, rotation
+  // d’au plus turnRate rad/s. Nuit : halo de visionRadius autour du chien, lanternRadius à la porte.
+  // Un loup solitaire (rôle wolfRole) entre après wolfEntry secondes. Neige : Snowflake extends Petal.
+  winter: {
+    river: { x: 600, w: 80 }, iceForce: 0.4, driftSpeed: 0.6,
+    drifts: [[330, 590, 85, 48], [820, 230, 95, 52], [880, 590, 80, 45], [420, 150, 70, 40]],
+    wind: { strength: 0.05, gustSeconds: 3, minSeconds: 8, maxSeconds: 12, turnRate: 0.6 },
+    visionRadius: 220, lanternRadius: 110, darkness: 0.86,
+    wolfRole: 'prudent', wolfEntry: 20, sparkles: 18,
+    spawn: { x: [120, 360], y: [250, 520] }, dogStart: [60, 400],
+    snow: { count: 150, burstSeconds: 1, petalFall: 0.012, petalMaxSpeed: 1.6, petalMaxForce: 0.06, windCarry: 1.2,
+      petalColors: ['#ffffff', '#eef4ff'] }
+  },
   // Loups : une seule classe Wolf, les rôles uniquement ici. Hors chasse, wander (dossier 4) ; chasse du
   // mouton isolé avec pursuePerfect (dossier 2). fearRadius : rayon de peur des moutons pour un loup
   // (× personnalité). Rôles : dogFearRadius (fuit le chien plus près), minIsolation (distance minimale
@@ -135,13 +183,14 @@ const CONFIG = {
   saveKeys: { dog: 'chien-etape-3', flock: 'troupeau-etape-3' },
   boundariesDistance: 25,
   // Calques de la vision IA (cases du panneau) : tous visibles sauf l’évitement (repères d’avoidCorrige).
-  debugLayers: { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true, wolves: true },
+  // « Décor animé » (scenery) : fumée, pluie, neige, brouillard, pétales, feuilles et balancement des arbres.
+  debugLayers: { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true, wolves: true, scenery: true },
   debug: { scale: 80, colors: { // scale : longueur des vecteurs de force en vision IA (curseur).
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',
     followLeader: '#397e48', followMother: '#397e48', place: '#397e48', evadeFront: '#c2410c',
     wander: '#9362bc', graze: '#d4a017', separate: '#448bdd', bridge: '#397e48', current: '#2f6fb0', follow: '#9362bc',
-    avoid: '#e88732'
+    avoid: '#e88732', wind: '#7aa6c8'
   } },
   palette: { field: '#dce8bd', ink: '#253b31', vehicle: '#f4bc55' },
   storagePrefix: 'berger-des-saisons.behaviors.'

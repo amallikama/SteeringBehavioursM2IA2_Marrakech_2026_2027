@@ -13,11 +13,11 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [DONE] Étape 4 — Aboiement au clic gauche ou Espace (onde BarkWave, rayon 220 px, panique 1 s avec vitesse × 1,3, recharge 3 s) ; personnalités courageux / peureux / paresseux par paramètres (40 % normaux, 20 % de chaque ; courageux à laine sombre, marques en vision IA) ; propagation de la peur entre voisins (facteur 0,6, MODIF). Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 ; ensuite, calques de la vision IA (évitement masqué par défaut) et marques en losange.
 - [DONE] Étape 5 — Spring : rentrer tout le troupeau ; Season / Spring ; pré fleuri (12 fleurs) ; pétales (pluie wander + descente MODIF, gerbe au broutage, 40 au plus) ; carte de départ « Commencer » ; objectif dans le HUD ; écran de victoire du niveau (étoiles, record du printemps) ; séparation adoucie pendant le broutage. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 ; ensuite : clés localStorage de test (`?test`), places vérifiées en partie réelle, panneau replié à « Commencer », test de fuite robuste (fenêtre d’1 s, 8 essais, médianes).
 - [DONE] Étape 6 — Summer : transhumance. Le bélier suit le sentier (Path et follow de 5-3) jusqu’à 120 px de la porte puis attend ; pont en file indienne (commutation, cible 22 px derrière le précédent dans l’axe) ; rivière lente à courant (MODIF), rives de roseaux sauf au pont et au gué ; abeilles en wander que les moutons fuient. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 (bouchon d’entrée du pont gardé, jugé réaliste) ; ensuite, segment de retour du chemin fermé en pointillés gris en vision IA, avec sa légende.
-- [DONE] Étape 7 — Autumn : protéger 2 minutes (porte fermée par une barrière de Post) puis rentrer le troupeau ; trois loups (une classe Wolf, rôles dominant / opportuniste / prudent dans CONFIG) en wander puis pursuePerfect sur le mouton isolé ; moutons en evade (corrigé, MODIF) ; l’aboiement fait fuir les loups ; pertes, défaite à 35 % du troupeau, étoiles selon les pertes ; le bélier n’entre que poussé par le chien. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
-- [TODO] Étape 8 — Winter : vent, vision limitée, congères et approche de la bergerie.
-- [TODO] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
+- [DONE] Étape 7 — Autumn : protéger 2 minutes (porte fermée par une barrière de Post) puis rentrer le troupeau ; trois loups (une classe Wolf, rôles dominant / opportuniste / prudent dans CONFIG) en wander puis pursuePerfect sur le mouton isolé ; moutons en evade (corrigé, MODIF) ; l’aboiement fait fuir les loups ; pertes, défaite à 35 % du troupeau, étoiles selon les pertes ; le bélier n’entre que poussé par le chien. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 (4 et 5 pertes sur deux manches jugées acceptables avec un chien scripté basique).
+- [DONE] Étape 8 — décor animé commun (arbres obstacles qui se balancent, bergerie et fumée, ombres par saison, pluie et brouillard en automne, neige et rivière gelée en hiver ; case « Décor animé ») et Winter : glace, vent en rafales (MODIF), congères, nuit autour du chien, lanterne de la bergerie, loup solitaire (rôle prudent) dont on ne voit que les yeux dans la nuit. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Enchaînée avec l’étape 9 sans validation intermédiaire (décision du propriétaire) ; validation au rapport final.
+- [CURRENT] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
 
-Les étapes 0 à 6 sont validées ; l’étape 7 est terminée et attend la validation du propriétaire. Les étapes 8 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring, Summer et Autumn. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
+Les étapes 0 à 7 sont validées ; l’étape 8 est terminée, l’étape 9 est en cours (rapport unique à la fin des deux). L’étape 10 sera une version 3D **dans un dossier séparé**, décrite par le propriétaire après l’étape 9 ; elle ne touchera pas ce dossier. `entities/` et `world/` contiennent les classes listées dans ARCHITECTURE.md, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -108,7 +108,18 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - Le bélier n’entre dans l’enclos que poussé par le chien (toutes les saisons) : sans chien, aucune victoire (test).
 - Réglage B validé : vitesse 2,2, retour 30 s, isolement 70/80/140, fuite 2/3/4 s, peur des loups 220 px.
 
-## [TODO] Étape 10 — bonus vue 3D, seulement après l’étape 9
+## Recette de l’étape 8
+
+- Décisions du propriétaire : arbres = vrais obstacles (cercles, `avoidCorrige` inchangé) ; hiver avec vent, glace, congères, nuit et un loup solitaire (classe Wolf, rôle « prudent »), dont on ne voit que les yeux hors du rayon de vision du chien ; « Décor animé » coché par défaut, pas d’obscurité en vision IA ; fumée de la bergerie dans toutes les saisons ; étapes 8 et 9 enchaînées, un commit chacune, arrêt seulement si une mesure rate sa cible ou si un test échoue.
+- Tout élément animé est un Vehicle : Tree et Sheepfold (Obstacle), SmokePuff, Raindrop, Snowflake (Petal), FogBank, Sparkle (Vehicle). Light, Scenery et WolfPack sont des utilitaires (pas de mouvement).
+- Vent : force constante sur le troupeau (MODIF dans Sheep) et sur flocons et fumée (MODIF unique dans Petal) ; le chien n’est pas poussé.
+- Terrain centralisé (`Season.terrainFactors`) : eau, glace, congère ; appliqué au mouton, au chien et au loup.
+- Mesures : équilibrage de l’hiver (avec et sans chien scripté) et images/s avec 60 moutons et tous les effets (ARCHITECTURE.md).
+- Tests ajoutés : décor (classes, solides, fumée qui monte, masquage en vision IA), carte de l’hiver depuis l’automne, glace/congère/vent/neige, nuit et yeux du loup, sans chien pas de victoire en hiver.
+
+## Étape 10 — version 3D dans un dossier séparé (décision du 25 novembre 2026)
+
+Le propriétaire décrira la version 3D après l’étape 9 ; elle sera faite dans un autre dossier. Le plan ci-dessous, rédigé avant cette décision, est **caduc** pour ce dossier : il est gardé comme trace. Les touches 1 à 4 restent aux saisons.
 
 - Simulation 100 % en 2D, aucune méthode de comportement copiée ne change. Mettre à jour le monde plan, puis appeler un renderer.
 - Deux classes/fichiers : Renderer2D pour la vue actuelle et Renderer3D pour les volumes. Touche 3 pour basculer.
@@ -120,4 +131,4 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - D/TAB également en 3D : les repères du professeur doivent apparaître sur le sol.
 - Objectif : au moins 45 FPS avec 40 moutons ; simplifier les volumes si nécessaire.
 - Mettre à jour README, ARCHITECTURE, cette spécification, HANDOFF et CHANGELOG.
-- Conflit de raccourci à résoudre à cette étape : la touche 3 est aussi prévue pour la saison Automne à l’étape 9. Ne pas modifier les commandes actuelles par anticipation ; décider alors de l’accès direct à Automne tout en réservant 3 à la bascule de rendu demandée.
+- (Caduc : plus de conflit de touche 3, la 3D ne sera pas dans ce dossier.)

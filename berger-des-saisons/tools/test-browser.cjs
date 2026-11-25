@@ -875,7 +875,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.equal(await page.locator('#personalities').isVisible(), true); // vision IA cochée juste avant
     // Calques de la vision IA : tous visibles par défaut sauf l’évitement ; cases liées à CONFIG.
     const layersDefault = await page.evaluate(() => ({ ...CONFIG.debugLayers }));
-    assert.deepEqual(layersDefault, { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true, wolves: true });
+    assert.deepEqual(layersDefault, { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true, wolves: true, scenery: true });
     await page.locator('#layer-avoid').check();
     await page.locator('#layer-personalities').uncheck();
     await page.waitForTimeout(100);
@@ -1155,7 +1155,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     const noDogNoWin = await page.evaluate(() => {
       // Sans chien, aucune victoire possible : le bélier n’entre pas seul dans l’enclos.
       const runs = {};
-      for (const name of ['autumn', 'spring']) {
+      for (const name of ['autumn', 'spring', 'winter']) {
         setSeason(Season.create(name));
         startRound();
         if (season.protectLeft !== undefined) season.protectLeft = 0.01; // automne : directement en phase 2
@@ -1171,7 +1171,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
       return runs;
     });
     for (const r of Object.values(noDogNoWin)) assert(!r.victoire && !r.belierRentre && r.imagesBelierDansEnclos === 0, JSON.stringify(noDogNoWin));
-    results.push({ test: 'Sans chien, aucune victoire (150 s, automne en phase 2 et printemps) : le bélier n’entre pas seul dans l’enclos', ...noDogNoWin });
+    results.push({ test: 'Sans chien, aucune victoire (150 s, automne en phase 2, printemps et hiver) : le bélier n’entre pas seul dans l’enclos', ...noDogNoWin });
 
     const autumnEnd = await page.evaluate(() => {
       const etoiles = [0, 2, 3].map(n => { season.losses = n; return season.stars(); });
@@ -1193,6 +1193,107 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     assert.equal(await page.evaluate(() => document.querySelector('#layer-wolves') !== null && CONFIG.debugLayers.wolves), true);
     shots.push([path.join(__dirname, '../verification/etape-7-automne-debug.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('d');
+
+    // ---------------- Étape 8 : décor animé commun et Hiver ----------------
+    const decor = await page.evaluate(() => {
+      // Automne : arbres et bergerie solides parmi les obstacles, pluie, brouillard, fumée qui monte.
+      restart(); startRound();
+      const sc = season.scenery;
+      for (let i = 0; i < 120; i++) sc.update(1 / 60);
+      const puff = sc.smoke[0], y0 = puff.pos.y;
+      for (let i = 0; i < 60; i++) sc.update(1 / 60);
+      const res = { arbres: sc.trees.length, arbresSolides: sc.trees.every(t => t instanceof Obstacle && t.solid && obstacles.includes(t)),
+        bergerieSolide: sc.fold instanceof Obstacle && sc.fold.solid && obstacles.includes(sc.fold),
+        gouttes: sc.weather.length, gouttesSontDesPetal: sc.weather.every(d => d instanceof Raindrop && d instanceof Petal),
+        nappes: sc.fog.length, nappesSontDesVehicle: sc.fog.every(f => f instanceof FogBank && f instanceof Vehicle),
+        fumeeMonte: puff.pos.y < y0 - 5, fumeeMax: sc.smoke.length <= CONFIG.scenery.smoke.maxPuffs, fumeeEstUnPetal: puff instanceof SmokePuff && puff instanceof Petal };
+      // Le décor animé ne se dessine pas en vision IA quand la case est décochée.
+      Vehicle.debug = true; CONFIG.debugLayers.scenery = false;
+      const masque = !Scenery.animated();
+      CONFIG.debugLayers.scenery = true;
+      const visibleSiCoche = Scenery.animated();
+      Vehicle.debug = false;
+      return { ...res, masqueEnVisionIA: masque, visibleSiCoche, horsVisionIA: Scenery.animated() };
+    });
+    assert.equal(decor.arbres, 4);
+    for (const k of ['arbresSolides', 'bergerieSolide', 'gouttesSontDesPetal', 'nappesSontDesVehicle', 'fumeeMonte', 'fumeeMax', 'fumeeEstUnPetal', 'masqueEnVisionIA', 'visibleSiCoche', 'horsVisionIA']) assert(decor[k], k + ' ' + JSON.stringify(decor));
+    assert.deepEqual([decor.gouttes, decor.nappes], [120, 6]);
+    results.push({ test: 'Décor animé : arbres et bergerie (Obstacle solides), pluie (Raindrop extends Petal), brouillard (FogBank), fumée qui monte (SmokePuff extends Petal) ; masqué en vision IA si la case « Décor animé » est décochée', ...decor });
+
+    // « Saison suivante » depuis la victoire de l’automne : on arrive sur la carte de l’hiver.
+    await page.evaluate(() => { restart(); season.phase = 2; herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); stepWorld(1 / 60); ui.update(false); });
+    await page.locator('#next-season').click();
+    const winterCard = await page.evaluate(() => ({ saison: season.name, titre: document.getElementById('intro-title').textContent, cle: round.storageKey,
+      loups: season.wolves.map(w => w.role), flocons: season.scenery.weather.length, floconsSontDesPetal: season.scenery.weather.every(f => f instanceof Snowflake && f instanceof Petal),
+      arbresNus: season.scenery.trees.every(t => t.style.bare), etiquette: season.settings.enclosureLabel }));
+    assert.deepEqual([winterCard.saison, winterCard.titre, winterCard.loups, winterCard.flocons, winterCard.floconsSontDesPetal, winterCard.arbresNus, winterCard.etiquette],
+      ['Hiver', 'Hiver', ['prudent'], 150, true, true, 'BERGERIE']);
+    assert.match(winterCard.cle, /hiver\.test$/);
+    results.push({ test: 'Hiver : « Saison suivante » depuis l’automne ; un loup solitaire (classe Wolf, rôle prudent) ; neige (Snowflake extends Petal), arbres nus, bergerie', ...winterCard });
+
+    const winterRules = await page.evaluate(() => {
+      restart(); startRound();
+      const s = sheep[0];
+      // Glace : force max × 0,4 ; congère : vitesse max × 0,6 ; pré : paramètres normaux.
+      const at = (x, y) => { s.pos.set(x, y); s.panicTime = 0; s.prepare(1 / 60); return [+s.maxSpeed.toFixed(3), +s.maxForce.toFixed(3)]; };
+      const [dx, dy] = CONFIG.winter.drifts[0];
+      const pre = at(500, 420), glace = at(640, 420), congere = at(dx, dy);
+      const base = CONFIG.sheep.maxSpeed * s.traits.maxSpeed;
+      // Vent : comportement « wind » actif ; sa direction change en 8 à 12 s.
+      const ventActif = s.behaviors.getBehavior('wind').active;
+      const a0 = season.windTarget;
+      let changeA = null;
+      for (let i = 0; i < 60 * 13 && changeA === null; i++) { season.updateWind(1 / 60); if (season.windTarget !== a0) changeA = +(i / 60).toFixed(1); }
+      const norme = +season.wind.mag().toFixed(3);
+      // La neige est poussée par le vent : déplacement moyen des flocons dans le sens du vent.
+      season.windAngle = season.windTarget = 0; season.gust = 1; season.wind = createVector(CONFIG.winter.wind.strength, 0);
+      const flakes = season.scenery.weather, x0 = flakes.map(f => f.pos.x);
+      for (let i = 0; i < 60; i++) for (const f of flakes) f.step(1 / 60);
+      const derive = flakes.reduce((m, f, i) => m + (f.pos.x - x0[i]), 0) / flakes.length;
+      // Les autres saisons n’ont pas de vent.
+      return { pre, glace, congere, base: +base.toFixed(3), ventActif, changementDirectionApres: changeA, normeVent: norme, deriveNeigeVersLEst: +derive.toFixed(1) };
+    });
+    assert.deepEqual(winterRules.glace, [winterRules.pre[0], +(winterRules.pre[1] * 0.4).toFixed(3)], JSON.stringify(winterRules)); // 0,4 : CONFIG.winter.iceForce
+    assert.equal(winterRules.congere[0], +(winterRules.base * 0.6).toFixed(3));
+    assert(winterRules.ventActif && winterRules.changementDirectionApres >= 0 && winterRules.changementDirectionApres <= 12, JSON.stringify(winterRules));
+    assert(winterRules.normeVent > 0 && winterRules.normeVent <= 0.05 + 1e-9 && winterRules.deriveNeigeVersLEst > 5, JSON.stringify(winterRules));
+    results.push({ test: 'Hiver : glace (force max × 0,4), congère (vitesse max × 0,6), vent actif sur le troupeau, direction changée en 8 à 12 s, neige poussée par le vent', ...winterRules });
+
+    const night = await page.evaluate(() => {
+      restart(); startRound();
+      const wolf = season.wolves[0];
+      wolf.enter();
+      dog.pos.set(200, 400);
+      wolf.pos.set(800, 400);
+      const loin = season.inDarkness(wolf.pos);
+      wolf.pos.set(300, 400);
+      const proche = season.inDarkness(wolf.pos);
+      Vehicle.debug = true;
+      wolf.pos.set(800, 400);
+      const visionIA = season.inDarkness(wolf.pos);
+      Vehicle.debug = false;
+      // Corps du loup non dessiné dans la nuit : show() ne trace rien (compte des ellipses).
+      const original = window.ellipse; let calls = 0;
+      window.ellipse = (...a) => { calls++; return original(...a); };
+      try { wolf.show(); } finally { window.ellipse = original; }
+      const corpsCache = calls === 0;
+      // Les autres saisons ne sont jamais dans la nuit.
+      const autres = ['spring', 'summer', 'autumn'].every(n => !Season.create(n).inDarkness(createVector(5000, 5000)));
+      return { loinDansLaNuit: loin, procheVisible: !proche, pasDeNuitEnVisionIA: !visionIA, corpsCacheDansLaNuit: corpsCache, autresSaisonsSansNuit: autres, rayon: CONFIG.winter.visionRadius };
+    });
+    for (const k of ['loinDansLaNuit', 'procheVisible', 'pasDeNuitEnVisionIA', 'corpsCacheDansLaNuit', 'autresSaisonsSansNuit']) assert(night[k], k + ' ' + JSON.stringify(night));
+    results.push({ test: 'Hiver : nuit hors du rayon de vision du chien (220 px), jamais en vision IA ; le corps du loup n’est pas dessiné dans la nuit (seuls ses yeux)', ...night });
+
+    await page.evaluate(() => { restart(); startRound(); for (let i = 0; i < 60 * 25; i++) { stepWorld(1 / 60); season.scenery.update(1 / 60); } dog.pos.set(560, 380); target.set(560, 380); season.wolves[0].enter(); season.wolves[0].pos.set(900, 520); redraw(); });
+    shots.push([path.join(__dirname, '../verification/etape-8-hiver.png'), await page.screenshot({ fullPage: true })]);
+    await page.keyboard.press('d');
+    await page.waitForTimeout(300);
+    shots.push([path.join(__dirname, '../verification/etape-8-hiver-debug.png'), await page.screenshot({ fullPage: true })]);
+    await page.keyboard.press('d');
+    await page.evaluate(() => { setSeason(Season.create('autumn')); startRound(); for (let i = 0; i < 60 * 8; i++) { stepWorld(1 / 60); season.scenery.update(1 / 60); } redraw(); });
+    shots.push([path.join(__dirname, '../verification/etape-8-automne-decor.png'), await page.screenshot({ fullPage: true })]);
+    await page.evaluate(() => { setSeason(Season.create('spring')); startRound(); for (let i = 0; i < 60 * 8; i++) { stepWorld(1 / 60); season.scenery.update(1 / 60); } redraw(); });
+    shots.push([path.join(__dirname, '../verification/etape-8-printemps-decor.png'), await page.screenshot({ fullPage: true })]);
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test
@@ -1201,7 +1302,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // Les clés de test sont effacées en fin de parcours.
     await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('.test')).forEach(k => localStorage.removeItem(k)));
     const report = { date: '2026-11-25', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-7.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-8.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
