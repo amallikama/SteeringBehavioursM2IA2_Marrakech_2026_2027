@@ -2,7 +2,7 @@
 
 ## Périmètre et moteur
 
-Étape 3 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Flower, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
+Étape 3 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Flower, Sheep, Ram, Lamb, Enclosure, HerdRound, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure et HerdRound ; `assets/` reste réservé.
 
 Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
@@ -11,6 +11,8 @@ classDiagram
     Vehicle <|-- Dog
     Vehicle <|-- Sheep
     Vehicle <|-- Obstacle
+    Obstacle <|-- Post
+    Obstacle <|-- Bush
     Vehicle <|-- Flower
     Sheep <|-- Ram
     Sheep <|-- Lamb
@@ -20,7 +22,7 @@ classDiagram
     Lamb ..> Sheep : arrive(mère.pos, d)
     Sheep ..> Enclosure : place attribuée
     HerdRound ..> Enclosure : animaux rentrés
-    Enclosure *-- Obstacle : piquets de la clôture
+    Enclosure *-- Post : piquets de la clôture
     Sheep ..> Obstacle : avoidCorrige
     Sheep ..> Flower : broute (arrive)
     Vehicle *-- BehaviorManager : behaviors
@@ -167,7 +169,7 @@ Les dessins de Dog et Sheep sont composés de formes simples. Ils utilisent un c
 
 ## Clôture, obstacles, coins, fleurs et chien (étape 3)
 
-**Obstacle extends Vehicle.** Le constructeur `(x, y, r, couleur)` et `show()` sont copiés de `6-ObstacleAvoidance/obstacle.js` ; `show()` est identique, le constructeur appelle `super(x, y)` et fixe une vitesse max à 0 (deux lignes `// MODIF`). Piquets de la clôture, buissons des coins et obstacles posés au clic droit sont tous des Obstacle, réunis dans le tableau global `obstacles`.
+**Obstacle extends Vehicle.** Le constructeur `(x, y, r, couleur)` et `show()` sont copiés de `6-ObstacleAvoidance/obstacle.js` ; `show()` est identique, le constructeur appelle `super(x, y)` et fixe une vitesse max à 0 (deux lignes `// MODIF`). Piquets de la clôture, buissons des coins et obstacles posés au clic droit sont tous des Obstacle, réunis dans le tableau global `obstacles`. Sur demande du propriétaire (après validation de l’étape 3), les piquets sont des **Post extends Obstacle** et les buissons des **Bush extends Obstacle** : ces deux sous-classes ne redéfinissent que `show()` (planches et piquets en bois ; touffes de buisson), avec la même position, le même rayon et le même évitement. Le `show()` d’Obstacle reste celui du professeur, utilisé par les obstacles du clic droit. Chaque Post est relié au piquet suivant du même côté pour dessiner les planches, jamais à travers la porte.
 
 **Évitement.** Chien, bélier, moutons et agneaux ont un comportement `avoid` = `avoidCorrige(obstacles)` du dossier 6, **identique au professeur**, de poids 3. Les animaux rentrés n’ont plus que `place`.
 
@@ -281,4 +283,4 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `entities/sheep.js:169` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `entities/sheep.js:187` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
 - `entities/sheep.js:188` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `world/enclosure.js:76` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`
+- `world/enclosure.js:84` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`

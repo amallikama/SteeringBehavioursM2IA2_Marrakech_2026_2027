@@ -23,7 +23,7 @@ function setup() {
   // Buissons centrés sur les 4 coins : avoidCorrige en éloigne les animaux, là où boundaries
   // du cours ne corrige qu’un axe (le test sur y remplace celui sur x).
   for (const [cx, cy] of [[0, 0], [width, 0], [0, height], [width, height]]) {
-    obstacles.push(new Obstacle(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
+    obstacles.push(new Bush(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
   }
   round = new HerdRound(CONFIG.bestTimeKey);
   buildHerd();
@@ -200,7 +200,9 @@ function draw() {
   pop();
   enclosure.show();
   for (const flower of flowers) flower.show();
-  for (const obstacle of obstacles) obstacle.show();
+  // Planches et piquets d’abord (les planches passent sous les têtes), puis les autres obstacles.
+  for (const post of enclosure.posts) post.show();
+  for (const obstacle of obstacles) if (!(obstacle instanceof Post)) obstacle.show();
   for (const animal of herd) animal.show();
   dog.show();
   for (const animal of herd) debugView.show(animal);

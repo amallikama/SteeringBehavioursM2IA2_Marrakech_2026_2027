@@ -1,3 +1,9 @@
+## Berger des Saisons — clôture en bois et buissons, le 25 novembre 2026
+
+- Demande du propriétaire après validation de l’étape 3 : `entities/post.js` (Post extends Obstacle, piquets bruns reliés par deux planches) et `entities/bush.js` (Bush extends Obstacle, touffes et baies). Les deux ne redéfinissent que `show()` ; le `show()` d’Obstacle, celui du professeur, reste utilisé par les obstacles du clic droit. L’enclos relie chaque piquet au suivant du même côté (jamais à travers la porte).
+- Vérifications : test Chrome headless via Live Server, 29 groupes réussis (piquets = Post, 4 Bush, obstacles du joueur = Obstacle simple, show d’Obstacle distinct), 0 erreur ; compare-prof.sh OK (Obstacle.show toujours identique). Capture inspectée.
+- Commit local séparé, sans push. Prochaine étape : plan de l’étape 4 présenté au propriétaire, pas de code avant sa validation.
+
 ## Berger des Saisons — étape 3 terminée le 25 novembre 2026
 
 - Décisions du propriétaire : rayons par espèce dans CONFIG (chien 18, bélier 16, mouton 12, agneau 8, zone = r / 2) et porte de 120 px ; fleurs version (b) ; clic droit pose/retire, R garde les obstacles, bouton « Retirer les obstacles » ; contrainte de collision sur les piquets (option a) ; arrive du chien à 0,5.
@@ -6,7 +12,7 @@
 - Vérifications : `scripts/compare-prof.sh` OK (24 identiques, 14 adaptations, audit MODIF OK ; Obstacle.show identique) ; syntaxe ; test Chrome headless via Live Server : 29 groupes réussis, 0 erreur console, page ou HTTP, 60 moutons à 60 images/s ; 0 entrée par un mur dans les manches jouées par le chien scripté (1 victoire sur 3 dans ce passage, 3 sur 4 lors de la mesure dédiée : indicatif). Les captures du test sont désormais écrites à la fin, car un fichier créé en cours de test déclenchait le rechargement automatique de Live Server.
 - Remarque visuelle : le show du professeur (contour noir 3 px, point noir de 10 px) donne aux piquets de rayon 8 l’aspect d’une chaîne noire. Fidèle à la consigne ; une sous-classe Post avec son propre dessin est possible si le propriétaire le souhaite.
 - Test manuel : `http://127.0.0.1:5501/berger-des-saisons/`, pousser le troupeau vers la porte, clic droit pour poser/retirer un obstacle, observer le broutage, D pour la vision IA.
-- Commit local de l’étape 3 sur `berger`, sans push. Prochaine étape : validation du propriétaire avant l’étape 4.
+- Commit local de l’étape 3 sur `berger` (`c0ca2da`), sans push. **Étape 3 validée par le propriétaire.**
 
 ## Berger des Saisons — retouches du début de l’étape 3, le 24 novembre 2026
 

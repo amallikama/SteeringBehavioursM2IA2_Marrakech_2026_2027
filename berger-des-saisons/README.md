@@ -2,7 +2,7 @@
 
 Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
 
-**État : étape 3 — clôture, obstacles et fleurs.** Le troupeau suit le bélier ; les moutons calmes s’arrêtent brouter les fleurs, et les agneaux suivent leur mère. L’enclos a une vraie clôture de piquets : on n’y entre que par la porte. Tous les animaux évitent les obstacles ; le clic droit en pose ou en retire. Guidez le chien (souris, Maj pour sprinter) pour tout faire entrer ; compteur, chronomètre et meilleur temps. Les étapes 0 à 2 ont été validées.
+**État : étape 3 — clôture, obstacles et fleurs.** Le troupeau suit le bélier ; les moutons calmes s’arrêtent brouter les fleurs, et les agneaux suivent leur mère. L’enclos a une vraie clôture en bois (Post) : on n’y entre que par la porte. Des buissons (Bush) occupent les coins. Tous les animaux évitent les obstacles ; le clic droit en pose ou en retire. Guidez le chien (souris, Maj pour sprinter) pour tout faire entrer ; compteur, chronomètre et meilleur temps. Les étapes 0 à 2 ont été validées.
 
 ## Lancer et tester
 

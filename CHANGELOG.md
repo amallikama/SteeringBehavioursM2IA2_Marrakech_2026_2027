@@ -1,5 +1,10 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Clôture en bois et buissons
+
+- Post extends Obstacle : piquets et planches en bois ; Bush extends Obstacle : buissons des coins.
+- Le show() d’Obstacle (professeur) reste celui des obstacles posés au clic droit.
+
 ## 2026-11-25 · Berger des Saisons · Étape 3 · Clôture, obstacles et fleurs
 
 - Obstacle extends Vehicle (show du professeur) ; clôture de 84 piquets, porte de 120 px seule entrée, contrainte de collision sur les piquets (0 traversée mesurée, 97 sans).

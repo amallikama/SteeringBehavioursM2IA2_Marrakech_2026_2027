@@ -36,7 +36,7 @@ const CONFIG = {
   // touche la bordure du pré (1050 + 202 = 1252) : aucun couloir où coincer un animal derrière.
   // La clôture est faite de piquets Obstacle (rayon postRadius, tous les postSpacing px).
   enclosure: { x: 1050, y: 190, w: 202, h: 340, gateWidth: 120, spacing: 22,
-    postRadius: 8, postSpacing: 12, postColor: '#8a6a3d' },
+    postRadius: 8, postSpacing: 12, postColor: '#7a5a33' },
   // Buissons Obstacle centrés sur les 4 coins : boundaries du cours ne corrige qu’un axe dans un coin.
   corners: { radius: 45, color: '#4f7a3a' },
   // Obstacles posés au clic droit : rayon random(20, 100) comme le mousePressed du professeur ;

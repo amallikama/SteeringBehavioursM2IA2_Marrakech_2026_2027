@@ -35,11 +35,11 @@
       "test": "Sprint : déplacement réel plus rapide, vitesses bornées",
       "distances": [
         201.80000000000013,
-        305.6480813599107
+        305.80000000596056
       ],
       "speeds": [
         3.999999999999909,
-        7.114044053540843
+        7.199999994039535
       ]
     },
     {
@@ -64,7 +64,7 @@
       "maxExcursion": 0,
       "finalOutside": 0,
       "maxSpeed": 1.8000000000000005,
-      "minPairDistance": 10.500377576785063,
+      "minPairDistance": 20.822474833652997,
       "boundary": [
         0.2,
         0
@@ -98,9 +98,9 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 119,
+      "moyenneAuBelier": 148,
       "suiveurs": 30,
-      "brouteurs": 2,
+      "brouteurs": 3,
       "libres": 30,
       "ramOutside": 0,
       "belierSansSuivi": true
@@ -131,8 +131,8 @@
         "place"
       ],
       "distancePlace": 0,
-      "compteur": 3,
-      "hud": "3 / 35 dans l’enclos · 0 alertés"
+      "compteur": 1,
+      "hud": "1 / 35 dans l’enclos · 0 alertés"
     },
     {
       "test": "Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs",
@@ -140,25 +140,25 @@
         {
           "gagne": false,
           "secondes": 180,
-          "rentres": 5,
+          "rentres": 30,
           "total": 35,
-          "parLaPorte": 5,
-          "parUnMur": 0
-        },
-        {
-          "gagne": true,
-          "secondes": 64,
-          "rentres": 35,
-          "total": 35,
-          "parLaPorte": 35,
+          "parLaPorte": 30,
           "parUnMur": 0
         },
         {
           "gagne": false,
           "secondes": 180,
-          "rentres": 32,
+          "rentres": 34,
           "total": 35,
-          "parLaPorte": 32,
+          "parLaPorte": 34,
+          "parUnMur": 0
+        },
+        {
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 33,
+          "total": 35,
+          "parLaPorte": 33,
           "parUnMur": 0
         }
       ]
@@ -166,6 +166,9 @@
     {
       "test": "Étape 3 : Obstacle extends Vehicle, clôture à une seule ouverture (porte 120 px), 4 buissons, rayons par espèce, poids du chien 0.5/3/0.2/3",
       "obstacleEstVehicle": true,
+      "piquetsPost": true,
+      "buissonsBush": 4,
+      "showProfConserve": true,
       "piquets": 84,
       "piquetsIsoles": 0,
       "porte": 120,
@@ -200,7 +203,7 @@
       "test": "Fleurs : un mouton calme rejoint la fleur (arrive), la broute 2 s, elle repousse ailleurs",
       "choisie": true,
       "repousseeAilleurs": true,
-      "apres_s": 3,
+      "apres_s": 6.67,
       "horsEnclos": true,
       "libre": true
     },
@@ -222,7 +225,7 @@
       "premier": {
         "x": 500,
         "y": 600,
-        "r": 56.00503555493888
+        "r": 62.44426648747054
       }
     },
     {

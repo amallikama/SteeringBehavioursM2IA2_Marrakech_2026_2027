@@ -1,5 +1,5 @@
 // L’enclos est fixe, comme Path : ce n’est pas un Vehicle. Il possède une grille de places,
-// cibles de l’arrive des animaux rentrés, et une clôture faite de piquets Obstacle (sous-classes
+// cibles de l’arrive des animaux rentrés, et une clôture faite de piquets Post (Obstacle, sous-classes
 // de Vehicle) que tous les animaux évitent avec avoidCorrige. La porte, au milieu du côté gauche,
 // est la seule ouverture : un animal ne peut entrer dans le rectangle que par là.
 class Enclosure {
@@ -18,24 +18,32 @@ class Enclosure {
     }
     // Piquets de la clôture : haut, droite, bas, puis le côté gauche en deux morceaux autour de
     // la porte. Les deux piquets qui bordent la porte sont à gateTop et gateBottom.
+    // Chaque piquet est relié au suivant du même côté (planches dessinées par Post), jamais
+    // à travers la porte.
     this.posts = [];
-    const seen = new Set(); // Un coin partagé par deux côtés ne reçoit qu’un piquet.
+    const byKey = new Map(); // Un coin partagé par deux côtés ne reçoit qu’un piquet.
     const addSegment = (x1, y1, x2, y2) => {
       const length = Math.hypot(x2 - x1, y2 - y1);
       const n = Math.max(1, Math.ceil(length / postSpacing));
+      let previous = null;
       for (let i = 0; i <= n; i++) {
         const px = x1 + ((x2 - x1) * i) / n;
         const py = y1 + ((y2 - y1) * i) / n;
         const key = `${Math.round(px)},${Math.round(py)}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        this.posts.push(new Obstacle(px, py, postRadius, postColor));
+        let post = byKey.get(key);
+        if (!post) {
+          post = new Post(px, py, postRadius, postColor);
+          byKey.set(key, post);
+          this.posts.push(post);
+        }
+        if (previous) previous.next = post;
+        previous = post;
       }
     };
     addSegment(x, y, x + w, y);
     addSegment(x + w, y, x + w, y + h);
     addSegment(x + w, y + h, x, y + h);
-    addSegment(x, y, x, this.gateTop);
+    addSegment(x, this.gateTop, x, y); // Sens inversé : le coin haut-gauche garde sa planche vers le haut.
     addSegment(x, this.gateBottom, x, y + h);
   }
 

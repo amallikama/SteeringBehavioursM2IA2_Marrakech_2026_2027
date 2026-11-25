@@ -471,6 +471,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       const corners = obstacles.filter(x => x.r === CONFIG.corners.radius).map(x => [x.pos.x, x.pos.y]);
       return {
         obstacleEstVehicle: o instanceof Vehicle && o.maxSpeed === 0,
+        piquetsPost: posts.every(p => p instanceof Post && p instanceof Obstacle),
+        buissonsBush: obstacles.filter(x => x instanceof Bush).length,
+        showProfConserve: Obstacle.prototype.show !== Post.prototype.show && Obstacle.prototype.show !== Bush.prototype.show,
         piquets: posts.length, piquetsIsoles: gaps.length,
         porte: Math.round(enclosure.gateBottom - enclosure.gateTop),
         coins: corners.length,
@@ -480,7 +483,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         cles: [CONFIG.bestTimeKey, CONFIG.saveKeys.dog, CONFIG.saveKeys.flock]
       };
     });
-    assert(step3.obstacleEstVehicle);
+    assert(step3.obstacleEstVehicle && step3.piquetsPost && step3.showProfConserve);
+    assert.equal(step3.buissonsBush, 4);
     assert.equal(step3.porte, 120);
     assert.equal(step3.coins, 4);
     assert.deepEqual(step3.rayons, { chien: 18, belier: 16, mouton: 12, agneau: 8, zoneMouton: 6 });
@@ -606,6 +610,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const added = await page.evaluate(() => playerObstacles().map(o => ({ x: Math.round(o.pos.x), y: Math.round(o.pos.y), r: o.r })));
     assert.equal(added.length, n0 + 1);
     assert(added[0].r >= 20 && added[0].r <= 100);
+    // L’obstacle du joueur garde le show() du professeur : c’est un Obstacle simple.
+    assert(await page.evaluate(() => playerObstacles().every(o => o.constructor === Obstacle)));
     await page.mouse.click(...toScreen(500, 600), { button: 'right' });
     assert.equal(await page.evaluate(() => playerObstacles().length), n0);
     await page.mouse.click(...toScreen(1010, 360), { button: 'right' });
