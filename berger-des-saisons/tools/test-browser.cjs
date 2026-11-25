@@ -828,7 +828,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       suivanteDesactivee: document.getElementById('next-season').disabled, hud: document.getElementById('count').textContent,
       carteDeDepartMasquee: document.getElementById('intro').hidden }));
     assert(levelScreen.carteDeDepartMasquee);
-    assert.deepEqual([levelScreen.titre, levelScreen.etoiles, levelScreen.suivanteDesactivee], ['Printemps réussi !', '★★★', true]);
+    // Étape 6 : « Saison suivante » est actif au printemps (il mène à l’été).
+    assert.deepEqual([levelScreen.titre, levelScreen.etoiles, levelScreen.suivanteDesactivee], ['Printemps réussi !', '★★★', false]);
     assert.match(levelScreen.animaux, /^35 \/ 35 animaux/);
     assert.match(levelScreen.hud, /^Objectif : 35 \/ 35 dans l’enclos/);
     results.push({ test: 'Écran de victoire du niveau : « Printemps réussi ! », étoiles, animaux, Rejouer, Saison suivante désactivée ; objectif dans le HUD', ...levelScreen });
@@ -928,6 +929,127 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     await page.setViewportSize({ width: 680, height: 1000 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     results.push('Accordéon, captures avec/sans debug et absence de débordement à 680 px.');
+
+    // ---------------- Étape 6 : l’Été (transhumance) ----------------
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    // « Saison suivante » depuis la victoire du printemps : on arrive sur la carte de l’été.
+    await page.evaluate(() => { restart(); herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); stepWorld(1 / 60); ui.update(false); });
+    await page.locator('#next-season').click();
+    const summerCard = await page.evaluate(() => ({ saison: season.name, carte: !document.getElementById('intro').hidden,
+      titre: document.getElementById('intro-title').textContent, cle: round.storageKey, roseaux: season.reeds.length,
+      gardeCorps: season.rails.length, obstaclesSolides: obstacles.filter(o => o.solid).length, belierSuitLeSentier: !!ram.behaviors.getBehavior('follow') && !ram.behaviors.getBehavior('wander').active }));
+    assert.deepEqual([summerCard.saison, summerCard.carte, summerCard.titre], ['Été', true, 'Été']);
+    assert.match(summerCard.cle, /ete\.test$/);
+    assert(summerCard.belierSuitLeSentier && summerCard.roseaux > 80, JSON.stringify(summerCard));
+    shots.push([path.join(__dirname, '../verification/etape-6-ete-depart.png'), await page.screenshot({ fullPage: true })]);
+    results.push({ test: 'Été : « Saison suivante » mène à la carte de l’été ; bélier sur le sentier ; roseaux et garde-corps solides ; record de l’été', ...summerCard });
+
+    const transhumance = await page.evaluate(() => {
+      // 120 s sans intervention du chien : traversées par le pont, par le gué, ailleurs ; file indienne.
+      restart(); startRound();
+      const rv = CONFIG.summer.river, ford = CONFIG.summer.ford;
+      const usedBridge = new Set(), crossed = { pont: 0, gue: 0, ailleurs: 0 };
+      const side = new Map(herd.map(a => [a, a.pos.x < rv.x ? 'G' : 'D']));
+      let maxAbreast = 0, maxEnds = 0, maxOn = 0, framesOn = 0, frames3 = 0, ramBridge = null, ramWait = null, bridgeTimes = [], onAt = new Map();
+      const deck = CONFIG.summer.bridge;
+      for (let i = 0; i < 60 * 120 && !round.won; i++) {
+        stepWorld(1 / 60);
+        const t = i / 60;
+        if (ramBridge === null && season.terrainAt(ram.pos) === 'bridge') ramBridge = +t.toFixed(1);
+        if (ramWait === null && ram.reachedPathEnd) ramWait = +t.toFixed(1);
+        const on = herd.filter(a => !a.penned && season.terrainAt(a.pos) === 'bridge');
+        maxOn = Math.max(maxOn, on.length);
+        // De front : animaux du pont à moins de 10 px en x ; tablier intérieur et extrémités (15 px) à part.
+        let frameMax = 1;
+        for (const a of on) {
+          usedBridge.add(a);
+          let k = 1; for (const b of on) if (a !== b && Math.abs(a.pos.x - b.pos.x) < 10) k++;
+          if (a.pos.x > deck.x1 + 15 && a.pos.x < deck.x2 - 15) maxAbreast = Math.max(maxAbreast, k); else maxEnds = Math.max(maxEnds, k);
+          frameMax = Math.max(frameMax, k);
+        }
+        if (on.length) { framesOn++; if (frameMax >= 3) frames3++; }
+        for (const a of herd) {
+          const isOn = season.terrainAt(a.pos) === 'bridge';
+          if (isOn && !onAt.has(a) && a.pos.x < CONFIG.summer.bridge.x1 + 15) onAt.set(a, t);
+          if (!isOn && onAt.has(a)) { if (a.pos.x > CONFIG.summer.bridge.x2) bridgeTimes.push(t - onAt.get(a)); onAt.delete(a); }
+          if (a.pos.x > rv.x + rv.w && side.get(a) === 'G') {
+            side.set(a, 'D');
+            if (usedBridge.has(a)) crossed.pont++; else if (a.pos.y > ford.y1) crossed.gue++; else crossed.ailleurs++;
+          }
+          if (a.pos.x < rv.x && side.get(a) === 'D') { side.set(a, 'G'); usedBridge.delete(a); }
+        }
+      }
+      return { gagneSansChien: round.won, belierSurLePontA_s: ramBridge, belierAttendA_s: ramWait, belierRentre: ram.penned, traversees: crossed,
+        maxSurLePont: maxOn, maxDeFrontTablier: maxAbreast, maxDeFrontExtremites: maxEnds,
+        partTempsA3OuPlus: +(100 * frames3 / Math.max(1, framesOn)).toFixed(1),
+        traverseePontMoyenne_s: bridgeTimes.length ? +(bridgeTimes.reduce((a, b) => a + b, 0) / bridgeTimes.length).toFixed(1) : null };
+    });
+    assert(!transhumance.gagneSansChien && !transhumance.belierRentre, JSON.stringify(transhumance));
+    assert(transhumance.belierSurLePontA_s !== null && transhumance.belierSurLePontA_s < 15 && transhumance.belierAttendA_s !== null && transhumance.belierAttendA_s < 25, JSON.stringify(transhumance));
+    assert.equal(transhumance.traversees.ailleurs, 0);
+    // File indienne : au plus 2 de front sur le tablier intérieur (exigé). Le bouchon à l’entrée du pont
+    // (extrémités, part du temps à 3 de front ou plus) varie d’une manche à l’autre : rapporté, pas exigé.
+    assert(transhumance.traversees.pont > 0 && transhumance.maxDeFrontTablier <= 2, JSON.stringify(transhumance));
+    results.push({ test: 'Transhumance (120 s, chien inactif) : bélier sur le sentier puis en attente, file indienne sur le pont (cible 22 px derrière le précédent dans l’axe ; ≤ 2 de front sur le tablier ; bouchon d’entrée rapporté), traversées par le pont et le gué seulement, pas de victoire sans le chien', ...transhumance });
+
+    const terrain = await page.evaluate(() => {
+      restart(); startRound();
+      for (const b of season.bees) b.pos.set(-500, -500); // abeilles écartées pour ce test
+      const s = sheep[0], n = sheep[1];
+      herd.forEach((a, i) => { if (a !== s && a !== n) a.pos.set(80 + (i % 10) * 14, 660 + Math.floor(i / 10) * 14); });
+      // Pont : commutation flocking → arrive(précédent, d), puis retour.
+      s.pos.set(640, CONFIG.summer.bridge.y); s.vel.set(1, 0);
+      s.prepare(1 / 60);
+      const surLePont = { bridge: s.behaviors.getBehavior('bridge').active, separation: s.behaviors.getBehavior('separation').active,
+        cohesion: s.behaviors.getBehavior('cohesion').active, avoid: s.behaviors.getBehavior('avoid').active };
+      s.pos.set(760, CONFIG.summer.bridge.y + 60);
+      s.prepare(1 / 60);
+      const apres = { bridge: s.behaviors.getBehavior('bridge').active, separation: s.behaviors.getBehavior('separation').active };
+      // Gué : vitesse max × 0,5, courant vers l’aval. Mouton isolé (sans bélier ni voisin) : on mesure
+      // le courant seul, sans le suivi du bélier ni le troupeau qui tirent ailleurs.
+      s.leader = null; s.behaviors.deactivate('followLeader'); s.behaviors.deactivate('evadeFront');
+      s.releaseFlower(); s.canGraze = false; // une fleur de la rive l’attirerait vers le haut
+      n.pos.set(80, 640);
+      s.pos.set(640, 620); s.vel.set(0, 0);
+      const y0 = s.pos.y;
+      for (let i = 0; i < 30; i++) { dog.pos.set(60, 60); s.prepare(1 / 60); s.applyBehaviors(); s.update(); }
+      const gue = { vitesseMax: +s.maxSpeed.toFixed(2), attendu: +(CONFIG.sheep.maxSpeed * s.traits.maxSpeed * 0.5).toFixed(2),
+        courant: s.behaviors.getBehavior('current').active, derive: +(s.pos.y - y0).toFixed(1) };
+      // Abeille : peur, menace = l’abeille, et peur transmise à un voisin qui fuit la même abeille.
+      const bee = season.bees[0];
+      s.leader = ram; s.pos.set(400, 200); s.vel.set(0, 0); n.pos.set(400, 245); n.vel.set(0, 0);
+      bee.pos.set(400, 170);
+      for (const a of herd) { a.fear = 0; a.fearPrev = 0; }
+      s.prepare(1 / 60);
+      for (const a of herd) { a.fearPrev = a.fear; a.threatPrev = a.threat; }
+      bee.pos.set(400, 170 - 0); n.prepare(1 / 60);
+      return { surLePont, apres, gue,
+        abeille: { peur: +s.fear.toFixed(2), menaceAbeille: s.threat === bee.pos, flee: s.behaviors.getBehavior('flee').active },
+        voisin: { peur: +n.fear.toFixed(2), fuitLaMemeAbeille: n.threat === bee.pos } };
+    });
+    assert.deepEqual(terrain.surLePont, { bridge: true, separation: false, cohesion: false, avoid: true });
+    assert.deepEqual(terrain.apres, { bridge: false, separation: true });
+    assert.equal(terrain.gue.vitesseMax, terrain.gue.attendu);
+    assert(terrain.gue.courant && terrain.gue.derive > 0, JSON.stringify(terrain.gue));
+    assert(terrain.abeille.peur > 0 && terrain.abeille.menaceAbeille && terrain.abeille.flee, JSON.stringify(terrain.abeille));
+    assert(terrain.voisin.peur > 0 && terrain.voisin.fuitLaMemeAbeille, JSON.stringify(terrain.voisin));
+    results.push({ test: 'Été : commutation du pont (flocking → arrive, évitement gardé), gué lent avec courant vers l’aval, fuite devant une abeille transmise au voisin', ...terrain });
+
+    const summerWin = await page.evaluate(() => {
+      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20));
+      stepWorld(1 / 60);
+      ui.update(false);
+      return { titre: document.getElementById('victory-title').textContent, suivanteDesactivee: document.getElementById('next-season').disabled,
+        message: document.getElementById('victory-hint').textContent, cle: round.storageKey };
+    });
+    assert.deepEqual([summerWin.titre, summerWin.suivanteDesactivee, summerWin.message], ['Été réussi !', true, 'L’automne arrive à l’étape 7.']);
+    results.push({ test: 'Victoire de l’été : « Été réussi ! », record de l’été, Saison suivante désactivée (automne à l’étape 7)', ...summerWin });
+    await page.evaluate(() => { restart(); startRound(); for (let i = 0; i < 600; i++) stepWorld(1 / 60); redraw(); });
+    shots.push([path.join(__dirname, '../verification/etape-6-ete.png'), await page.screenshot({ fullPage: true })]);
+    await page.keyboard.press('d'); // vision IA (le panneau est replié après « Commencer »)
+    await page.waitForTimeout(300);
+    shots.push([path.join(__dirname, '../verification/etape-6-ete-debug.png'), await page.screenshot({ fullPage: true })]);
+    await page.keyboard.press('d');
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test
@@ -936,7 +1058,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // Les clés de test sont effacées en fin de parcours.
     await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('.test')).forEach(k => localStorage.removeItem(k)));
     const report = { date: '2026-11-25', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-5.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-6.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

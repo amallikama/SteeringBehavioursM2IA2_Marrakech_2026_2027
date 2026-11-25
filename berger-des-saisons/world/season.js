@@ -17,6 +17,38 @@ class Season {
   // Nouvelle manche (après buildHerd) : rien par défaut.
   setup() {}
 
+  // Obstacles propres à la saison (garde-corps du pont en été) : aucun par défaut.
+  extraObstacles() { return []; }
+
+  // Zone de départ du troupeau ; par défaut, le milieu du pré (printemps).
+  spawnArea() { return { x: [width * 0.3, width * 0.7], y: [height * 0.3, height * 0.78] }; }
+
+  // Terrain sous une position : 'water', 'bridge' ou null (pré ordinaire, par défaut partout).
+  terrainAt(pos) { return null; }
+
+  // Une fleur peut-elle pousser ici ? Oui par défaut.
+  allowsSpot(x, y) { return true; }
+
+  // Autres menaces que le chien (abeilles en été) : aucune par défaut.
+  threats() { return []; }
+
+  // Réglage du bélier propre à la saison (il suit le sentier en été) : rien par défaut.
+  setupRam(ram) {}
+  // Sélection d’action du bélier à chaque image (fin du sentier en été) : rien par défaut.
+  updateRam(ram) {}
+
+  // Départ du chien ; par défaut à gauche du milieu du pré.
+  dogStart() { return [210, height * 0.58]; }
+
+  // Saison suivante (bouton de l’écran de victoire), ou null avec un message.
+  nextSeason() { return this.settings.next ? Season.create(this.settings.next) : null; }
+  nextSeasonHint() { return this.settings.nextHint || ''; }
+
+  // Fabrique une saison à partir de son nom de CONFIG.seasons.
+  static create(name) {
+    return { spring: () => new Spring(), summer: () => new Summer() }[name]();
+  }
+
   // Une image de simulation : rien par défaut.
   update(dt) {}
 

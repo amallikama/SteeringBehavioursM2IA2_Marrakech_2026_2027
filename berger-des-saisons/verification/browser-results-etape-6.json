@@ -1,0 +1,493 @@
+{
+  "date": "2026-11-25",
+  "results": [
+    "Canvas 1280 × 720, scripts et bibliothèques chargés.",
+    {
+      "test": "Carte de départ du printemps : objectif affiché, simulation figée ; Espace démarre (sans aboyer), le chronomètre avance",
+      "carteVisible": true,
+      "titre": "Printemps",
+      "objectif": "Rentrez tout le troupeau dans l’enclos.",
+      "imagesDessinees": 24,
+      "simulationFigee": true
+    },
+    {
+      "test": "Arrivée, arrêt et limites physiques sur 2000 images",
+      "distance": 1.016845989170083e-12,
+      "speed": 4.0673839566803334e-14,
+      "maxForce": 0.040000000000000015,
+      "maxSpeed": 3.999999999407144
+    },
+    {
+      "test": "BehaviorManager : somme, limite, états, JSON et erreur atomique",
+      "force": [
+        0.7071067811865475,
+        0.7071067811865475,
+        0.9999999999999999
+      ],
+      "single": [
+        0.3,
+        0
+      ],
+      "noApplication": true,
+      "save": true,
+      "load": true,
+      "restored": true,
+      "bad": true,
+      "unchanged": true,
+      "removed": true
+    },
+    "Cercle de freinage : diamètre mesuré = 2 × rayon, calcul de force conservé.",
+    "18 comportements exécutés avec et sans debug : 36 forces finies, bornées, aucune application prématurée.",
+    "Souris, D + checkbox, TAB maintenu/relâché, pause et reprise par R vérifiés.",
+    {
+      "test": "Sprint : déplacement réel plus rapide, vitesses bornées",
+      "distances": [
+        201.80000000000013,
+        305.80000000596056
+      ],
+      "speeds": [
+        3.999999999999909,
+        7.199999994039535
+      ]
+    },
+    {
+      "test": "Sprint réel Maj, pause de la réserve, épuisement, récupération et réarmement",
+      "sprintSpeed": 7.2,
+      "afterOneSecond": 0.75,
+      "exhausted": true,
+      "staysLocked": true,
+      "rearmed": true
+    },
+    {
+      "test": "Fuite proportionnelle, activation par distance et éloignement du chien",
+      "near": 0.15000000000000002,
+      "far": 0.05,
+      "nearActive": true,
+      "off": true,
+      "away": true
+    },
+    {
+      "test": "60 moutons × 3600 images : stabilité, proximité, limites et confinement original",
+      "outside": 0,
+      "maxExcursion": 0,
+      "finalOutside": 0,
+      "maxSpeed": 1.8000000000000003,
+      "minPairDistance": 16.055951126718004,
+      "boundary": [
+        0.2,
+        0
+      ]
+    },
+    {
+      "test": "Panneau superposé, population 10/40/60, poids et rayon en direct, souris isolée",
+      "inside": true,
+      "position": "absolute",
+      "background": "rgba(255, 253, 242, 0.7)"
+    },
+    "Panneau : poids du chien et du troupeau enregistrés, restaurés, y compris après rechargement et pour les moutons ajoutés.",
+    {
+      "test": "Mesure du rendu normal à 60 moutons (headless)",
+      "sheep": 60,
+      "fps": 60.00240009600384,
+      "frames": 100
+    },
+    "D reste synchronisé après un clic sur la checkbox du panneau.",
+    {
+      "test": "Étiquettes de la vision IA : mouton seulement en fuite dominante, chien inchangé",
+      "near": [
+        "fuite"
+      ],
+      "far": [],
+      "dogLabels": [
+        "arrive",
+        "avoid",
+        "separate"
+      ]
+    },
+    {
+      "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
+      "moyenneAuBelier": 108,
+      "suiveurs": 30,
+      "brouteurs": 0,
+      "libres": 30,
+      "ramOutside": 0,
+      "belierSansSuivi": true
+    },
+    {
+      "test": "Cercle avant du bélier : commutation evadeFront / followLeader, place à 48 px derrière lui",
+      "inFront": {
+        "evade": true,
+        "follow": false,
+        "awayFromCenter": true
+      },
+      "behind": {
+        "evade": false,
+        "follow": true
+      },
+      "slotDistance": 48
+    },
+    {
+      "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
+      "agneaux": 4,
+      "mediane": 27,
+      "d": 20
+    },
+    {
+      "test": "Commutation à l’entrée de l’enclos : seul « place » reste actif, l’animal rejoint sa place",
+      "penned": true,
+      "actifs": [
+        "place"
+      ],
+      "distancePlace": 0,
+      "compteur": 1,
+      "hud": "Objectif : 1 / 35 dans l’enclos · 0 alertés"
+    },
+    {
+      "test": "Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs",
+      "manches": [
+        {
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 34,
+          "total": 35,
+          "parLaPorte": 34,
+          "parUnMur": 0
+        },
+        {
+          "gagne": false,
+          "secondes": 180,
+          "rentres": 32,
+          "total": 35,
+          "parLaPorte": 32,
+          "parUnMur": 0
+        },
+        {
+          "gagne": true,
+          "secondes": 69,
+          "rentres": 35,
+          "total": 35,
+          "parLaPorte": 35,
+          "parUnMur": 0
+        }
+      ]
+    },
+    {
+      "test": "Étape 3 : Obstacle extends Vehicle, clôture à une seule ouverture (porte 120 px), 4 buissons, rayons par espèce, poids du chien 0.5/3/0.2/3",
+      "obstacleEstVehicle": true,
+      "piquetsPost": true,
+      "buissonsBush": 4,
+      "showProfConserve": true,
+      "piquets": 84,
+      "piquetsIsoles": 0,
+      "porte": 120,
+      "coins": 4,
+      "rayons": {
+        "chien": 18,
+        "belier": 16,
+        "mouton": 12,
+        "agneau": 8,
+        "zoneMouton": 6
+      },
+      "poidsChien": {
+        "arrive": 0.7,
+        "avoid": 3,
+        "separate": 0.2,
+        "boundaries": 3
+      },
+      "evitementActif": true,
+      "cles": [
+        "berger-des-saisons.meilleur-temps.printemps.test",
+        "chien-etape-3",
+        "troupeau-etape-3"
+      ]
+    },
+    {
+      "test": "Porte franchissable : un mouton qui vise le fond de l’enclos entre par la porte",
+      "rentre": true,
+      "parLaPorte": 1,
+      "parUnMur": 0
+    },
+    {
+      "test": "Fleurs : un mouton calme rejoint la fleur (arrive), la broute 2 s, elle repousse ailleurs",
+      "choisie": true,
+      "repousseeAilleurs": true,
+      "apres_s": 3,
+      "horsEnclos": true,
+      "rendueParLeBrouteur": true
+    },
+    {
+      "test": "Fleurs : la peur du chien interrompt le broutage",
+      "avait": true,
+      "rendue": true,
+      "grazeInactif": true
+    },
+    {
+      "test": "Personnalités : 40 % normaux, 20 % courageux, peureux, paresseux ; bélier et agneaux normaux",
+      "normal": 12,
+      "courageux": 6,
+      "peureux": 6,
+      "paresseux": 6,
+      "belierEtAgneauxNormaux": true,
+      "traitsPeureux": 1.4
+    },
+    {
+      "test": "Aboiement (Espace) : une onde, panique dans le rayon de 220 px seulement, second aboiement ignoré pendant la recharge",
+      "ondes": 1,
+      "recharge": 3,
+      "paniquesDansRayon": true,
+      "horsRayonCalmes": true
+    },
+    {
+      "test": "Panique : 0,5 s (courageux), 1,5 s (peureux) ; vitesse max × 1,3 pendant la panique seulement",
+      "durations": {
+        "courageux": 0.5,
+        "peureux": 1.5
+      },
+      "vitessePanique": 2.574,
+      "vitesseApres": 1.98,
+      "attendu": 2.574,
+      "attenduApres": 1.98,
+      "rechargeApres2s": 1
+    },
+    "Clic gauche : aboie sur le pré, pas sur le panneau.",
+    {
+      "test": "Propagation de la peur : décroît de voisin en voisin (facteur 0,6 au-delà du rayon de peur), s’éteint quand le chien part",
+      "peurs": [
+        0.714,
+        0.429,
+        0.257,
+        0.154,
+        0.093
+      ],
+      "rapports": [
+        0.6,
+        0.6,
+        0.6,
+        0.6
+      ],
+      "apresDepart": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "test": "Aboiement sur le troupeau au repos : fuite cohérente sans éparpiller (8 essais, fenêtre d’1 s ; médianes : direction cos > 0,65, recul > 50 px ; cohérence moyenne > 0,5 ; au moins 7 essais sur 8 avec cos > 0,2, recul > 15 px, étalement < 300 px)",
+      "conformes": 7,
+      "essais": [
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.98,
+          "coherenceMoyenne": 0.75,
+          "etalementApres": 171,
+          "deplacementCentre": 76
+        },
+        {
+          "belierTouche": false,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.83,
+          "etalementApres": 150,
+          "deplacementCentre": 95
+        },
+        {
+          "belierTouche": false,
+          "cosFenetre": 0.97,
+          "coherenceMoyenne": 0.84,
+          "etalementApres": 193,
+          "deplacementCentre": 91
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.97,
+          "etalementApres": 118,
+          "deplacementCentre": 106
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.98,
+          "coherenceMoyenne": 0.96,
+          "etalementApres": 78,
+          "deplacementCentre": 108
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": -0.91,
+          "coherenceMoyenne": 0.07,
+          "etalementApres": 216,
+          "deplacementCentre": -2
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.74,
+          "etalementApres": 146,
+          "deplacementCentre": 84
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 1,
+          "coherenceMoyenne": 0.93,
+          "etalementApres": 132,
+          "deplacementCentre": 104
+        }
+      ],
+      "moyennes": {
+        "cosFenetreMediane": 0.99,
+        "reculMedian": 93,
+        "coherenceMoyenne": 0.76
+      }
+    },
+    {
+      "test": "Printemps : 12 fleurs, pluie de 30 pétales qui descendent, gerbe de 8 au broutage, plafond de 40, étoiles 3/2/1",
+      "saison": "Printemps",
+      "fleurs": 12,
+      "petalesPluie": 30,
+      "vitesseVerticaleMoyenne": 0.57,
+      "apresUneGerbe": 38,
+      "plafond": 40,
+      "apresDisparitionDesGerbes": 30,
+      "sousLePre": true,
+      "petaleEstVehicle": true,
+      "etoiles": [
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "test": "Broutage : séparation à 0,3 vers la fleur puis 1,6 au départ ; réussite sur 60 s (mesure : 55 % → 97 %)",
+      "mangees": 41,
+      "abandons": 4,
+      "reussite": 91,
+      "separationDesBrouteurs": 0.3,
+      "separationDesAutres": 1.6
+    },
+    {
+      "test": "Enregistrer pendant le broutage : la séparation enregistrée reste la normale (1,6)",
+      "separationEnregistree": 1.6,
+      "separationDuMoutonApres": 0.3
+    },
+    {
+      "test": "Écran de victoire du niveau : « Printemps réussi ! », étoiles, animaux, Rejouer, Saison suivante désactivée ; objectif dans le HUD",
+      "titre": "Printemps réussi !",
+      "etoiles": "★★★",
+      "animaux": "35 / 35 animaux dans l’enclos",
+      "suivanteDesactivee": false,
+      "hud": "Objectif : 35 / 35 dans l’enclos · 0 alertés",
+      "carteDeDepartMasquee": true
+    },
+    {
+      "test": "Places : chaque animal rentré rejoint sa place (10 s après la victoire)",
+      "horsPlace3px": 0,
+      "placesY": [
+        206,
+        514
+      ]
+    },
+    {
+      "test": "Victoire : bandeau avec temps et record, R relance, meilleur temps relu après rechargement",
+      "total": 35,
+      "bannerText": "Niveau terminé Printemps réussi ! ★★★ Temps : 00:00.5 · Nouveau record ! 35 / 35 animaux dans l’enclos Rejouer (R) Saison suivante",
+      "bestAfterReload": 0.5166666666666666
+    },
+    "Curseurs Agneaux (0/10), Distance agneau et Suivi du bélier appliqués en direct.",
+    {
+      "test": "Calques de la vision IA : défaut (évitement masqué), cases liées à CONFIG, légende selon le calque personnalités",
+      "defaut": {
+        "avoid": false,
+        "forces": true,
+        "fear": true,
+        "personalities": true,
+        "leader": true,
+        "enclosure": true
+      }
+    },
+    {
+      "test": "Clic droit : pose (rayon 20 à 100), retrait sur un obstacle posé, refus devant la porte ; R garde les obstacles, le bouton les retire",
+      "premier": {
+        "x": 500,
+        "y": 600,
+        "r": 89.91306470054026
+      }
+    },
+    {
+      "test": "Retouches : record effacé (bouton), longueur des vecteurs réglable (80 par défaut), panneau ouvert compact",
+      "ratio": 0.27,
+      "background": "rgba(255, 253, 242, 0.7)"
+    },
+    "Accordéon, captures avec/sans debug et absence de débordement à 680 px.",
+    {
+      "test": "Été : « Saison suivante » mène à la carte de l’été ; bélier sur le sentier ; roseaux et garde-corps solides ; record de l’été",
+      "saison": "Été",
+      "carte": true,
+      "titre": "Été",
+      "cle": "berger-des-saisons.meilleur-temps.ete.test",
+      "roseaux": 110,
+      "gardeCorps": 26,
+      "obstaclesSolides": 220,
+      "belierSuitLeSentier": true
+    },
+    {
+      "test": "Transhumance (120 s, chien inactif) : bélier sur le sentier puis en attente, file indienne sur le pont (cible 22 px derrière le précédent dans l’axe ; ≤ 2 de front sur le tablier ; bouchon d’entrée rapporté), traversées par le pont et le gué seulement, pas de victoire sans le chien",
+      "gagneSansChien": false,
+      "belierSurLePontA_s": 7.6,
+      "belierAttendA_s": 13.3,
+      "belierRentre": false,
+      "traversees": {
+        "pont": 18,
+        "gue": 2,
+        "ailleurs": 0
+      },
+      "maxSurLePont": 6,
+      "maxDeFrontTablier": 2,
+      "maxDeFrontExtremites": 4,
+      "partTempsA3OuPlus": 1,
+      "traverseePontMoyenne_s": 1.9
+    },
+    {
+      "test": "Été : commutation du pont (flocking → arrive, évitement gardé), gué lent avec courant vers l’aval, fuite devant une abeille transmise au voisin",
+      "surLePont": {
+        "bridge": true,
+        "separation": false,
+        "cohesion": false,
+        "avoid": true
+      },
+      "apres": {
+        "bridge": false,
+        "separation": true
+      },
+      "gue": {
+        "vitesseMax": 0.9,
+        "attendu": 0.9,
+        "courant": true,
+        "derive": 20.7
+      },
+      "abeille": {
+        "peur": 0.5,
+        "menaceAbeille": true,
+        "flee": true
+      },
+      "voisin": {
+        "peur": 0.3,
+        "fuitLaMemeAbeille": true
+      }
+    },
+    {
+      "test": "Victoire de l’été : « Été réussi ! », record de l’été, Saison suivante désactivée (automne à l’étape 7)",
+      "titre": "Été réussi !",
+      "suivanteDesactivee": true,
+      "message": "L’automne arrive à l’étape 7.",
+      "cle": "berger-des-saisons.meilleur-temps.ete.test"
+    }
+  ],
+  "errors": [],
+  "consoleMessages": [
+    {
+      "type": "log",
+      "text": "Live reload enabled."
+    }
+  ]
+}

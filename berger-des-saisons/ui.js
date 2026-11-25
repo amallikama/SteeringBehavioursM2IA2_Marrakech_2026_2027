@@ -20,6 +20,10 @@ class UI {
     this.intro = document.getElementById('intro');
     document.getElementById('start-round').addEventListener('click', () => startRound());
     document.getElementById('replay').addEventListener('click', () => restart());
+    document.getElementById('next-season').addEventListener('click', () => {
+      const next = season.nextSeason();
+      if (next) setSeason(next);
+    });
     this.fields = [];
     this.slider('Vitesse du chien', 'px / image', 0.5, 10, 0.1,
       () => CONFIG.dog.maxSpeed, v => CONFIG.dog.maxSpeed = v);
@@ -142,6 +146,7 @@ class UI {
 
   // Carte de départ : nom et objectif de la saison ; elle masque l’écran de victoire.
   showIntro(currentSeason) {
+    document.getElementById('season-name').textContent = currentSeason.name.toLowerCase();
     this.intro.querySelector('#intro-title').textContent = currentSeason.name;
     this.intro.querySelector('#intro-objective').textContent = `${currentSeason.objective}.`;
     this.intro.hidden = false;
@@ -185,6 +190,10 @@ class UI {
       this.banner.querySelector('#victory-best').textContent = round.newRecord
         ? 'Nouveau record !' : `Record : ${HerdRound.format(round.best)}`;
       this.banner.querySelector('#victory-animals').textContent = `${penned} / ${herd.length} animaux dans l’enclos`;
+      // « Saison suivante » : actif s’il y a une suite (printemps → été), sinon un message.
+      const hasNext = Boolean(season.settings.next);
+      this.banner.querySelector('#next-season').disabled = !hasNext;
+      this.banner.querySelector('#victory-hint').textContent = hasNext ? '' : season.nextSeasonHint();
     }
     this.stamina.value = this.vehicle.endurance;
     // Aboiement : barre pleine quand il est prêt, qui se remplit pendant la recharge.

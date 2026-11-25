@@ -5,6 +5,7 @@ class Post extends Obstacle {
   constructor(x, y, r, couleur) {
     super(x, y, r, couleur);
     this.next = null; // Piquet suivant sur le même côté : on dessine une planche jusqu’à lui.
+    this.solid = true; // La contrainte de collision empêche les animaux de le traverser.
   }
 
   // Deux planches claires jusqu’au piquet suivant, puis la tête du piquet en bois vue du dessus.

@@ -36,6 +36,8 @@ class Dog extends Vehicle {
       this.endurance = Math.min(1, this.endurance + dt / CONFIG.dog.recoverySeconds);
     }
     this.maxSpeed = CONFIG.dog.maxSpeed * (this.sprinting ? CONFIG.dog.sprintMultiplier : 1);
+    // L’eau ralentit aussi le chien (sans courant : c’est le joueur qui le dirige).
+    if (season.terrainAt(this.pos) === 'water') this.maxSpeed *= CONFIG.summer.waterSpeed;
     this.maxForce = CONFIG.dog.maxForce;
     this.rayonZoneDeFreinage = CONFIG.vehicle.slowRadius;
   }

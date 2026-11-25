@@ -7,6 +7,7 @@ class Ram extends Sheep {
     this.r = CONFIG.ram.avoidRadius; // Rayon d’évitement de l’espèce (paramètre), zone = r / 2.
     this.largeurZoneEvitementDevantVaisseau = this.r / 2;
     this.canGraze = false; // Le leader erre sans s’arrêter pour brouter.
+    this.crossesInFile = false; // En été, le bélier suit le sentier et ouvre la marche sur le pont.
     // Repris du constructeur de cockroachLeader.js : direction du dernier déplacement
     // et cercle d’exclusion devant le leader (distance 85 px, rayon 75 px).
     this.moveDirectionAngle = this.heading;

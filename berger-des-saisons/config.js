@@ -51,7 +51,8 @@ const CONFIG = {
   fearPropagation: 0.6,
   // Poids partagés par tout le troupeau ; un animal n’utilise que les comportements qu’il possède.
   flockWeights: { separation: 1.6, align: 1, cohesion: 0.7, flee: 3.5, boundaries: 3,
-    followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5 },
+    followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5,
+    bridge: 2, current: 1 },
   // Enclos à droite du pré, porte de 120 px sur le côté gauche ; places espacées en grille. Son fond
   // touche la bordure du pré (1050 + 202 = 1252) : aucun couloir où coincer un animal derrière.
   // La clôture est faite de piquets Obstacle (rayon postRadius, tous les postSpacing px).
@@ -65,10 +66,36 @@ const CONFIG = {
   // Saisons (niveaux). Chaque saison a son objectif, ses fleurs, son record (clé localStorage)
   // et ses seuils d’étoiles en secondes : 3 étoiles sous stars[0], 2 sous stars[1], 1 au-delà.
   seasons: {
-    spring: { name: 'Printemps', objective: 'Rentrez tout le troupeau dans l’enclos', flowerCount: 12,
+    spring: { name: 'Printemps', objective: 'Rentrez tout le troupeau dans l’enclos', flowerCount: 12, next: 'summer',
       stars: [90, 150], bestTimeKey: 'berger-des-saisons.meilleur-temps.printemps',
       palette: { field: '#e1eec4', stripes: 'rgba(150, 180, 110, 0.22)', border: '#8aa16c', text: '#61764f',
         tufts: ['#f4b6c8', '#ffffff', '#f6d860', '#c9b3ec'] } }
+,
+    summer: { name: 'Été', objective: 'Franchissez le pont et rentrez tout le troupeau', flowerCount: 6,
+      stars: [120, 200], bestTimeKey: 'berger-des-saisons.meilleur-temps.ete', nextHint: 'L’automne arrive à l’étape 7.',
+      palette: { field: '#e8e1ae', stripes: 'rgba(170, 150, 90, 0.18)', border: '#a89a62', text: '#7a6a3a',
+        trail: 'rgba(196, 168, 112, 0.55)', water: '#7fb3d5', waterLines: 'rgba(255, 255, 255, 0.45)', deck: '#b08a55' } }
+  },
+  // Été (transhumance). Le bélier suit le sentier (follow de 5-3) ; pathRadius étroit pour que follow
+  // vise presque toujours le point 25 px plus loin (dans le couloir, follow ne pousse pas). Les points
+  // après le dernier sur le pré font passer le segment de retour du chemin fermé hors de la zone de jeu.
+  summer: {
+    // Le sentier s’arrête au 7e point (930, 360), 120 px avant la porte (x = 1050) : le bélier y attend
+    // (arrive), et c’est au chien de le faire entrer.
+    path: [[150, 360], [330, 300], [500, 360], [560, 360], [720, 360], [880, 420], [930, 360], [1500, 360], [1500, 950], [-250, 950], [-250, 360]],
+    pathRadius: 6, followWeight: 2, pathEnd: 6, waitRadius: 30, waitWeight: 1,
+    river: { x: 600, w: 80 }, // Bande d’eau verticale.
+    waterSpeed: 0.5, current: 0.06, // Dans l’eau : vitesse max × 0,5 et courant vers l’aval (MODIF).
+    // Roseaux (Reed, solides) le long des deux rives, sauf au pont et au gué, en aval (bas du pré).
+    reeds: { radius: 7, spacing: 10, color: '#5f8a3a' }, ford: { y1: 590, y2: 720 },
+    // Pont et garde-corps. halfWidth 22 : le centre d’un mouton (rayon 9, garde-corps de rayon 6) ne
+    // s’écarte de l’axe que de ±7 px ; deux moutons tenus à d = 22 px par arrive sont donc décalés d’au
+    // moins 17 px le long du pont (file serrée). Le bélier (rayon 12) garde ±4 px pour passer.
+    bridge: { x1: 580, x2: 700, y: 360, halfWidth: 22, railRadius: 6, railSpacing: 10 },
+    bridgeSpacing: 22, // Écart d dans la file indienne : cible = d px derrière le précédent, dans l’axe du pont.
+    hives: [[300, 140], [880, 600]], bees: 6, beeRange: 90, beeMaxSpeed: 2.4, beeMaxForce: 0.15,
+    beeFearRadius: 60, // Rayon de peur des moutons pour une abeille (× personnalité).
+    spawn: { x: [120, 360], y: [220, 540], ram: [150, 360] }, dogStart: [60, 620]
   },
   // Pétales du printemps : pluie continue (ambientPetals) et gerbes, au plus maxPetals en tout.
   // petalFall : descente constante par image (MODIF, absente du cours).
@@ -85,8 +112,8 @@ const CONFIG = {
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',
     followLeader: '#397e48', followMother: '#397e48', place: '#397e48', evadeFront: '#c2410c',
-    wander: '#9362bc', graze: '#d4a017', separate: '#448bdd',
-    avoid: '#e88732', follow: '#9362bc'
+    wander: '#9362bc', graze: '#d4a017', separate: '#448bdd', bridge: '#397e48', current: '#2f6fb0', follow: '#9362bc',
+    avoid: '#e88732'
   } },
   palette: { field: '#dce8bd', ink: '#253b31', vehicle: '#f4bc55' },
   storagePrefix: 'berger-des-saisons.behaviors.'

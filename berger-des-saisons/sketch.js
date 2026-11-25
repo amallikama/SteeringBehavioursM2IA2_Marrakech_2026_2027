@@ -1,5 +1,6 @@
-// Étape 5 : la saison du Printemps. Chien piloté à la souris, troupeau mené par le bélier, enclos à
-// clôture solide, obstacles, fleurs à brouter, pétales, aboiement, carte de départ et victoire du niveau.
+// Étape 6 : saisons Printemps et Été. Chien piloté à la souris, troupeau mené par le bélier, enclos à
+// clôture solide, obstacles, fleurs, aboiement, carte de départ, victoire du niveau ; en été, sentier
+// (follow), pont en file indienne, rivière à courant et abeilles.
 let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round, season;
 let started = false; // La simulation et le chronomètre attendent « Commencer ».
 const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
@@ -28,22 +29,17 @@ function setup() {
   target = createVector(310, height * 0.58);
   dog = new Dog(210, height * 0.58, target);
   enclosure = new Enclosure(CONFIG.enclosure);
-  obstacles.push(...enclosure.posts);
-  // Buissons centrés sur les 4 coins : avoidCorrige en éloigne les animaux, là où boundaries
-  // du cours ne corrige qu’un axe (le test sur y remplace celui sur x).
-  for (const [cx, cy] of [[0, 0], [width, 0], [0, height], [width, height]]) {
-    obstacles.push(new Bush(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
-  }
-  season = new Spring();
-  round = new HerdRound(season.bestTimeKey());
-  buildHerd();
   // Le clic droit pose ou retire un obstacle : pas de menu contextuel sur le terrain.
   gameCanvas.elt.addEventListener('contextmenu', event => event.preventDefault());
   debugView = new DebugView();
-  ui = new UI(dog, debugView);
-  // Décor immobile pré-rendu par la saison, indépendant des agents et de leurs forces.
   field = createGraphics(width, height);
-  season.drawBackground(field);
+  // Saison de départ : le printemps, ou celle de l’adresse (« ?saison=ete », utile aux tests).
+  const asked = new URLSearchParams(location.search).get('saison');
+  setSeason(asked === 'ete' ? new Summer() : new Spring(), false);
+  const [dogX, dogY] = season.dogStart();
+  dog.pos.set(dogX, dogY);
+  target.set(dogX + 100, dogY);
+  ui = new UI(dog, debugView);
   ui.showIntro(season);
   // Une perte de focus ne doit laisser ni TAB ni Maj dans un état maintenu.
   window.addEventListener('blur', () => {
@@ -51,6 +47,23 @@ function setup() {
     debugView.hold(false);
     ui.refresh();
   });
+}
+
+// Change de saison : obstacles (clôture, buissons des coins, obstacles de la saison ; ceux posés par
+// le joueur sont retirés), décor, record, puis nouvelle manche avec sa carte de départ.
+function setSeason(newSeason, showCard = true) {
+  season = newSeason;
+  obstacles.length = 0;
+  obstacles.push(...enclosure.posts);
+  // Buissons centrés sur les 4 coins : avoidCorrige en éloigne les animaux, là où boundaries
+  // du cours ne corrige qu’un axe (le test sur y remplace celui sur x).
+  for (const [cx, cy] of [[0, 0], [width, 0], [0, height], [width, height]]) {
+    obstacles.push(new Bush(cx, cy, CONFIG.corners.radius, CONFIG.corners.color));
+  }
+  obstacles.push(...season.extraObstacles());
+  season.drawBackground(field);
+  round = new HerdRound(season.bestTimeKey());
+  if (showCard) restart(); else buildHerd();
 }
 
 // Position de départ tirée dans le pré, à l’écart des animaux déjà placés et de l’enclos.
@@ -76,7 +89,7 @@ function freeFlowerSpot() {
   for (let attempt = 0; attempt < 200; attempt++) {
     x = random(70, width - 70);
     y = random(70, height - 70);
-    if (!enclosure.overlapsCircle(createVector(x, y), 10, 40) && !insideObstacle(x, y, 20)) break;
+    if (!enclosure.overlapsCircle(createVector(x, y), 10, 40) && !insideObstacle(x, y, 20) && season.allowsSpot(x, y)) break;
   }
   return createVector(x, y);
 }
@@ -159,10 +172,14 @@ function buildHerd() {
     const spot = freeFlowerSpot();
     flowers.push(new Flower(spot.x, spot.y));
   }
-  ram = new Ram(...freeSpot(width * 0.45, width * 0.55, height * 0.45, height * 0.6), dog, herd);
+  // Zone de départ de la saison ; le bélier part du milieu de cette zone (en été, du début du sentier).
+  const area = season.spawnArea();
+  const [cx, cy] = area.ram || [(area.x[0] + area.x[1]) / 2, (area.y[0] + area.y[1]) / 2];
+  ram = new Ram(...freeSpot(cx - 40, cx + 40, cy - 40, cy + 40), dog, herd);
+  season.setupRam(ram);
   herd.push(ram);
   for (let i = 0; i < CONFIG.sheep.count; i++) {
-    const animal = new Sheep(...freeSpot(width * 0.3, width * 0.7, height * 0.3, height * 0.78), dog, herd, ram);
+    const animal = new Sheep(...freeSpot(area.x[0], area.x[1], area.y[0], area.y[1]), dog, herd, ram);
     sheep.push(animal);
     herd.push(animal);
   }
@@ -198,9 +215,10 @@ function stepWorld(dt) {
   dog.prepare(dt, sprintRequested);
   // Propagation en deux passes : chaque mouton lit la peur de ses voisins à l’image précédente,
   // pour que le résultat ne dépende pas de l’ordre du tableau.
-  for (const animal of herd) animal.fearPrev = animal.fear;
+  for (const animal of herd) { animal.fearPrev = animal.fear; animal.threatPrev = animal.threat; }
   for (const wave of waves) wave.tick(dt);
   for (let i = waves.length - 1; i >= 0; i--) if (waves[i].finished()) waves.splice(i, 1);
+  season.updateRam(ram);
   // Le bélier se prépare d’abord : les suiveurs lisent ensuite sa zone avant et sa place.
   for (const animal of herd) animal.prepare(dt);
   // Toutes les forces sont calculées AVANT le déplacement du moindre agent.
@@ -211,7 +229,7 @@ function stepWorld(dt) {
   dog.update();
   for (const animal of herd) animal.update();
   // Dernier recours après l’intégration : aucun animal ne traverse un piquet de la clôture.
-  enclosure.resolvePostCollisions(herd);
+  enclosure.resolvePostCollisions(herd, obstacles.filter(o => o.solid)); // Piquets, garde-corps, roseaux.
   // Le cap est un état de simulation, le rendu ne le modifie pas.
   for (const animal of [dog, ...herd]) {
     if (animal.vel.magSq() > 0.001) animal.heading = animal.vel.heading();
@@ -245,7 +263,7 @@ function draw() {
   enclosure.show();
   for (const flower of flowers) flower.show();
   // Planches et piquets d’abord (les planches passent sous les têtes), puis les autres obstacles.
-  for (const post of enclosure.posts) post.show();
+  for (const obstacle of obstacles) if (obstacle instanceof Post) obstacle.show();
   for (const obstacle of obstacles) if (!(obstacle instanceof Post)) obstacle.show();
   for (const animal of herd) animal.show();
   for (const wave of waves) wave.show();
@@ -265,7 +283,8 @@ function mouseMoved(event) {
 function mouseDragged(event) { mouseMoved(event); }
 
 function restart() {
-  dog.pos.set(210, height * 0.58);
+  const [dogX, dogY] = season.dogStart();
+  dog.pos.set(dogX, dogY);
   dog.vel.set(0, 0);
   dog.acc.set(0, 0);
   dog.heading = 0;
@@ -273,7 +292,7 @@ function restart() {
   dog.exhausted = false;
   dog.sprinting = false;
   sprintRequested = false;
-  target.set(310, height * 0.58);
+  target.set(dogX + 100, dogY);
   dog.behaviors.lastForces.clear();
   dog.barkCooldown = 0;
   buildHerd();

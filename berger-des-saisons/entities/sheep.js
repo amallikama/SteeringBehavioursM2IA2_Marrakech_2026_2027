@@ -2,6 +2,7 @@
 // Étape 2 : il suit le bélier (leader following de Reynolds) et rejoint une place dans l’enclos.
 // Étape 3 : il évite les obstacles (avoidCorrige du dossier 6) et broute les fleurs quand il est calme.
 // Étape 4 : il a une personnalité (paramètres), panique à l’aboiement et reçoit la peur de ses voisins.
+// Étape 6 : il fuit aussi les abeilles, nage lentement dans le courant, et passe le pont en file indienne.
 class Sheep extends Vehicle {
   constructor(x, y, dog, flock, leader = null) {
     super(x, y);
@@ -33,6 +34,10 @@ class Sheep extends Vehicle {
     this.seekTime = 0; // Secondes passées à rejoindre la fleur.
     this.setPersonality('normal'); // Le sketch attribue ensuite les personnalités des adultes.
     this.fearPrev = 0; // Peur de l’image précédente, lue par les voisins (propagation en deux passes).
+    this.threat = dog.pos; // Position de ce qu’il fuit (chien ou abeille) ; la peur reçue garde sa menace.
+    this.threatPrev = dog.pos;
+    this.crossesInFile = true; // Passe le pont en file indienne (le bélier, lui, suit le sentier).
+    this.onBridge = false;
     this.panicTime = 0; // Secondes de panique restantes après un aboiement.
     const w = CONFIG.flockWeights;
     this.behaviors.add('separation', () => this.separation(this.flock), w.separation);
@@ -47,6 +52,13 @@ class Sheep extends Vehicle {
     // obstacles : tableau global du sketch (piquets, buissons des coins, obstacles du joueur).
     this.behaviors.add('avoid', () => this.avoidCorrige(obstacles), w.avoid);
     this.behaviors.add('graze', () => this.arrive(this.flower.pos, 0), w.graze);
+    // Pont (été) : arrive sur le point situé d px derrière l’animal qui le précède, dans l’axe du pont.
+    // (arrive(précédent, d), essayé d’abord, laissait jusqu’à 5 moutons de front : variante décidée.)
+    this.behaviors.add('bridge', () => this.arrive(this.bridgeTarget(), 0), w.bridge);
+    // Rivière (été) : courant vers l’aval.
+    this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.
+    this.behaviors.deactivate('bridge');
+    this.behaviors.deactivate('current');
     this.behaviors.deactivate('flee');
     this.behaviors.deactivate('graze');
     this.behaviors.deactivate('evadeFront');
@@ -67,17 +79,51 @@ class Sheep extends Vehicle {
   startPanic() {
     if (this.penned) return;
     this.panicTime = CONFIG.bark.panicSeconds * this.traits.panic;
+    this.threat = this.dog.pos;
   }
 
-  // Plus grande peur transmise par un voisin, d’après les peurs de l’image précédente.
+  // Plus grande peur transmise par un voisin, d’après les peurs de l’image précédente, avec la menace
+  // que ce voisin fuyait (chien ou abeille) : on fuit la même chose que lui.
   receivedFear() {
     let received = 0;
+    let threat = null;
     for (const other of this.flock) {
       if (other === this || other.penned || other.fearPrev <= 0) continue;
       if (this.pos.dist(other.pos) >= this.perceptionRadius) continue;
-      received = Math.max(received, other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit); // MODIF : propagation de la peur entre voisins, absente du code du professeur.
+      const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.
+      if (transmitted > received) { received = transmitted; threat = other.threatPrev; }
     }
-    return received;
+    return { fear: received, threat };
+  }
+
+  // Cible sur le pont : le point situé d px derrière le « mouton précédent », dans l’axe du pont. Le
+  // précédent est l’animal juste devant soi quand on range ceux du tablier par x décroissant (ex æquo
+  // départagés par leur rang dans le troupeau) ; le premier vise la sortie du pont. Chaque animal a
+  // un prédécesseur unique et une place unique dans l’axe : la file indienne.
+  bridgeTarget() {
+    const onBridge = this.flock.filter(a => !a.penned && season.terrainAt(a.pos) === 'bridge');
+    onBridge.sort((a, b) => (b.pos.x - a.pos.x) || (this.flock.indexOf(a) - this.flock.indexOf(b)));
+    const i = onBridge.indexOf(this);
+    if (i <= 0) return season.bridgeExit;
+    return createVector(onBridge[i - 1].pos.x - CONFIG.summer.bridgeSpacing, CONFIG.summer.bridge.y);
+  }
+
+  // Commutation du pont : en montant, le flocking s’éteint et « bridge » s’allume ; en descendant,
+  // le comportement de troupeau revient. Évitement, fuite et contrainte des garde-corps restent.
+  updateBridge(onBridge) {
+    if (onBridge === this.onBridge) return;
+    this.onBridge = onBridge;
+    const flock = ['separation', 'align', 'cohesion', 'followLeader', 'evadeFront', 'graze', 'followMother'];
+    if (onBridge) {
+      this.releaseFlower();
+      for (const name of flock) if (this.behaviors.getBehavior(name)) this.behaviors.deactivate(name);
+      this.behaviors.activate('bridge');
+    } else {
+      this.behaviors.deactivate('bridge');
+      for (const name of ['separation', 'align', 'cohesion', 'followMother']) {
+        if (this.behaviors.getBehavior(name)) this.behaviors.activate(name);
+      }
+    }
   }
 
   // Sélection d’action de Reynolds, avant tout calcul de force de l’image :
@@ -94,11 +140,28 @@ class Sheep extends Vehicle {
     const dx = this.pos.x - this.dog.pos.x;
     const dy = this.pos.y - this.dog.pos.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
-    // Peur = la plus grande de : proximité du chien (rayon × personnalité), peur reçue des voisins,
-    // panique d’aboiement (peur maximale).
-    const own = Math.max(0, 1 - distance / (CONFIG.sheep.fearRadius * this.traits.fearRadius));
-    this.fear = Math.min(1, Math.max(own, this.receivedFear(), panicking ? 1 : 0));
+    // Peur = la plus grande de : proximité du chien (rayon × personnalité), proximité d’une abeille,
+    // peur reçue des voisins, panique d’aboiement (peur maximale). On retient la menace correspondante.
+    let fear = Math.max(0, 1 - distance / (CONFIG.sheep.fearRadius * this.traits.fearRadius));
+    let threat = this.dog.pos;
+    for (const bee of season.threats()) {
+      const beeFear = Math.max(0, 1 - this.pos.dist(bee.pos) / (CONFIG.summer.beeFearRadius * this.traits.fearRadius));
+      if (beeFear > fear) { fear = beeFear; threat = bee.pos; }
+    }
+    const received = this.receivedFear();
+    if (received.fear > fear) { fear = received.fear; threat = received.threat; }
+    if (panicking) { fear = 1; threat = this.dog.pos; }
+    this.fear = Math.min(1, fear);
+    this.threat = threat;
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
+    // Terrain de la saison : dans l’eau, vitesse max × 0,5 et courant ; sur le pont, file indienne.
+    const terrain = season.terrainAt(this.pos);
+    if (terrain === 'water') this.maxSpeed *= CONFIG.summer.waterSpeed;
+    this.behaviors[terrain === 'water' ? 'activate' : 'deactivate']('current');
+    if (this.crossesInFile) {
+      this.updateBridge(terrain === 'bridge');
+      if (this.onBridge) return; // Sur le pont : ni broutage ni suivi du bélier.
+    }
     this.updateGrazing(dt);
     // Séparation adoucie vers la fleur et pendant le broutage, normale sinon (BehaviorManager).
     if (this.behaviors.getBehavior('separation')) {
@@ -167,7 +230,7 @@ class Sheep extends Vehicle {
   // flee du dossier 1, inchangé, multiplié par la peur = 1 − distance / R.
   // Le poids global de fuite est appliqué ensuite par BehaviorManager.
   fleeDog() {
-    return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.
+    return this.flee(this.threat).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (chien, abeille), demandée par le propriétaire ; absente du code du professeur.
   }
 
   // copié de prof-buffa/3-Arrival/cockroachSoldier.js (applyBehaviors)
@@ -233,6 +296,7 @@ class Sheep extends Vehicle {
   // un arrive (dossier 3) vers la place attribuée. L’animal ne ressort plus.
   enterEnclosure(place) {
     this.releaseFlower();
+    this.onBridge = false;
     this.penned = true;
     this.place = place;
     this.fear = 0;

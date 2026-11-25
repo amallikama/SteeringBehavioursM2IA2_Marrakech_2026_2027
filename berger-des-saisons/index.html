@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#253b31">
   <link rel="icon" href="data:,">
-  <title>Le Berger des Saisons — Printemps</title>
+  <title>Le Berger des Saisons — Printemps et Été</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; background: #f4f1e6; color: #253b31; font-family: system-ui, sans-serif; }
@@ -66,7 +66,7 @@
 <body>
   <main>
     <header>
-      <div><div class="eyebrow">Le laboratoire du berger · étape 05 · printemps</div><h1>Le Berger des Saisons</h1><p>Le pré est en fleurs : rentrez tout le troupeau dans l’enclos. Guidez le chien, aboyez (clic ou Espace) ; chaque mouton a son caractère. Clic droit : poser ou retirer un obstacle.</p></div>
+      <div><div class="eyebrow">Le laboratoire du berger · étape 06 · <span id="season-name">printemps</span></div><h1>Le Berger des Saisons</h1><p>Rentrez tout le troupeau dans l’enclos : au printemps dans le pré fleuri, en été par le sentier et le pont. Guidez le chien, aboyez (clic ou Espace) ; chaque mouton a son caractère. Clic droit : poser ou retirer un obstacle.</p></div>
       <div class="badge" id="mode">À vous de guider</div>
     </header>
     <div class="stage">
@@ -110,8 +110,8 @@
       <p>Temps : <strong id="victory-time">00:00.0</strong> · <span id="victory-best">Record : —</span></p>
       <p id="victory-animals">35 / 35 animaux dans l’enclos</p>
       <p><button id="replay" type="button">Rejouer (R)</button>
-        <button id="next-season" type="button" disabled title="L’été arrive à l’étape 6">Saison suivante</button></p>
-      <p class="hint">L’été arrive à l’étape 6.</p>
+        <button id="next-season" type="button">Saison suivante</button></p>
+      <p class="hint" id="victory-hint"></p>
     </div>
     </div>
     <footer>
@@ -136,9 +136,11 @@
   <script src="entities/obstacle.js"></script>
   <script src="entities/post.js"></script>
   <script src="entities/bush.js"></script>
+  <script src="entities/reed.js"></script>
   <script src="entities/flower.js"></script>
   <script src="entities/barkWave.js"></script>
   <script src="entities/petal.js"></script>
+  <script src="entities/bee.js"></script>
   <script src="entities/sheep.js"></script>
   <script src="entities/ram.js"></script>
   <script src="entities/lamb.js"></script>
@@ -146,6 +148,7 @@
   <script src="world/herdRound.js"></script>
   <script src="world/season.js"></script>
   <script src="world/spring.js"></script>
+  <script src="world/summer.js"></script>
   <script src="debugView.js"></script>
   <script src="ui.js"></script>
   <script src="sketch.js"></script>

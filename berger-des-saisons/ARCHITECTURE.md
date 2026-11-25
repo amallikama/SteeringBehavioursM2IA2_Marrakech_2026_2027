@@ -2,7 +2,7 @@
 
 ## Périmètre et moteur
 
-Étape 5 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Flower, BarkWave, Petal, Sheep, Ram, Lamb, Enclosure, HerdRound, Season, Spring, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Flower, BarkWave, Petal, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season et Spring ; `assets/` reste réservé.
+Étape 6 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Sheep, Ram, Lamb, Enclosure, HerdRound, Season, Spring, Summer, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring et Summer ; `assets/` reste réservé.
 
 Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
@@ -17,6 +17,11 @@ classDiagram
     Vehicle <|-- BarkWave
     Vehicle <|-- Petal
     Season <|-- Spring
+    Season <|-- Summer
+    Obstacle <|-- Reed
+    Vehicle <|-- Bee
+    Summer *-- Path : sentier du bélier
+    Summer *-- Bee : abeilles
     Spring *-- Petal : pluie et gerbes
     Sheep <|-- Ram
     Sheep <|-- Lamb
@@ -65,7 +70,7 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Summer, Autumn et Winter hériteront de Season (Spring existe depuis l’étape 5). Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Autumn et Winter hériteront de Season (Spring depuis l’étape 5, Summer depuis l’étape 6). Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
@@ -249,6 +254,25 @@ Troupeau au repos : 69 à 111 px avant, 46 à 112 px après. Jouabilité indicat
 
 **Test de fuite à l’aboiement.** Distribution sur 40 essais (troupeau en marche) : direction sur une fenêtre d’1 s min 0,32, médiane 0,92 ; cohérence min 0,59, médiane 0,81 ; étalement 56 à 244 px ; recul 26 à 128 px. Le test, troupeau mis au repos juste avant l’aboiement (pour isoler l’aboiement de l’élan et de la limite de `flee`), exige sur 8 essais : direction médiane > 0,65, recul médian > 50 px, cohérence moyenne > 0,5, et au moins 7 essais avec direction > 0,2, recul > 15 px, étalement < 300 px. Trois passages consécutifs : 8 essais conformes sur 8, direction médiane 0,98 à 0,99.
 
+## L’Été : transhumance (étape 6)
+
+**Saisons.** `setSeason(saison)` reconstruit les obstacles (clôture, buissons, obstacles de la saison ; ceux posés par le joueur sont retirés), repeint le décor, change de record et relance une manche. `Season` fournit des valeurs par défaut (celles du printemps) : zone de départ, départ du chien, terrain, places des fleurs, menaces, réglage du bélier, saison suivante. « Saison suivante » mène du printemps à l’été ; l’adresse `?saison=ete` ouvre l’été directement.
+
+**Sentier (Path et follow de 5-3, identiques).** Le bélier suit le sentier (`follow`) au lieu d’errer ; le troupeau le suit par le suivi du leader. `follow` traite le chemin comme fermé : les points ajoutés après la fin du sentier font passer le retour au-delà du bord du pré (x = 1500, y = 950, x = −250). Le segment qui part de la fin du sentier traverse forcément le pré pour en sortir (on le voit en vision IA, dessiné par `Path.display`), mais le bélier ne le suit jamais : arrivé à moins de 30 px de la fin, il passe de `follow` à `wait` = `arrive(fin, 0)` (commutation). Dans le couloir, `follow` ne pousse pas ; le rayon du sentier du bélier est donc de 6 px, pour que `follow` vise presque toujours le point 25 px plus loin. **Le sentier s’arrête 120 px avant la porte** : le bélier y attend, et c’est au chien de le faire entrer puis de ramener traînards et nageurs (aucune victoire sans le chien en 3 manches de 120 s).
+
+**Rivière, roseaux et gué.** Bande d’eau verticale ; dans l’eau, vitesse max × 0,5 et courant vers l’aval (force constante, ligne `// MODIF`) ; le chien est ralenti aussi, sans courant. Les deux rives sont bordées de roseaux (`Reed extends Obstacle`, solides, contrainte de collision), sauf au pont et au **gué** en aval (y de 590 au bas du pré). Mesure (3 manches de 120 s, chien inactif) : 0 traversée ailleurs qu’au pont et au gué.
+
+**Pont et file indienne.** Garde-corps en `Post` (solides). Sur le tablier, commutation : séparation, alignement, cohésion, suivi du bélier, écart, broutage et suivi de la mère s’éteignent, `bridge` s’allume ; évitement, fuite et contrainte des garde-corps restent ; en descendant, le comportement de troupeau revient. Le « mouton précédent » est l’animal juste devant soi quand on range ceux du tablier par x décroissant (ex æquo départagés par le rang dans le troupeau). `arrive(précédent, d)`, essayé d’abord (décision du propriétaire), laissait jusqu’à 5 moutons de front (2 manches sur 5) : selon la règle du propriétaire (plus de 4 de front), on est passé à la **variante** `arrive(point 22 px derrière le précédent dans l’axe du pont, 0)`. La demi-largeur du pont (22 px) laisse au centre d’un mouton ±7 px autour de l’axe ; à 19 px, le bélier restait bloqué devant (`avoidCorrige`). Mesures :
+
+| | `arrive(précédent, d)` (5 manches) | Variante (5 manches) |
+| --- | --- | --- |
+| Animaux de front (max.) | 1 à 5 | 2 à 3 |
+| Traversées par le pont / par le gué | 8 à 22 / 5 à 19 | 17 à 22 / 5 à 8 |
+
+Avec la variante, 1 à 2 de front au plus sur le tablier intérieur (6 manches) ; aux extrémités, plusieurs moutons peuvent se présenter ensemble un instant (bouchon d’entrée, jusqu’à 9, de 0 à 14 % du temps où le pont est occupé). Traversée moyenne du pont : 1,7 à 2,1 s.
+
+**Abeilles.** `Bee extends Vehicle` : `wander` (dossier 4) autour de deux ruches, retour par `arrive` au-delà de 90 px (commutation). Les moutons les fuient dans un rayon de 60 px (× personnalité). La peur garde sa menace : `Sheep.threat` est la position fuie (chien ou abeille) et la peur reçue d’un voisin apporte la menace de ce voisin ; `fleeDog()` fuit donc `this.threat`.
+
 ## Panneau et lecture du debug
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
@@ -344,11 +368,12 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
 - `entities/petal.js:18` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
-- `entities/sheep.js:78` — `received = Math.max(received, other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit); // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
-- `entities/sheep.js:170` — `return this.flee(this.dog.pos).mult(this.fear); // MODIF : force proportionnelle à la proximité du chien, demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:177` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:209` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:210` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:228` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:229` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `world/enclosure.js:84` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`
+- `entities/sheep.js:59` — `this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.`
+- `entities/sheep.js:93` — `const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
+- `entities/sheep.js:233` — `return this.flee(this.threat).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (chien, abeille), demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:240` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:272` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:273` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:291` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:292` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `world/enclosure.js:86` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`

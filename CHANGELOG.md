@@ -1,5 +1,12 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 6 · Été (transhumance)
+
+- Summer : sentier suivi par le bélier (Path et follow de 5-3), arrêt 120 px avant la porte ; le chien fait entrer le bélier.
+- Pont en file indienne (commutation, cible 22 px derrière le précédent dans l’axe) ; rivière lente à courant (MODIF), rives de roseaux, gué en aval.
+- Abeilles en wander autour de deux ruches, fuies par les moutons (menace transmise par la peur).
+- « Saison suivante » du printemps vers l’été ; compare-prof.sh OK ; Chrome headless sans erreur ni avertissement. Aucun push.
+
 ## 2026-11-25 · Berger des Saisons · Fusion upstream et correction de flee
 
 - Fusion de upstream/main refaite proprement (common/vehicle.js, 6-ObstacleAvoidance, 5-3, REPO_BRUNO_VASSELLE).

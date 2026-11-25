@@ -73,10 +73,12 @@ class Enclosure {
   // edges() du cours : avoidCorrige ne regarde que devant l’animal, et les poussées latérales du
   // troupeau le collent aux piquets jusqu’à les traverser (97 traversées sur 4 manches mesurées
   // sans contrainte, 0 avec). Un animal libre qui chevauche un piquet est replacé à sa surface.
-  resolvePostCollisions(animals) {
+  // `posts` : piquets de l’enclos par défaut ; le sketch passe tous les obstacles solides (piquets,
+  // garde-corps du pont, roseaux des rives).
+  resolvePostCollisions(animals, posts = this.posts) {
     for (const animal of animals) {
       if (animal.penned) continue;
-      for (const post of this.posts) {
+      for (const post of posts) {
         const d = animal.pos.dist(post.pos);
         const min = post.r + animal.r_pourDessin;
         if (d > 0 && d < min) {
