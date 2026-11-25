@@ -1,3 +1,8 @@
+## Fusion avec upstream et correction de flee, le 25 novembre 2026
+
+- Le propriétaire a fusionné `upstream/main` (commits `58976a5`, `a1b2c25`) pendant une session ; mon commit avait conclu cette fusion par erreur avec des marqueurs dans HANDOFF.md. Réparé avant tout push (option B) : étiquette `backup-86d2efa` ; `berger` ramené à `3018ee6` sans toucher au disque ; corrections recommitées seules (`ee6c9b2`) ; fusion refaite proprement, HANDOFF.md fusionné à la main (contenu du projet gardé, passations #27 à #29 résumées dans « Apports du professeur »). Les restes de l’ancienne fusion, vérifiés identiques à upstream, ont été mis de côté dans un stash puis supprimés une fois la fusion refaite.
+- **À faire plus tard** : le professeur a ajouté `common/vehicle.js`, un Vehicle unifié regroupant les comportements des exemples 1 à 7. Comparer notre `berger-des-saisons/vehicle.js` avec le sien (méthodes communes, corrections, écarts), sans changer nos sources avant décision du propriétaire.
+
 ## Berger des Saisons — corrections après l’étape 5, le 25 novembre 2026
 
 - (1) Mode test : `?test` dans l’adresse suffixe les clés localStorage (records et réglages) ; le test navigateur l’utilise toujours et efface ces clés à la fin (il tourne aussi dans un profil Chrome temporaire). (2) Places vérifiées en partie réelle : 4 manches, chaque animal rentré sur sa place (0 hors place), toute la hauteur de l’enclos occupée ; la capture de victoire est prise après 10 s de simulation. (3) « Commencer » replie le panneau. (4) Test de fuite : direction moyenne sur une fenêtre d’1 s, 8 essais, médianes et règle des 7 sur 8, seuils tirés d’une distribution de 40 essais.
@@ -455,6 +460,13 @@ Le merge du 24 novembre 2026 a apporté le journal de passation du dépôt de Mi
 - `2-PursueEvade`, tâches 1 à 7 : `Plane`, `AttackerPlane`, `TargetPlane`, missiles en `pursuePerfect`, `evadePerfect`, fuite avec endurance, `SmokePuff`, scénario Battle Royale (`BattlePlane`), leurres `Flare` ;
 - `3-Arrival`, tâches 1 à 5 : serpent `Snake` / `SnakeHead` / `SnakeRing`, texte `TexteAnime` / `TextFragment` avec `textToPoints()`, shaders GLSL du corps et grille déformable, nourriture `Food` et niveaux, escadron de cafards et missiles ;
 - `4-Wander` canonique ; `5-3-PathFollowingComplex` : portage de `wander`, panneau, largeur du circuit, espacement, bouton « Créer un serpent ».
+
+Fusion du 25 novembre 2026 (commits `58976a5` et `a1b2c25`) : passations #27 à #29 et un dossier de référence.
+
+- #27 : `5-3-PathFollowingComplex`, curseur « Complexité du circuit » et bouton « Nouveau circuit » (circuits polaires multi-harmoniques sans auto-intersection).
+- #28 : `6-ObstacleAvoidance`, deux modes (séparation entre vaisseaux / vaisseaux = obstacles), `avoid` multi-rayons avec zone de danger, nouvelle `6-specification.md`.
+- #29 : `common/vehicle.js`, une classe `Vehicle` unifiée (alias `Boid`) regroupant les comportements des exemples 1 à 7, et le banc de test `common/test/index.html`.
+- `a1b2c25` : dossier de référence `REPO_BRUNO_VASSELLE/` (160 fichiers), sans passation.
 
 Dans `2-PursueEvade/` et `3-Arrival/`, ses fichiers sont présents mais non chargés (voir la réparation du merge en tête de ce fichier). Texte complet : `git show upstream/main:HANDOFF.md`.
 
