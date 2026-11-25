@@ -104,7 +104,7 @@ class UI {
     // Calques de la vision IA : une case par calque, liée à CONFIG.debugLayers.
     const layers = document.getElementById('layers');
     for (const [name, label] of [['avoid', 'Évitement'], ['forces', 'Forces du troupeau'], ['fear', 'Peur et panique'],
-      ['personalities', 'Personnalités'], ['leader', 'Suivi du bélier'], ['enclosure', 'Enclos et places']]) {
+      ['personalities', 'Personnalités'], ['leader', 'Suivi du bélier'], ['enclosure', 'Enclos et places'], ['wolves', 'Loups']]) {
       const wrapper = document.createElement('label');
       const box = document.createElement('input');
       box.type = 'checkbox';
@@ -176,11 +176,23 @@ class UI {
     this.checkbox.checked = this.debugView.pinned;
     this.mode.textContent = paused ? 'En pause' : Vehicle.debug ? 'Vision IA' : 'À vous de guider';
     const penned = enclosure.pennedCount();
-    this.count.textContent = `Objectif : ${penned} / ${herd.length} dans l’enclos · ${herd.filter(a => a.fear > 0).length} alertés`;
-    this.chrono.textContent = `Temps ${HerdRound.format(round.elapsed)} · Record ${HerdRound.format(round.best)}`;
+    const losses = season.losses !== undefined ? ` · Pertes : ${season.losses}` : '';
+    this.count.textContent = `Objectif : ${penned} / ${herd.length} dans l’enclos · ${herd.filter(a => a.fear > 0).length} alertés${losses}`;
+    const phase = season.phaseLabel();
+    this.chrono.textContent = `${phase ? phase + ' · ' : ''}Temps ${HerdRound.format(round.elapsed)} · Record ${HerdRound.format(round.best)}`;
     // Écran de victoire du niveau : temps, record de la saison, animaux rentrés et étoiles.
-    this.banner.hidden = !round.won;
-    if (round.won) {
+    this.banner.hidden = !round.won && !round.lost;
+    if (round.lost) {
+      // Défaite (automne) : trop de pertes.
+      this.intro.hidden = true;
+      this.banner.querySelector('#victory-title').textContent = `${season.name} perdu : la moitié du troupeau est emportée`;
+      this.banner.querySelector('#victory-stars').textContent = '';
+      this.banner.querySelector('#victory-time').textContent = HerdRound.format(round.elapsed);
+      this.banner.querySelector('#victory-best').textContent = `Pertes : ${season.losses}`;
+      this.banner.querySelector('#victory-animals').textContent = `${herd.length} survivants`;
+      this.banner.querySelector('#next-season').disabled = true;
+      this.banner.querySelector('#victory-hint').textContent = 'Rejouez pour mieux protéger le troupeau.';
+    } else if (round.won) {
       this.intro.hidden = true; // L’écran de victoire n’est jamais superposé à la carte de départ.
       const stars = season.stars(round.elapsed);
       this.banner.querySelector('#victory-title').textContent = `${season.name} réussi !`;
@@ -189,7 +201,8 @@ class UI {
       this.banner.querySelector('#victory-time').textContent = HerdRound.format(round.elapsed);
       this.banner.querySelector('#victory-best').textContent = round.newRecord
         ? 'Nouveau record !' : `Record : ${HerdRound.format(round.best)}`;
-      this.banner.querySelector('#victory-animals').textContent = `${penned} / ${herd.length} animaux dans l’enclos`;
+      this.banner.querySelector('#victory-animals').textContent = `${penned} / ${herd.length} animaux dans l’enclos` +
+        (season.losses !== undefined ? ` · Pertes : ${season.losses}` : '');
       // « Saison suivante » : actif s’il y a une suite (printemps → été), sinon un message.
       const hasNext = Boolean(season.settings.next);
       this.banner.querySelector('#next-season').disabled = !hasNext;

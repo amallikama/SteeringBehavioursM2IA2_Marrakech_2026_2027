@@ -4,11 +4,11 @@ Rapport reproductible : `python3 berger-des-saisons/tools/compare_sources.py --c
 
 Les commentaires de provenance placés au-dessus des méthodes sont exclus de la comparaison. Tous les autres écarts, y compris les commentaires MODIF, sont affichés.
 
-Bilan : **23 éléments identiques**, **15 éléments adaptés**.
+Bilan : **22 éléments identiques**, **16 éléments adaptés**.
 
 ## seekOriginal
 
-Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `e8603ba614d3f4e30f1a050da5ff325d19d69c64faeea7dd653625ef4048407b`.
+Source : `1-Seek/vehicle.js`, lignes 86 à 105. SHA-256 de l’extrait : `e8603ba614d3f4e30f1a050da5ff325d19d69c64faeea7dd653625ef4048407b`.
 
 ```diff
 --- prof-buffa/1-Seek/vehicle.js
@@ -23,7 +23,7 @@ Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `e8603ba614d3f4e30f1a050d
 
 ## flee
 
-Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `840fba25fb3a0588d0f306e54d5094bd901df6acc693247530ddaa0a27bb7838`.
+Source : `1-Seek/vehicle.js`, lignes 108 à 111. SHA-256 de l’extrait : `840fba25fb3a0588d0f306e54d5094bd901df6acc693247530ddaa0a27bb7838`.
 
 ```diff
 --- prof-buffa/1-Seek/vehicle.js
@@ -42,13 +42,13 @@ Source : `1-Seek/vehicle.js`. SHA-256 de l’extrait : `840fba25fb3a0588d0f306e5
 
 ## arrive
 
-Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `8a80b539eaad34ec715a1326aed64710f381f46b4b3341f7a7f46a541db02105`.
+Source : `3-Arrival/vehicle.js`, lignes 177 à 182. SHA-256 de l’extrait : `8a80b539eaad34ec715a1326aed64710f381f46b4b3341f7a7f46a541db02105`.
 
 **Identique — diff vide.**
 
 ## seek
 
-Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `4d7be4ddfe122a0b53c4448a334f07d56064c38ed44f28def2ab6ec8ec3fa51b`.
+Source : `3-Arrival/vehicle.js`, lignes 188 à 233. SHA-256 de l’extrait : `4d7be4ddfe122a0b53c4448a334f07d56064c38ed44f28def2ab6ec8ec3fa51b`.
 
 ```diff
 --- prof-buffa/3-Arrival/vehicle.js
@@ -66,7 +66,7 @@ Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `4d7be4ddfe122a0b53c44
 
 ## pursue
 
-Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `f2567e1392c524b169b334fc75a923e3972e2530f9ba5503b292731b5a953244`.
+Source : `2-PursueEvade/vehicle.js`, lignes 46 à 77. SHA-256 de l’extrait : `f2567e1392c524b169b334fc75a923e3972e2530f9ba5503b292731b5a953244`.
 
 ```diff
 --- prof-buffa/2-PursueEvade/vehicle.js
@@ -103,19 +103,31 @@ Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `f2567e1392c524b16
 
 ## evade
 
-Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `a9ad9209d57bd107dffc84f252f90ee0bf31c4de78fc3ce509e0d4c27c689149`.
+Source : `2-PursueEvade/vehicle.js`, lignes 82 à 86. SHA-256 de l’extrait : `a9ad9209d57bd107dffc84f252f90ee0bf31c4de78fc3ce509e0d4c27c689149`.
 
-**Identique — diff vide.**
+```diff
+--- prof-buffa/2-PursueEvade/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,5 +1,7 @@
+   evade(target) {
+     // TODO : on inverse la logique de pursue
+-    let force = this.pursue(target).mult(-1);
++    let pointPredit = target.vel.copy().mult(20).add(target.pos); // MODIF : implémentation correcte (comme flee) : point prédit de pursue, 20 images d’avance.
++    let vitesseDesiree = p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed); // MODIF : on inverse la VITESSE DÉSIRÉE vers le point prédit, pas la force.
++    let force = p5.Vector.sub(vitesseDesiree, this.vel).limit(this.maxForce); // MODIF : pilotage de Reynolds (désirée − vitesse) au lieu de pursue(target).mult(-1).
+     return force;
+   }
+```
 
 ## computePerfectInterceptionPoint
 
-Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `d51ea79b2bb1b5cc57a73596d38d630e473fb6b5762a8b3bf380a34093dffd12`.
+Source : `2-PursueEvade/vehicle.js`, lignes 93 à 134. SHA-256 de l’extrait : `d51ea79b2bb1b5cc57a73596d38d630e473fb6b5762a8b3bf380a34093dffd12`.
 
 **Identique — diff vide.**
 
 ## pursuePerfect
 
-Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `cd69928985787677dc91f2a65b0d2a38a423803592f98ef623474c088ecafab0`.
+Source : `2-PursueEvade/vehicle.js`, lignes 139 à 168. SHA-256 de l’extrait : `cd69928985787677dc91f2a65b0d2a38a423803592f98ef623474c088ecafab0`.
 
 ```diff
 --- prof-buffa/2-PursueEvade/vehicle.js
@@ -133,31 +145,31 @@ Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `cd69928985787677d
 
 ## evadePerfect
 
-Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `c4a967b0dae8e2b0e5e6340dcfca11e3b92a94035dbe229d9e52aa0bbc3ad047`.
+Source : `2-PursueEvade/vehicle.js`, lignes 174 à 176. SHA-256 de l’extrait : `c4a967b0dae8e2b0e5e6340dcfca11e3b92a94035dbe229d9e52aa0bbc3ad047`.
 
 **Identique — diff vide.**
 
 ## wander
 
-Source : `4-Wander/vehicle.js`. SHA-256 de l’extrait : `3564d5c6be45d28c4ffa8027f8ee04ddbb30d9fd7daa6d693ea0184c6bbe11e7`.
+Source : `4-Wander/vehicle.js`, lignes 37 à 64. SHA-256 de l’extrait : `3564d5c6be45d28c4ffa8027f8ee04ddbb30d9fd7daa6d693ea0184c6bbe11e7`.
 
 **Identique — diff vide.**
 
 ## drawWanderDebug
 
-Source : `4-Wander/vehicle.js`. SHA-256 de l’extrait : `8a7cc196bc28a118cfaef6acac133dd83061fa7587e180721b111000394e82dc`.
+Source : `4-Wander/vehicle.js`, lignes 66 à 109. SHA-256 de l’extrait : `8a7cc196bc28a118cfaef6acac133dd83061fa7587e180721b111000394e82dc`.
 
 **Identique — diff vide.**
 
 ## drawArrow
 
-Source : `4-Wander/vehicle.js`. SHA-256 de l’extrait : `b1acd3e7ca6b256be0a6b94f9d822afc3f87a8ceaa808acc378d76c369109425`.
+Source : `4-Wander/vehicle.js`, lignes 111 à 126. SHA-256 de l’extrait : `b1acd3e7ca6b256be0a6b94f9d822afc3f87a8ceaa808acc378d76c369109425`.
 
 **Identique — diff vide.**
 
 ## follow
 
-Source : `5-3-PathFollowingComplex/vehicle.js`. SHA-256 de l’extrait : `ac29cc3139020335ff2f2ff1e25cfe2e994f1ef2b9082f9f72e3d280ff109c01`.
+Source : `5-3-PathFollowingComplex/vehicle.js`, lignes 80 à 175. SHA-256 de l’extrait : `ac29cc3139020335ff2f2ff1e25cfe2e994f1ef2b9082f9f72e3d280ff109c01`.
 
 ```diff
 --- prof-buffa/5-3-PathFollowingComplex/vehicle.js
@@ -184,7 +196,7 @@ Source : `5-3-PathFollowingComplex/vehicle.js`. SHA-256 de l’extrait : `ac29cc
 
 ## avoid
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `913786a5362419950883fe7c7c4108182cdf7f7b940121c57e48197865ae15eb`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 69 à 173. SHA-256 de l’extrait : `913786a5362419950883fe7c7c4108182cdf7f7b940121c57e48197865ae15eb`.
 
 ```diff
 --- prof-buffa/6-ObstacleAvoidance/vehicle.js
@@ -199,7 +211,7 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `913786a5362
 
 ## avoidCorrige
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c0bd97d4b2feba829bcda415a84bed3ad9fbed700f8d99997f7b44518be0bd36`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 175 à 250. SHA-256 de l’extrait : `c0bd97d4b2feba829bcda415a84bed3ad9fbed700f8d99997f7b44518be0bd36`.
 
 ```diff
 --- prof-buffa/6-ObstacleAvoidance/vehicle.js
@@ -257,31 +269,31 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c0bd97d4b2f
 
 ## boundaries
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `cebf52f77665cca285fde77ccdc9ecbbe2a739a6c1836ee2ff17c9fb51afd394`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 295 à 341. SHA-256 de l’extrait : `cebf52f77665cca285fde77ccdc9ecbbe2a739a6c1836ee2ff17c9fb51afd394`.
 
 **Identique — diff vide.**
 
 ## getObstacleLePlusProche
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `19086317c9901472a4d167dfcea720b6f19dabbb74fb65c24c75c03bb60f0249`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 344 à 359. SHA-256 de l’extrait : `19086317c9901472a4d167dfcea720b6f19dabbb74fb65c24c75c03bb60f0249`.
 
 **Identique — diff vide.**
 
 ## getVehiculeLePlusProche
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `b21842796659d3fc05620feaa24e9b37b1f334185537e1d24899004f693e5e90`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 361 à 377. SHA-256 de l’extrait : `b21842796659d3fc05620feaa24e9b37b1f334185537e1d24899004f693e5e90`.
 
 **Identique — diff vide.**
 
 ## getClosestObstacle
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c47f8c305045c4497541c4352410495dec96cb3225a8f4cb8de0204a0a313acc`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 380 à 392. SHA-256 de l’extrait : `c47f8c305045c4497541c4352410495dec96cb3225a8f4cb8de0204a0a313acc`.
 
 **Identique — diff vide.**
 
 ## separate
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `3893d434af3aa4765af9ac31a337c5e47cd203094aa3e0e363b394ca397038cd`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 441 à 473. SHA-256 de l’extrait : `3893d434af3aa4765af9ac31a337c5e47cd203094aa3e0e363b394ca397038cd`.
 
 ```diff
 --- prof-buffa/6-ObstacleAvoidance/vehicle.js
@@ -305,31 +317,31 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `3893d434af3
 
 ## drawVector
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `452f6619a5ce0d4e9006e118b5afd88ab09e6d8d3ce30c38dec1eb5648548a35`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 576 à 590. SHA-256 de l’extrait : `452f6619a5ce0d4e9006e118b5afd88ab09e6d8d3ce30c38dec1eb5648548a35`.
 
 **Identique — diff vide.**
 
 ## align
 
-Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `ac9573087cf622786c682f011105657737c2babf74def78822f02453139452b7`.
+Source : `7-Boids/boids.js`, lignes 213 à 232. SHA-256 de l’extrait : `ac9573087cf622786c682f011105657737c2babf74def78822f02453139452b7`.
 
 **Identique — diff vide.**
 
 ## separation
 
-Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `025976f3f09614f8dfb2686d5c5ed88cb55148d764efdfff7815493f634fb1e1`.
+Source : `7-Boids/boids.js`, lignes 234 à 256. SHA-256 de l’extrait : `025976f3f09614f8dfb2686d5c5ed88cb55148d764efdfff7815493f634fb1e1`.
 
 **Identique — diff vide.**
 
 ## cohesion
 
-Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `59af249a9191bcaa4aff37ec126faf0d9d6dd22629f134e204fa2f22d9c98fc5`.
+Source : `7-Boids/boids.js`, lignes 258 à 280. SHA-256 de l’extrait : `59af249a9191bcaa4aff37ec126faf0d9d6dd22629f134e204fa2f22d9c98fc5`.
 
 **Identique — diff vide.**
 
 ## flock
 
-Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `e5dc76965f6e37a0ae16742586fd37e49692336ba6bb8a8043fad6ccaade5e70`.
+Source : `7-Boids/boids.js`, lignes 69 à 88. SHA-256 de l’extrait : `e5dc76965f6e37a0ae16742586fd37e49692336ba6bb8a8043fad6ccaade5e70`.
 
 ```diff
 --- prof-buffa/7-Boids/boids.js
@@ -350,25 +362,25 @@ Source : `7-Boids/boids.js`. SHA-256 de l’extrait : `e5dc76965f6e37a0ae1674258
 
 ## applyForce
 
-Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `4d23e8e8afe21680c11692dcd8e2e418b972a97beab6217159cdab33c0b0a0c3`.
+Source : `3-Arrival/vehicle.js`, lignes 235 à 237. SHA-256 de l’extrait : `4d23e8e8afe21680c11692dcd8e2e418b972a97beab6217159cdab33c0b0a0c3`.
 
 **Identique — diff vide.**
 
 ## update
 
-Source : `3-Arrival/vehicle.js`. SHA-256 de l’extrait : `6765568d15a39f8c803a15994fc5f40e41703c6846585eb93abd9c6f7f4c8e9c`.
+Source : `3-Arrival/vehicle.js`, lignes 239 à 244. SHA-256 de l’extrait : `6765568d15a39f8c803a15994fc5f40e41703c6846585eb93abd9c6f7f4c8e9c`.
 
 **Identique — diff vide.**
 
 ## findProjection (fonction)
 
-Source : `5-3-PathFollowingComplex/vehicle.js`. SHA-256 de l’extrait : `45054ed0bcf990a00f7510de7122f8577af173d240b23f4563ed09842b7df27f`.
+Source : `5-3-PathFollowingComplex/vehicle.js`, lignes 350 à 360. SHA-256 de l’extrait : `45054ed0bcf990a00f7510de7122f8577af173d240b23f4563ed09842b7df27f`.
 
 **Identique — diff vide.**
 
 ## findProjectionObstacle (fonction)
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `feaf35d8a5d98dc868cd8c97ec9a817ffb2ed7812b1cc8e3105f6be192647916`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 7 à 15. SHA-256 de l’extrait : `feaf35d8a5d98dc868cd8c97ec9a817ffb2ed7812b1cc8e3105f6be192647916`.
 
 ```diff
 --- prof-buffa/6-ObstacleAvoidance/vehicle.js
@@ -383,7 +395,7 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `feaf35d8a5d
 
 ## constructor
 
-Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c135ac5b90e24dba6045eaf03988d59bc4a9df295ccc0b23f6a803bca8be8052`.
+Source : `6-ObstacleAvoidance/vehicle.js`, lignes 20 à 47. SHA-256 de l’extrait : `c135ac5b90e24dba6045eaf03988d59bc4a9df295ccc0b23f6a803bca8be8052`.
 
 ```diff
 --- prof-buffa/6-ObstacleAvoidance/vehicle.js
@@ -417,7 +429,7 @@ Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 de l’extrait : `c135ac5b90e
 
 ## drawArrow (fonction)
 
-Source : `2-PursueEvade/vehicle.js`. SHA-256 de l’extrait : `e390314ac8e323f0aaebcdc4454508852f847e325b194fa70d279e1ad5764a62`.
+Source : `2-PursueEvade/vehicle.js`, lignes 251 à 263. SHA-256 de l’extrait : `e390314ac8e323f0aaebcdc4454508852f847e325b194fa70d279e1ad5764a62`.
 
 **Identique — diff vide.**
 
@@ -477,25 +489,25 @@ Source : `5-3-PathFollowingComplex/path.js`. SHA-256 de l’extrait : `3f859584b
 
 ## getFrontExclusionCenter — entities/ram.js
 
-Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `e06983f0c3d9fd4d0248b606d521f24235460258aecceeb390680f7e2289291a`.
+Source : `3-Arrival/cockroachLeader.js`, lignes 34 à 39. SHA-256 de l’extrait : `e06983f0c3d9fd4d0248b606d521f24235460258aecceeb390680f7e2289291a`.
 
 **Identique — diff vide.**
 
 ## getFormationSlot — entities/ram.js
 
-Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `737b14c2e5e8fd80b29aab965754c4c3abac6298a35ed98c4ca1cf6e287e752f`.
+Source : `3-Arrival/cockroachLeader.js`, lignes 41 à 56. SHA-256 de l’extrait : `737b14c2e5e8fd80b29aab965754c4c3abac6298a35ed98c4ca1cf6e287e752f`.
 
 **Identique — diff vide.**
 
 ## update — entities/ram.js
 
-Source : `3-Arrival/cockroachLeader.js`. SHA-256 de l’extrait : `c3d252530ee0c737218a79d853d3fe594c798fbd15d83bb1f022654edebc9aab`.
+Source : `3-Arrival/cockroachLeader.js`, lignes 117 à 128. SHA-256 de l’extrait : `c3d252530ee0c737218a79d853d3fe594c798fbd15d83bb1f022654edebc9aab`.
 
 **Identique — diff vide.**
 
 ## leaderFollowing — entities/sheep.js
 
-Source : `3-Arrival/cockroachSoldier.js`. SHA-256 de l’extrait : `ee803e1b52a9a86649e25ae1916d4fb0f40b478be89c09c575a7392a640e9743`.
+Source : `3-Arrival/cockroachSoldier.js`, lignes 16 à 67. SHA-256 de l’extrait : `ee803e1b52a9a86649e25ae1916d4fb0f40b478be89c09c575a7392a640e9743`.
 
 ```diff
 --- prof-buffa/3-Arrival/cockroachSoldier.js
@@ -528,7 +540,7 @@ Source : `3-Arrival/cockroachSoldier.js`. SHA-256 de l’extrait : `ee803e1b52a9
 
 ## constructor — entities/obstacle.js
 
-Source : `6-ObstacleAvoidance/obstacle.js`. SHA-256 de l’extrait : `35fb4083a2546b16e54ce6a8a57a3cedc99ee4c9c93a832b8a95c3dba4a3a13c`.
+Source : `6-ObstacleAvoidance/obstacle.js`, lignes 2 à 6. SHA-256 de l’extrait : `35fb4083a2546b16e54ce6a8a57a3cedc99ee4c9c93a832b8a95c3dba4a3a13c`.
 
 ```diff
 --- prof-buffa/6-ObstacleAvoidance/obstacle.js
@@ -545,7 +557,7 @@ Source : `6-ObstacleAvoidance/obstacle.js`. SHA-256 de l’extrait : `35fb4083a2
 
 ## show — entities/obstacle.js
 
-Source : `6-ObstacleAvoidance/obstacle.js`. SHA-256 de l’extrait : `45b03912f5920dff045be46b940055faa084b2fa745e8239842e35c87f8b65a5`.
+Source : `6-ObstacleAvoidance/obstacle.js`, lignes 8 à 17. SHA-256 de l’extrait : `45b03912f5920dff045be46b940055faa084b2fa745e8239842e35c87f8b65a5`.
 
 **Identique — diff vide.**
 
@@ -555,13 +567,14 @@ Lignes `// MODIF` de `entities/` et `world/` (calculs absents du code du profess
 
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
-- `entities/petal.js:18` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
+- `entities/petal.js:21` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
 - `entities/sheep.js:59` — `this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.`
 - `entities/sheep.js:93` — `const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
-- `entities/sheep.js:233` — `return this.flee(this.threat).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (chien, abeille), demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:240` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:272` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:273` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:291` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:292` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:234` — `return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:241` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:273` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:274` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:292` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:293` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `world/enclosure.js:86` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`
+- `world/enclosure.js:101` — `if (k === 0) p.x = left; else if (k === 1) p.x = right; else if (k === 2) p.y = top; else p.y = bottom; // MODIF : contrainte de position, les loups restent hors de l’enclos (écart à « mouvement par forces seulement », comme edges()).`

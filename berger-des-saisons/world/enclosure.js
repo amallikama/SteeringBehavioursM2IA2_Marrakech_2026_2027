@@ -89,6 +89,18 @@ class Enclosure {
     }
   }
 
+  // Les loups n’entrent jamais, et le bélier seulement poussé par le chien : un animal dans le rectangle
+  // (marge comprise) est ramené au bord le plus proche, dehors. Même nature que la contrainte des
+  // piquets (position, en dernier recours).
+  keepOut(vehicle, margin = 10) {
+    const left = this.x - margin, right = this.x + this.w + margin, top = this.y - margin, bottom = this.y + this.h + margin;
+    const p = vehicle.pos;
+    if (p.x <= left || p.x >= right || p.y <= top || p.y >= bottom) return;
+    const d = [p.x - left, right - p.x, p.y - top, bottom - p.y];
+    const k = d.indexOf(Math.min(...d));
+    if (k === 0) p.x = left; else if (k === 1) p.x = right; else if (k === 2) p.y = top; else p.y = bottom; // MODIF : contrainte de position, les loups restent hors de l’enclos (écart à « mouvement par forces seulement », comme edges()).
+  }
+
   // On remplit depuis le fond (colonne la plus à droite) pour laisser la porte dégagée ;
   // dans cette colonne, on prend la place libre la plus proche de l’animal en hauteur.
   assignPlace(animal) {

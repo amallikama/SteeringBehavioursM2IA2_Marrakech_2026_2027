@@ -13,11 +13,11 @@ Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce
 - [DONE] Étape 4 — Aboiement au clic gauche ou Espace (onde BarkWave, rayon 220 px, panique 1 s avec vitesse × 1,3, recharge 3 s) ; personnalités courageux / peureux / paresseux par paramètres (40 % normaux, 20 % de chaque ; courageux à laine sombre, marques en vision IA) ; propagation de la peur entre voisins (facteur 0,6, MODIF). Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 ; ensuite, calques de la vision IA (évitement masqué par défaut) et marques en losange.
 - [DONE] Étape 5 — Spring : rentrer tout le troupeau ; Season / Spring ; pré fleuri (12 fleurs) ; pétales (pluie wander + descente MODIF, gerbe au broutage, 40 au plus) ; carte de départ « Commencer » ; objectif dans le HUD ; écran de victoire du niveau (étoiles, record du printemps) ; séparation adoucie pendant le broutage. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 ; ensuite : clés localStorage de test (`?test`), places vérifiées en partie réelle, panneau replié à « Commencer », test de fuite robuste (fenêtre d’1 s, 8 essais, médianes).
 - [DONE] Étape 6 — Summer : transhumance. Le bélier suit le sentier (Path et follow de 5-3) jusqu’à 120 px de la porte puis attend ; pont en file indienne (commutation, cible 22 px derrière le précédent dans l’axe) ; rivière lente à courant (MODIF), rives de roseaux sauf au pont et au gué ; abeilles en wander que les moutons fuient. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. Validée par le propriétaire le 25 novembre 2026 (bouchon d’entrée du pont gardé, jugé réaliste) ; ensuite, segment de retour du chemin fermé en pointillés gris en vision IA, avec sa légende.
-- [TODO] Étape 7 — Autumn : protéger 2 minutes puis rentrer le troupeau ; loups en wander/pursuePerfect, moutons en evade, rôles de meute, aboiement et pertes.
+- [DONE] Étape 7 — Autumn : protéger 2 minutes (porte fermée par une barrière de Post) puis rentrer le troupeau ; trois loups (une classe Wolf, rôles dominant / opportuniste / prudent dans CONFIG) en wander puis pursuePerfect sur le mouton isolé ; moutons en evade (corrigé, MODIF) ; l’aboiement fait fuir les loups ; pertes, défaite à 35 % du troupeau, étoiles selon les pertes ; le bélier n’entre que poussé par le chien. Faite le 25 novembre 2026, vérifiée dans Chrome headless via Live Server. En attente de validation du propriétaire.
 - [TODO] Étape 8 — Winter : vent, vision limitée, congères et approche de la bergerie.
 - [TODO] Étape 9 — accueil, choix des saisons, transitions, touches 1 à 4 et bilan des sauvés/perdus/temps total.
 
-Les étapes 0 à 6 sont validées. Les étapes 7 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring et Summer. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
+Les étapes 0 à 6 sont validées ; l’étape 7 est terminée et attend la validation du propriétaire. Les étapes 8 à 10 ne sont pas commencées ; l’étape 10 (vue 3D), demandée par le propriétaire, reste un bonus à faire seulement après l’étape 9. `entities/` contient Dog, Obstacle, Flower, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring, Summer et Autumn. Les autres classes seront créées à leur étape, sans coquilles inutilisées.
 
 ## Décisions de copie validées
 
@@ -98,6 +98,15 @@ Chaque étape met à jour README, architecture si nécessaire, spécification, H
 - Pont : garde-corps Post ; commutation flocking → `bridge` ; variante retenue (cible 22 px derrière le précédent, dans l’axe) car `arrive(précédent, d)` laissait jusqu’à 5 moutons de front.
 - Abeilles : Bee extends Vehicle, wander + retour à la ruche ; fuite des moutons avec propagation de la peur (menace transmise).
 - Mesures et seuils dans ARCHITECTURE.md ; tests de l’été dans le test navigateur.
+
+## Recette de l’étape 7
+
+- `evade` corrigé (MODIF) : vitesse désirée inversée vers le point prédit ; `evadePerfect` inchangé (inutilisé).
+- Autumn extends Season : phase 1 de 120 s (barrière de Post à la porte), phase 2 (barrière retirée) ; pertes ; défaite à `defeatShare` = 0,35 ; étoiles selon les pertes ; feuilles (Leaf extends Petal).
+- Wolf (une classe) : wander (dossier 4, lignes citées), pursuePerfect sur le mouton isolé (jamais le bélier), fuite du chien et après aboiement selon le rôle ; hors de l’enclos (contrainte des piquets et keepOut).
+- Peur des loups par la propagation existante (menace = animal ; evade pour un loup).
+- Le bélier n’entre dans l’enclos que poussé par le chien (toutes les saisons) : sans chien, aucune victoire (test).
+- Réglage B validé : vitesse 2,2, retour 30 s, isolement 70/80/140, fuite 2/3/4 s, peur des loups 220 px.
 
 ## [TODO] Étape 10 — bonus vue 3D, seulement après l’étape 9
 

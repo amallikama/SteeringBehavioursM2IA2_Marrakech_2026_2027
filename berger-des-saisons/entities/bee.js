@@ -6,6 +6,7 @@ class Bee extends Vehicle {
     super(hive.x + random(-30, 30), hive.y + random(-30, 30));
     const c = CONFIG.summer;
     this.hive = hive.copy();
+    this.fearRadius = c.beeFearRadius; // Rayon de peur des moutons pour une abeille (× personnalité).
     this.maxSpeed = c.beeMaxSpeed;
     this.maxForce = c.beeMaxForce;
     this.r = 4;

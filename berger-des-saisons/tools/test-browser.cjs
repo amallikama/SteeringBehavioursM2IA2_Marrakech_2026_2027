@@ -810,7 +810,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       restart();
       for (let i = 0; i < 30; i++) stepWorld(1 / 60);
       // On pose tout le troupeau dans l’enclos : la manche doit être gagnée à l’image suivante.
-      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20));
+      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); /* le chien a poussé le bélier */
       stepWorld(1 / 60);
       ui.update(false);
       return { won: round.won, newRecord: round.newRecord, total: herd.length, penned: enclosure.pennedCount(),
@@ -875,7 +875,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     assert.equal(await page.locator('#personalities').isVisible(), true); // vision IA cochée juste avant
     // Calques de la vision IA : tous visibles par défaut sauf l’évitement ; cases liées à CONFIG.
     const layersDefault = await page.evaluate(() => ({ ...CONFIG.debugLayers }));
-    assert.deepEqual(layersDefault, { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true });
+    assert.deepEqual(layersDefault, { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true, wolves: true });
     await page.locator('#layer-avoid').check();
     await page.locator('#layer-personalities').uncheck();
     await page.waitForTimeout(100);
@@ -933,7 +933,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // ---------------- Étape 6 : l’Été (transhumance) ----------------
     await page.setViewportSize({ width: 1440, height: 1200 });
     // « Saison suivante » depuis la victoire du printemps : on arrive sur la carte de l’été.
-    await page.evaluate(() => { restart(); herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); stepWorld(1 / 60); ui.update(false); });
+    await page.evaluate(() => { restart(); herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); /* le chien a poussé le bélier */ stepWorld(1 / 60); ui.update(false); });
     await page.locator('#next-season').click();
     const summerCard = await page.evaluate(() => ({ saison: season.name, carte: !document.getElementById('intro').hidden,
       titre: document.getElementById('intro-title').textContent, cle: round.storageKey, roseaux: season.reeds.length,
@@ -1024,8 +1024,8 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
       for (const a of herd) { a.fearPrev = a.fear; a.threatPrev = a.threat; }
       bee.pos.set(400, 170 - 0); n.prepare(1 / 60);
       return { surLePont, apres, gue,
-        abeille: { peur: +s.fear.toFixed(2), menaceAbeille: s.threat === bee.pos, flee: s.behaviors.getBehavior('flee').active },
-        voisin: { peur: +n.fear.toFixed(2), fuitLaMemeAbeille: n.threat === bee.pos } };
+        abeille: { peur: +s.fear.toFixed(2), menaceAbeille: s.threat === bee, flee: s.behaviors.getBehavior('flee').active },
+        voisin: { peur: +n.fear.toFixed(2), fuitLaMemeAbeille: n.threat === bee } };
     });
     assert.deepEqual(terrain.surLePont, { bridge: true, separation: false, cohesion: false, avoid: true });
     assert.deepEqual(terrain.apres, { bridge: false, separation: true });
@@ -1036,14 +1036,14 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     results.push({ test: 'Été : commutation du pont (flocking → arrive, évitement gardé), gué lent avec courant vers l’aval, fuite devant une abeille transmise au voisin', ...terrain });
 
     const summerWin = await page.evaluate(() => {
-      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20));
+      herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); /* le chien a poussé le bélier */
       stepWorld(1 / 60);
       ui.update(false);
       return { titre: document.getElementById('victory-title').textContent, suivanteDesactivee: document.getElementById('next-season').disabled,
         message: document.getElementById('victory-hint').textContent, cle: round.storageKey };
     });
-    assert.deepEqual([summerWin.titre, summerWin.suivanteDesactivee, summerWin.message], ['Été réussi !', true, 'L’automne arrive à l’étape 7.']);
-    results.push({ test: 'Victoire de l’été : « Été réussi ! », record de l’été, Saison suivante désactivée (automne à l’étape 7)', ...summerWin });
+    assert.deepEqual([summerWin.titre, summerWin.suivanteDesactivee], ['Été réussi !', false]);
+    results.push({ test: 'Victoire de l’été : « Été réussi ! », record de l’été, Saison suivante active (vers l’automne)', ...summerWin });
     await page.evaluate(() => { restart(); startRound(); for (let i = 0; i < 600; i++) stepWorld(1 / 60); redraw(); });
     shots.push([path.join(__dirname, '../verification/etape-6-ete.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('d'); // vision IA (le panneau est replié après « Commencer »)
@@ -1051,6 +1051,147 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     assert.match(await page.locator('#path-legend').textContent(), /segment de retour du chemin fermé, jamais suivi/);
     assert(await page.locator('#path-legend').isVisible());
     shots.push([path.join(__dirname, '../verification/etape-6-ete-debug.png'), await page.screenshot({ fullPage: true })]);
+    await page.keyboard.press('d');
+
+    // ---------------- Étape 7 : l’Automne (loups) ----------------
+    await page.evaluate(() => { herd.forEach((a, i) => a.pos.set(enclosure.x + 20 + (i % 8) * 20, enclosure.y + 20 + Math.floor(i / 8) * 20)); dog.pos.set(ram.pos.x - 20, ram.pos.y); /* le chien a poussé le bélier */ stepWorld(1 / 60); ui.update(false); });
+    await page.locator('#next-season').click();
+    const autumnCard = await page.evaluate(() => ({ saison: season.name, titre: document.getElementById('intro-title').textContent, cle: round.storageKey,
+      loups: season.wolves.map(w => w.role), barriereFermee: season.gatePosts.every(p => obstacles.includes(p) && p.solid), phase: season.phase }));
+    assert.deepEqual([autumnCard.saison, autumnCard.titre, autumnCard.phase, autumnCard.barriereFermee], ['Automne', 'Automne', 1, true]);
+    assert.deepEqual(autumnCard.loups, ['dominant', 'opportuniste', 'prudent']);
+    assert.match(autumnCard.cle, /automne\.test$/);
+    results.push({ test: 'Automne : « Saison suivante » depuis l’été ; trois loups (une classe, trois rôles) ; porte fermée par une barrière de Post en phase 1', ...autumnCard });
+
+    const autumnGate = await page.evaluate(() => {
+      restart(); startRound();
+      for (const w of season.wolves) w.timer = 1e9; // loups tenus hors du pré pour ce test
+      const s = sheep[0];
+      s.leader = null; s.canGraze = false; s.behaviors.deactivate('followLeader');
+      herd.forEach((a, i) => { if (a !== s) a.pos.set(80 + (i % 10) * 14, 640 + Math.floor(i / 10) * 14); });
+      const mid = (enclosure.gateTop + enclosure.gateBottom) / 2;
+      s.pos.set(enclosure.x - 60, mid); s.vel.set(0, 0);
+      s.behaviors.add('test', () => s.arrive(createVector(enclosure.x + 120, mid), 0), 3);
+      dog.pos.set(80, 80); target.set(80, 80);
+      for (let i = 0; i < 300; i++) stepWorld(1 / 60);
+      const phase1 = { rentre: s.penned, x: Math.round(s.pos.x), label: season.phaseLabel() };
+      season.protectLeft = 0.01;
+      stepWorld(1 / 60);
+      const ouverture = { phase: season.phase, barriereRetiree: season.gatePosts.every(p => !obstacles.includes(p)), label: season.phaseLabel() };
+      for (let i = 0; i < 300 && !s.penned; i++) stepWorld(1 / 60);
+      return { phase1, ouverture, rentreEnPhase2: s.penned };
+    });
+    assert(!autumnGate.phase1.rentre && autumnGate.phase1.x < 1050, JSON.stringify(autumnGate)); // 1050 : x de l’enclos (CONFIG.enclosure.x)
+    assert.match(autumnGate.phase1.label, /^Protégez le troupeau : \d:\d\d$/);
+    assert.deepEqual([autumnGate.ouverture.phase, autumnGate.ouverture.barriereRetiree, autumnGate.ouverture.label], [2, true, 'Rentrez le troupeau']);
+    assert(autumnGate.rentreEnPhase2);
+    results.push({ test: 'Automne : barrière fermée en phase 1 (le mouton reste dehors), ouverte en phase 2 (il entre)', ...autumnGate });
+
+    const wolves = await page.evaluate(() => {
+      restart(); startRound();
+      const [dominant, opportuniste, prudent] = season.wolves;
+      for (const w of season.wolves) { w.enter(); w.vel.set(0, 0); w.pos.set(-300, -300); }
+      // Troupeau groupé au centre ; un mouton isolé ; le bélier encore plus isolé.
+      herd.forEach((a, i) => { a.pos.set(560 + (i % 6) * 16, 300 + Math.floor(i / 6) * 16); a.vel.set(0, 0); });
+      const iso = sheep[3];
+      iso.pos.set(300, 600);
+      ram.pos.set(1000, 100);
+      dog.pos.set(1200, 650);
+      dominant.pos.set(320, 520);
+      const choixDominant = dominant.choosePrey(herd) === iso;
+      const belierJamais = !herd.some(a => a instanceof Ram && dominant.choosePrey([a, iso]) === a);
+      dog.pos.set(310, 580); // chien près du mouton isolé
+      opportuniste.pos.set(330, 520);
+      const opportunisteAttend = opportuniste.choosePrey(herd) === null;
+      prudent.pos.set(330, 520);
+      const prudentAttend = prudent.choosePrey(herd) === null;
+      dog.pos.set(1200, 650);
+      // Chasse : pursuePerfect actif, puis capture au contact.
+      dominant.prepare(1 / 60, herd);
+      const chasse = { etat: dominant.state, hunt: dominant.behaviors.getBehavior('hunt').active, proie: dominant.prey === iso };
+      // Le mouton isolé évite le loup (evade, menace = le loup).
+      iso.prepare(1 / 60);
+      const evite = { menaceLoup: iso.threat === dominant, peur: +iso.fear.toFixed(2), flee: iso.behaviors.getBehavior('flee').active,
+        forceOpposeeAuPointPredit: iso.fleeDog().dot(p5.Vector.sub(iso.pos, dominant.vel.copy().mult(20).add(dominant.pos))) > 0 };
+      const n0 = herd.length, l0 = season.losses;
+      dominant.pos.set(iso.pos.x + 5, iso.pos.y);
+      season.update(1 / 60);
+      const capture = { pertes: season.losses - l0, troupeau: n0 - herd.length, retire: !herd.includes(iso), loupPart: dominant.state === 'leaving' };
+      // Le bélier n’est jamais emporté.
+      opportuniste.state = 'hunting'; opportuniste.prey = null; opportuniste.pos.set(ram.pos.x + 2, ram.pos.y);
+      season.update(1 / 60);
+      const belierIntact = herd.includes(ram);
+      // Aboiement : les loups proches fuient pendant la durée de leur rôle.
+      prudent.state = 'roam'; prudent.pos.set(dog.pos.x - 100, dog.pos.y); dog.barkCooldown = 0;
+      bark();
+      prudent.prepare(1 / 60, herd);
+      const aboiement = { fuite: prudent.state, duree: +prudent.fleeTime.toFixed(2), attendu: CONFIG.wolves.roles.prudent.barkFleeSeconds };
+      return { choixDominant, belierJamais, opportunisteAttend, prudentAttend, chasse, evite, capture, belierIntact, aboiement };
+    });
+    assert(wolves.choixDominant && wolves.belierJamais && wolves.opportunisteAttend && wolves.prudentAttend, JSON.stringify(wolves));
+    assert.deepEqual(wolves.chasse, { etat: 'hunting', hunt: true, proie: true });
+    assert(wolves.evite.menaceLoup && wolves.evite.peur > 0 && wolves.evite.flee && wolves.evite.forceOpposeeAuPointPredit, JSON.stringify(wolves.evite));
+    assert.deepEqual(wolves.capture, { pertes: 1, troupeau: 1, retire: true, loupPart: true });
+    assert(wolves.belierIntact);
+    assert.equal(wolves.aboiement.fuite, 'fleeing');
+    assert(Math.abs(wolves.aboiement.duree - wolves.aboiement.attendu) < 0.05, JSON.stringify(wolves.aboiement));
+    results.push({ test: 'Loups : mouton isolé choisi (jamais le bélier), opportuniste et prudent attendent si le chien est proche, pursuePerfect, evade du mouton, capture et perte, fuite après aboiement', ...wolves });
+
+    const autumnLong = await page.evaluate(() => {
+      // 120 s de phase 2 sans chien : aucun loup dans l’enclos ; pertes comptées.
+      restart(); startRound();
+      season.protectLeft = 0.01;
+      dog.pos.set(60, 60); target.set(60, 60);
+      let inside = 0;
+      for (let i = 0; i < 60 * 120 && !round.lost; i++) {
+        stepWorld(1 / 60);
+        for (const w of season.predators()) if (enclosure.contains(w.pos)) inside++;
+      }
+      return { imagesLoupDansEnclos: inside, pertes: season.losses };
+    });
+    assert.equal(autumnLong.imagesLoupDansEnclos, 0);
+    results.push({ test: 'Loups hors de l’enclos (120 s de phase 2 sans chien, contrainte des piquets et du rectangle)', ...autumnLong });
+
+    const noDogNoWin = await page.evaluate(() => {
+      // Sans chien, aucune victoire possible : le bélier n’entre pas seul dans l’enclos.
+      const runs = {};
+      for (const name of ['autumn', 'spring']) {
+        setSeason(Season.create(name));
+        startRound();
+        if (season.protectLeft !== undefined) season.protectLeft = 0.01; // automne : directement en phase 2
+        let ramInside = 0;
+        for (let i = 0; i < 60 * 150 && !round.won && !round.lost; i++) {
+          dog.pos.set(60, 60); dog.vel.set(0, 0); target.set(60, 60);
+          stepWorld(1 / 60);
+          if (enclosure.contains(ram.pos)) ramInside++;
+        }
+        runs[name] = { victoire: round.won, belierRentre: ram.penned, imagesBelierDansEnclos: ramInside, rentres: enclosure.pennedCount() + '/' + herd.length };
+      }
+      setSeason(Season.create('autumn'));
+      return runs;
+    });
+    for (const r of Object.values(noDogNoWin)) assert(!r.victoire && !r.belierRentre && r.imagesBelierDansEnclos === 0, JSON.stringify(noDogNoWin));
+    results.push({ test: 'Sans chien, aucune victoire (150 s, automne en phase 2 et printemps) : le bélier n’entre pas seul dans l’enclos', ...noDogNoWin });
+
+    const autumnEnd = await page.evaluate(() => {
+      const etoiles = [0, 2, 3].map(n => { season.losses = n; return season.stars(); });
+      restart(); startRound();
+      season.losses = Math.ceil(CONFIG.wolves.defeatShare * season.initialCount);
+      stepWorld(1 / 60);
+      ui.update(false);
+      return { etoiles, perdu: round.lost, titre: document.getElementById('victory-title').textContent, bandeau: !document.getElementById('victory').hidden,
+        seuil: Math.ceil(CONFIG.wolves.defeatShare * season.initialCount), troupeau: season.initialCount };
+    });
+    assert.deepEqual(autumnEnd.etoiles, [3, 2, 1]);
+    assert(autumnEnd.perdu && autumnEnd.bandeau, JSON.stringify(autumnEnd));
+    assert.match(autumnEnd.titre, /perdu/);
+    results.push({ test: 'Automne : étoiles selon les pertes (0 → 3, 2 → 2, 3 → 1) ; défaite à la moitié du troupeau', ...autumnEnd });
+    await page.evaluate(() => { restart(); startRound(); for (let i = 0; i < 60 * 40; i++) stepWorld(1 / 60); redraw(); });
+    shots.push([path.join(__dirname, '../verification/etape-7-automne.png'), await page.screenshot({ fullPage: true })]);
+    await page.keyboard.press('d');
+    await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.querySelector('#layer-wolves') !== null && CONFIG.debugLayers.wolves), true);
+    shots.push([path.join(__dirname, '../verification/etape-7-automne-debug.png'), await page.screenshot({ fullPage: true })]);
     await page.keyboard.press('d');
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
@@ -1060,7 +1201,7 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     // Les clés de test sont effacées en fin de parcours.
     await page.evaluate(() => Object.keys(localStorage).filter(k => k.includes('.test')).forEach(k => localStorage.removeItem(k)));
     const report = { date: '2026-11-25', results, errors, consoleMessages };
-    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-6.json'), JSON.stringify(report, null, 2) + '\n');
+    fs.writeFileSync(path.join(__dirname, '../verification/browser-results-etape-7.json'), JSON.stringify(report, null, 2) + '\n');
     console.log(JSON.stringify(report, null, 2));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

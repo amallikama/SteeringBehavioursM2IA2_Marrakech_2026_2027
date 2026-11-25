@@ -1,5 +1,13 @@
 # Historique
 
+## 2026-11-25 · Berger des Saisons · Étape 7 · Automne (loups)
+
+- Autumn : protéger 2 minutes (porte fermée), puis rentrer le troupeau ; pertes, défaite à 35 %, étoiles selon les pertes ; feuilles.
+- Wolf (une classe, trois rôles dans CONFIG) : wander, pursuePerfect du mouton isolé, fuite du chien et de l’aboiement ; jamais dans l’enclos.
+- evade corrigé (MODIF) ; moutons en evade face aux loups par la propagation de la peur.
+- Le bélier n’entre dans l’enclos que poussé par le chien : sans chien, aucune victoire.
+- compare-prof.sh OK ; Chrome headless sans erreur ni avertissement. Aucun push.
+
 ## 2026-11-25 · Berger des Saisons · Retour du chemin en pointillés
 
 - Vision IA de l’été : segment de retour du chemin fermé en pointillés gris (Path.display, MODIF d’affichage seulement) et légende.

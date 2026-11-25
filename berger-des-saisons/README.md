@@ -2,7 +2,7 @@
 
 Un chien de berger guidera un troupeau autonome à travers quatre saisons grâce aux steering behaviors de Craig Reynolds étudiés dans le cours de Michel Buffa.
 
-**État : étape 6 — le Printemps et l’Été.** Après le printemps, « Saison suivante » ouvre l’été : la transhumance. Le bélier suit le sentier jusqu’à 120 px de l’enclos d’estive et attend ; le troupeau le suit, traverse la rivière par un pont étroit en file indienne (ou par le gué, lent et pris dans le courant), et fuit les abeilles. Le chien doit faire entrer le bélier puis ramener traînards et nageurs. Les étapes 0 à 5 ont été validées.
+**État : étape 7 — Printemps, Été, Automne.** Après l’été vient l’automne : protégez le troupeau 2 minutes contre trois loups (dominant, opportuniste, prudent) qui chassent le mouton isolé, puis rentrez-le pendant qu’ils rôdent encore. Aboyer les fait fuir ; les moutons les évitent. Pertes comptées, défaite si un tiers du troupeau est emporté. Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser. Les étapes 0 à 6 ont été validées.
 
 ## Lancer et tester
 
@@ -37,7 +37,7 @@ La fuite du chien vaut `flee(chien.pos) × max(0, 1 − distance / rayonPeur)`, 
 | Fonctions | Origine dans `prof-buffa/` |
 | --- | --- |
 | seekOriginal, flee (corrigé : vitesse désirée inversée, `// MODIF`) | 1-Seek/vehicle.js |
-| pursue, evade, interceptions parfaites | 2-PursueEvade/vehicle.js |
+| pursue, evade (corrigé : vitesse désirée inversée, `// MODIF`), interceptions parfaites | 2-PursueEvade/vehicle.js |
 | seek principal, arrive(target, d), applyForce, update | 3-Arrival/vehicle.js |
 | Ram : getFrontExclusionCenter, getFormationSlot, update | 3-Arrival/cockroachLeader.js |
 | Sheep.leaderFollowing (règle du soldat) | 3-Arrival/cockroachSoldier.js |
@@ -66,7 +66,7 @@ node berger-des-saisons/tools/test-browser.cjs
 
 Le test ouvre la page avec `?test` : records et réglages y sont enregistrés sous des clés à part, effacées à la fin, dans un profil Chrome temporaire. Il n’écrit jamais dans les records du joueur.
 
-[Résultats navigateur de l’étape 6](verification/browser-results-etape-6.json) · Été : [carte](verification/etape-6-ete-depart.png), [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · Printemps : [carte](verification/etape-5-depart.png), [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
+[Résultats navigateur de l’étape 7](verification/browser-results-etape-7.json) · Automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · Été : [carte](verification/etape-6-ete-depart.png), [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · Printemps : [carte](verification/etape-5-depart.png), [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · Étape 4 : [résultats](verification/browser-results-etape-4.json), [capture](verification/etape-4.png) · Étape 3 : [résultats](verification/browser-results-etape-3.json), [capture](verification/etape-3.png) · Étape 2 : [résultats](verification/browser-results-etape-2.json), [capture](verification/etape-2.png) · Étape 1 : [résultats](verification/browser-results-etape-1.json), [capture](verification/etape-1.png) · [Sortie compare-prof](verification/compare-prof.txt). Les preuves de l’étape 0 restent conservées.
 
 La recette a utilisé Chrome headless isolé et le Live Server déjà actif sur le port 5501, car l’accès au navigateur interactif était indisponible. Aucune erreur console ou HTTP ; seuls les messages de Live Server apparaissent. La recette couvre les commandes, le sprint réel et sa réserve, la fuite proportionnelle, les curseurs, le panneau superposé, la persistance et 60 moutons sur 3 600 images simulées. Le rapport fournit aussi une mesure du rendu headless ; il ne préjuge pas des performances de la future vue 3D.
 

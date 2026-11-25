@@ -72,10 +72,38 @@ const CONFIG = {
         tufts: ['#f4b6c8', '#ffffff', '#f6d860', '#c9b3ec'] } }
 ,
     summer: { name: 'Été', objective: 'Franchissez le pont et rentrez tout le troupeau', flowerCount: 6,
-      stars: [120, 200], bestTimeKey: 'berger-des-saisons.meilleur-temps.ete', nextHint: 'L’automne arrive à l’étape 7.',
+      stars: [120, 200], bestTimeKey: 'berger-des-saisons.meilleur-temps.ete', next: 'autumn',
       palette: { field: '#e8e1ae', stripes: 'rgba(170, 150, 90, 0.18)', border: '#a89a62', text: '#7a6a3a',
-        trail: 'rgba(196, 168, 112, 0.55)', water: '#7fb3d5', waterLines: 'rgba(255, 255, 255, 0.45)', deck: '#b08a55' } }
+        trail: 'rgba(196, 168, 112, 0.55)', water: '#7fb3d5', waterLines: 'rgba(255, 255, 255, 0.45)', deck: '#b08a55' } },
+    // Automne : étoiles selon les pertes (3 sans perte, 2 jusqu’à lossStars[1], 1 au-delà) ; le temps
+    // sert de record.
+    autumn: { name: 'Automne', objective: 'Protégez le troupeau 2 minutes, puis rentrez-le', flowerCount: 4,
+      lossStars: [0, 2], stars: [Infinity, Infinity], bestTimeKey: 'berger-des-saisons.meilleur-temps.automne',
+      nextHint: 'L’hiver arrive à l’étape 8.',
+      palette: { field: '#e6d3a8', stripes: 'rgba(160, 110, 60, 0.16)', border: '#a5824f', text: '#7a5530',
+        fallen: ['#c4551d', '#d9822b', '#e3b23c', '#9c4a1a'] } }
   },
+  // Automne : protéger le troupeau protectSeconds (porte de l’enclos fermée par une barrière de Post),
+  // puis le rentrer. Feuilles qui tombent : la même classe Petal, avec ce style (Leaf extends Petal).
+  autumn: { protectSeconds: 120, gate: { postRadius: 8, spacing: 12 },
+    leaves: { ambientPetals: 24, maxPetals: 32, burstPetals: 0, burstSeconds: 1, petalFall: 0.015,
+      petalMaxSpeed: 1.4, petalMaxForce: 0.05, petalColors: ['#d9822b', '#c4551d', '#e3b23c', '#9c4a1a'] } },
+  // Loups : une seule classe Wolf, les rôles uniquement ici. Hors chasse, wander (dossier 4) ; chasse du
+  // mouton isolé avec pursuePerfect (dossier 2). fearRadius : rayon de peur des moutons pour un loup
+  // (× personnalité). Rôles : dogFearRadius (fuit le chien plus près), minIsolation (distance minimale
+  // de la proie à son plus proche voisin), dogFarFromTarget (le chien doit être au moins à cette distance
+  // de la proie), barkFleeSeconds (fuite après un aboiement). defeatShare : défaite si les pertes
+  // atteignent cette part du troupeau de départ.
+  // Réglage B (équilibrage mesuré, validé par le propriétaire) : avec un chien scripté 0 à 3 pertes,
+  // sans chien beaucoup de pertes ou une défaite.
+  wolves: { maxSpeed: 2.2, maxForce: 0.18, radius: 12, avoidRadius: 16, fearRadius: 220,
+    detectRadius: 300, captureDistance: 18, respawnSeconds: 30, entryTimes: [5, 20, 35],
+    weights: { wander: 1, hunt: 2, flee: 3, avoid: 3, boundaries: 3, leave: 2 }, defeatShare: 0.35,
+    roles: {
+      dominant: { dogFearRadius: 80, minIsolation: 70, dogFarFromTarget: 0, barkFleeSeconds: 2, color: '#5b5f66' },
+      opportuniste: { dogFearRadius: 140, minIsolation: 80, dogFarFromTarget: 250, barkFleeSeconds: 3, color: '#7d7468' },
+      prudent: { dogFearRadius: 200, minIsolation: 140, dogFarFromTarget: 300, barkFleeSeconds: 4, color: '#9aa0a6' }
+    } },
   // Été (transhumance). Le bélier suit le sentier (follow de 5-3) ; pathRadius étroit pour que follow
   // vise presque toujours le point 25 px plus loin (dans le couloir, follow ne pousse pas). Les points
   // après le dernier sur le pré font passer le segment de retour du chemin fermé hors de la zone de jeu.
@@ -107,7 +135,7 @@ const CONFIG = {
   saveKeys: { dog: 'chien-etape-3', flock: 'troupeau-etape-3' },
   boundariesDistance: 25,
   // Calques de la vision IA (cases du panneau) : tous visibles sauf l’évitement (repères d’avoidCorrige).
-  debugLayers: { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true },
+  debugLayers: { avoid: false, forces: true, fear: true, personalities: true, leader: true, enclosure: true, wolves: true },
   debug: { scale: 80, colors: { // scale : longueur des vecteurs de force en vision IA (curseur).
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',

@@ -29,8 +29,21 @@ class Season {
   // Une fleur peut-elle pousser ici ? Oui par défaut.
   allowsSpot(x, y) { return true; }
 
-  // Autres menaces que le chien (abeilles en été) : aucune par défaut.
+  // Autres menaces que le chien (abeilles en été, loups en automne) : aucune par défaut. Chaque menace
+  // a une position (pos), un rayon de peur (fearRadius) et, pour un prédateur, isPredator et vel.
   threats() { return []; }
+
+  // Prédateurs soumis aux piquets et tenus hors de l’enclos (loups) : aucun par défaut.
+  predators() { return []; }
+
+  // Aboiement : réaction propre à la saison (les loups fuient) ; rien par défaut.
+  onBark(pos) {}
+
+  // Défaite propre à la saison (pertes) : jamais par défaut.
+  isLost() { return false; }
+
+  // Texte de phase pour le HUD (automne) : aucun par défaut.
+  phaseLabel() { return null; }
 
   // Réglage du bélier propre à la saison (il suit le sentier en été) : rien par défaut.
   setupRam(ram) {}
@@ -46,7 +59,7 @@ class Season {
 
   // Fabrique une saison à partir de son nom de CONFIG.seasons.
   static create(name) {
-    return { spring: () => new Spring(), summer: () => new Summer() }[name]();
+    return { spring: () => new Spring(), summer: () => new Summer(), autumn: () => new Autumn() }[name]();
   }
 
   // Une image de simulation : rien par défaut.

@@ -10,14 +10,17 @@ class HerdRound {
   reset() {
     this.elapsed = 0; // Secondes de jeu, hors pause.
     this.won = false;
+    this.lost = false;
     this.newRecord = false;
   }
 
-  // Appelée à chaque image non figée : avance le chronomètre, puis détecte la victoire.
-  tick(dt, penned, total) {
-    if (this.won) return;
+  // Appelée à chaque image non figée : avance le chronomètre, puis applique la victoire ou la défaite
+  // décidées par la saison (tous les animaux rentrés ; pertes en automne).
+  tick(dt, won, lost = false) {
+    if (this.won || this.lost) return;
     this.elapsed += dt;
-    if (total > 0 && penned >= total) {
+    if (lost) { this.lost = true; return; }
+    if (won) {
       this.won = true;
       if (this.best === null || this.elapsed < this.best) {
         this.best = this.elapsed;
@@ -26,6 +29,7 @@ class HerdRound {
       }
     }
   }
+
 
   // Oublie le meilleur temps, dans la page et dans le navigateur.
   clearBest() {

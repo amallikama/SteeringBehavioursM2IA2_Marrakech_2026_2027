@@ -235,10 +235,13 @@ class Vehicle {
   }
 
   // copié de prof-buffa/2-PursueEvade/vehicle.js
-  // Reynolds : anticipation de la cible, puis seek ; evade inverse la force. Interception parfaite par la loi des sinus.
+  // Reynolds : point prédit de la cible (comme pursue), puis vitesse désirée opposée à ce point.
+  // Le cours inversait la force de pursue : nulle pour un véhicule qui fonce vers le point prédit.
   evade(target) {
     // TODO : on inverse la logique de pursue
-    let force = this.pursue(target).mult(-1);
+    let pointPredit = target.vel.copy().mult(20).add(target.pos); // MODIF : implémentation correcte (comme flee) : point prédit de pursue, 20 images d’avance.
+    let vitesseDesiree = p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed); // MODIF : on inverse la VITESSE DÉSIRÉE vers le point prédit, pas la force.
+    let force = p5.Vector.sub(vitesseDesiree, this.vel).limit(this.maxForce); // MODIF : pilotage de Reynolds (désirée − vitesse) au lieu de pursue(target).mult(-1).
     return force;
   }
 

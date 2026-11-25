@@ -70,7 +70,18 @@ IDENTIQUE (diff vide)
      let force = this.seek(targetAhead);
 
 === evade ===
-IDENTIQUE (diff vide)
+--- prof-buffa/2-PursueEvade/vehicle.js
++++ berger-des-saisons/vehicle.js
+@@ -1,5 +1,7 @@
+   evade(target) {
+     // TODO : on inverse la logique de pursue
+-    let force = this.pursue(target).mult(-1);
++    let pointPredit = target.vel.copy().mult(20).add(target.pos); // MODIF : implémentation correcte (comme flee) : point prédit de pursue, 20 images d’avance.
++    let vitesseDesiree = p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed); // MODIF : on inverse la VITESSE DÉSIRÉE vers le point prédit, pas la force.
++    let force = p5.Vector.sub(vitesseDesiree, this.vel).limit(this.maxForce); // MODIF : pilotage de Reynolds (désirée − vitesse) au lieu de pursue(target).mult(-1).
+     return force;
+   }
+
 === computePerfectInterceptionPoint ===
 IDENTIQUE (diff vide)
 === pursuePerfect ===
@@ -375,4 +386,4 @@ IDENTIQUE (diff vide)
 === show — entities/obstacle.js ===
 IDENTIQUE (diff vide)
 AUDIT OK : chaque ligne ajoutée/remplacée est marquée // MODIF ; aucune suppression isolée.
-OK : 23 identiques, 15 adaptations conformes au rapport enregistré.
+OK : 22 identiques, 16 adaptations conformes au rapport enregistré.

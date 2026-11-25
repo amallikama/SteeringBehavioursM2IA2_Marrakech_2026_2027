@@ -34,8 +34,8 @@ class Sheep extends Vehicle {
     this.seekTime = 0; // Secondes passées à rejoindre la fleur.
     this.setPersonality('normal'); // Le sketch attribue ensuite les personnalités des adultes.
     this.fearPrev = 0; // Peur de l’image précédente, lue par les voisins (propagation en deux passes).
-    this.threat = dog.pos; // Position de ce qu’il fuit (chien ou abeille) ; la peur reçue garde sa menace.
-    this.threatPrev = dog.pos;
+    this.threat = dog; // Ce qu’il fuit (chien, abeille ou loup) ; la peur reçue garde sa menace.
+    this.threatPrev = dog;
     this.crossesInFile = true; // Passe le pont en file indienne (le bélier, lui, suit le sentier).
     this.onBridge = false;
     this.panicTime = 0; // Secondes de panique restantes après un aboiement.
@@ -79,7 +79,7 @@ class Sheep extends Vehicle {
   startPanic() {
     if (this.penned) return;
     this.panicTime = CONFIG.bark.panicSeconds * this.traits.panic;
-    this.threat = this.dog.pos;
+    this.threat = this.dog;
   }
 
   // Plus grande peur transmise par un voisin, d’après les peurs de l’image précédente, avec la menace
@@ -143,14 +143,14 @@ class Sheep extends Vehicle {
     // Peur = la plus grande de : proximité du chien (rayon × personnalité), proximité d’une abeille,
     // peur reçue des voisins, panique d’aboiement (peur maximale). On retient la menace correspondante.
     let fear = Math.max(0, 1 - distance / (CONFIG.sheep.fearRadius * this.traits.fearRadius));
-    let threat = this.dog.pos;
-    for (const bee of season.threats()) {
-      const beeFear = Math.max(0, 1 - this.pos.dist(bee.pos) / (CONFIG.summer.beeFearRadius * this.traits.fearRadius));
-      if (beeFear > fear) { fear = beeFear; threat = bee.pos; }
+    let threat = this.dog;
+    for (const t of season.threats()) {
+      const tFear = Math.max(0, 1 - this.pos.dist(t.pos) / (t.fearRadius * this.traits.fearRadius));
+      if (tFear > fear) { fear = tFear; threat = t; }
     }
     const received = this.receivedFear();
     if (received.fear > fear) { fear = received.fear; threat = received.threat; }
-    if (panicking) { fear = 1; threat = this.dog.pos; }
+    if (panicking) { fear = 1; threat = this.dog; }
     this.fear = Math.min(1, fear);
     this.threat = threat;
     this.behaviors[this.fear > 0 ? 'activate' : 'deactivate']('flee');
@@ -227,10 +227,11 @@ class Sheep extends Vehicle {
     this.flower = null;
   }
 
-  // flee du dossier 1, inchangé, multiplié par la peur = 1 − distance / R.
+  // flee du dossier 1 (chien, abeille) ou evade du dossier 2 (loup, point prédit), multiplié par la
+  // peur = 1 − distance / R.
   // Le poids global de fuite est appliqué ensuite par BehaviorManager.
   fleeDog() {
-    return this.flee(this.threat).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (chien, abeille), demandée par le propriétaire ; absente du code du professeur.
+    return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.
   }
 
   // copié de prof-buffa/3-Arrival/cockroachSoldier.js (applyBehaviors)

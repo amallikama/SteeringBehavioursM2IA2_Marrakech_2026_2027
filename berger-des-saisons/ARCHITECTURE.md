@@ -2,7 +2,7 @@
 
 ## Périmètre et moteur
 
-Étape 6 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Sheep, Ram, Lamb, Enclosure, HerdRound, Season, Spring, Summer, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring et Summer ; `assets/` reste réservé.
+Étape 7 : JavaScript classique, p5.js en mode global, aucune compilation ni ressource réseau à l’exécution. `index.html` charge les bibliothèques locales, CONFIG, BehaviorManager, Vehicle, Path, Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Bee, Leaf, Wolf, Sheep, Ram, Lamb, Enclosure, HerdRound, Season, Spring, Summer, Autumn, DebugView, UI puis sketch. Un seul fichier déclare Vehicle. `entities/` contient Dog, Obstacle, Post, Bush, Reed, Flower, BarkWave, Petal, Leaf, Bee, Wolf, Sheep, Ram et Lamb ; `world/` contient Enclosure, HerdRound, Season, Spring, Summer et Autumn ; `assets/` reste réservé.
 
 Le canvas logique mesure 1280 × 720 ; le CSS ajuste son affichage sans modifier le repère. Le fond est un dessin immobile pré-rendu, pas un ensemble d’objets mobiles. Le repère souris est une donnée de pilotage `p5.Vector`. Dog, Obstacle, Flower et Sheep héritent de Vehicle, Ram et Lamb héritent de Sheep ; les futurs animaux, obstacles, fleurs et particules suivront cette règle. Les éléments immobiles sans locomotion, tels que Path, Enclosure, HerdRound, UI et le gestionnaire de saison, ne sont pas des véhicules.
 
@@ -18,6 +18,11 @@ classDiagram
     Vehicle <|-- Petal
     Season <|-- Spring
     Season <|-- Summer
+    Season <|-- Autumn
+    Petal <|-- Leaf
+    Vehicle <|-- Wolf
+    Autumn *-- Wolf : meute (3 rôles)
+    Wolf ..> Sheep : pursuePerfect du mouton isolé
     Obstacle <|-- Reed
     Vehicle <|-- Bee
     Summer *-- Path : sentier du bélier
@@ -70,7 +75,7 @@ classDiagram
     }
 ```
 
-Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Autumn et Winter hériteront de Season (Spring depuis l’étape 5, Summer depuis l’étape 6). Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
+Classes prévues, **non implémentées à l’étape 3** : Wolf et Bee hériteront de Vehicle. Winter héritera de Season (Spring depuis l’étape 5, Summer depuis l’étape 6, Autumn depuis l’étape 7). Une classe par fichier, en conservant les noms de fichiers explicitement demandés, notamment `behaviorManager.js` et `debugView.js`.
 
 ## Flux et gestionnaire dynamique
 
@@ -93,7 +98,7 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 | seekOriginal | 1-Seek/vehicle.js | limiter(V × u(cible − p) − v, F) |
 | flee | 1-Seek/vehicle.js | **Corrigé (MODIF)** : désirée = maxSpeed × u(p − cible), F = limiter(désirée − v, F). Le cours inversait la force du seek |
 | seek, arrive(target, d) | 3-Arrival/vehicle.js | arrive appelle seek avec arrival=true ; vitesse désirée = map(distance, d, rayonFreinage, 0, V) dans le rayon, sinon V ; force = désirée − v, limitée |
-| pursue, evade | 2-PursueEvade/vehicle.js | q = cible.pos + 20 × cible.vel ; seek(q), puis inversion pour evade |
+| pursue, evade | 2-PursueEvade/vehicle.js | q = cible.pos + 20 × cible.vel ; seek(q). **evade corrigé (MODIF, étape 7)** : désirée = maxSpeed × u(pos − q), F = limiter(désirée − v, F) ; le cours inversait la force de pursue |
 | computePerfectInterceptionPoint | 2-PursueEvade/vehicle.js | Loi des sinus : sin(angle poursuivant) = rapport des vitesses × sin(angle cible) ; anticipation avec replis et bornes d’origine |
 | pursuePerfect, evadePerfect | 2-PursueEvade/vehicle.js | seek du point d’interception calculé, ou son opposé |
 | wander | 4-Wander/vehicle.js | centre = p + distanceCercle × u(v) ; cible = centre + rayon × (cos θ, sin θ) ; limiter(cible − p, F), angle perturbé |
@@ -273,6 +278,28 @@ Avec la variante, 1 à 2 de front au plus sur le tablier intérieur (6 manches) 
 
 **Abeilles.** `Bee extends Vehicle` : `wander` (dossier 4) autour de deux ruches, retour par `arrive` au-delà de 90 px (commutation). Les moutons les fuient dans un rayon de 60 px (× personnalité). La peur garde sa menace : `Sheep.threat` est la position fuie (chien ou abeille) et la peur reçue d’un voisin apporte la menace de ce voisin ; `fleeDog()` fuit donc `this.threat`.
 
+## L’Automne : les loups (étape 7)
+
+**Correction de `evade`** (décision du propriétaire, comme `flee`). Le cours valait `pursue(cible).mult(-1)` : force nulle pour un mouton qui court vers le point prédit du loup. `evade` calcule maintenant le point prédit comme `pursue` (20 images d’avance), `désirée = maxSpeed × u(pos − point)`, `F = limiter(désirée − vitesse, maxForce)`. Mesure : vers le point prédit 0,000 → 0,2 (à l’opposé) ; en s’éloignant à pleine vitesse 0,2 → 0. `evadePerfect`, inutilisé dans le jeu, n’est pas modifié.
+
+**Saison.** `Autumn extends Season` : phase 1 « Protégez le troupeau » (compte à rebours de 120 s), la porte de l’enclos bouchée par une barrière de `Post` solides ; phase 2 « Rentrez le troupeau », barrière retirée, loups toujours en chasse. Pertes au HUD ; défaite quand elles atteignent `defeatShare` = 0,35 du troupeau de départ (13 sur 35) ; étoiles selon les pertes (3 sans perte, 2 jusqu’à 2, 1 au-delà), le temps sert de record. Feuilles : `Leaf extends Petal` (Petal reçoit un style ; rien n’est dupliqué).
+
+**Loups.** Une seule classe `Wolf`, rôles dans `CONFIG.wolves.roles` (rayon de peur du chien, isolement minimal de la proie, distance minimale du chien à la proie, fuite après aboiement). Sélection d’action : absent → fuite (aboiement ou chien trop proche, `flee`) → chasse du mouton isolé (`pursuePerfect`, dossier 2) → errance (`wander`, dossier 4, identique : lignes 37 à 64 de `4-Wander/vehicle.js`, citées dans le rapport) → départ avec la proie (`seek` vers le bord), retour 30 s plus tard. Le mouton isolé est celui dont le voisin le plus proche est le plus loin ; jamais le bélier. Les loups subissent la contrainte des piquets et `Enclosure.keepOut` (ligne `// MODIF`) : ils n’entrent jamais dans l’enclos (0 image sur 120 s mesurées).
+
+**Peur des loups.** La menace d’un mouton est désormais l’animal fui (chien, abeille ou loup), avec son rayon de peur ; la propagation existante transmet cette menace. `fleeDog()` fuit le chien et les abeilles avec `flee` et évite un loup avec `evade` (même ligne `// MODIF`, aucune copie).
+
+**Le bélier n’entre que poussé par le chien** (toutes les saisons). Tant que le chien n’est pas dans son rayon de peur, `keepOut` le garde hors de l’enclos ; une fois entré, il est rentré. Sans chien, aucune victoire (test : 150 s en automne, phase 2, et au printemps : 0 image du bélier dans l’enclos).
+
+**Équilibrage** (3 à 5 manches de 300 s au plus ; chien scripté qui s’interpose entre le loup le plus menaçant et sa proie, aboie à portée, puis en phase 2 pousse le bélier puis les traînards) :
+
+| Réglage | Pertes avec chien scripté | Pertes sans chien |
+| --- | --- | --- |
+| Initial (vitesse 2,6, retour 15 s, peur 160 px) | 8 à 12 | 13 à 18 (2 défaites sur 3, seuil 18) |
+| A : vitesse 2,2, retour 30 s, isolement 70/80/140, fuite 2/3/4 s | 4 à 7 | 9 à 10 |
+| **B (retenu) : A + peur des loups 220 px, `defeatShare` 0,35, bélier poussé par le chien** | **1 à 5, médiane 2** (3 victoires sur 5) | **10 à 13** (1 défaite sur 4, aucune victoire) |
+
+**Vision IA** (calque « Loups ») : cercle de wander, point prédit de `pursuePerfect` relié au mouton visé, rayon de peur du chien en pointillés avec le nom du rôle.
+
 ## Panneau et lecture du debug
 
 Le panneau est en position absolute dans le même conteneur que le canvas, en haut, avec fond à 70 % d’opacité (le troupeau reste visible à travers). Depuis le début de l’étape 3, il est compact : 6 colonnes de curseurs (4 sous 1100 px, 2 sous 760 px), libellé et valeur sur une ligne ; ouvert, il couvre environ 23 % de la hauteur du pré. Les contributions de force sont dessinées à `CONFIG.debug.scale` = 80 (curseur « Longueur des vecteurs », 20 à 300). L’accordéon est replié au départ. À faible largeur il défile dans une hauteur bornée, sans agrandir la zone de jeu. Les événements souris ne mettent la cible à jour que lorsqu’ils proviennent du canvas, jamais du panneau.
@@ -338,33 +365,36 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `vehicle.js:226` — `circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:227` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
 - `vehicle.js:228` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:295` — `if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.`
-- `vehicle.js:496` — `if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.`
-- `vehicle.js:497` — `push(); // MODIF : isoler les styles du debug.`
-- `vehicle.js:514` — `pop(); // MODIF : restaurer les styles du debug.`
-- `vehicle.js:529` — `avoid(obstacles, vehicules = []) { // MODIF : véhicules passés explicitement, sans globale.`
-- `vehicle.js:647` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.`
-- `vehicle.js:648` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:649` — `this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:650` — `this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.`
-- `vehicle.js:651` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:652` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:673` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.`
-- `vehicle.js:674` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:677` — `fill("lightblue"); // MODIF : adaptation visuelle demandée.`
-- `vehicle.js:686` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:687` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:705` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».`
-- `vehicle.js:706` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:707` — `this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:708` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:709` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
-- `vehicle.js:860` — `// MODIF : propriétés corrigées ci-dessous : maxspeed/velocity/maxforce → maxSpeed/vel/maxForce.`
-- `vehicle.js:862` — `steer.mult(this.maxSpeed); // MODIF : corriger le nom de propriété du cours.`
-- `vehicle.js:863` — `steer.sub(this.vel); // MODIF : corriger le nom de propriété du cours.`
-- `vehicle.js:864` — `steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.`
-- `vehicle.js:978` — `// MODIF : somme retournée, sans application ; orchestration par BehaviorManager.`
-- `vehicle.js:979` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
+- `vehicle.js:242` — `let pointPredit = target.vel.copy().mult(20).add(target.pos); // MODIF : implémentation correcte (comme flee) : point prédit de pursue, 20 images d’avance.`
+- `vehicle.js:243` — `let vitesseDesiree = p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed); // MODIF : on inverse la VITESSE DÉSIRÉE vers le point prédit, pas la force.`
+- `vehicle.js:244` — `let force = p5.Vector.sub(vitesseDesiree, this.vel).limit(this.maxForce); // MODIF : pilotage de Reynolds (désirée − vitesse) au lieu de pursue(target).mult(-1).`
+- `vehicle.js:298` — `if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.`
+- `vehicle.js:499` — `if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.`
+- `vehicle.js:500` — `push(); // MODIF : isoler les styles du debug.`
+- `vehicle.js:517` — `pop(); // MODIF : restaurer les styles du debug.`
+- `vehicle.js:532` — `avoid(obstacles, vehicules = []) { // MODIF : véhicules passés explicitement, sans globale.`
+- `vehicle.js:650` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.`
+- `vehicle.js:651` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:652` — `this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:653` — `this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.`
+- `vehicle.js:654` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:655` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:676` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.`
+- `vehicle.js:677` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:680` — `fill("lightblue"); // MODIF : adaptation visuelle demandée.`
+- `vehicle.js:689` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:690` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:708` — `if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».`
+- `vehicle.js:709` — `push(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:710` — `this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:711` — `pop(); // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:712` — `} // MODIF : isoler les dessins du debug, sans changer la force.`
+- `vehicle.js:863` — `// MODIF : propriétés corrigées ci-dessous : maxspeed/velocity/maxforce → maxSpeed/vel/maxForce.`
+- `vehicle.js:865` — `steer.mult(this.maxSpeed); // MODIF : corriger le nom de propriété du cours.`
+- `vehicle.js:866` — `steer.sub(this.vel); // MODIF : corriger le nom de propriété du cours.`
+- `vehicle.js:867` — `steer.limit(this.maxForce); // MODIF : corriger le nom de propriété du cours.`
+- `vehicle.js:981` — `// MODIF : somme retournée, sans application ; orchestration par BehaviorManager.`
+- `vehicle.js:982` — `return alignment.add(cohesion).add(separation).add(boundaries).add(avoid).limit(this.maxForce); // MODIF : retourner la somme sans appliquer les forces.`
 - `path.js:15` — `display(returnFrom) { // MODIF : affichage seulement ; si returnFrom est donné, les segments qui suivent ce point (retour du chemin fermé) sont dessinés en pointillés gris.`
 - `path.js:18` — `const shown = returnFrom === undefined ? this.points : this.points.slice(0, returnFrom + 1); // MODIF : affichage seulement, points du sentier visible.`
 - `path.js:19` — `const close = returnFrom === undefined ? CLOSE : undefined; // MODIF : affichage seulement, sentier ouvert quand le retour est dessiné à part.`
@@ -382,13 +412,14 @@ La correction de diamètre est purement visuelle. Les autres changements dans ve
 - `path.js:47` — `} // MODIF : affichage seulement.`
 - `entities/obstacle.js:7` — `super(x, y); // MODIF : Obstacle hérite de Vehicle, qui crée la position (createVector(x, y)).`
 - `entities/obstacle.js:10` — `this.maxSpeed = 0; // MODIF : immobile tant qu’aucune force ne le déplace.`
-- `entities/petal.js:18` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
+- `entities/petal.js:21` — `this.behaviors.add('fall', () => createVector(0, c.petalFall), 1); // MODIF : descente constante des pétales (gravité), absente du code du professeur.`
 - `entities/sheep.js:59` — `this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.`
 - `entities/sheep.js:93` — `const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
-- `entities/sheep.js:233` — `return this.flee(this.threat).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (chien, abeille), demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:240` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:272` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:273` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:291` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:292` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:234` — `return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:241` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:273` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:274` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:292` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:293` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `world/enclosure.js:86` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`
+- `world/enclosure.js:101` — `if (k === 0) p.x = left; else if (k === 1) p.x = right; else if (k === 2) p.y = top; else p.y = bottom; // MODIF : contrainte de position, les loups restent hors de l’enclos (écart à « mouvement par forces seulement », comme edges()).`

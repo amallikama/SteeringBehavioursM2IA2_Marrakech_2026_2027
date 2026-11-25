@@ -33,9 +33,9 @@ function setup() {
   gameCanvas.elt.addEventListener('contextmenu', event => event.preventDefault());
   debugView = new DebugView();
   field = createGraphics(width, height);
-  // Saison de départ : le printemps, ou celle de l’adresse (« ?saison=ete », utile aux tests).
+  // Saison de départ : le printemps, ou celle de l’adresse (« ?saison=ete » ou « ?saison=automne »).
   const asked = new URLSearchParams(location.search).get('saison');
-  setSeason(asked === 'ete' ? new Summer() : new Spring(), false);
+  setSeason(Season.create({ ete: 'summer', automne: 'autumn' }[asked] || 'spring'), false);
   const [dogX, dogY] = season.dogStart();
   dog.pos.set(dogX, dogY);
   target.set(dogX + 100, dogY);
@@ -130,7 +130,22 @@ function bark() {
   for (const animal of herd) {
     if (!animal.penned && animal.pos.dist(dog.pos) < CONFIG.bark.radius) animal.startPanic();
   }
+  season.onBark(dog.pos); // En automne, les loups proches fuient.
   return true;
+}
+
+// Retire un animal emporté par un loup : troupeau, listes, et nouvelle mère pour ses agneaux.
+function removeAnimal(animal) {
+  for (const list of [herd, sheep, lambs]) {
+    const i = list.indexOf(animal);
+    if (i >= 0) list.splice(i, 1);
+  }
+  for (const lamb of lambs) {
+    if (lamb.mother !== animal) continue;
+    let closest = ram;
+    for (const s of sheep) if (s.pos.dist(lamb.pos) < closest.pos.dist(lamb.pos)) closest = s;
+    lamb.mother = closest;
+  }
 }
 
 // Clic gauche dans le pré : aboiement ; clic droit : obstacle. Le panneau n’est jamais concerné.
@@ -229,7 +244,12 @@ function stepWorld(dt) {
   dog.update();
   for (const animal of herd) animal.update();
   // Dernier recours après l’intégration : aucun animal ne traverse un piquet de la clôture.
-  enclosure.resolvePostCollisions(herd, obstacles.filter(o => o.solid)); // Piquets, garde-corps, roseaux.
+  // Piquets, garde-corps, roseaux, barrière : aussi pour les loups, tenus de plus hors de l’enclos.
+  enclosure.resolvePostCollisions([...herd, ...season.predators()], obstacles.filter(o => o.solid));
+  for (const wolf of season.predators()) enclosure.keepOut(wolf);
+  // Le bélier n’entre dans l’enclos que poussé par le chien : tant que le chien n’est pas dans son
+  // rayon de peur, la même contrainte que pour les loups le garde dehors. Sans chien, pas de victoire.
+  if (!ram.penned && ram.pos.dist(dog.pos) >= CONFIG.sheep.fearRadius * ram.traits.fearRadius) enclosure.keepOut(ram);
   // Le cap est un état de simulation, le rendu ne le modifie pas.
   for (const animal of [dog, ...herd]) {
     if (animal.vel.magSq() > 0.001) animal.heading = animal.vel.heading();
@@ -244,7 +264,7 @@ function stepWorld(dt) {
     }
   });
   season.update(dt);
-  round.tick(dt, enclosure.pennedCount(), herd.length);
+  round.tick(dt, season.isWon(enclosure.pennedCount(), herd.length), season.isLost());
 }
 
 function draw() {

@@ -2,9 +2,12 @@
 // descend doucement ; il n’agit sur aucun animal. Un pétale de gerbe part d’une fleur mangée,
 // avec une vitesse initiale vers l’extérieur, puis s’efface.
 class Petal extends Vehicle {
-  constructor(x, y, burst) {
+  // style : réglages (couleurs, vitesse, descente, durée des gerbes) ; CONFIG.spring par défaut,
+  // CONFIG.autumn.leaves pour les feuilles (Leaf).
+  constructor(x, y, burst, style = CONFIG.spring) {
     super(x, y);
-    const c = CONFIG.spring;
+    const c = style;
+    this.style = style;
     this.burst = burst; // Vrai : pétale de gerbe, de durée de vie limitée.
     this.age = 0;
     this.maxSpeed = c.petalMaxSpeed;
@@ -38,7 +41,7 @@ class Petal extends Vehicle {
 
   // Petite ellipse orientée selon la vitesse ; le pétale de gerbe s’efface avec l’âge.
   show() {
-    const fade = this.burst ? Math.max(0, 1 - this.age / CONFIG.spring.burstSeconds) : 1;
+    const fade = this.burst ? Math.max(0, 1 - this.age / this.style.burstSeconds) : 1;
     push();
     translate(this.pos.x, this.pos.y);
     rotate(this.heading || 0);

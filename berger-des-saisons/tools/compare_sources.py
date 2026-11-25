@@ -17,13 +17,17 @@ project = Path(__file__).resolve().parents[1]
 records = json.loads((project / 'verification/sources.json').read_text())
 
 
-def extract(text, name, kind):
+def extract(text, name, kind, lines=False):
     # Les méthodes du cours se terminent par une accolade indentée de deux espaces.
     pattern = (r'^  ' + re.escape(name) + r'\([^\n]*\) \{.*?^  \}' if kind == 'method'
                else r'^function ' + re.escape(name) + r'\(.*?^\}')
     match = re.search(pattern, text, re.M | re.S)
     if not match:
         raise ValueError(f'Élément introuvable : {name}')
+    if lines:
+        # Lignes de l’extrait dans le fichier source (numérotées à partir de 1), citées dans le rapport.
+        first = text.count('\n', 0, match.start()) + 1
+        return match.group() + '\n', first, first + match.group().count('\n')
     return match.group() + '\n'
 
 
@@ -42,7 +46,8 @@ for record in records:
         copied = target.split('\n', 2)[2]
         label = record['gameFile']
     else:
-        original = extract(source, record['original'], record['kind'])
+        original, first, last = extract(source, record['original'], record['kind'], lines=True)
+        record['lines'] = f'lignes {first} à {last}'
         copied = extract(target, record['game'], record['kind'])
         label = record['game'] + (' (fonction)' if record['kind'] == 'function' else '')
         # Méthodes copiées hors de vehicle.js : le fichier distingue par exemple deux « constructor ».
@@ -64,7 +69,8 @@ for record in records:
     if args.print_diffs:
         print(f'=== {label} ===')
         print(diff if diff else 'IDENTIQUE (diff vide)')
-    report.append(f'## {label}\n\nSource : `{record["source"]}`. SHA-256 de l’extrait : '
+    where = f', {record["lines"]}' if 'lines' in record else ''
+    report.append(f'## {label}\n\nSource : `{record["source"]}`{where}. SHA-256 de l’extrait : '
                   f'`{hashlib.sha256(original.encode()).hexdigest()}`.\n')
     if diff:
         changed += 1

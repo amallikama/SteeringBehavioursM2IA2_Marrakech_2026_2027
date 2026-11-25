@@ -1,3 +1,12 @@
+## Berger des Saisons — étape 7 (Automne, loups) terminée le 25 novembre 2026
+
+- Décisions du propriétaire : `evade` corrigé comme `flee` (MODIF), `evadePerfect` non touché ; porte fermée en phase 1 par une barrière de Post ; loups en chasse en phase 2 ; bélier jamais emporté ; défaite à une part du troupeau (`defeatShare` = 0,35 après mesures) ; étoiles selon les pertes ; Leaf extends Petal ; une seule classe Wolf ; loups hors de l’enclos ; wander cité par ses lignes sources ; peur des loups par la propagation existante ; calque « Loups ». Réglage B validé. Puis : le bélier n’entre dans l’enclos que poussé par le chien (toutes les saisons), test « sans chien, aucune victoire ».
+- Code : `world/autumn.js`, `entities/wolf.js`, `entities/leaf.js` ; `vehicle.js` (evade, 3 lignes MODIF) ; `entities/petal.js` (style) ; `entities/sheep.js` (menace = animal, evade pour un loup) ; `entities/bee.js` (fearRadius) ; `world/season.js`, `world/enclosure.js` (keepOut, MODIF), `world/herdRound.js` (victoire/défaite de la saison) ; `sketch.js` (removeAnimal, onBark, contraintes loups et bélier, `?saison=automne`) ; `ui.js`, `index.html`, `config.js` ; `tools/compare_sources.py` (lignes sources citées dans le rapport).
+- Mesures : evade vers le point prédit 0,000 → 0,2 ; réglage B avec la règle du bélier : chien scripté 1 à 5 pertes (médiane 2, 3 victoires sur 5), sans chien 10 à 13 pertes (1 défaite sur 4, aucune victoire) ; 0 image de loup dans l’enclos.
+- Vérifications : compare-prof.sh code 0 ; test Chrome headless : 52 groupes, 0 erreur, 0 avertissement (les tests de victoire par téléportation posent le chien près du bélier).
+- Point ouvert : avec le chien scripté, 2 manches sur 5 dépassent légèrement la cible de 3 pertes (4 et 5).
+- Commit local de l’étape 7 sur `berger`, sans push (push en attente côté propriétaire). Prochaine étape : plan unique des étapes 8 et 9 avant tout code.
+
 ## Berger des Saisons — segment de retour en pointillés, le 25 novembre 2026
 
 - Demande du propriétaire : en vision IA, `Path.display(returnFrom)` dessine le sentier visible en trait plein et le segment de retour du chemin fermé en pointillés gris discrets (lignes `// MODIF` d’affichage seulement, `follow` inchangé) ; légende « Pointillés gris : segment de retour du chemin fermé, jamais suivi » (calque « suivi du bélier »). L’inventaire des MODIF inclut désormais `path.js`.
