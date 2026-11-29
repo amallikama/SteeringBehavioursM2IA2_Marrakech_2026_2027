@@ -48,7 +48,7 @@ Tous les comportements viennent des dossiers du professeur (`prof-buffa/`), copi
 | Toutes | Chien | arrive vers la souris | 3-Arrival |
 | | | avoidCorrige (obstacles), separate (troupeau), boundaries | 6-ObstacleAvoidance |
 | | Moutons | separation, align, cohesion | 7-Boids |
-| | | flee du chien (corrigé), proportionnel à la proximité | 1-Seek |
+| | | flee du chien (copie exacte), proportionnel à la proximité | 1-Seek |
 | | | suivi du bélier : place derrière lui, fuite du cercle devant lui | 3-Arrival (cockroachLeader, cockroachSoldier) |
 | | | arrive vers sa place dans l’enclos | 3-Arrival |
 | | | avoidCorrige, boundaries | 6-ObstacleAvoidance |
@@ -62,7 +62,7 @@ Tous les comportements viennent des dossiers du professeur (`prof-buffa/`), copi
 | | Moutons sur le pont | arrive vers le point 22 px derrière le précédent (file indienne) | 3-Arrival |
 | | Abeilles | wander autour de la ruche, arrive pour y revenir | 4-Wander, 3-Arrival |
 | Automne | Loups | wander, pursuePerfect du mouton isolé, flee du chien, seek pour partir | 4-Wander, 2-PursueEvade, 1-Seek, 3-Arrival |
-| | Moutons | evade du loup (corrigé), peur transmise aux voisins | 2-PursueEvade |
+| | Moutons | evade du loup (copie exacte), peur transmise aux voisins | 2-PursueEvade |
 | | Feuilles, pluie | wander (+ chute) | 4-Wander |
 | | Brouillard | wander | 4-Wander |
 | Hiver | Loup solitaire | comme en automne (rôle « prudent ») | 4-Wander, 2-PursueEvade, 1-Seek, 3-Arrival |
@@ -79,8 +79,6 @@ Sélection d’action (Reynolds) : chaque agent active ou désactive ses comport
 | --- | --- | --- | --- |
 | `vehicle.js` | 20 | Constructeur : initialisation des propriétés de tous les dossiers réunis, et du BehaviorManager | Les méthodes de 7 dossiers vivent dans une seule classe Vehicle. |
 | | 2 | Noms distincts : `seekOriginal` (1-Seek), `findProjectionObstacle` (6) | Deux versions du même nom coexistent. |
-| | 5 | `flee` : vitesse désirée inversée au lieu de la force | Implémentation correcte des slides : l’ancien `flee` donnait une force nulle à un mouton qui courait vers le chien (mesuré). Décision du propriétaire. |
-| | 3 | `evade` : même correction, vers le point prédit | Même défaut que `flee` (force nulle face au loup) ; décision du propriétaire. |
 | | 4 | `separate` : noms de propriétés (`maxspeed` → `maxSpeed`…) | Le code du cours appelait des propriétés inexistantes. |
 | | 2 | `flock` retourne la somme sans l’appliquer | C’est le BehaviorManager qui applique la force. |
 | | 1 | `avoid` reçoit les véhicules en paramètre | Pas de variable globale. |
@@ -111,6 +109,7 @@ Mesures principales (détails dans ARCHITECTURE.md) :
 
 - 60 images/s dans les quatre saisons avec 60 moutons, 10 agneaux et tous les effets (3,4 à 3,9 ms de calcul par image, 4,6 à 5,0 ms en vision IA ; Chrome headless).
 - Automne, chien scripté : 1 à 6 pertes (médiane 2) ; sans chien : 7 à 13 pertes, aucune victoire.
+- flee/evade du professeur contre l’ancienne correction MODIF (29 novembre 2026, 30 graines, chien scripté) : printemps 21 contre 15 victoires, automne 25 contre 19 (7,3 contre 6,8 pertes), hiver 17 contre 9 ; été 0 dans les deux cas (le chien scripté ne sait pas passer le pont) ; aucune victoire sans chien. Détails : [non-regression-flee-evade.json](verification/non-regression-flee-evade.json).
 - Hiver (29 novembre 2026, `tools/measure-winter.cjs`, 30 graines reproductibles) : chien scripté 17 victoires sur 30 avant la tempête, médiane 208 s, 1,5 perte en moyenne ; sans chien : aucune victoire.
 
 Résultats et captures : [étape 9](verification/browser-results-etape-9.json) · accueil : [capture](verification/etape-9-accueil.png), [choix des saisons](verification/etape-9-choix.png), [bilan de l’année](verification/etape-9-bilan.png) · hiver : [capture](verification/etape-8-hiver.png), [vision IA](verification/etape-8-hiver-debug.png) · décor : [automne](verification/etape-8-automne-decor.png), [printemps](verification/etape-8-printemps-decor.png) · automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · été : [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · printemps : [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · [sortie de compare-prof](verification/compare-prof.txt).

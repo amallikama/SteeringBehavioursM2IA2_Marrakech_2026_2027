@@ -113,9 +113,9 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 | Méthodes / fonction | Source dans prof-buffa | Formule ou rôle |
 | --- | --- | --- |
 | seekOriginal | 1-Seek/vehicle.js | limiter(V × u(cible − p) − v, F) |
-| flee | 1-Seek/vehicle.js | **Corrigé (MODIF)** : désirée = maxSpeed × u(p − cible), F = limiter(désirée − v, F). Le cours inversait la force du seek |
+| flee | 1-Seek/vehicle.js | **Copie exacte** (restaurée le 25 novembre 2026) : F = −seek(cible) = vitesse − désirée |
 | seek, arrive(target, d) | 3-Arrival/vehicle.js | arrive appelle seek avec arrival=true ; vitesse désirée = map(distance, d, rayonFreinage, 0, V) dans le rayon, sinon V ; force = désirée − v, limitée |
-| pursue, evade | 2-PursueEvade/vehicle.js | q = cible.pos + 20 × cible.vel ; seek(q). **evade corrigé (MODIF, étape 7)** : désirée = maxSpeed × u(pos − q), F = limiter(désirée − v, F) ; le cours inversait la force de pursue |
+| pursue, evade | 2-PursueEvade/vehicle.js | q = cible.pos + 20 × cible.vel ; seek(q). **evade : copie exacte** (restaurée le 25 novembre 2026) : F = −pursue(cible) |
 | computePerfectInterceptionPoint | 2-PursueEvade/vehicle.js | Loi des sinus : sin(angle poursuivant) = rapport des vitesses × sin(angle cible) ; anticipation avec replis et bornes d’origine |
 | pursuePerfect, evadePerfect | 2-PursueEvade/vehicle.js | seek du point d’interception calculé, ou son opposé |
 | wander | 4-Wander/vehicle.js | centre = p + distanceCercle × u(v) ; cible = centre + rayon × (cos θ, sin θ) ; limiter(cible − p, F), angle perturbé |
@@ -144,7 +144,7 @@ Notation : p = position, v = vitesse, V = maxSpeed, F = maxForce, u = direction 
 
 ## Choix entre versions
 
-- `seek` principal est celui du dossier 3 pour que `arrive(target, d)` conserve son appel exact. Le `seek` du dossier 1 est conservé sous le nom `seekOriginal` ; depuis la correction de `flee` (après l’étape 5), `flee` ne l’appelle plus.
+- `seek` principal est celui du dossier 3 pour que `arrive(target, d)` conserve son appel exact. Le `seek` du dossier 1 est conservé sous le nom `seekOriginal` ; `flee`, copie exacte du dossier 1, appelle `seek` (celui du dossier 3, même formule sans freinage hors du rayon).
 - `separate` du dossier 6 et `separation` du dossier 7 coexistent ; aucun mélange de leurs calculs.
 - `avoid` et `boundaries` sont ceux du dossier 6. `flock` les résout donc dans Vehicle ; son assemblage de forces est conservé, mais les variantes de ces deux méthodes du dossier 7 ne sont pas importées, conformément à la priorité des sources indiquées. L’évitement sera ajouté avec `avoidCorrige` à l’étape 3. Actuellement Sheep assemble les trois composantes du flocking séparément ; `flock()` n’est pas appelé par le jeu.
 - Le Path à points, `follow` et sa fonction de projection viennent tous de **5-3**, conformément à la dernière décision. Le corps de `findProjection` est identique. La fonction du dossier 6 est également conservée sous `findProjectionObstacle`, sans utilisation par `follow`.
@@ -263,7 +263,7 @@ Signe permanent : le courageux a la laine sombre (le « mouton noir » têtu). E
 
 **Commencer replie le panneau** de réglages, qui cachait le haut de l’enclos.
 
-**Correction de `flee` (décision du propriétaire, « implémentation correcte » des slides).** `flee` de 1-Seek valait `seek(cible).mult(-1)`, soit `vitesse − désirée` : il inversait la **force**, pas la vitesse désirée. Pour un mouton qui court vers le chien à pleine vitesse, vitesse = désirée et la force de fuite était **nulle** (mesuré : 0,000 ; 0,2 s’il est immobile, de côté ou s’éloigne). `flee` calcule maintenant `désirée = maxSpeed × u(pos − cible)` puis `F = limiter(désirée − vitesse, maxForce)` (lignes `// MODIF`, inventaire). Mesures, 12 aboiements chacune, troupeau en marche :
+**Historique : correction de `flee`, retirée le 25 novembre 2026 (retour à la copie exacte, sans régression mesurée : voir `verification/non-regression-flee-evade.json`).** `flee` de 1-Seek valait `seek(cible).mult(-1)`, soit `vitesse − désirée` : il inversait la **force**, pas la vitesse désirée. Pour un mouton qui court vers le chien à pleine vitesse, vitesse = désirée et la force de fuite était **nulle** (mesuré : 0,000 ; 0,2 s’il est immobile, de côté ou s’éloigne). `flee` calcule maintenant `désirée = maxSpeed × u(pos − cible)` puis `F = limiter(désirée − vitesse, maxForce)` (lignes `// MODIF`, inventaire). Mesures, 12 aboiements chacune, troupeau en marche :
 
 | | Avant (force inversée) | Après (vitesse désirée inversée) |
 | --- | --- | --- |
@@ -297,7 +297,7 @@ Avec la variante, 1 à 2 de front au plus sur le tablier intérieur (6 manches) 
 
 ## L’Automne : les loups (étape 7)
 
-**Correction de `evade`** (décision du propriétaire, comme `flee`). Le cours valait `pursue(cible).mult(-1)` : force nulle pour un mouton qui court vers le point prédit du loup. `evade` calcule maintenant le point prédit comme `pursue` (20 images d’avance), `désirée = maxSpeed × u(pos − point)`, `F = limiter(désirée − vitesse, maxForce)`. Mesure : vers le point prédit 0,000 → 0,2 (à l’opposé) ; en s’éloignant à pleine vitesse 0,2 → 0. `evadePerfect`, inutilisé dans le jeu, n’est pas modifié.
+**Historique : correction de `evade`, retirée le 25 novembre 2026 comme celle de `flee`.** Le cours valait `pursue(cible).mult(-1)` : force nulle pour un mouton qui court vers le point prédit du loup. `evade` calcule maintenant le point prédit comme `pursue` (20 images d’avance), `désirée = maxSpeed × u(pos − point)`, `F = limiter(désirée − vitesse, maxForce)`. Mesure : vers le point prédit 0,000 → 0,2 (à l’opposé) ; en s’éloignant à pleine vitesse 0,2 → 0. `evadePerfect`, inutilisé dans le jeu, n’est pas modifié.
 
 **Saison.** `Autumn extends Season` : phase 1 « Protégez le troupeau » (compte à rebours de 120 s), la porte de l’enclos bouchée par une barrière de `Post` solides ; phase 2 « Rentrez le troupeau », barrière retirée, loups toujours en chasse. Pertes au HUD ; défaite quand elles atteignent `defeatShare` = 0,35 du troupeau de départ (13 sur 35) ; étoiles selon les pertes (3 sans perte, 2 jusqu’à 2, 1 au-delà), le temps sert de record. Feuilles : `Leaf extends Petal` (Petal reçoit un style ; rien n’est dupliqué).
 

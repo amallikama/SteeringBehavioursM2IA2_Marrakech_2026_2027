@@ -147,7 +147,7 @@ Le propriétaire décrira la version 3D après l’étape 9 ; elle sera faite da
 ## Finition 2D — 29 novembre 2026
 Demande du propriétaire : terminer le projet 2D, un commit par étape, sans push ni 3D.
 - [DONE] 1 — Hiver gagnable : seulement CONFIG.winter (4 groupes, 140 px, leaderSight 260, loup à 40 s, tempête 360 s, étoiles 180/270). Mesures : tools/measure-winter.cjs, verification/hiver-mesure-etape-1.json.
-- [TODO] 2 — Non-régression printemps, été, automne avec flee/evade du professeur.
+- [DONE] 2 — Non-régression avec flee/evade du professeur : aucune saison ne casse (victoires du chien scripté : printemps 21 contre 15, automne 25 contre 19, hiver 17 contre 9, été 0 et 0) ; copies exactes conservées. verification/non-regression-flee-evade.json.
 - [TODO] 3 — Cercle d’entrée devant la porte.
 - [TODO] 4 — Message au joueur si la carte est trop encombrée.
 - [TODO] 5 — Ménage des fichiers de travail.

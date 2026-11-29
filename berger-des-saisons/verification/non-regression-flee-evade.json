@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-29",
+  "protocole": "tools/measure-winter.cjs, graines 1-30, chien scripté de la suite (PILOT=porte) et sans chien ; FLEE=prof (copies exactes) ou modif (ancienne correction, page seulement)",
+  "resultats": [
+    {
+      "saison": "spring",
+      "flee": "prof",
+      "pilote": {
+        "victoires": 21,
+        "parties": 30,
+        "tempsMedian": 43.5,
+        "pertesMoyennes": null,
+        "rentres": 0.98
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.75,
+        "pertesMoyennes": null
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "spring",
+      "flee": "modif",
+      "pilote": {
+        "victoires": 15,
+        "parties": 30,
+        "tempsMedian": 32.5,
+        "pertesMoyennes": null,
+        "rentres": 0.97
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.71,
+        "pertesMoyennes": null
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "summer",
+      "flee": "prof",
+      "pilote": {
+        "victoires": 0,
+        "parties": 30,
+        "tempsMedian": null,
+        "pertesMoyennes": null,
+        "rentres": 0.56
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.54,
+        "pertesMoyennes": null
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "summer",
+      "flee": "modif",
+      "pilote": {
+        "victoires": 0,
+        "parties": 30,
+        "tempsMedian": null,
+        "pertesMoyennes": null,
+        "rentres": 0.6
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.49,
+        "pertesMoyennes": null
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "autumn",
+      "flee": "prof",
+      "pilote": {
+        "victoires": 25,
+        "parties": 30,
+        "tempsMedian": 171.8,
+        "pertesMoyennes": 7.27,
+        "rentres": 0.99
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.37,
+        "pertesMoyennes": 12.4
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "autumn",
+      "flee": "modif",
+      "pilote": {
+        "victoires": 19,
+        "parties": 30,
+        "tempsMedian": 141.6,
+        "pertesMoyennes": 6.83,
+        "rentres": 0.98
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.45,
+        "pertesMoyennes": 11.87
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "winter",
+      "flee": "prof",
+      "pilote": {
+        "victoires": 17,
+        "parties": 30,
+        "tempsMedian": 208.3,
+        "pertesMoyennes": 1.53,
+        "rentres": 0.9
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.54,
+        "pertesMoyennes": 1.93
+      },
+      "erreurs": 0
+    },
+    {
+      "saison": "winter",
+      "flee": "modif",
+      "pilote": {
+        "victoires": 9,
+        "parties": 30,
+        "tempsMedian": 181.6,
+        "pertesMoyennes": 2.23,
+        "rentres": 0.91
+      },
+      "sansChien": {
+        "victoires": 0,
+        "rentres": 0.51,
+        "pertesMoyennes": 1.67
+      },
+      "erreurs": 0
+    }
+  ]
+}

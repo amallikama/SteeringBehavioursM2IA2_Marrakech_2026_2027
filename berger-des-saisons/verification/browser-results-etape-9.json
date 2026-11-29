@@ -78,7 +78,7 @@
       "maxExcursion": 0,
       "finalOutside": 0,
       "maxSpeed": 1.8000000000000005,
-      "minPairDistance": 13.085462097463173,
+      "minPairDistance": 12.749729553626882,
       "boundary": [
         0.2,
         0
@@ -94,7 +94,7 @@
     {
       "test": "Mesure du rendu normal à 60 moutons (headless)",
       "sheep": 60,
-      "fps": 58.82698982293076,
+      "fps": 60.00240009600384,
       "frames": 100
     },
     "D reste synchronisé après un clic sur la checkbox du panneau.",
@@ -112,7 +112,7 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 100,
+      "moyenneAuBelier": 114,
       "suiveurs": 30,
       "brouteurs": 0,
       "libres": 30,
@@ -135,7 +135,7 @@
     {
       "test": "Agneaux : arrive(mère.pos, d = 20), distance médiane à la mère",
       "agneaux": 4,
-      "mediane": 26,
+      "mediane": 25,
       "d": 20
     },
     {
@@ -146,14 +146,14 @@
       ],
       "distancePlace": 0,
       "compteur": 1,
-      "hud": "Objectif : 1 / 35 dans l’enclos · 29 alertés"
+      "hud": "Objectif : 1 / 35 dans l’enclos · 0 alertés"
     },
     {
       "test": "Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs",
       "manches": [
         {
           "gagne": true,
-          "secondes": 143,
+          "secondes": 31,
           "rentres": 35,
           "total": 35,
           "parLaPorte": 35,
@@ -161,7 +161,7 @@
         },
         {
           "gagne": true,
-          "secondes": 169,
+          "secondes": 19,
           "rentres": 35,
           "total": 35,
           "parLaPorte": 35,
@@ -169,7 +169,7 @@
         },
         {
           "gagne": true,
-          "secondes": 89,
+          "secondes": 106,
           "rentres": 35,
           "total": 35,
           "parLaPorte": 35,
@@ -287,64 +287,64 @@
         {
           "belierTouche": true,
           "cosFenetre": 1,
-          "coherenceMoyenne": 0.8,
-          "etalementApres": 116,
-          "deplacementCentre": 97
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": 0.86,
-          "coherenceMoyenne": 0.85,
-          "etalementApres": 147,
-          "deplacementCentre": 86
+          "coherenceMoyenne": 0.55,
+          "etalementApres": 119,
+          "deplacementCentre": 70
         },
         {
           "belierTouche": true,
           "cosFenetre": 1,
-          "coherenceMoyenne": 0.86,
-          "etalementApres": 81,
-          "deplacementCentre": 101
+          "coherenceMoyenne": 0.87,
+          "etalementApres": 133,
+          "deplacementCentre": 100
         },
         {
-          "belierTouche": true,
-          "cosFenetre": 0.98,
-          "coherenceMoyenne": 0.87,
-          "etalementApres": 104,
+          "belierTouche": false,
+          "cosFenetre": 0.99,
+          "coherenceMoyenne": 0.9,
+          "etalementApres": 131,
           "deplacementCentre": 104
         },
         {
           "belierTouche": true,
-          "cosFenetre": 0.99,
-          "coherenceMoyenne": 0.78,
-          "etalementApres": 156,
+          "cosFenetre": 0.87,
+          "coherenceMoyenne": 0.92,
+          "etalementApres": 162,
           "deplacementCentre": 93
         },
         {
           "belierTouche": true,
           "cosFenetre": 0.95,
-          "coherenceMoyenne": 0.81,
-          "etalementApres": 137,
-          "deplacementCentre": 91
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": 1,
-          "coherenceMoyenne": 0.9,
-          "etalementApres": 98,
-          "deplacementCentre": 110
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": 1,
           "coherenceMoyenne": 0.89,
-          "etalementApres": 96,
+          "etalementApres": 118,
+          "deplacementCentre": 96
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.95,
+          "coherenceMoyenne": 0.93,
+          "etalementApres": 122,
           "deplacementCentre": 103
+        },
+        {
+          "belierTouche": false,
+          "cosFenetre": 0.96,
+          "coherenceMoyenne": 0.97,
+          "etalementApres": 136,
+          "deplacementCentre": 107
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.79,
+          "coherenceMoyenne": 0.6,
+          "etalementApres": 178,
+          "deplacementCentre": 61
         }
       ],
       "moyennes": {
-        "cosFenetreMediane": 0.99,
-        "reculMedian": 99,
-        "coherenceMoyenne": 0.85
+        "cosFenetreMediane": 0.95,
+        "reculMedian": 98,
+        "coherenceMoyenne": 0.83
       }
     },
     {
@@ -352,7 +352,7 @@
       "saison": "Printemps",
       "fleurs": 12,
       "petalesPluie": 30,
-      "vitesseVerticaleMoyenne": 0.71,
+      "vitesseVerticaleMoyenne": 0.56,
       "apresUneGerbe": 38,
       "plafond": 40,
       "apresDisparitionDesGerbes": 30,
@@ -366,10 +366,10 @@
     },
     {
       "test": "Broutage : séparation à 0,3 vers la fleur puis 1,6 au départ ; réussite sur 60 s (mesure : 55 % → 97 %)",
-      "mangees": 42,
-      "abandons": 3,
-      "reussite": 93,
-      "separationDesBrouteurs": 0.3,
+      "mangees": 37,
+      "abandons": 2,
+      "reussite": 95,
+      "separationDesBrouteurs": null,
       "separationDesAutres": 1.6
     },
     {
@@ -419,7 +419,7 @@
       "premier": {
         "x": 500,
         "y": 600,
-        "r": 23.014317783839324
+        "r": 81.92366754632187
       }
     },
     {
@@ -442,18 +442,18 @@
     {
       "test": "Transhumance (120 s, chien inactif) : bélier sur le sentier puis en attente, file indienne sur le pont (cible 22 px derrière le précédent dans l’axe ; ≤ 2 de front sur le tablier ; bouchon d’entrée rapporté), traversées par le pont et le gué seulement, pas de victoire sans le chien",
       "gagneSansChien": false,
-      "belierSurLePontA_s": 7.6,
-      "belierAttendA_s": 13.1,
+      "belierSurLePontA_s": 7.4,
+      "belierAttendA_s": 13,
       "belierRentre": false,
       "traversees": {
-        "pont": 19,
-        "gue": 8,
+        "pont": 15,
+        "gue": 17,
         "ailleurs": 0
       },
-      "maxSurLePont": 8,
+      "maxSurLePont": 6,
       "maxDeFrontTablier": 1,
-      "maxDeFrontExtremites": 7,
-      "partTempsA3OuPlus": 8.5,
+      "maxDeFrontExtremites": 4,
+      "partTempsA3OuPlus": 4.9,
       "traverseePontMoyenne_s": 2
     },
     {
@@ -551,7 +551,7 @@
     {
       "test": "Loups hors de l’enclos (120 s de phase 2 sans chien, contrainte des piquets et du rectangle)",
       "imagesLoupDansEnclos": 0,
-      "pertes": 7
+      "pertes": 5
     },
     {
       "test": "Sans chien, aucune victoire (150 s, automne en phase 2, printemps et hiver) : le bélier n’entre pas seul dans l’enclos",
@@ -559,19 +559,19 @@
         "victoire": false,
         "belierRentre": false,
         "imagesBelierDansEnclos": 0,
-        "rentres": "19/28"
+        "rentres": "25/28"
       },
       "spring": {
         "victoire": false,
         "belierRentre": false,
         "imagesBelierDansEnclos": 0,
-        "rentres": "0/35"
+        "rentres": "9/35"
       },
       "winter": {
         "victoire": false,
         "belierRentre": false,
         "imagesBelierDansEnclos": 0,
-        "rentres": "9/35"
+        "rentres": "0/35"
       }
     },
     {
@@ -632,9 +632,9 @@
       ],
       "base": 1.8,
       "ventActif": true,
-      "changementDirectionApres": 8.5,
+      "changementDirectionApres": 11,
       "normeVent": 0.027,
-      "deriveNeigeVersLEst": 58.2
+      "deriveNeigeVersLEst": 56.9
     },
     {
       "test": "Hiver : nuit hors du rayon de vision du chien (220 px), jamais en vision IA ; le corps du loup n’est pas dessiné dans la nuit (seuls ses yeux)",

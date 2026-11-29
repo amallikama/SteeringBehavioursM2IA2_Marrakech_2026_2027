@@ -1,4 +1,4 @@
-// Banc de mesure de l’hiver : parties déterministes (graines 1 à SEEDS, pas fixe 1/60 s), avec le
+// Banc de mesure (hiver par défaut) : parties déterministes (graines 1 à SEEDS, pas fixe 1/60 s), avec le
 // chien piloté par un script et sans chien. Le pilote choisit seulement la cible de la souris ; le
 // chien et le troupeau utilisent leurs forces du cours, inchangées.
 // Usage : node tools/measure-winter.cjs
@@ -10,11 +10,24 @@ const SEEDS = Number(process.env.SEEDS || 30), PAGES = Number(process.env.PAGES 
 const overrides = JSON.parse(process.env.WINTER || '{}');
 // PATCH='{"corners":{…}}' : autres sections de CONFIG essayées (mesure seulement, rien n’est écrit).
 const patch = JSON.parse(process.env.PATCH || '{}');
-const SAISON = process.env.SAISON || 'winter', PILOT = process.env.PILOT || 'porte'; // Autre saison possible pour comparer le pilote (spring…).
+// SAISON : spring, summer, autumn ou winter ; PILOT : porte (chien de la suite, défaut) ou strombom.
+const SAISON = process.env.SAISON || 'winter', PILOT = process.env.PILOT || 'porte';
+// FLEE=modif : flee/evade remplacés, dans la page seulement, par l’ancienne correction MODIF
+// (vitesse désirée inversée), pour comparer avec les copies exactes du professeur.
+const FLEE = process.env.FLEE || 'prof';
 const url = (process.env.BERGER_URL || 'http://127.0.0.1:5501/berger-des-saisons/') + '?test&saison=hiver';
 
 // Une partie complète dans la page, sans rendu (noLoop) pour ne pas consommer de tirages aléatoires.
-function play({ seed, controlled, overrides, patch, saison, PILOT }) {
+function play({ seed, controlled, overrides, patch, saison, PILOT, FLEE }) {
+  const V = Vehicle.prototype;
+  window.originaux ||= { flee: V.flee, evade: V.evade };
+  V.flee = FLEE === 'modif' ? function (target) {
+    return p5.Vector.sub(this.pos, target).setMag(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+  } : window.originaux.flee;
+  V.evade = FLEE === 'modif' ? function (target) {
+    const pointPredit = target.vel.copy().mult(20).add(target.pos);
+    return p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed).sub(this.vel).limit(this.maxForce);
+  } : window.originaux.evade;
   Object.assign(CONFIG.winter, overrides);
   for (const [k, v] of Object.entries(patch)) Object.assign(CONFIG[k], v);
   // randomSeed ne fixe pas Math.random, qu’utilise p5.Vector.random2D (vitesses initiales) : on le
@@ -87,7 +100,7 @@ function play({ seed, controlled, overrides, patch, saison, PILOT }) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
   const errors = [], runs = [];
   const jobs = [];
-  for (const controlled of [true, false]) for (let seed = 1; seed <= SEEDS; seed++) jobs.push({ seed, controlled, overrides, patch, saison: SAISON, PILOT });
+  for (const controlled of [true, false]) for (let seed = 1; seed <= SEEDS; seed++) jobs.push({ seed, controlled, overrides, patch, saison: SAISON, PILOT, FLEE });
   try {
     await Promise.all(Array.from({ length: PAGES }, async () => {
       const page = await browser.newPage();
@@ -111,7 +124,7 @@ function play({ seed, controlled, overrides, patch, saison, PILOT }) {
       victoires0a3Pertes: w.filter(x => x.losses <= 3).length, rentresMoyens: +mean(r, x => x.penned / x.total).toFixed(2),
       etoiles: [1, 2, 3].map(s => w.filter(x => x.stars === s).length) };
   };
-  const report = { overrides, patch, pilote: summary(true), sansChien: summary(false), erreurs: errors };
+  const report = { saison: SAISON, flee: FLEE, overrides, patch, pilote: summary(true), sansChien: summary(false), erreurs: errors };
   console.log(JSON.stringify(report, null, 1));
   if (process.env.OUT) fs.writeFileSync(process.env.OUT, JSON.stringify({ ...report, runs }, null, 2));
   if (errors.length) process.exitCode = 1;
