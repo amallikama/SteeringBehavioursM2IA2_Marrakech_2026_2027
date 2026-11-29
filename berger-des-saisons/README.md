@@ -37,6 +37,8 @@ Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pou
 | P | Pause |
 | R | Recommencer la saison |
 
+Si les obstacles posés au clic droit ne laissent plus de place au troupeau, la carte de départ l’indique et « Commencer » reste inactif jusqu’à leur retrait (puis R).
+
 Le panneau « Réglages » (par-dessus le pré, repliable) règle le chien, l’effectif (10 à 60 moutons, 0 à 10 agneaux), les rayons et les poids des comportements, enregistre et restaure les combinaisons (`BehaviorManager.save`/`load`). La case « Décor animé » des calques masque, en vision IA, fumée, pluie, neige, brouillard et le balancement des arbres ; la nuit de l’hiver n’est jamais dessinée en vision IA.
 
 ## Comportements par saison et dossier source

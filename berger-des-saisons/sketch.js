@@ -6,6 +6,7 @@
 // solitaire. Décor animé commun : arbres, bergerie et fumée, météo.
 let dog, target, debugView, ui, field, gameCanvas, ram, enclosure, round, season, campaign;
 let started = false; // La simulation et le chronomètre attendent « Commencer ».
+let placementProblem = null; // Message au joueur si le troupeau ne tient pas dans le pré (manche bloquée).
 const herd = []; // Tout le troupeau (bélier, moutons, agneaux) : tableau stable partagé.
 const sheep = []; // Moutons adultes, suiveurs du bélier et mères possibles des agneaux.
 const lambs = [];
@@ -158,9 +159,13 @@ function freeSpotNear(x, y) {
   return null;
 }
 
-// Échec de placement : la carte est trop encombrée pour le troupeau demandé.
+// Échec de placement : la carte est trop encombrée pour le troupeau demandé. L’erreur est marquée
+// pour que buildHerd l’attrape et la montre au joueur, au lieu d’une erreur dans la console.
 function placementFailed() {
-  throw new Error('Placement impossible : zone encombrée. Retirez des obstacles ou réduisez le troupeau.');
+  const error = new Error('Le pré est trop encombré pour placer tout le troupeau. Retirez des obstacles ' +
+    '(clic droit dessus) ou réduisez l’effectif dans les réglages, puis recommencez (R).');
+  error.placement = true;
+  throw error;
 }
 
 // Vrai si le point est à moins de `margin` px d’un obstacle.
@@ -276,6 +281,24 @@ function buildHerd() {
     const spot = freeFlowerSpot();
     flowers.push(new Flower(spot.x, spot.y));
   }
+  placementProblem = null;
+  try {
+    placeAnimals(sheepCount, lambCount);
+  } catch (error) {
+    if (!error.placement) throw error;
+    // Troupeau incomplet : la manche ne peut pas commencer, la carte de départ explique pourquoi.
+    placementProblem = error.message;
+    started = false;
+  }
+  assignPersonalities();
+  waves.length = 0;
+  season.setup();
+  if (placementProblem) ui.showIntro(season);
+}
+
+// Placement initial : le bélier, les moutons, puis les agneaux près de leur mère tirée au hasard.
+// Lève une erreur marquée (placementFailed) si la zone de départ est pleine.
+function placeAnimals(sheepCount, lambCount) {
   // Zone de départ de la saison ; le bélier part du milieu de cette zone (en été, du début du sentier).
   const area = season.spawnArea(sheepCount);
   const [cx, cy] = area.ram || [(area.x[0] + area.x[1]) / 2, (area.y[0] + area.y[1]) / 2];
@@ -297,13 +320,11 @@ function buildHerd() {
     lambs.push(lamb);
     herd.push(lamb);
   }
-  assignPersonalities();
-  waves.length = 0;
-  season.setup();
 }
 
 // « Commencer » (bouton de la carte ou Espace) : la simulation et le chronomètre démarrent.
 function startRound() {
+  if (placementProblem) return; // Troupeau incomplet : la carte de départ reste affichée.
   started = true;
   ui.hideWelcome();
   ui.hideIntro();

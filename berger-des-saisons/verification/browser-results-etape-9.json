@@ -78,7 +78,7 @@
       "maxExcursion": 0,
       "finalOutside": 0,
       "maxSpeed": 1.8000000000000005,
-      "minPairDistance": 0.5237620565589428,
+      "minPairDistance": 2.6670338914109357,
       "boundary": [
         0.2,
         0
@@ -94,7 +94,7 @@
     {
       "test": "Mesure du rendu normal à 60 moutons (headless)",
       "sheep": 60,
-      "fps": 59.998800023999515,
+      "fps": 60.00240009600384,
       "frames": 100
     },
     "D reste synchronisé après un clic sur la checkbox du panneau.",
@@ -112,7 +112,7 @@
     },
     {
       "test": "Suivi du bélier (20 s sans chien) : tous les moutons libres suivent sa place ou s’écartent",
-      "moyenneAuBelier": 84,
+      "moyenneAuBelier": 83,
       "suiveurs": 30,
       "brouteurs": 0,
       "libres": 30,
@@ -145,31 +145,31 @@
         "place"
       ],
       "distancePlace": 0,
-      "compteur": 2,
-      "hud": "Objectif : 2 / 35 dans l’enclos · 0 alertés"
+      "compteur": 1,
+      "hud": "Objectif : 1 / 35 dans l’enclos · 0 alertés"
     },
     {
       "test": "Jouabilité (chien berger scripté, 3 manches de 180 s au plus) : 0 entrée par un mur ; victoires et temps indicatifs",
       "manches": [
         {
-          "gagne": false,
-          "secondes": 180,
-          "rentres": 33,
+          "gagne": true,
+          "secondes": 55,
+          "rentres": 35,
           "total": 35,
-          "parLaPorte": 33,
-          "parUnMur": 0
-        },
-        {
-          "gagne": false,
-          "secondes": 180,
-          "rentres": 33,
-          "total": 35,
-          "parLaPorte": 33,
+          "parLaPorte": 35,
           "parUnMur": 0
         },
         {
           "gagne": true,
-          "secondes": 41,
+          "secondes": 54,
+          "rentres": 35,
+          "total": 35,
+          "parLaPorte": 35,
+          "parUnMur": 0
+        },
+        {
+          "gagne": true,
+          "secondes": 35,
           "rentres": 35,
           "total": 35,
           "parLaPorte": 35,
@@ -218,7 +218,7 @@
       "test": "Fleurs : un mouton calme rejoint la fleur (arrive), la broute 2 s, elle repousse ailleurs",
       "choisie": true,
       "repousseeAilleurs": true,
-      "apres_s": 3.4,
+      "apres_s": 3,
       "horsEnclos": true,
       "rendueParLeBrouteur": true
     },
@@ -286,65 +286,65 @@
       "essais": [
         {
           "belierTouche": true,
-          "cosFenetre": 1,
-          "coherenceMoyenne": 0.93,
-          "etalementApres": 102,
-          "deplacementCentre": 112
+          "cosFenetre": 0.95,
+          "coherenceMoyenne": 0.95,
+          "etalementApres": 65,
+          "deplacementCentre": 110
         },
         {
           "belierTouche": true,
-          "cosFenetre": 1,
-          "coherenceMoyenne": 0.77,
-          "etalementApres": 123,
-          "deplacementCentre": 99
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": 0.94,
+          "cosFenetre": 0.95,
           "coherenceMoyenne": 0.82,
-          "etalementApres": 90,
-          "deplacementCentre": 84
+          "etalementApres": 112,
+          "deplacementCentre": 91
         },
         {
           "belierTouche": true,
-          "cosFenetre": 0.99,
-          "coherenceMoyenne": 0.86,
-          "etalementApres": 97,
-          "deplacementCentre": 101
+          "cosFenetre": 0.97,
+          "coherenceMoyenne": 0.8,
+          "etalementApres": 110,
+          "deplacementCentre": 93
         },
         {
           "belierTouche": true,
           "cosFenetre": 1,
-          "coherenceMoyenne": 0.81,
-          "etalementApres": 133,
+          "coherenceMoyenne": 0.87,
+          "etalementApres": 95,
+          "deplacementCentre": 105
+        },
+        {
+          "belierTouche": true,
+          "cosFenetre": 0.82,
+          "coherenceMoyenne": 0.68,
+          "etalementApres": 168,
+          "deplacementCentre": 57
+        },
+        {
+          "belierTouche": false,
+          "cosFenetre": 0.94,
+          "coherenceMoyenne": 0.87,
+          "etalementApres": 116,
           "deplacementCentre": 96
         },
         {
           "belierTouche": true,
-          "cosFenetre": 0.85,
-          "coherenceMoyenne": 0.75,
-          "etalementApres": 142,
-          "deplacementCentre": 69
-        },
-        {
-          "belierTouche": true,
-          "cosFenetre": 0.99,
-          "coherenceMoyenne": 0.83,
-          "etalementApres": 68,
-          "deplacementCentre": 100
+          "cosFenetre": 0.94,
+          "coherenceMoyenne": 0.5,
+          "etalementApres": 168,
+          "deplacementCentre": 57
         },
         {
           "belierTouche": true,
           "cosFenetre": 0.98,
-          "coherenceMoyenne": 0.82,
-          "etalementApres": 94,
-          "deplacementCentre": 99
+          "coherenceMoyenne": 0.87,
+          "etalementApres": 84,
+          "deplacementCentre": 105
         }
       ],
       "moyennes": {
-        "cosFenetreMediane": 0.99,
-        "reculMedian": 99,
-        "coherenceMoyenne": 0.82
+        "cosFenetreMediane": 0.95,
+        "reculMedian": 95,
+        "coherenceMoyenne": 0.8
       }
     },
     {
@@ -352,7 +352,7 @@
       "saison": "Printemps",
       "fleurs": 12,
       "petalesPluie": 30,
-      "vitesseVerticaleMoyenne": 0.33,
+      "vitesseVerticaleMoyenne": 0.69,
       "apresUneGerbe": 38,
       "plafond": 40,
       "apresDisparitionDesGerbes": 30,
@@ -366,10 +366,10 @@
     },
     {
       "test": "Broutage : séparation à 0,3 vers la fleur puis 1,6 au départ ; réussite sur 60 s (mesure : 55 % → 97 %)",
-      "mangees": 23,
-      "abandons": 0,
-      "reussite": 100,
-      "separationDesBrouteurs": null,
+      "mangees": 32,
+      "abandons": 4,
+      "reussite": 89,
+      "separationDesBrouteurs": 0.3,
       "separationDesAutres": 1.6
     },
     {
@@ -419,7 +419,7 @@
       "premier": {
         "x": 500,
         "y": 600,
-        "r": 27.004128694398332
+        "r": 32.08972511876976
       }
     },
     {
@@ -442,19 +442,19 @@
     {
       "test": "Transhumance (120 s, chien inactif) : bélier sur le sentier puis en attente, file indienne sur le pont (cible 22 px derrière le précédent dans l’axe ; ≤ 2 de front sur le tablier ; bouchon d’entrée rapporté), traversées par le pont et le gué seulement, pas de victoire sans le chien",
       "gagneSansChien": false,
-      "belierSurLePontA_s": 9.1,
-      "belierAttendA_s": 14.8,
+      "belierSurLePontA_s": 7,
+      "belierAttendA_s": 12.8,
       "belierRentre": false,
       "traversees": {
-        "pont": 21,
-        "gue": 2,
+        "pont": 16,
+        "gue": 14,
         "ailleurs": 0
       },
-      "maxSurLePont": 3,
+      "maxSurLePont": 6,
       "maxDeFrontTablier": 1,
-      "maxDeFrontExtremites": 1,
-      "partTempsA3OuPlus": 0,
-      "traverseePontMoyenne_s": 1.5
+      "maxDeFrontExtremites": 4,
+      "partTempsA3OuPlus": 2.7,
+      "traverseePontMoyenne_s": 1.9
     },
     {
       "test": "Été : commutation du pont (flocking → arrive, évitement gardé), gué lent avec courant vers l’aval, fuite devant une abeille transmise au voisin",
@@ -531,7 +531,7 @@
       },
       "evite": {
         "menaceLoup": true,
-        "peur": 0.63,
+        "peur": 0.73,
         "flee": true,
         "forceOpposeeAuPointPredit": true
       },
@@ -551,7 +551,7 @@
     {
       "test": "Loups hors de l’enclos (120 s de phase 2 sans chien, contrainte des piquets et du rectangle)",
       "imagesLoupDansEnclos": 0,
-      "pertes": 5
+      "pertes": 1
     },
     {
       "test": "Sans chien, aucune victoire (150 s, automne en phase 2, printemps et hiver) : le bélier n’entre pas seul dans l’enclos",
@@ -559,19 +559,19 @@
         "victoire": false,
         "belierRentre": false,
         "imagesBelierDansEnclos": 0,
-        "rentres": "27/29"
+        "rentres": "29/30"
       },
       "spring": {
         "victoire": false,
         "belierRentre": false,
         "imagesBelierDansEnclos": 0,
-        "rentres": "7/35"
+        "rentres": "30/35"
       },
       "winter": {
         "victoire": false,
         "belierRentre": false,
         "imagesBelierDansEnclos": 0,
-        "rentres": "6/34"
+        "rentres": "2/34"
       }
     },
     {
@@ -632,9 +632,9 @@
       ],
       "base": 1.8,
       "ventActif": true,
-      "changementDirectionApres": 8.2,
-      "normeVent": 0.025,
-      "deriveNeigeVersLEst": 58.7
+      "changementDirectionApres": 11.8,
+      "normeVent": 0.033,
+      "deriveNeigeVersLEst": 59.1
     },
     {
       "test": "Hiver : nuit hors du rayon de vision du chien (220 px), jamais en vision IA ; le corps du loup n’est pas dessiné dans la nuit (seuls ses yeux)",
@@ -818,6 +818,20 @@
         "sauts": 0
       },
       "belierChienLoin": false
+    },
+    {
+      "test": "Pré trop encombré : message au joueur sur la carte de départ, Commencer désactivé, aucune erreur ; obstacles retirés : manche normale",
+      "message": "Le pré est trop encombré pour placer tout le troupeau. Retirez des obstacles (clic droit dessus) ou réduisez l’effectif dans les réglages, puis recommencez (R).",
+      "visible": true,
+      "boutonInactif": true,
+      "carte": true,
+      "espaceDemarre": false,
+      "apresRetrait": {
+        "visible": false,
+        "boutonInactif": false,
+        "troupeau": 35,
+        "attendu": 35
+      }
     }
   ],
   "errors": [],

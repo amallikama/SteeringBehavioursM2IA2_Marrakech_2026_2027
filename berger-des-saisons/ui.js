@@ -165,6 +165,11 @@ class UI {
     this.intro.querySelector('#intro-objective').textContent = `${currentSeason.objective}.`;
     this.intro.querySelector('#intro-herd').textContent = `Troupeau : ${herd.length} animaux` +
       (campaign.active && campaign.entering ? ' (les survivants de la saison précédente)' : '');
+    // Pré trop encombré : message au joueur, « Commencer » désactivé.
+    const warning = this.intro.querySelector('#intro-warning');
+    warning.textContent = placementProblem || '';
+    warning.hidden = !placementProblem;
+    this.intro.querySelector('#start-round').disabled = Boolean(placementProblem);
     this.intro.hidden = false;
     this.banner.hidden = true;
   }

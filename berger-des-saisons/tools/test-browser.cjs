@@ -1432,6 +1432,30 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     assert(!entry.autumn.arrive && !entry.autumn.agneau && !entry.autumn.moutonRentre, JSON.stringify(entry.autumn));
     assert.equal(entry.belierChienLoin, false);
     results.push({ test: 'Cercle d’entrée : mouton et agneau rentrent seuls (arrive, sans saut), fuite et peur coupées ; sans effet porte fermée ; bélier seulement chien proche', ...entry });
+
+    // Finition : pré saturé d’obstacles posés par le joueur (hiver) → message sur la carte de départ,
+    // « Commencer » et Espace sans effet, aucune erreur console ; obstacles retirés → manche normale.
+    await page.evaluate(() => { playSeason('winter'); });
+    await page.waitForTimeout(600);
+    const crowded = await page.evaluate(() => {
+      for (let x = 60; x < 1000; x += 90) for (let y = 60; y < 700; y += 90) {
+        const o = new Obstacle(x, y, 44, 'green'); o.placedByPlayer = true; obstacles.push(o);
+      }
+      restart();
+      return { message: document.getElementById('intro-warning').textContent, visible: !document.getElementById('intro-warning').hidden,
+        boutonInactif: document.getElementById('start-round').disabled, carte: !document.getElementById('intro').hidden };
+    });
+    await page.keyboard.press('Space');
+    const afterSpace = await page.evaluate(() => started);
+    const cleared = await page.evaluate(() => {
+      clearPlayerObstacles(); restart();
+      return { visible: !document.getElementById('intro-warning').hidden, boutonInactif: document.getElementById('start-round').disabled,
+        troupeau: herd.length, attendu: 1 + CONFIG.sheep.count + CONFIG.lamb.count };
+    });
+    assert(crowded.visible && crowded.boutonInactif && crowded.carte && /trop encombré/.test(crowded.message), JSON.stringify(crowded));
+    assert.equal(afterSpace, false);
+    assert.deepEqual([cleared.visible, cleared.boutonInactif, cleared.troupeau], [false, false, cleared.attendu]);
+    results.push({ test: 'Pré trop encombré : message au joueur sur la carte de départ, Commencer désactivé, aucune erreur ; obstacles retirés : manche normale', ...crowded, espaceDemarre: afterSpace, apresRetrait: cleared });
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test

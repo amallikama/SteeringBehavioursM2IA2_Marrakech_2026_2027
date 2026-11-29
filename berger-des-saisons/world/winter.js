@@ -53,8 +53,8 @@ class Winter extends Season {
         return { ...c.spawn, groups, groupRadius: r, ram: groups[0] };
       }
     }
-    // Une carte saturée ne doit jamais démarrer silencieusement avec moins de groupes.
-    throw new Error('Six groupes impossibles : retirez les obstacles ajoutés au pré.');
+    // Une carte saturée ne doit jamais démarrer silencieusement avec moins de groupes : message au joueur.
+    return placementFailed();
   }
 
   dogStart() { return CONFIG.winter.dogStart; }

@@ -34,6 +34,7 @@
     .card h2 { font: 30px/1.1 Georgia, serif; margin: 4px 0 8px; }
     .card p { margin: 6px 0; font-size: 14px; }
     .card .hint { color: #6b765d; font-size: 12px; }
+    .card .warning { color: #9b2c1f; font-size: 13px; font-weight: 600; max-width: 360px; }
     .card button { font-size: 13px; padding: 7px 14px; }
     .card button:disabled { opacity: .5; cursor: not-allowed; }
     .stars { font-size: 28px; letter-spacing: 4px; color: #d9a032; }
@@ -131,6 +132,7 @@
       <h2 id="intro-title">Printemps</h2>
       <p id="intro-objective">Rentrez tout le troupeau dans l’enclos.</p>
       <p class="hint" id="intro-herd"></p>
+      <p class="warning" id="intro-warning" role="alert" hidden></p>
       <p class="hint">Souris : le chien · clic ou Espace : aboyer · Maj : sprint</p>
       <button id="start-round" type="button">Commencer</button> <span class="hint"><kbd>Espace</kbd></span>
       <button id="home-from-intro" type="button">Accueil</button>
