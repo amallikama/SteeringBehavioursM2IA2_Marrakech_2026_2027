@@ -25,6 +25,9 @@ class Ram extends Sheep {
 
   settings() { return CONFIG.ram; }
 
+  // Le bélier n’entre que poussé : cercle d’entrée seulement si le chien est dans son rayon de peur.
+  canEnter() { return this.pos.dist(this.dog.pos) < CONFIG.sheep.fearRadius * this.traits.fearRadius; }
+
   // copié de prof-buffa/3-Arrival/cockroachLeader.js
   // Centre du cercle placé à frontZoneDistance devant le leader, dans sa direction de marche.
   getFrontExclusionCenter() {

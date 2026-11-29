@@ -148,7 +148,7 @@ Le propriétaire décrira la version 3D après l’étape 9 ; elle sera faite da
 Demande du propriétaire : terminer le projet 2D, un commit par étape, sans push ni 3D.
 - [DONE] 1 — Hiver gagnable : seulement CONFIG.winter (4 groupes, 140 px, leaderSight 260, loup à 40 s, tempête 360 s, étoiles 180/270). Mesures : tools/measure-winter.cjs, verification/hiver-mesure-etape-1.json.
 - [DONE] 2 — Non-régression avec flee/evade du professeur : aucune saison ne casse (victoires du chien scripté : printemps 21 contre 15, automne 25 contre 19, hiver 17 contre 9, été 0 et 0) ; copies exactes conservées. verification/non-regression-flee-evade.json.
-- [TODO] 3 — Cercle d’entrée devant la porte.
+- [DONE] 3 — Cercle d’entrée devant la porte (rayon 70 px, centre 50 px devant la porte, CONFIG.enclosure) : arrive vers le fond de l’enclos, fuite et peur coupées, porte ouverte seulement, bélier seulement chien dans son rayon de peur ; MODIF sur l’activation des poids. Étoiles de l’hiver 120/240. Hiver : 19/30 victoires, médiane 87 s ; printemps 23/30, médiane 32 s.
 - [TODO] 4 — Message au joueur si la carte est trop encombrée.
 - [TODO] 5 — Ménage des fichiers de travail.
 - [TODO] 6 — README final.

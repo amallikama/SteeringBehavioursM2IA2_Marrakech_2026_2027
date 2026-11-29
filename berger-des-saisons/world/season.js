@@ -73,6 +73,9 @@ class Season {
   // Titre de l’écran de défaite.
   defeatText() { return `${this.name} perdu : trop de moutons emportés`; }
 
+  // Porte de l’enclos ouverte ? Toujours par défaut (fermée en automne pendant la protection).
+  gateOpen() { return true; }
+
   // Un mouton suit-il le bélier ? Toujours par défaut (en hiver, seulement s’il le voit).
   followsLeader(animal) { return true; }
 

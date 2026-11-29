@@ -52,6 +52,10 @@ class Sheep extends Vehicle {
     // obstacles : tableau global du sketch (piquets, buissons des coins, obstacles du joueur).
     this.behaviors.add('avoid', () => this.avoidCorrige(obstacles), w.avoid);
     this.behaviors.add('graze', () => this.arrive(this.flower.pos, 0), w.graze);
+    // Cercle d’entrée : arrive (dossier 3) vers le fond de l’enclos.
+    this.behaviors.add('enter', () => this.arrive(enclosure.backPoint(), 0), w.enter);
+    this.entering = false; // Vrai tant que l’animal est dans le cercle d’entrée.
+    this.suspended = new Set(); // Comportements éteints par le cercle, rallumés à sa sortie.
     // Pont (été) : arrive sur le point situé d px derrière l’animal qui le précède, dans l’axe du pont.
     // (arrive(précédent, d), essayé d’abord, laissait jusqu’à 5 moutons de front : variante décidée.)
     this.behaviors.add('bridge', () => this.arrive(this.bridgeTarget(), 0), w.bridge);
@@ -66,7 +70,38 @@ class Sheep extends Vehicle {
     this.behaviors.deactivate('graze');
     this.behaviors.deactivate('evadeFront');
     this.behaviors.deactivate('place');
+    this.behaviors.deactivate('enter');
     if (!leader) this.behaviors.deactivate('followLeader');
+  }
+
+  // Le cercle d’entrée s’applique-t-il ? Toujours pour un mouton ou un agneau (le bélier redéfinit).
+  canEnter() { return true; }
+
+  // Cercle d’entrée devant la porte ouverte : l’animal qui y entre rentre seul. Seuls « enter »
+  // (arrive vers le fond de l’enclos), separation, avoid et boundaries restent ; fuite et peur sont
+  // coupées. Marge de 20 px à la sortie pour éviter un va-et-vient sur le bord. Retourne vrai dedans.
+  updateEntry() {
+    const inside = season.gateOpen() && this.canEnter() && enclosure.inEntry(this.pos, this.entering ? 20 : 0);
+    if (!inside) {
+      if (this.entering) {
+        this.behaviors.deactivate('enter'); // MODIF : activation des poids, l’animal sort du cercle d’entrée.
+        for (const name of this.suspended) this.behaviors.activate(name); // MODIF : activation des poids, comportements d’avant le cercle rallumés.
+        this.suspended.clear();
+        this.entering = false;
+      }
+      return false;
+    }
+    if (!this.entering) { this.releaseFlower(); this.entering = true; }
+    this.fear = 0;
+    this.panicTime = 0;
+    const kept = ['enter', 'separation', 'avoid', 'boundaries'];
+    for (const behavior of this.behaviors.entries.values()) {
+      if (!behavior.active || kept.includes(behavior.name)) continue;
+      this.suspended.add(behavior.name);
+      this.behaviors.deactivate(behavior.name); // MODIF : activation des poids, fuite, peur et troupeau coupés dans le cercle d’entrée.
+    }
+    this.behaviors.activate('enter'); // MODIF : activation des poids, arrive vers le fond de l’enclos.
+    return true;
   }
 
   // Paramètres de l’espèce ; le bélier et l’agneau renvoient les leurs.
@@ -140,6 +175,7 @@ class Sheep extends Vehicle {
     this.perceptionRadius = CONFIG.sheep.perceptionRadius;
     if (this.penned) { this.fear = 0; this.panicTime = 0; return; } // Dans l’enclos, seul « place » reste actif.
     if (panicking) this.panicTime = Math.max(0, this.panicTime - dt);
+    if (this.updateEntry()) return; // Dans le cercle d’entrée : il rentre seul.
     const dx = this.pos.x - this.dog.pos.x;
     const dy = this.pos.y - this.dog.pos.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -313,6 +349,8 @@ class Sheep extends Vehicle {
     this.penned = true;
     this.place = place;
     this.fear = 0;
+    this.entering = false;
+    this.suspended.clear();
     for (const behavior of this.behaviors.entries.values()) {
       if (behavior.name === 'place') this.behaviors.activate('place');
       else if (behavior.active) this.behaviors.deactivate(behavior.name);

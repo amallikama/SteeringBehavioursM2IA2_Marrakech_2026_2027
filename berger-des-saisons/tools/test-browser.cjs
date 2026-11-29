@@ -1398,6 +1398,40 @@ await page.evaluate(() => { const d = document.getElementById('controls'); const
     const interrupt = await page.evaluate(() => { const before = campaign.active; setSheepCount(31); const res = { avant: before, apres: campaign.active, message: ui.status.textContent }; setSheepCount(30); return res; });
     assert.deepEqual([interrupt.avant, interrupt.apres], [true, false]);
     results.push({ test: 'Accueil : meilleure année et meilleures étoiles par saison ; changer l’effectif interrompt l’année', ...after, interruption: interrupt });
+
+    // Finition : cercle d’entrée devant la porte. Un mouton et un agneau posés dedans, chien tout près
+    // (peur), rentrent seuls par arrive, sans saut de position ; fuite et peur coupées. Porte fermée
+    // (automne, phase 1) : aucun effet. Bélier : seulement si le chien est dans son rayon de peur.
+    const entry = await page.evaluate(() => {
+      const out = {};
+      for (const name of ['spring', 'autumn']) {
+        playSeason(name); startRound();
+        const c = enclosure.entryCenter(), s = sheep[0], l = lambs[0];
+        herd.forEach((a, i) => { if (a !== s && a !== l) a.pos.set(200 + (i % 10) * 25, 100 + Math.floor(i / 10) * 25); });
+        s.pos.set(c.x - 30, c.y + 10); s.vel.set(-1, 0); l.pos.set(c.x - 20, c.y - 30); l.vel.set(0, 0);
+        dog.pos.set(c.x - 60, c.y); target.set(c.x - 60, c.y);
+        ram.pos.set(c.x, c.y + 40); ram.vel.set(0, 0);
+        stepWorld(1 / 60);
+        const first = { porteOuverte: season.gateOpen(), arrive: s.behaviors.getBehavior('enter').active,
+          fuite: s.behaviors.getBehavior('flee').active, peur: s.fear, agneau: l.behaviors.getBehavior('enter').active,
+          belierChienProche: ram.behaviors.getBehavior('enter').active };
+        let sauts = 0, prev = s.pos.copy();
+        for (let f = 0; f < 60 * 15 && !s.penned; f++) { stepWorld(1 / 60); if (s.pos.dist(prev) > 4) sauts++; prev = s.pos.copy(); }
+        for (let f = 0; f < 60 * 10 && !l.penned; f++) stepWorld(1 / 60);
+        out[name] = { ...first, moutonRentre: s.penned, agneauRentre: l.penned, sauts };
+      }
+      playSeason('spring'); startRound();
+      ram.pos.set(enclosure.entryCenter().x, enclosure.entryCenter().y); dog.pos.set(100, 100); target.set(100, 100);
+      stepWorld(1 / 60);
+      out.belierChienLoin = ram.behaviors.getBehavior('enter').active;
+      return out;
+    });
+    assert.deepEqual(entry.spring, { porteOuverte: true, arrive: true, fuite: false, peur: 0, agneau: true, belierChienProche: true,
+      moutonRentre: true, agneauRentre: true, sauts: 0 });
+    assert.equal(entry.autumn.porteOuverte, false);
+    assert(!entry.autumn.arrive && !entry.autumn.agneau && !entry.autumn.moutonRentre, JSON.stringify(entry.autumn));
+    assert.equal(entry.belierChienLoin, false);
+    results.push({ test: 'Cercle d’entrée : mouton et agneau rentrent seuls (arrive, sans saut), fuite et peur coupées ; sans effet porte fermée ; bélier seulement chien proche', ...entry });
     assert.deepEqual(errors, []);
     assert.deepEqual(consoleMessages.filter(m => m.type === 'warning'), []);
     // Captures écrites seulement à la fin : un fichier créé dans le dépôt en cours de test

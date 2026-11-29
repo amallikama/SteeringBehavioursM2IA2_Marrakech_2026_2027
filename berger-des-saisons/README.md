@@ -21,7 +21,7 @@ L’accueil propose **L’année du berger** (les quatre saisons à la suite ; l
 | Automne | Protéger le troupeau 2 minutes, puis le rentrer | Trois loups (dominant, opportuniste, prudent) chassent le mouton isolé ; pertes et défaite possible ; pluie fine, brouillard, feuilles. |
 | Hiver | Ramener le troupeau à la bergerie avant la tempête (6 min) | Troupeau dispersé en 4 groupes ; un mouton ne suit le bélier que s’il le voit ; nuit : on ne voit bien qu’autour du chien ; glace où l’on glisse ; vent en rafales ; congères ; un loup solitaire dont on ne voit que les yeux. |
 
-Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser (sans chien, aucune victoire).
+Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser (sans chien, aucune victoire). Devant la porte ouverte, un **cercle d’entrée** (visible en vision IA) : un mouton ou un agneau qui y arrive rentre seul jusqu’au fond de l’enclos ; le bélier seulement si le chien est tout près.
 
 ## Commandes
 
@@ -51,6 +51,7 @@ Tous les comportements viennent des dossiers du professeur (`prof-buffa/`), copi
 | | | flee du chien (copie exacte), proportionnel à la proximité | 1-Seek |
 | | | suivi du bélier : place derrière lui, fuite du cercle devant lui | 3-Arrival (cockroachLeader, cockroachSoldier) |
 | | | arrive vers sa place dans l’enclos | 3-Arrival |
+| | | cercle d’entrée : arrive vers le fond de l’enclos (fuite et peur coupées) | 3-Arrival |
 | | | avoidCorrige, boundaries | 6-ObstacleAvoidance |
 | | Bélier | wander | 4-Wander |
 | | Agneaux | arrive(mère, d) | 3-Arrival_correction (snake.js) |
@@ -110,7 +111,7 @@ Mesures principales (détails dans ARCHITECTURE.md) :
 - 60 images/s dans les quatre saisons avec 60 moutons, 10 agneaux et tous les effets (3,4 à 3,9 ms de calcul par image, 4,6 à 5,0 ms en vision IA ; Chrome headless).
 - Automne, chien scripté : 1 à 6 pertes (médiane 2) ; sans chien : 7 à 13 pertes, aucune victoire.
 - flee/evade du professeur contre l’ancienne correction MODIF (29 novembre 2026, 30 graines, chien scripté) : printemps 21 contre 15 victoires, automne 25 contre 19 (7,3 contre 6,8 pertes), hiver 17 contre 9 ; été 0 dans les deux cas (le chien scripté ne sait pas passer le pont) ; aucune victoire sans chien. Détails : [non-regression-flee-evade.json](verification/non-regression-flee-evade.json).
-- Hiver (29 novembre 2026, `tools/measure-winter.cjs`, 30 graines reproductibles) : chien scripté 17 victoires sur 30 avant la tempête, médiane 208 s, 1,5 perte en moyenne ; sans chien : aucune victoire.
+- Hiver (29 novembre 2026, `tools/measure-winter.cjs`, 30 graines reproductibles, avec le cercle d’entrée) : chien scripté 19 victoires sur 30 avant la tempête, médiane 87 s, 1,2 perte en moyenne (4 au plus) ; sans chien : aucune victoire. Détails : [hiver-mesure.json](verification/hiver-mesure.json).
 
 Résultats et captures : [étape 9](verification/browser-results-etape-9.json) · accueil : [capture](verification/etape-9-accueil.png), [choix des saisons](verification/etape-9-choix.png), [bilan de l’année](verification/etape-9-bilan.png) · hiver : [capture](verification/etape-8-hiver.png), [vision IA](verification/etape-8-hiver-debug.png) · décor : [automne](verification/etape-8-automne-decor.png), [printemps](verification/etape-8-printemps-decor.png) · automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · été : [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · printemps : [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · [sortie de compare-prof](verification/compare-prof.txt).
 

@@ -64,6 +64,9 @@ class Autumn extends Season {
   predators() { return this.pack.predators(); }
   onBark(pos) { this.pack.onBark(pos); }
 
+  // Porte fermée par la barrière en phase 1.
+  gateOpen() { return this.phase === 2; }
+
   // Victoire seulement en phase 2, quand tous les survivants sont dans l’enclos.
   isWon(penned, total) { return this.phase === 2 && total > 0 && penned >= total; }
 

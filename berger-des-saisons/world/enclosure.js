@@ -57,6 +57,22 @@ class Enclosure {
     return Math.abs(pos.x - this.x) < depth && pos.y > this.gateTop && pos.y < this.gateBottom;
   }
 
+  // Centre du cercle d’entrée, entryOffset px devant le milieu de la porte.
+  entryCenter() {
+    return createVector(this.x - CONFIG.enclosure.entryOffset, (this.gateTop + this.gateBottom) / 2);
+  }
+
+  // Vrai si la position est dans le cercle d’entrée (élargi de `margin` px).
+  inEntry(pos, margin = 0) {
+    const c = this.entryCenter(), r = CONFIG.enclosure.entryRadius + margin;
+    return (pos.x - c.x) ** 2 + (pos.y - c.y) ** 2 < r * r;
+  }
+
+  // Cible de l’arrive des animaux du cercle : le fond de l’enclos, face à la porte.
+  backPoint() {
+    return createVector(this.x + this.w - CONFIG.enclosure.backOffset, (this.gateTop + this.gateBottom) / 2);
+  }
+
   // Vrai si un disque (centre, rayon) passe à moins de `margin` px de l’enclos : sert à refuser
   // un obstacle du joueur qui boucherait la clôture ou la porte.
   overlapsCircle(center, radius, margin) {
@@ -147,6 +163,19 @@ class Enclosure {
     textAlign(CENTER);
     text(season.settings.enclosureLabel || 'ENCLOS', this.x + this.w / 2, this.y + this.h + 24); // « BERGERIE » en hiver.
     if (Vehicle.debug && CONFIG.debugLayers.enclosure) { // Calque « enclos et places ».
+      if (season.gateOpen()) { // Cercle d’entrée, seulement porte ouverte.
+        const c = this.entryCenter(), back = this.backPoint();
+        noFill();
+        stroke(57, 126, 72, 170);
+        strokeWeight(1.5);
+        drawingContext.setLineDash([6, 5]);
+        circle(c.x, c.y, CONFIG.enclosure.entryRadius * 2);
+        drawingContext.setLineDash([]);
+        line(c.x, c.y, back.x, back.y);
+        noStroke();
+        fill(57, 126, 72, 200);
+        text('entrée', c.x, c.y - CONFIG.enclosure.entryRadius - 6);
+      }
       for (const p of this.places) {
         fill(p.animal ? 'rgba(57,126,72,0.7)' : 'rgba(37,59,49,0.25)');
         circle(p.pos.x, p.pos.y, 4);

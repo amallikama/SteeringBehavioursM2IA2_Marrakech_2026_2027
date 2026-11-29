@@ -52,13 +52,16 @@ const CONFIG = {
   // Poids partagés par tout le troupeau ; un animal n’utilise que les comportements qu’il possède.
   flockWeights: { separation: 1.6, align: 1, cohesion: 0.7, flee: 3.5, boundaries: 3,
     followLeader: 1.2, evadeFront: 2, wander: 1, followMother: 2, place: 1, avoid: 3, graze: 1.5,
-    bridge: 2, current: 1, wind: 1 },
+    bridge: 2, current: 1, wind: 1, enter: 2 },
   // Enclos à droite du pré, porte de 120 px sur le côté gauche ; places espacées en grille. Son fond
   // (1050 + 202 = 1252, piquets jusqu’à 1260) laisse une bande de 20 px jusqu’au bord : elle est bouchée
   // par corners.backStrip et Enclosure.keepInField (étape 9 ; des animaux y restaient coincés).
   // La clôture est faite de piquets Obstacle (rayon postRadius, tous les postSpacing px).
   enclosure: { x: 1050, y: 190, w: 202, h: 340, gateWidth: 120, spacing: 22,
-    postRadius: 8, postSpacing: 12, postColor: '#7a5a33' },
+    postRadius: 8, postSpacing: 12, postColor: '#7a5a33',
+    // Cercle d’entrée devant la porte (finition) : centre entryOffset px à gauche de la porte, rayon
+    // entryRadius. Un animal qui y entre, porte ouverte, rentre seul (arrive vers backOffset px du fond).
+    entryRadius: 70, entryOffset: 50, backOffset: 30 },
   // Buissons Obstacle centrés sur les 4 coins : boundaries du cours ne corrige qu’un axe dans un coin.
   // backStrip : deux buissons qui bouchent les deux bouts de la bande de 20 px entre le fond de l’enclos
   // (piquets jusqu’à x = 1260) et le bord du pré, où le chien ne passe pas (mesuré : des animaux y
@@ -96,7 +99,7 @@ const CONFIG = {
       scenery: { look: 'autumn', trees: [[160, 150, 30], [620, 84, 26], [900, 600, 28], [170, 590, 28]], weather: 'rain', fog: true } },
     // Hiver : étoiles selon le temps (stars), limitées par les pertes (lossStars, comme en automne).
     winter: { name: 'Hiver', objective: 'Ramenez le troupeau à la bergerie malgré la nuit et le vent', flowerCount: 0,
-      stars: [180, 270], lossStars: [0, 2], bestTimeKey: 'berger-des-saisons.meilleur-temps.hiver', enclosureLabel: 'BERGERIE',
+      stars: [120, 240], lossStars: [0, 2], bestTimeKey: 'berger-des-saisons.meilleur-temps.hiver', enclosureLabel: 'BERGERIE',
       nextHint: 'Dernière saison de l’année.',
       palette: { field: '#e9eef5', stripes: 'rgba(150, 170, 200, 0.16)', border: '#9fb0c6', text: '#5d6e86',
         ice: '#cfe3f2', iceEdge: '#a9c8de', cracks: 'rgba(255, 255, 255, 0.85)', drift: '#fbfdff', driftShadow: 'rgba(120, 145, 185, 0.35)' },
@@ -144,6 +147,8 @@ const CONFIG = {
   // Équilibrage mesuré (tools/measure-winter.cjs, 30 graines) : 6 groupes, 220 px, vue 160, loup à 10 s
   // donnaient 1 victoire sur 10 au chien scripté ; 4 groupes, 140 px, vue 260, loup à 40 s : 21 sur 30
   // en 10 min, 80 % du troupeau rentré en 105 s (médiane), 1,8 perte en moyenne, aucune sans chien.
+  // Avec le cercle d’entrée : 19 victoires sur 30 avant la tempête (360 s), dont 10 en moins de 120 s ;
+  // étoiles de l’hiver (CONFIG.seasons.winter.stars) : 3 sous 120 s, 2 sous 240 s.
   winter: {
     river: { x: 600, w: 80 }, iceForce: 0.4, driftSpeed: 0.6,
     drifts: [[330, 590, 85, 48], [820, 230, 95, 52], [880, 590, 80, 45], [420, 150, 70, 40]],
@@ -207,7 +212,7 @@ const CONFIG = {
     separation: '#448bdd', align: '#448bdd', cohesion: '#448bdd',
     boundaries: '#e88732', flock: '#448bdd', arrive: '#397e48', flee: '#d84940',
     followLeader: '#397e48', followMother: '#397e48', place: '#397e48', evadeFront: '#c2410c',
-    wander: '#9362bc', graze: '#d4a017', separate: '#448bdd', bridge: '#397e48', current: '#2f6fb0', follow: '#9362bc',
+    wander: '#9362bc', graze: '#d4a017', separate: '#448bdd', bridge: '#397e48', current: '#2f6fb0', follow: '#9362bc', enter: '#397e48',
     avoid: '#e88732', wind: '#7aa6c8'
   } },
   palette: { field: '#dce8bd', ink: '#253b31', vehicle: '#f4bc55' },
