@@ -135,21 +135,3 @@ Résultats et captures : [étape 9](verification/browser-results-etape-9.json) �
 ### Difficultés
 
 ### Solutions
-
-## Reprise du 25 novembre 2026
-Suivi : [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md). La suite existante passe sur Live Server ; l’équilibrage hivernal modifié reste à mesurer. Dans cet environnement, lancer les tests avec :
-
-```sh
-PLAYWRIGHT_MODULE=/Users/Apple/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright node tools/test-browser.cjs
-```
-
-Live Server doit servir le dépôt parent sur le port 5501. Le chemin Playwright est propre à cet environnement ; ailleurs installer Playwright ou fournir PLAYWRIGHT_MODULE.
-
-## Priorité pédagogique — 25 novembre 2026
-Rapport PEDAGOGICAL_COMPLIANCE.md créé avec originaux, versions actuelles, diffs exacts et analyse des 16 adaptations. Nouvel outil tools/pedagogical_audit.py (--check) : contrôle des empreintes des fichiers sources complets et du rapport. Deux audits passent : 22 extraits identiques, 16 adaptations tracées. Cela ne constitue pas une validation par le professeur. BehaviorManager original non retrouvé dans prof-buffa ; provenance à confirmer. Aucun changement du moteur ni restauration effectuée. Suite : arbitrer les écarts de formule flee/evade avant tout nouvel équilibrage dépendant de leur comportement ; poursuivre les tests de placement indépendants.
-
-## Restauration pédagogique autorisée — 25 novembre 2026
-Seuls flee et evade ont été recopiés exactement depuis prof-buffa/1-Seek/vehicle.js et prof-buffa/2-PursueEvade/vehicle.js. Sauvegarde préalable : verification/avant-restauration/vehicle.js et rapport précédent. Comparaison : 60 groupes réussis avant, 60 après ; zéro erreur et avertissement après restauration. Suite existante sur Live Server : quatre saisons, agents, contrôles, campagne et stockage couverts ; ne prouve pas la jouabilité humaine de l’hiver. Audits : 24 extraits identiques, 14 adaptations restantes, SHA-256 conforme. Analyse des versions Vehicle et classement historique des 16 adaptations : verification/analyse-vehicle.md. BehaviorManager : provenance originale non confirmée. Aucun autre changement de code pédagogique autorisé ou réalisé. Prochaine action : tests déterministes de placement hivernal et équilibrage externe, sans changer les formules restaurées.
-
-## Placement hivernal et série de référence — 25 novembre 2026
-freeSpot sécurisé, dispersion circulaire et six groupes complets ou refus explicite. 30 simulations avec pilote et 30 sans : aucune victoire, toutes par tempête ; aucune erreur console. Non-régression : 60 groupes réussis. Résultats, définitions et limites dans verification/rapport-hiver-placement.md. L’hiver reste en cours, pas de migration 3D. Aucun extrait pédagogique modifié ; 24 identiques protégés par le contrôle existant. Recherche historique locale prof-buffa (-G class/function BehaviorManager) : aucun original retrouvé ; provenance non confirmée. Prochaine action : mesures de regroupement global et collisions puis variantes de pilote et paramètres externes.

@@ -150,5 +150,5 @@ Demande du propriétaire : terminer le projet 2D, un commit par étape, sans pus
 - [DONE] 2 — Non-régression avec flee/evade du professeur : aucune saison ne casse (victoires du chien scripté : printemps 21 contre 15, automne 25 contre 19, hiver 17 contre 9, été 0 et 0) ; copies exactes conservées. verification/non-regression-flee-evade.json.
 - [DONE] 3 — Cercle d’entrée devant la porte (rayon 70 px, centre 50 px devant la porte, CONFIG.enclosure) : arrive vers le fond de l’enclos, fuite et peur coupées, porte ouverte seulement, bélier seulement chien dans son rayon de peur ; MODIF sur l’activation des poids. Étoiles de l’hiver 120/240. Hiver : 19/30 victoires, médiane 87 s ; printemps 23/30, médiane 32 s.
 - [DONE] 4 — Pré trop encombré : message sur la carte de départ, « Commencer » désactivé, plus d’erreur console (placementFailed marquée, attrapée par buildHerd ; même chemin pour les groupes de l’hiver). Test ajouté.
-- [TODO] 5 — Ménage des fichiers de travail.
+- [DONE] 5 — Ménage : fichiers de travail dans verification/archives/ (ignoré par git, non publié) ; état dans HANDOFF.md seulement (renvoi depuis le HANDOFF de la racine) ; paragraphes d’état dupliqués retirés du README et d’ARCHITECTURE.
 - [TODO] 6 — README final.

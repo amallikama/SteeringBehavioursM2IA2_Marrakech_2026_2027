@@ -2,3 +2,7 @@
 .vscode/
 .DS_Store
 .vscode/
+
+# Fichiers de travail non publiés (Berger des Saisons) et images de référence téléchargées
+berger-des-saisons/verification/archives/
+berger-des-saisons/assets/reference/

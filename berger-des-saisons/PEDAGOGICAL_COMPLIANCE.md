@@ -1922,7 +1922,7 @@ Identique (diff vide).
 
 ## Bilan
 
-24 extraits identiques ; 14 adaptations examinées. flee et evade restaurés à l’identique avec autorisation explicite du propriétaire. Sauvegarde dans verification/avant-restauration. Les 16 adaptations historiques sont classées dans verification/analyse-vehicle.md ; seules 14 restent présentes. Toute autre restauration attend une autorisation.
+24 extraits identiques ; 14 adaptations examinées. flee et evade restaurés à l’identique avec autorisation explicite du propriétaire. Non-régression mesurée : verification/non-regression-flee-evade.json. Sur les 16 adaptations historiques, 14 restent présentes. Toute autre restauration attend une autorisation.
 
 ## Contrôle après chaque phase
 

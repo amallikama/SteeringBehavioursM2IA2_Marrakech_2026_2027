@@ -1,3 +1,7 @@
+## Berger des Saisons — état courant
+
+Voir [berger-des-saisons/HANDOFF.md](berger-des-saisons/HANDOFF.md) (paragraphe unique, tenu à jour). Les entrées ci-dessous sont l’historique.
+
 ## Berger des Saisons — étape 9 (accueil, année du berger, bilan) terminée le 25 novembre 2026
 
 - Code : `world/campaign.js` (année : résultats, troupeau d’entrée = survivants, meilleur bilan) ; `sketch.js` (accueil, `playSeason`, `startCampaign`, `enterSeason`, `goToNextSeason`, `seasonWon` signalé une fois, touches 1 à 4, effectif de campagne, buissons solides, `keepInField`) ; `ui.js` (accueil, cartes des saisons, bilan, fondu, carte de départ « L’année du berger · n / 4 ») ; `index.html` (accueil, bilan, fondu, boutons Accueil) ; `world/season.js` (clé de saison, meilleures étoiles), `world/herdRound.js` (`reported`, `readNumber`) ; `config.js` (`campaign`, bergerie, `corners.backStrip`).
