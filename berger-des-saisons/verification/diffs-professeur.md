@@ -4,7 +4,7 @@ Rapport reproductible : `python3 berger-des-saisons/tools/compare_sources.py --c
 
 Les commentaires de provenance placés au-dessus des méthodes sont exclus de la comparaison. Tous les autres écarts, y compris les commentaires MODIF, sont affichés.
 
-Bilan : **22 éléments identiques**, **16 éléments adaptés**.
+Bilan : **24 éléments identiques**, **14 éléments adaptés**.
 
 ## seekOriginal
 
@@ -25,20 +25,7 @@ Source : `1-Seek/vehicle.js`, lignes 86 à 105. SHA-256 de l’extrait : `e8603b
 
 Source : `1-Seek/vehicle.js`, lignes 108 à 111. SHA-256 de l’extrait : `840fba25fb3a0588d0f306e54d5094bd901df6acc693247530ddaa0a27bb7838`.
 
-```diff
---- prof-buffa/1-Seek/vehicle.js
-+++ berger-des-saisons/vehicle.js
-@@ -1,4 +1,8 @@
-   flee(target) {
-     // inverse de seek !
--    return this.seek(target).mult(-1);
-+    let vitesseDesiree = p5.Vector.sub(this.pos, target); // MODIF : implémentation correcte des slides, on inverse la VITESSE DÉSIRÉE et non la force.
-+    vitesseDesiree.setMag(this.maxSpeed); // MODIF : vitesse désirée de norme maxSpeed, à l’opposé de la cible.
-+    let force = p5.Vector.sub(vitesseDesiree, this.vel); // MODIF : pilotage de Reynolds, désirée − vitesse.
-+    force.limit(this.maxForce); // MODIF : force limitée à maxForce.
-+    return force; // MODIF : force de fuite corrigée (non nulle quand le véhicule court vers la cible).
-   }
-```
+**Identique — diff vide.**
 
 ## arrive
 
@@ -105,19 +92,7 @@ Source : `2-PursueEvade/vehicle.js`, lignes 46 à 77. SHA-256 de l’extrait : `
 
 Source : `2-PursueEvade/vehicle.js`, lignes 82 à 86. SHA-256 de l’extrait : `a9ad9209d57bd107dffc84f252f90ee0bf31c4de78fc3ce509e0d4c27c689149`.
 
-```diff
---- prof-buffa/2-PursueEvade/vehicle.js
-+++ berger-des-saisons/vehicle.js
-@@ -1,5 +1,7 @@
-   evade(target) {
-     // TODO : on inverse la logique de pursue
--    let force = this.pursue(target).mult(-1);
-+    let pointPredit = target.vel.copy().mult(20).add(target.pos); // MODIF : implémentation correcte (comme flee) : point prédit de pursue, 20 images d’avance.
-+    let vitesseDesiree = p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed); // MODIF : on inverse la VITESSE DÉSIRÉE vers le point prédit, pas la force.
-+    let force = p5.Vector.sub(vitesseDesiree, this.vel).limit(this.maxForce); // MODIF : pilotage de Reynolds (désirée − vitesse) au lieu de pursue(target).mult(-1).
-     return force;
-   }
-```
+**Identique — diff vide.**
 
 ## computePerfectInterceptionPoint
 
@@ -572,12 +547,12 @@ Lignes `// MODIF` de `entities/` et `world/` (calculs absents du code du profess
 - `entities/sheep.js:59` — `this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.`
 - `entities/sheep.js:61` — `this.behaviors.add('wind', () => season.wind.copy(), w.wind); // MODIF : vent de l’hiver (force constante), absent du code du professeur.`
 - `entities/sheep.js:96` — `const transmitted = other.fearPrev * CONFIG.fearPropagation * other.traits.fearTransmit; // MODIF : propagation de la peur entre voisins, absente du code du professeur.`
-- `entities/sheep.js:241` — `return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.`
-- `entities/sheep.js:248` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
-- `entities/sheep.js:280` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:281` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
-- `entities/sheep.js:299` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
-- `entities/sheep.js:300` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:246` — `return (this.threat.isPredator ? this.evade(this.threat) : this.flee(this.threat.pos)).mult(this.fear); // MODIF : force proportionnelle à la proximité de la menace (flee du chien ou d’une abeille, evade d’un loup), demandée par le propriétaire ; absente du code du professeur.`
+- `entities/sheep.js:253` — `leaderFollowing(leader, snakeHead = null) { // MODIF : nom distinct ; choisit le comportement actif au lieu d’appliquer la force.`
+- `entities/sheep.js:285` — `this.evadeFrontForce = fleeForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:286` — `this.behaviors.activate('evadeFront').deactivate('followLeader'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
+- `entities/sheep.js:304` — `this.followLeaderForce = arriveForce; // MODIF : force mémorisée puis retournée au BehaviorManager, au lieu de applyForce.`
+- `entities/sheep.js:305` — `this.behaviors.activate('followLeader').deactivate('evadeFront'); // MODIF : commutation de comportements au lieu d’appliquer la force.`
 - `world/enclosure.js:86` — `animal.pos.set(post.pos.x + out.x, post.pos.y + out.y); // MODIF : contrainte de collision sur les piquets (écart à la règle « mouvement par forces seulement », comme edges()).`
 - `world/enclosure.js:101` — `if (k === 0) p.x = left; else if (k === 1) p.x = right; else if (k === 2) p.y = top; else p.y = bottom; // MODIF : contrainte de position, les loups restent hors de l’enclos (écart à « mouvement par forces seulement », comme edges()).`
 - `world/enclosure.js:110` — `vehicle.pos.set(constrain(vehicle.pos.x, r, width - r), constrain(vehicle.pos.y, r, height - r)); // MODIF : contrainte de position, le troupeau et le chien restent dans le pré (écart à « mouvement par forces seulement », comme edges()).`

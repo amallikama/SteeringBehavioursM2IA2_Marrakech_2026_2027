@@ -120,17 +120,11 @@ class Vehicle {
     return force;
   }
 
-  // copié de prof-buffa/1-Seek/vehicle.js
-  // Reynolds : vitesse désirée = maxSpeed dans la direction opposée à la cible, puis F = désirée − vel.
-  // Le cours inverse la force du seek (vel − désirée) : nulle pour un véhicule qui fonce déjà sur la
-  // cible. Correction des slides (« implémentation correcte ») : on inverse la vitesse désirée.
+  // Copie exacte restaurée avec autorisation : prof-buffa/1-Seek/vehicle.js.
+  // Force opposée à seek (flee) ou pursue (evade), selon le code original du cours.
   flee(target) {
     // inverse de seek !
-    let vitesseDesiree = p5.Vector.sub(this.pos, target); // MODIF : implémentation correcte des slides, on inverse la VITESSE DÉSIRÉE et non la force.
-    vitesseDesiree.setMag(this.maxSpeed); // MODIF : vitesse désirée de norme maxSpeed, à l’opposé de la cible.
-    let force = p5.Vector.sub(vitesseDesiree, this.vel); // MODIF : pilotage de Reynolds, désirée − vitesse.
-    force.limit(this.maxForce); // MODIF : force limitée à maxForce.
-    return force; // MODIF : force de fuite corrigée (non nulle quand le véhicule court vers la cible).
+    return this.seek(target).mult(-1);
   }
 
   // copié de prof-buffa/3-Arrival/vehicle.js
@@ -234,14 +228,11 @@ class Vehicle {
     return force;
   }
 
-  // copié de prof-buffa/2-PursueEvade/vehicle.js
-  // Reynolds : point prédit de la cible (comme pursue), puis vitesse désirée opposée à ce point.
-  // Le cours inversait la force de pursue : nulle pour un véhicule qui fonce vers le point prédit.
+  // Copie exacte restaurée avec autorisation : prof-buffa/2-PursueEvade/vehicle.js.
+  // Force opposée à seek (flee) ou pursue (evade), selon le code original du cours.
   evade(target) {
     // TODO : on inverse la logique de pursue
-    let pointPredit = target.vel.copy().mult(20).add(target.pos); // MODIF : implémentation correcte (comme flee) : point prédit de pursue, 20 images d’avance.
-    let vitesseDesiree = p5.Vector.sub(this.pos, pointPredit).setMag(this.maxSpeed); // MODIF : on inverse la VITESSE DÉSIRÉE vers le point prédit, pas la force.
-    let force = p5.Vector.sub(vitesseDesiree, this.vel).limit(this.maxForce); // MODIF : pilotage de Reynolds (désirée − vitesse) au lieu de pursue(target).mult(-1).
+    let force = this.pursue(target).mult(-1);
     return force;
   }
 
