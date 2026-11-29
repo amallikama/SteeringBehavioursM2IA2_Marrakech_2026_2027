@@ -7,6 +7,7 @@
 - Étape 4 : placement impossible signalé au joueur (`#intro-warning`, « Commencer » désactivé) au lieu d’une erreur console ; `placeAnimals` séparé de `buildHerd`.
 - Étape 5 : ménage ; fichiers de travail dans `verification/archives/` (ignoré), `assets/reference/` ignoré (images téléchargées, non publiées) ; état unique dans `HANDOFF.md`.
 - Étape 6 : README final (MODIF par catégorie, BehaviorManager, mesures, liens à compléter, MON EXPERIENCE laissée au propriétaire).
+- Correctif des tests : les tests qui coupent la mise en enclos (suivi du bélier, agneaux, cohérence de fuite, broutage) coupent aussi le cercle d’entrée ; échecs aléatoires trouvés après l’étape 3 (2 sur 12 passages), 0 sur 10 ensuite.
 
 ## 25 novembre 2026 — reprise
 - flee et evade recopiés à l’identique du professeur (restauration autorisée) ; audit `tools/pedagogical_audit.py`.

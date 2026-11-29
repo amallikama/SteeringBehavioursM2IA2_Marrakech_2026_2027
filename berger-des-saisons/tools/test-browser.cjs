@@ -384,14 +384,18 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       for (const f of flowers) f.pos.set(-500, -500);
       // Les murs ne sont pas solides avant l’étape 3 : le bélier peut entrer seul dans l’enclos en
       // errant et y entraîner le troupeau. Pour isoler le suivi, la détection est coupée 20 s.
-      const contains = enclosure.contains;
+      // Le cercle d’entrée (finition) est coupé aussi : il enverrait au fond de l’enclos les moutons
+      // amenés devant la porte par le bélier, au lieu de mesurer leur suivi.
+      const contains = enclosure.contains, inEntry = enclosure.inEntry;
       enclosure.contains = () => false;
+      enclosure.inEntry = () => false;
       let ramOutside = 0;
       for (let i = 0; i < 1200; i++) {
         stepWorld(1 / 60);
         if (ram.pos.x < 0 || ram.pos.x > width || ram.pos.y < 0 || ram.pos.y > height) ramOutside++;
       }
       enclosure.contains = contains;
+      enclosure.inEntry = inEntry;
       const free = sheep.filter(s => !s.penned);
       const d = free.map(s => s.pos.dist(ram.pos));
       return {
@@ -437,13 +441,15 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       restart();
       dog.pos.set(40, 40); target.set(40, 40);
       const ds = [];
-      const contains = enclosure.contains;
+      const contains = enclosure.contains, inEntry = enclosure.inEntry; // Cercle d’entrée coupé aussi.
       enclosure.contains = () => false;
+      enclosure.inEntry = () => false;
       for (let i = 0; i < 900; i++) {
         stepWorld(1 / 60);
         if (i > 300 && i % 30 === 0) for (const l of lambs) ds.push(l.pos.dist(l.mother.pos));
       }
       enclosure.contains = contains;
+      enclosure.inEntry = inEntry;
       ds.sort((a, b) => a - b);
       return { agneaux: lambs.length, mediane: Math.round(ds[ds.length >> 1]), d: CONFIG.lamb.distance };
     });
@@ -703,7 +709,10 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
     const coherence = await page.evaluate(() => {
       // Le troupeau regroupé, le chien à 120 px à l’ouest de son centre, un aboiement. Direction de fuite
       // = moyenne, sur toute la seconde de panique, des déplacements image par image du centre ; 5 essais.
-      const contains = enclosure.contains; enclosure.contains = () => false;
+      // Cercle d’entrée coupé aussi (il annule la peur devant la porte).
+      const contains = enclosure.contains, inEntry = enclosure.inEntry;
+      enclosure.contains = () => false;
+      enclosure.inEntry = () => false;
       const essais = [];
       for (let t = 0; t < 8; t++) {
         restart();
@@ -736,6 +745,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
           etalementApres: Math.round(spread(c1)), deplacementCentre: Math.round(p5.Vector.sub(c1, c0).dot(away)) });
       }
       enclosure.contains = contains;
+      enclosure.inEntry = inEntry;
       return essais;
     });
     // Seuils tirés d’une distribution de 40 essais (ARCHITECTURE.md), avec marge : direction moyenne sur
@@ -783,7 +793,9 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
     const grazeFix = await page.evaluate(() => {
       // Séparation adoucie vers la fleur : 60 s sans chien à proximité, enclos ignoré.
-      const contains = enclosure.contains; enclosure.contains = () => false;
+      const contains = enclosure.contains, inEntry = enclosure.inEntry; // Cercle d’entrée coupé aussi.
+      enclosure.contains = () => false;
+      enclosure.inEntry = () => false;
       restart();
       dog.pos.set(1220, 660); target.set(1220, 660);
       for (let i = 0; i < 3600; i++) stepWorld(1 / 60);
@@ -793,6 +805,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
         separationDesBrouteurs: grazing.map(s => s.behaviors.getBehavior('separation').weight)[0] ?? null,
         separationDesAutres: sheep.find(s => !s.flower && !s.penned)?.behaviors.getBehavior('separation').weight };
       enclosure.contains = contains;
+      enclosure.inEntry = inEntry;
       return r;
     });
     assert(grazeFix.mangees + grazeFix.abandons >= 10 && grazeFix.reussite >= 80, JSON.stringify(grazeFix));
