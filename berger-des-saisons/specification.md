@@ -151,4 +151,4 @@ Demande du propriétaire : terminer le projet 2D, un commit par étape, sans pus
 - [DONE] 3 — Cercle d’entrée devant la porte (rayon 70 px, centre 50 px devant la porte, CONFIG.enclosure) : arrive vers le fond de l’enclos, fuite et peur coupées, porte ouverte seulement, bélier seulement chien dans son rayon de peur ; MODIF sur l’activation des poids. Étoiles de l’hiver 120/240. Hiver : 19/30 victoires, médiane 87 s ; printemps 23/30, médiane 32 s.
 - [DONE] 4 — Pré trop encombré : message sur la carte de départ, « Commencer » désactivé, plus d’erreur console (placementFailed marquée, attrapée par buildHerd ; même chemin pour les groupes de l’hiver). Test ajouté.
 - [DONE] 5 — Ménage : fichiers de travail dans verification/archives/ (ignoré par git, non publié) ; état dans HANDOFF.md seulement (renvoi depuis le HANDOFF de la racine) ; paragraphes d’état dupliqués retirés du README et d’ARCHITECTURE.
-- [TODO] 6 — README final.
+- [DONE] 6 — README final : comportements par saison et dossier source, MODIF par catégorie, BehaviorManager écrit d’après la consigne du cours, mesures, emplacements des liens GitHub Pages et vidéo, MON EXPERIENCE vide.

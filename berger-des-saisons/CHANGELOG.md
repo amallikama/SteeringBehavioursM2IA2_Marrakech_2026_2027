@@ -6,6 +6,7 @@
 - Étape 3 : cercle d’entrée devant la porte (`Enclosure.entryCenter/inEntry/backPoint`, `Season.gateOpen`, `Sheep.updateEntry`, `Ram.canEnter`, comportement `enter`) ; test ajouté à la suite ; étoiles de l’hiver 120/240 ; inventaire MODIF généré par `tools/modif_inventory.py`.
 - Étape 4 : placement impossible signalé au joueur (`#intro-warning`, « Commencer » désactivé) au lieu d’une erreur console ; `placeAnimals` séparé de `buildHerd`.
 - Étape 5 : ménage ; fichiers de travail dans `verification/archives/` (ignoré), `assets/reference/` ignoré (images téléchargées, non publiées) ; état unique dans `HANDOFF.md`.
+- Étape 6 : README final (MODIF par catégorie, BehaviorManager, mesures, liens à compléter, MON EXPERIENCE laissée au propriétaire).
 
 ## 25 novembre 2026 — reprise
 - flee et evade recopiés à l’identique du professeur (restauration autorisée) ; audit `tools/pedagogical_audit.py`.
