@@ -96,7 +96,7 @@ const CONFIG = {
       scenery: { look: 'autumn', trees: [[160, 150, 30], [620, 84, 26], [900, 600, 28], [170, 590, 28]], weather: 'rain', fog: true } },
     // Hiver : étoiles selon le temps (stars), limitées par les pertes (lossStars, comme en automne).
     winter: { name: 'Hiver', objective: 'Ramenez le troupeau à la bergerie malgré la nuit et le vent', flowerCount: 0,
-      stars: [120, 200], lossStars: [0, 2], bestTimeKey: 'berger-des-saisons.meilleur-temps.hiver', enclosureLabel: 'BERGERIE',
+      stars: [180, 270], lossStars: [0, 2], bestTimeKey: 'berger-des-saisons.meilleur-temps.hiver', enclosureLabel: 'BERGERIE',
       nextHint: 'Dernière saison de l’année.',
       palette: { field: '#e9eef5', stripes: 'rgba(150, 170, 200, 0.16)', border: '#9fb0c6', text: '#5d6e86',
         ice: '#cfe3f2', iceEdge: '#a9c8de', cracks: 'rgba(255, 255, 255, 0.85)', drift: '#fbfdff', driftShadow: 'rgba(120, 145, 185, 0.35)' },
@@ -137,13 +137,20 @@ const CONFIG = {
   // (0,5 à 1 sur gustSeconds), direction visée changée toutes les minSeconds à maxSeconds, rotation
   // d’au plus turnRate rad/s. Nuit : halo de visionRadius autour du chien, lanternRadius à la porte.
   // Un loup solitaire (rôle wolfRole) entre après wolfEntry secondes. Neige : Snowflake extends Petal.
+  // Correction après validation (saison la plus dure) : troupeau dispersé dans tout le pré au départ,
+  // en groups petits groupes (centres tirés dans spawn, au moins groupSpacing px entre eux, animaux à
+  // groupRadius px au moins de leur centre) ; un mouton ne suit le bélier que s’il le voit (leaderSight
+  // px, la nuit) ; tempête à stormSeconds : défaite si le troupeau n’est pas rentré à temps.
+  // Équilibrage mesuré (tools/measure-winter.cjs, 30 graines) : 6 groupes, 220 px, vue 160, loup à 10 s
+  // donnaient 1 victoire sur 10 au chien scripté ; 4 groupes, 140 px, vue 260, loup à 40 s : 21 sur 30
+  // en 10 min, 80 % du troupeau rentré en 105 s (médiane), 1,8 perte en moyenne, aucune sans chien.
   winter: {
     river: { x: 600, w: 80 }, iceForce: 0.4, driftSpeed: 0.6,
     drifts: [[330, 590, 85, 48], [820, 230, 95, 52], [880, 590, 80, 45], [420, 150, 70, 40]],
     wind: { strength: 0.05, gustSeconds: 3, minSeconds: 8, maxSeconds: 12, turnRate: 0.6 },
     visionRadius: 220, lanternRadius: 110, darkness: 0.86,
-    wolfRole: 'prudent', wolfEntry: 20, sparkles: 18,
-    spawn: { x: [120, 360], y: [250, 520] }, dogStart: [60, 400],
+    wolfRole: 'prudent', wolfEntry: 40, sparkles: 18, leaderSight: 260, stormSeconds: 360,
+    spawn: { x: [90, 960], y: [80, 640] }, groups: 4, groupSpacing: 140, groupRadius: 45, dogStart: [60, 400],
     snow: { count: 150, burstSeconds: 1, petalFall: 0.012, petalMaxSpeed: 1.6, petalMaxForce: 0.06, windCarry: 1.2,
       petalColors: ['#ffffff', '#eef4ff'] }
   },

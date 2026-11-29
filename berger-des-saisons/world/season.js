@@ -70,6 +70,12 @@ class Season {
   // Défaite propre à la saison (pertes) : jamais par défaut.
   isLost() { return false; }
 
+  // Titre de l’écran de défaite.
+  defeatText() { return `${this.name} perdu : trop de moutons emportés`; }
+
+  // Un mouton suit-il le bélier ? Toujours par défaut (en hiver, seulement s’il le voit).
+  followsLeader(animal) { return true; }
+
   // Texte de phase pour le HUD (automne) : aucun par défaut.
   phaseLabel() { return null; }
 

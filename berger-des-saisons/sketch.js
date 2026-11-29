@@ -130,14 +130,37 @@ function seasonWon() {
 
 // Position de départ tirée dans le pré, à l’écart des animaux déjà placés et de l’enclos.
 // Échantillonnage du placement initial seulement, pas un algorithme de pilotage.
-function freeSpot(minX, maxX, minY, maxY) {
-  let x, y;
+function freeSpot(minX, maxX, minY, maxY, disk = null) {
+  // Placement initial uniquement : aucun changement des forces de Reynolds.
+  const valid = (x, y) => x >= 20 && x <= width - 20 && y >= 20 && y <= height - 20 &&
+    (!disk || (x - disk[0]) ** 2 + (y - disk[1]) ** 2 <= disk[2] ** 2) &&
+    !herd.some(a => (a.pos.x - x) ** 2 + (a.pos.y - y) ** 2 < 24 ** 2) && !insideObstacle(x, y, 10);
   for (let attempt = 0; attempt < 200; attempt++) {
-    x = random(minX, maxX);
-    y = random(minY, maxY);
-    if (!herd.some(a => (a.pos.x - x) ** 2 + (a.pos.y - y) ** 2 < 24 ** 2) && !insideObstacle(x, y, 10)) break;
+    // sqrt(U) donne une densité uniforme sur la surface du disque.
+    const angle = disk ? random(TWO_PI) : 0, radius = disk ? disk[2] * Math.sqrt(random()) : 0;
+    const x = disk ? disk[0] + Math.cos(angle) * radius : random(minX, maxX);
+    const y = disk ? disk[1] + Math.sin(angle) * radius : random(minY, maxY);
+    if (valid(x, y)) return [x, y];
   }
-  return [x, y];
+  // Recherche déterministe de secours ; jamais de candidat invalide retourné.
+  for (let y = minY; y <= maxY; y += 2) {
+    for (let x = minX; x <= maxX; x += 2) if (valid(x, y)) return [x, y];
+  }
+  return null; // Zone pleine : l’appelant élargit la zone ou signale l’échec.
+}
+
+// Place près de (x, y) : carré de ±40 px, élargi (80, 160 px) s’il est plein (agneau dans un groupe serré).
+function freeSpotNear(x, y) {
+  for (const r of [40, 80, 160]) {
+    const spot = freeSpot(x - r, x + r, y - r, y + r);
+    if (spot) return spot;
+  }
+  return null;
+}
+
+// Échec de placement : la carte est trop encombrée pour le troupeau demandé.
+function placementFailed() {
+  throw new Error('Placement impossible : zone encombrée. Retirez des obstacles ou réduisez le troupeau.');
 }
 
 // Vrai si le point est à moins de `margin` px d’un obstacle.
@@ -254,20 +277,23 @@ function buildHerd() {
     flowers.push(new Flower(spot.x, spot.y));
   }
   // Zone de départ de la saison ; le bélier part du milieu de cette zone (en été, du début du sentier).
-  const area = season.spawnArea();
+  const area = season.spawnArea(sheepCount);
   const [cx, cy] = area.ram || [(area.x[0] + area.x[1]) / 2, (area.y[0] + area.y[1]) / 2];
-  ram = new Ram(...freeSpot(cx - 40, cx + 40, cy - 40, cy + 40), dog, herd);
+  ram = new Ram(...(freeSpotNear(cx, cy) || placementFailed()), dog, herd);
   season.setupRam(ram);
   herd.push(ram);
   for (let i = 0; i < sheepCount; i++) {
-    const animal = new Sheep(...freeSpot(area.x[0], area.x[1], area.y[0], area.y[1]), dog, herd, ram);
+    // Zone de départ, ou petits groupes répartis dans le pré (hiver) : chaque mouton près du centre de son groupe.
+    const g = area.groups && area.groups[i % area.groups.length], gr = area.groupRadius;
+    const spot = (g ? freeSpot(g[0] - gr, g[0] + gr, g[1] - gr, g[1] + gr, [g[0], g[1], gr]) : freeSpot(area.x[0], area.x[1], area.y[0], area.y[1])) ||
+      placementFailed();
+    const animal = new Sheep(...spot, dog, herd, ram);
     sheep.push(animal);
     herd.push(animal);
   }
   for (let i = 0; i < (sheep.length ? lambCount : 0); i++) {
     const mother = random(sheep);
-    const lamb = new Lamb(...freeSpot(mother.pos.x - 40, mother.pos.x + 40, mother.pos.y - 40, mother.pos.y + 40),
-      dog, herd, mother);
+    const lamb = new Lamb(...(freeSpotNear(mother.pos.x, mother.pos.y) || placementFailed()), dog, herd, mother);
     lambs.push(lamb);
     herd.push(lamb);
   }

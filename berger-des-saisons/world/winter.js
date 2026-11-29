@@ -5,7 +5,9 @@
 //   toutes les 8 à 12 s),
 //   les congères (vitesse max × driftSpeed),
 //   la nuit (on ne voit bien qu’autour du chien),
-//   un loup solitaire (classe Wolf, rôle « prudent ») dont on ne voit que les yeux dans la nuit.
+//   un loup solitaire (classe Wolf, rôle « prudent ») dont on ne voit que les yeux dans la nuit,
+//   un troupeau dispersé dans tout le pré, dont chaque mouton ne suit le bélier que s’il le voit,
+//   la tempête : défaite si le troupeau n’est pas rentré avant stormSeconds.
 // La nuit n’est jamais dessinée en vision IA.
 class Winter extends Season {
   constructor() {
@@ -31,7 +33,30 @@ class Winter extends Season {
   // Loups de la meute (un seul).
   get wolves() { return this.pack.wolves; }
 
-  spawnArea() { return CONFIG.winter.spawn; }
+  // Départ dispersé : groups centres de petits groupes tirés dans tout le pré, au moins groupSpacing px
+  // entre eux (échantillonnage du placement initial seulement) ; le bélier part du premier groupe.
+  spawnArea(sheepCount) {
+    const c = CONFIG.winter;
+    // Rayon d’un groupe : au moins groupRadius, agrandi pour que n animaux espacés de 24 px y tiennent
+    // largement (environ 1250 px² chacun, soit r = 20 √n), quel que soit l’effectif choisi au panneau.
+    const r = Math.max(c.groupRadius, 20 * Math.sqrt(Math.ceil(sheepCount / c.groups) + 1));
+    // Disques entièrement dégagés ; plusieurs tirages complets évitent un dernier groupe impossible.
+    for (let restart = 0; restart < 100; restart++) {
+      const groups = [];
+      for (let attempt = 0; attempt < 500 && groups.length < c.groups; attempt++) {
+        const p = [random(c.spawn.x[0], c.spawn.x[1]), random(c.spawn.y[0], c.spawn.y[1])];
+        if (!insideObstacle(p[0], p[1], r + 12) &&
+            groups.every(g => (g[0] - p[0]) ** 2 + (g[1] - p[1]) ** 2 >= c.groupSpacing ** 2)) groups.push(p);
+      }
+      if (groups.length === c.groups) {
+        this.spawnGroups = groups;
+        return { ...c.spawn, groups, groupRadius: r, ram: groups[0] };
+      }
+    }
+    // Une carte saturée ne doit jamais démarrer silencieusement avec moins de groupes.
+    throw new Error('Six groupes impossibles : retirez les obstacles ajoutés au pré.');
+  }
+
   dogStart() { return CONFIG.winter.dogStart; }
 
   // Terrain : « ice » sur la rivière gelée, « snow » dans une congère (ellipse), null ailleurs.
@@ -51,6 +76,7 @@ class Winter extends Season {
     this.losses = 0;
     this.initialCount = herd.length;
     this.time = 0;
+    this.stormLeft = c.stormSeconds; // Compte à rebours de la tempête.
     this.pack.reset([c.wolfRole], [c.wolfEntry]);
     this.windAngle = this.windTarget = random(TWO_PI);
     this.windTimer = random(c.wind.minSeconds, c.wind.maxSeconds);
@@ -73,18 +99,29 @@ class Winter extends Season {
     this.wind = p5.Vector.fromAngle(this.windAngle, w.strength * this.gust);
   }
 
-  // Une image : vent, loup et captures.
+  // Une image : tempête, vent, loup et captures.
   update(dt) {
+    this.stormLeft = Math.max(0, this.stormLeft - dt);
     this.updateWind(dt);
     this.losses += this.pack.update(dt);
+  }
+
+  // Un mouton ne suit le bélier que s’il le voit dans la nuit (à moins de leaderSight px).
+  followsLeader(animal) {
+    return animal.pos.dist(animal.leader.pos) < CONFIG.winter.leaderSight;
   }
 
   threats() { return this.pack.threats(); }
   predators() { return this.pack.predators(); }
   onBark(pos) { this.pack.onBark(pos); }
 
-  // Défaite : les pertes atteignent defeatShare du troupeau de départ (comme en automne).
-  isLost() { return this.losses >= Math.ceil(CONFIG.wolves.defeatShare * this.initialCount); }
+  // Défaite : la tempête arrive avant que le troupeau soit rentré, ou les pertes atteignent
+  // defeatShare du troupeau de départ (comme en automne).
+  isLost() { return this.stormLeft <= 0 || this.losses >= Math.ceil(CONFIG.wolves.defeatShare * this.initialCount); }
+
+  defeatText() {
+    return this.stormLeft <= 0 ? 'Hiver perdu : la tempête est arrivée avant la fin' : super.defeatText();
+  }
 
   // Étoiles selon le temps, limitées par les pertes (3 sans perte, 2 jusqu’à lossStars[1], 1 au-delà).
   stars(seconds) {
@@ -93,11 +130,12 @@ class Winter extends Season {
     return Math.min(super.stars(seconds), byLosses);
   }
 
-  // HUD : direction (flèche vers où souffle le vent) et intensité de la rafale.
+  // HUD : compte à rebours de la tempête, direction (flèche vers où souffle le vent) et rafale.
   phaseLabel() {
     const arrows = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
     const k = Math.round(((this.windAngle % TWO_PI) + TWO_PI) % TWO_PI / (TWO_PI / 8)) % 8;
-    return `Vent ${arrows[k]} ${Math.round(this.gust * 100)} %`;
+    const s = Math.ceil(this.stormLeft);
+    return `Tempête dans ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · Vent ${arrows[k]} ${Math.round(this.gust * 100)} %`;
   }
 
   // Nuit : hors du rayon de vision du chien, sauf en vision IA.

@@ -143,3 +143,12 @@ Le propriétaire décrira la version 3D après l’étape 9 ; elle sera faite da
 - Objectif : au moins 45 FPS avec 40 moutons ; simplifier les volumes si nécessaire.
 - Mettre à jour README, ARCHITECTURE, cette spécification, HANDOFF et CHANGELOG.
 - (Caduc : plus de conflit de touche 3, la 3D ne sera pas dans ce dossier.)
+
+## Finition 2D — 29 novembre 2026
+Demande du propriétaire : terminer le projet 2D, un commit par étape, sans push ni 3D.
+- [DONE] 1 — Hiver gagnable : seulement CONFIG.winter (4 groupes, 140 px, leaderSight 260, loup à 40 s, tempête 360 s, étoiles 180/270). Mesures : tools/measure-winter.cjs, verification/hiver-mesure-etape-1.json.
+- [TODO] 2 — Non-régression printemps, été, automne avec flee/evade du professeur.
+- [TODO] 3 — Cercle d’entrée devant la porte.
+- [TODO] 4 — Message au joueur si la carte est trop encombrée.
+- [TODO] 5 — Ménage des fichiers de travail.
+- [TODO] 6 — README final.

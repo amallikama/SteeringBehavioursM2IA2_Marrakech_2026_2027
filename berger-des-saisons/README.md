@@ -19,7 +19,7 @@ L’accueil propose **L’année du berger** (les quatre saisons à la suite ; l
 | Printemps | Rentrer tout le troupeau dans l’enclos | Pré fleuri : les moutons calmes broutent les fleurs ; pluie de pétales. |
 | Été | Franchir le pont et rentrer le troupeau | Le bélier suit un sentier ; pont en file indienne ; rivière lente avec courant ; abeilles qui font peur. |
 | Automne | Protéger le troupeau 2 minutes, puis le rentrer | Trois loups (dominant, opportuniste, prudent) chassent le mouton isolé ; pertes et défaite possible ; pluie fine, brouillard, feuilles. |
-| Hiver | Ramener le troupeau à la bergerie | Nuit : on ne voit bien qu’autour du chien ; glace où l’on glisse ; vent en rafales ; congères ; un loup solitaire dont on ne voit que les yeux. |
+| Hiver | Ramener le troupeau à la bergerie avant la tempête (6 min) | Troupeau dispersé en 4 groupes ; un mouton ne suit le bélier que s’il le voit ; nuit : on ne voit bien qu’autour du chien ; glace où l’on glisse ; vent en rafales ; congères ; un loup solitaire dont on ne voit que les yeux. |
 
 Le bélier n’entre jamais seul dans l’enclos : c’est au chien de l’y pousser (sans chien, aucune victoire).
 
@@ -111,7 +111,7 @@ Mesures principales (détails dans ARCHITECTURE.md) :
 
 - 60 images/s dans les quatre saisons avec 60 moutons, 10 agneaux et tous les effets (3,4 à 3,9 ms de calcul par image, 4,6 à 5,0 ms en vision IA ; Chrome headless).
 - Automne, chien scripté : 1 à 6 pertes (médiane 2) ; sans chien : 7 à 13 pertes, aucune victoire.
-- Hiver, chien scripté : 5 victoires sur 5, aucune perte ; sans chien : aucune victoire.
+- Hiver (29 novembre 2026, `tools/measure-winter.cjs`, 30 graines reproductibles) : chien scripté 17 victoires sur 30 avant la tempête, médiane 208 s, 1,5 perte en moyenne ; sans chien : aucune victoire.
 
 Résultats et captures : [étape 9](verification/browser-results-etape-9.json) · accueil : [capture](verification/etape-9-accueil.png), [choix des saisons](verification/etape-9-choix.png), [bilan de l’année](verification/etape-9-bilan.png) · hiver : [capture](verification/etape-8-hiver.png), [vision IA](verification/etape-8-hiver-debug.png) · décor : [automne](verification/etape-8-automne-decor.png), [printemps](verification/etape-8-printemps-decor.png) · automne : [capture](verification/etape-7-automne.png), [vision IA](verification/etape-7-automne-debug.png) · été : [capture](verification/etape-6-ete.png), [vision IA](verification/etape-6-ete-debug.png) · printemps : [capture](verification/etape-5.png), [victoire](verification/etape-5-victoire.png) · [sortie de compare-prof](verification/compare-prof.txt).
 
@@ -133,3 +133,21 @@ Résultats et captures : [étape 9](verification/browser-results-etape-9.json) �
 ### Difficultés
 
 ### Solutions
+
+## Reprise du 25 novembre 2026
+Suivi : [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md). La suite existante passe sur Live Server ; l’équilibrage hivernal modifié reste à mesurer. Dans cet environnement, lancer les tests avec :
+
+```sh
+PLAYWRIGHT_MODULE=/Users/Apple/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright node tools/test-browser.cjs
+```
+
+Live Server doit servir le dépôt parent sur le port 5501. Le chemin Playwright est propre à cet environnement ; ailleurs installer Playwright ou fournir PLAYWRIGHT_MODULE.
+
+## Priorité pédagogique — 25 novembre 2026
+Rapport PEDAGOGICAL_COMPLIANCE.md créé avec originaux, versions actuelles, diffs exacts et analyse des 16 adaptations. Nouvel outil tools/pedagogical_audit.py (--check) : contrôle des empreintes des fichiers sources complets et du rapport. Deux audits passent : 22 extraits identiques, 16 adaptations tracées. Cela ne constitue pas une validation par le professeur. BehaviorManager original non retrouvé dans prof-buffa ; provenance à confirmer. Aucun changement du moteur ni restauration effectuée. Suite : arbitrer les écarts de formule flee/evade avant tout nouvel équilibrage dépendant de leur comportement ; poursuivre les tests de placement indépendants.
+
+## Restauration pédagogique autorisée — 25 novembre 2026
+Seuls flee et evade ont été recopiés exactement depuis prof-buffa/1-Seek/vehicle.js et prof-buffa/2-PursueEvade/vehicle.js. Sauvegarde préalable : verification/avant-restauration/vehicle.js et rapport précédent. Comparaison : 60 groupes réussis avant, 60 après ; zéro erreur et avertissement après restauration. Suite existante sur Live Server : quatre saisons, agents, contrôles, campagne et stockage couverts ; ne prouve pas la jouabilité humaine de l’hiver. Audits : 24 extraits identiques, 14 adaptations restantes, SHA-256 conforme. Analyse des versions Vehicle et classement historique des 16 adaptations : verification/analyse-vehicle.md. BehaviorManager : provenance originale non confirmée. Aucun autre changement de code pédagogique autorisé ou réalisé. Prochaine action : tests déterministes de placement hivernal et équilibrage externe, sans changer les formules restaurées.
+
+## Placement hivernal et série de référence — 25 novembre 2026
+freeSpot sécurisé, dispersion circulaire et six groupes complets ou refus explicite. 30 simulations avec pilote et 30 sans : aucune victoire, toutes par tempête ; aucune erreur console. Non-régression : 60 groupes réussis. Résultats, définitions et limites dans verification/rapport-hiver-placement.md. L’hiver reste en cours, pas de migration 3D. Aucun extrait pédagogique modifié ; 24 identiques protégés par le contrôle existant. Recherche historique locale prof-buffa (-G class/function BehaviorManager) : aucun original retrouvé ; provenance non confirmée. Prochaine action : mesures de regroupement global et collisions puis variantes de pilote et paramètres externes.

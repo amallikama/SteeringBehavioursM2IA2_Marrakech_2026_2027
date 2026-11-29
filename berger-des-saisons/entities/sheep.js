@@ -182,6 +182,11 @@ class Sheep extends Vehicle {
     }
     this.behaviors.deactivate('graze');
     if (!this.leader) return;
+    // Hiver : un mouton qui ne voit pas le bélier dans la nuit ne le suit pas (il reste avec ses voisins).
+    if (!season.followsLeader(this)) {
+      this.behaviors.deactivate('followLeader').deactivate('evadeFront');
+      return;
+    }
     if (this.leader.penned && !CONFIG.sheep.followPennedLeader) {
       // Solution de secours : le bélier est rentré, on ne vise plus sa place ; le chien ramène le reste.
       this.behaviors.deactivate('followLeader').deactivate('evadeFront');

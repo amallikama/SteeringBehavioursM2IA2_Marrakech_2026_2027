@@ -278,7 +278,7 @@ class UI {
     if (this.overlayVisible()) { /* accueil ou bilan : rien à afficher sur l’écran de victoire */ } else if (round.lost) {
       // Défaite (automne) : trop de pertes.
       this.intro.hidden = true;
-      this.banner.querySelector('#victory-title').textContent = `${season.name} perdu : trop de moutons emportés`;
+      this.banner.querySelector('#victory-title').textContent = season.defeatText();
       this.banner.querySelector('#victory-stars').textContent = '';
       this.banner.querySelector('#victory-time').textContent = HerdRound.format(round.elapsed);
       this.banner.querySelector('#victory-best').textContent = `Pertes : ${season.losses}`;
