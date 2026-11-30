@@ -45,7 +45,7 @@ Comportements de pilotage copiés du cours de Michel Buffa (dossiers de `prof-bu
 
 Versions, empreintes et dimensions : `version-3d/assets/sources.json`. Église, pont voûté, ruches, congères, clôtures et enclos : géométries Three.js construites par le jeu.
 
-**Sons** : aboiement enregistré `version-3d/assets/sons/aboiement.wav` — « Dog barking mono », Brandon Morris (soumis par HaelDB), https://opengameart.org/content/dog-barking-mono, licence CC0. Tous les autres sons (bêlements, loups, rivière, cloche, vent, ambiances, musique) sont générés par le code (Web Audio API, `version-3d/audio.js`).
+**Sons** : aboiement enregistré `version-3d/assets/sons/aboiement.wav` — « dog tripple bark », crazymonke9 (Freesound n° 418108, https://freesound.org/s/418108/), licence CC BY 4.0. Tous les autres sons (bêlements, loups, rivière, cloche, vent, ambiances, musique) sont générés par le code (Web Audio API, `version-3d/audio.js`).
 
 **Bibliothèques** : Three.js 0.170.0 (MIT) ; TensorFlow.js 4.20.0 (Apache 2.0, même version que le dossier 9b du cours) ; p5.js et p5.sound (LGPL).
 

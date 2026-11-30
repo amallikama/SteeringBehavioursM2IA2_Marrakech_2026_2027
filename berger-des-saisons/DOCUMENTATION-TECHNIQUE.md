@@ -176,6 +176,6 @@ Voir [CREDITS.md](CREDITS.md). Modèles 3D :
 - loup de Quaternius, CC0 ;
 - border collie de vinish.dev, CC BY 4.0.
 
-Bibliothèques : Three.js (MIT), TensorFlow.js (Apache 2.0), p5.js (LGPL). Aboiement enregistré : « Dog barking mono », Brandon Morris (OpenGameArt, CC0) ; les autres sons sont générés par le code.
+Bibliothèques : Three.js (MIT), TensorFlow.js (Apache 2.0), p5.js (LGPL). Aboiement enregistré : « dog tripple bark », crazymonke9 (Freesound, CC BY 4.0) ; les autres sons sont générés par le code.
 
 Le chien du joueur s’appelle Snowe (étiquette au-dessus de lui, HUD, tableau des chiens, messages).

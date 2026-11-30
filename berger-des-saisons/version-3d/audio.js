@@ -29,7 +29,7 @@ export class Audio3D {
     this.noise = this.noiseBuffer();
     // Boucles continues : rivière (bruit filtré), vent (bruit en bande), pluie.
     this.river = this.loop(800, 'lowpass', 0); this.wind = this.loop(500, 'bandpass', 0); this.rain = this.loop(3000, 'highpass', 0);
-    // Vrai aboiement : enregistrement CC0 (« Dog barking mono », Brandon Morris, OpenGameArt). En cas
+    // Vrai aboiement : enregistrement (« dog tripple bark », crazymonke9, Freesound, CC BY 4.0). En cas
     // d’échec du chargement, l’aboiement synthétisé sert de secours.
     fetch('assets/sons/aboiement.wav').then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b)).then(buf => { this.barkBuffer = buf; }).catch(() => {});
     this.apply();

@@ -55,4 +55,4 @@ Résultats : `verification/resultats-3d.json`. `python3 tools/montage-3d.py` pla
 
 ## Ressources
 
-Voir `../CREDITS.md` et `assets/sources.json` : modèles tevy (CC0), loup de Quaternius (CC0), border collie de vinish.dev (CC BY 4.0), Three.js 0.170.0 (MIT). Aboiement : « Dog barking mono », Brandon Morris (OpenGameArt, CC0) ; les autres sons sont générés par le code.
+Voir `../CREDITS.md` et `assets/sources.json` : modèles tevy (CC0), loup de Quaternius (CC0), border collie de vinish.dev (CC BY 4.0), Three.js 0.170.0 (MIT). Aboiement : « dog tripple bark », crazymonke9 (Freesound, CC BY 4.0) ; les autres sons sont générés par le code.
