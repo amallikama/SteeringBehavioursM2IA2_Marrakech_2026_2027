@@ -7,7 +7,7 @@ Master IA2 (Université Côte d'Azur, EMSI Marrakech) · cours de Michel Buffa �
 - **Jouer (3D)** : https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/berger-des-saisons/
 - **Version 2D (simulation, algorithmes du cours)** : https://amallikama.github.io/SteeringBehavioursM2IA2_Marrakech_2026_2027/berger-des-saisons/simulation.html
 - **Code et README du projet** : [berger-des-saisons/](berger-des-saisons/)
-- **Vidéo** : *(lien YouTube à ajouter)*
+- **Vidéo** : https://youtu.be/RlmlnMImB7A
 
 ## Mes jeux faits pendant le cours
 
