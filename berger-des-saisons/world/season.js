@@ -7,7 +7,15 @@ class Season {
     this.settings = settings; // Entrée de CONFIG.seasons (nom, objectif, fleurs, record, étoiles…).
     this.name = settings.name;
     this.objective = settings.objective;
-    this.scenery = new Scenery(settings.scenery);
+    // Une seule vallée pour les quatre saisons (décision du 30 novembre : la 3D la reconstruit à
+    // l’identique ; la carte illustrée du printemps, IllustratedValley, reste sur le disque, inutilisée).
+    this.valley = new Valley(settings.scenery.look);
+    this.enclosure = this.valley.illustrated ? new IllustratedEnclosure() : new Enclosure(CONFIG.enclosure);
+    // Enclos supplémentaires (1 à 3 en tout, CONFIG.enclosures.count), contre le bord est.
+    const extra = CONFIG.enclosures.extra.slice(0, Math.max(0, CONFIG.enclosures.count - 1));
+    this.enclosures = [this.enclosure, ...extra.map(e => new Enclosure({ ...CONFIG.enclosure, ...e, closeBehind: false }))];
+    this.extraRocks = extra.flatMap(e => e.rocks.map(([x, y, r]) => new Rock(x, y, r, settings.scenery.look)));
+    this.scenery = new Scenery({...settings.scenery, illustrated: !!this.valley.illustrated}); // Géographie commune (objectif B), couleurs de la saison.
     this.wind = null; // Vent (p5.Vector) en hiver ; null ailleurs.
   }
 
@@ -31,14 +39,16 @@ class Season {
   // Nouvelle manche (après buildHerd) : le décor animé repart (météo, fumée).
   setup() { this.scenery.reset(); }
 
-  // Obstacles propres à la saison : arbres et bergerie du décor (les sous-classes ajoutent les leurs).
-  extraObstacles() { return this.scenery.obstacles(); }
+  // Obstacles propres à la saison : arbres et bergerie du décor, berges, pont, maisons et rochers de la
+  // vallée (les sous-classes ajoutent les leurs).
+  extraObstacles() { return [...this.scenery.obstacles(), ...this.valley.obstacles(), ...this.extraRocks]; }
 
-  // Zone de départ du troupeau ; par défaut, le milieu du pré (printemps).
-  spawnArea() { return { x: [width * 0.3, width * 0.7], y: [height * 0.3, height * 0.78] }; }
+  // Zone de départ du troupeau (settings.spawn de la saison).
+  spawnArea() { return this.settings.spawn; }
 
-  // Terrain sous une position : 'water', 'bridge', 'ice', 'snow' ou null (pré ordinaire, par défaut partout).
-  terrainAt(pos) { return null; }
+  // Terrain sous une position : 'water', 'bridge', 'ice', 'snow' ou null (pré ordinaire). Par défaut,
+  // celui de la vallée : le bras de la rivière et son pont.
+  terrainAt(pos) { return this.valley.terrainAt(pos); }
 
   // Effet d’un terrain sur les paramètres d’un animal : multiplicateurs de vitesse max et de force max
   // (eau : vitesse × 0,5 ; glace : force × 0,4, on glisse ; congère : vitesse × 0,6).
@@ -54,8 +64,8 @@ class Season {
   // Vrai si la position est plongée dans la nuit (hiver, hors du rayon de vision du chien) : faux par défaut.
   inDarkness(pos) { return false; }
 
-  // Une fleur peut-elle pousser ici ? Oui par défaut.
-  allowsSpot(x, y) { return true; }
+  // Une fleur peut-elle pousser ici ? Pas dans la rivière, le village ni sur le chemin.
+  allowsSpot(x, y) { return this.valley.allowsSpot(x, y); }
 
   // Autres menaces que le chien (abeilles en été, loups en automne) : aucune par défaut. Chaque menace
   // a une position (pos), un rayon de peur (fearRadius) et, pour un prédateur, isPredator et vel.
@@ -87,8 +97,8 @@ class Season {
   // Sélection d’action du bélier à chaque image (fin du sentier en été) : rien par défaut.
   updateRam(ram) {}
 
-  // Départ du chien ; par défaut à gauche du milieu du pré.
-  dogStart() { return [210, height * 0.58]; }
+  // Départ du chien (settings.dogStart de la saison).
+  dogStart() { return this.settings.dogStart; }
 
   // Message de l’écran de victoire quand il n’y a pas de saison suivante.
   nextSeasonHint() { return this.settings.nextHint || ''; }
@@ -124,20 +134,8 @@ class Season {
     return seconds < three ? 3 : seconds < two ? 2 : 1;
   }
 
-  // Décor immobile peint une fois dans un tampon (createGraphics) : herbe et bordure.
+  // Décor immobile peint une fois dans un tampon (createGraphics) : la vallée aux couleurs de la saison.
   drawBackground(g) {
-    const p = this.settings.palette;
-    g.background(p.field);
-    g.noFill();
-    g.stroke(p.stripes);
-    g.strokeWeight(1);
-    for (let x = -g.height; x < g.width; x += 48) g.line(x, 0, x + g.height, g.height);
-    g.stroke(p.border);
-    g.strokeWeight(2);
-    g.rect(28, 28, g.width - 56, g.height - 56, 18);
-    g.noStroke();
-    g.fill(p.text);
-    g.textSize(12);
-    g.text(`${this.name.toUpperCase()}  /  ${this.objective.toUpperCase()}`, 48, g.height - 72);
+    this.valley.draw(g);
   }
 }

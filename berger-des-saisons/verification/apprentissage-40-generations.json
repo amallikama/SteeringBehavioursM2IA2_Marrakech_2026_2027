@@ -1,0 +1,248 @@
+{
+  "saison": "spring",
+  "chiens": 4,
+  "generations": 40,
+  "dureeSecondes": 821,
+  "history": [
+    {
+      "generation": 1,
+      "best": 169,
+      "mean": 137.5,
+      "team": 550,
+      "champion": 550,
+      "leader": "Bella",
+      "improved": true
+    },
+    {
+      "generation": 2,
+      "best": 96,
+      "mean": 173.3,
+      "team": 693,
+      "champion": 693,
+      "leader": "Bella",
+      "improved": true
+    },
+    {
+      "generation": 3,
+      "best": 219,
+      "mean": 165.5,
+      "team": 662,
+      "champion": 693,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 4,
+      "best": 338,
+      "mean": 220.3,
+      "team": 881,
+      "champion": 881,
+      "leader": "Sultan",
+      "improved": true
+    },
+    {
+      "generation": 5,
+      "best": 279,
+      "mean": 140.5,
+      "team": 562,
+      "champion": 881,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 6,
+      "best": 222,
+      "mean": 211.5,
+      "team": 846,
+      "champion": 881,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 7,
+      "best": 445,
+      "mean": 177,
+      "team": 708,
+      "champion": 881,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 8,
+      "best": 485,
+      "mean": 202.8,
+      "team": 811,
+      "champion": 881,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 9,
+      "best": 273,
+      "mean": 166,
+      "team": 664,
+      "champion": 881,
+      "leader": "Sultan",
+      "improved": false
+    },
+    {
+      "generation": 10,
+      "best": 132,
+      "mean": 198.8,
+      "team": 795,
+      "champion": 881,
+      "leader": "Sultan",
+      "improved": false
+    },
+    {
+      "generation": 11,
+      "best": 244,
+      "mean": 282.3,
+      "team": 1129,
+      "champion": 1129,
+      "leader": "Rex",
+      "improved": true
+    },
+    {
+      "generation": 12,
+      "best": 146,
+      "mean": 111,
+      "team": 444,
+      "champion": 1129,
+      "leader": "Bella",
+      "improved": false
+    },
+    {
+      "generation": 13,
+      "best": 523,
+      "mean": 224.8,
+      "team": 899,
+      "champion": 1129,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 14,
+      "best": 468,
+      "mean": 217.3,
+      "team": 869,
+      "champion": 1129,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 15,
+      "best": 401,
+      "mean": 186.3,
+      "team": 745,
+      "champion": 1129,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 16,
+      "best": 225,
+      "mean": 186,
+      "team": 744,
+      "champion": 1129,
+      "leader": "Fidèle",
+      "improved": false
+    },
+    {
+      "generation": 17,
+      "best": 443,
+      "mean": 213.5,
+      "team": 854,
+      "champion": 1129,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 18,
+      "best": 209,
+      "mean": 135.8,
+      "team": 543,
+      "champion": 1129,
+      "leader": "Rex",
+      "improved": false
+    },
+    {
+      "generation": 19,
+      "best": 606,
+      "mean": 285.3,
+      "team": 1141,
+      "champion": 1141,
+      "leader": "Rex",
+      "improved": true
+    },
+    {
+      "generation": 20,
+      "best": 220,
+      "mean": 181.8,
+      "team": 727,
+      "champion": 1141,
+      "leader": "Bella",
+      "improved": false
+    }
+  ],
+  "evaluation": [
+    {
+      "graine": 101,
+      "generation1": {
+        "points": 317,
+        "rentres": 31,
+        "total": 36,
+        "gagne": false,
+        "secondes": 60
+      },
+      "generation20": {
+        "points": 130,
+        "rentres": 3,
+        "total": 36,
+        "gagne": false,
+        "secondes": 60
+      }
+    },
+    {
+      "graine": 202,
+      "generation1": {
+        "points": 143,
+        "rentres": 0,
+        "total": 35,
+        "gagne": false,
+        "secondes": 60
+      },
+      "generation20": {
+        "points": 403,
+        "rentres": 30,
+        "total": 36,
+        "gagne": false,
+        "secondes": 60
+      }
+    },
+    {
+      "graine": 303,
+      "generation1": {
+        "points": 442,
+        "rentres": 36,
+        "total": 36,
+        "gagne": true,
+        "secondes": 49.9
+      },
+      "generation20": {
+        "points": 387,
+        "rentres": 33,
+        "total": 36,
+        "gagne": false,
+        "secondes": 60
+      }
+    }
+  ],
+  "summary": {
+    "pointsGeneration1": 902,
+    "pointsGeneration20": 920,
+    "rentresGeneration1": 67,
+    "rentresGeneration20": 66
+  },
+  "errors": []
+}

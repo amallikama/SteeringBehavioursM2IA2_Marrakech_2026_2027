@@ -22,8 +22,8 @@ class FogBank extends Vehicle {
     this.applyBehaviors();
     this.update();
     const m = this.size / 2;
-    if (this.pos.x < -m) this.pos.x = width + m; else if (this.pos.x > width + m) this.pos.x = -m;
-    if (this.pos.y < -m) this.pos.y = height + m; else if (this.pos.y > height + m) this.pos.y = -m;
+    if (this.pos.x < -m) this.pos.x = CONFIG.world.width + m; else if (this.pos.x > CONFIG.world.width + m) this.pos.x = -m;
+    if (this.pos.y < -m) this.pos.y = CONFIG.world.height + m; else if (this.pos.y > CONFIG.world.height + m) this.pos.y = -m;
   }
 
   // Trois ellipses blanches très transparentes qui se chevauchent.

@@ -231,5 +231,23 @@
   "game": "show",
   "kind": "method",
   "gameFile": "entities/obstacle.js"
+ },
+ {
+  "source": "8-EvolutionarySteeringBehavior/vehicle.js",
+  "original": "eat",
+  "game": "eat",
+  "kind": "method"
+ },
+ {
+  "source": "9b - Voiture suit circuit version 2/js/Genetic.js",
+  "original": "tournamentSelection",
+  "game": "tournamentSelection",
+  "kind": "function",
+  "gameFile": "ai/genetic.js"
+ },
+ {
+  "source": "9b - Voiture suit circuit version 2/js/NeuralNetwork.js",
+  "kind": "file",
+  "gameFile": "ai/NeuralNetwork.js"
  }
 ]

@@ -89,8 +89,8 @@ class Vehicle {
     this.avoidWeight = CONFIG.weights.avoid; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.boundariesX = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.boundariesY = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
-    this.boundariesWidth = width; // MODIF : initialiser les dépendances réunies dans Vehicle.
-    this.boundariesHeight = height; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesWidth = CONFIG.world.width; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesHeight = CONFIG.world.height; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.boundariesDistance = CONFIG.boundariesDistance; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.behaviors = new BehaviorManager(this); // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.maxSpeed = CONFIG.vehicle.maxSpeed; // MODIF : initialiser les dépendances réunies dans Vehicle.
@@ -157,7 +157,7 @@ class Vehicle {
         push();
         stroke(255, 255, 255);
         noFill();
-        circle(target.x, target.y, this.rayonZoneDeFreinage * 2); // MODIF : affichage seulement, l’algorithme ne change pas.
+        circle(target.x, target.y, this.rayonZoneDeFreinage);
         pop();
       }
 
@@ -190,11 +190,7 @@ class Vehicle {
   pursue(target) {
 
     // On dessine le vecteur vitesse de la target
-    if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-      this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
+    this.drawVector(target.pos, target.vel.copy().mult(10));
 
     // TODO
     // 1 - calcul de la position future de la cible
@@ -214,12 +210,8 @@ class Vehicle {
     targetAhead.add(target.pos);
 
     // 4 -dessin du point devant la target
-    if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-      fill("green"); // MODIF : isoler les dessins du debug, sans changer la force.
-      circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
+    fill("green");
+    circle(targetAhead.x, targetAhead.y, 16); 
 
     // 6 - appel à seek avec ce point comme cible 
     let force = this.seek(targetAhead);
@@ -286,7 +278,7 @@ class Vehicle {
   pursuePerfect(vehicle, showInterception = true) {
     const interception = this.computePerfectInterceptionPoint(vehicle);
 
-    if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.
+    if (showInterception) {
       push();
       noFill();
       if (Vehicle.debug) {
@@ -318,6 +310,45 @@ class Vehicle {
   // Reynolds : anticipation de la cible, puis seek ; evade inverse la force. Interception parfaite par la loi des sinus.
   evadePerfect(vehicle, showInterception = false) {
     return this.pursuePerfect(vehicle, showInterception).mult(-1);
+  }
+
+  // copié de prof-buffa/8-EvolutionarySteeringBehavior/vehicle.js (Steering Evolution, Shiffman)
+  // Nourriture (nutrition > 0) ou poison (nutrition < 0) : le plus proche dans le rayon de perception.
+  eat(list, nutrition, perception) {
+    let record = Infinity;
+    let closest = null;
+
+    // on parcourt la liste des éléments à manger
+    // on cherche le plus proche
+    for (let i = list.length - 1; i >= 0; i--) {
+      const d = this.pos.dist(list[i].pos); // MODIF : la liste contient des plantes (Vehicle), on lit leur position.
+
+      // si l'élément est à portée
+      // on le mange et on gagne de la vie ou on en perd
+      // selon que c'est de la nourriture ou du poison
+      // on a pris this.maxSpeed qui vaut 5 ici pour la distance
+      // à partir de laquelle on mange l'élément. On aurait pu
+      // definir une nouvelle variable
+      if (d < 5) {
+        list[i].consume(); // MODIF : la plante repousse ailleurs (consume) au lieu d’être retirée de la liste.
+        this.health += nutrition;
+      } else {
+        // si l'élément n'est pas à portée, 
+        // on cherche le plus proche
+        if (d < record && d < perception) {
+          // on garde en mémoire la distance et l'élément
+          record = d;
+          closest = list[i];
+        }
+      }
+    }
+
+    // This is the moment of eating!
+    if (closest != null) {
+      return this.seek(closest.pos); // MODIF : position de la plante (seek du dossier 3 dans Vehicle).
+    }
+
+    return createVector(0, 0);
   }
 
   // copié de prof-buffa/4-Wander/vehicle.js
@@ -487,8 +518,7 @@ class Vehicle {
     }
 
     // dessin des infos de debug
-    if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.
-      push(); // MODIF : isoler les styles du debug.
+    if (debug) {
       // future position devant le vaisseau
       stroke(0);
       fill(0);
@@ -505,7 +535,6 @@ class Vehicle {
       if (worldRecord > path.radius) fill(255, 0, 0);
       noStroke();
       ellipse(target.x, target.y, 8, 8);
-      pop(); // MODIF : restaurer les styles du debug.
     }
 
     // Si la distance entre le point projeté et le point normal est plus grande que le rayon du chemin
@@ -638,12 +667,7 @@ class Vehicle {
     ahead2.mult(0.5);
 
     // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
-    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-      this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
-      this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
+    this.drawVector(this.pos, ahead, "yellow");
 
     // Calcul des coordonnées du point au bout de ahead
     let pointAuBoutDeAhead = this.pos.copy().add(ahead);
@@ -664,11 +688,9 @@ class Vehicle {
 
 
     // On dessine le point au bout du vecteur ahead pour debugger
-    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
     fill("red");
     circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
-    fill("lightblue"); // MODIF : adaptation visuelle demandée.
+    fill("blue");
     circle(pointAuBoutDeAhead2.x, pointAuBoutDeAhead2.y, 10);
 
     // On dessine la zone d'évitement
@@ -677,8 +699,6 @@ class Vehicle {
     stroke(100, 100);
     strokeWeight(this.largeurZoneEvitementDevantVaisseau);
     line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
 
     // si la distance est < rayon de l'obstacle
     // il y a collision possible et on dessine l'obstacle en rouge
@@ -696,11 +716,7 @@ class Vehicle {
         force = p5.Vector.sub(pointAuBoutDeAhead2, obstacleLePlusProche.pos);
       }
       // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
-      if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».
-        push(); // MODIF : isoler les dessins du debug, sans changer la force.
-        this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
-        pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-      } // MODIF : isoler les dessins du debug, sans changer la force.
+      this.drawVector(obstacleLePlusProche.pos, force, "yellow");
 
       // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
       // on limite ce vecteur à la longueur maxSpeed

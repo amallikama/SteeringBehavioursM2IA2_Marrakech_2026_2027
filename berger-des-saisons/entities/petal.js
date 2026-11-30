@@ -36,7 +36,7 @@ class Petal extends Vehicle {
 
   // La pluie continue : un pétale sorti par le bas repart du haut, ailleurs.
   respawnAtTop() {
-    this.pos.set(random(width), random(-40, -10));
+    this.pos.set(random(CONFIG.world.width), random(-40, -10));
     this.vel.set(random(-0.3, 0.3), random(0.2, 0.6));
     this.age = 0;
   }

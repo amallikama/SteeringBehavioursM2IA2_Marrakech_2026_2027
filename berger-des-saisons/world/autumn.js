@@ -13,13 +13,16 @@ class Autumn extends Season {
     this.initialCount = 0;
     // Barrière de piquets qui bouche la porte en phase 1 (Post solides, comme la clôture).
     const g = CONFIG.autumn.gate;
+    // Une barrière par enclos (1 à 3 enclos).
     this.gatePosts = [];
-    let previous = null;
-    for (let y = enclosure.gateTop; y <= enclosure.gateBottom + 0.1; y += g.spacing) {
-      const post = new Post(enclosure.x, y, g.postRadius, '#7a5a33');
-      if (previous) previous.next = post;
-      previous = post;
-      this.gatePosts.push(post);
+    for (const enclosure of this.enclosures) {
+      let previous = null;
+      for (let y = enclosure.gateTop; y <= enclosure.gateBottom + 0.1; y += g.spacing) {
+        const post = new Post(enclosure.gateX, y, g.postRadius, '#7a5a33');
+        if (previous) previous.next = post;
+        previous = post;
+        this.gatePosts.push(post);
+      }
     }
   }
 
@@ -37,9 +40,12 @@ class Autumn extends Season {
     this.losses = 0;
     this.initialCount = herd.length;
     for (const post of this.gatePosts) if (!obstacles.includes(post)) obstacles.push(post);
-    this.pack.reset(Object.keys(CONFIG.wolves.roles), CONFIG.wolves.entryTimes);
+    // Nombre de loups réglable (CONFIG.wolves.count) : les rôles se répètent, entrées espacées de 15 s.
+    const roles = Object.keys(CONFIG.wolves.roles), n = CONFIG.wolves.count;
+    this.pack.reset(Array.from({ length: n }, (_, i) => roles[i % roles.length]),
+      Array.from({ length: n }, (_, i) => CONFIG.wolves.entryTimes[i] ?? CONFIG.wolves.entryTimes[0] + 15 * i));
     this.leaves = [];
-    for (let i = 0; i < CONFIG.autumn.leaves.ambientPetals; i++) this.leaves.push(new Leaf(random(width), random(-height, height)));
+    for (let i = 0; i < CONFIG.autumn.leaves.ambientPetals; i++) this.leaves.push(new Leaf(random(CONFIG.world.width), random(-CONFIG.world.height, CONFIG.world.height)));
   }
 
   // Une image : compte à rebours, ouverture de la porte, loups, captures, feuilles.
@@ -55,7 +61,7 @@ class Autumn extends Season {
     this.losses += this.pack.update(dt);
     for (const leaf of this.leaves) {
       leaf.step(dt);
-      if (leaf.pos.y > height + 10) leaf.respawnAtTop();
+      if (leaf.pos.y > CONFIG.world.height + 10) leaf.respawnAtTop();
     }
   }
 
@@ -98,10 +104,11 @@ class Autumn extends Season {
     super.drawBackground(g);
     const colors = this.settings.palette.fallen;
     g.noStroke();
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 600; i++) {
       g.fill(colors[i % colors.length]);
       g.push();
-      g.translate(random(40, g.width - 40), random(40, g.height - 40));
+      const f = CONFIG.valley.field;
+      g.translate(random(f.x0 + 40, f.x1 - 40), random(f.y0 + 40, f.y1 - 40));
       g.rotate(random(TWO_PI));
       g.ellipse(0, 0, random(6, 10), random(3, 5));
       g.pop();

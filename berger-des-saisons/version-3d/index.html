@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Berger des Saisons</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=jeu-3d-1">
+<script type="importmap">{"imports":{"three":"./libraries/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Vallée du berger en trois dimensions"></canvas>
+<!-- Simulation 2D cachée : les algorithmes du cours (seule source de vérité). -->
+<iframe id="simulation" src="../simulation.html?embed" title="Simulation du troupeau" tabindex="-1" aria-hidden="true"></iframe>
+
+<div id="ui">
+  <!-- Menu d’accueil -->
+  <section id="menu" class="panel menu" aria-labelledby="menu-title">
+    <p class="eyebrow">Steering behaviors de Craig Reynolds · cours de Michel Buffa</p>
+    <h1 id="menu-title">Le Berger des Saisons</h1>
+    <p class="lead">Guidez vos chiens, rentrez le troupeau, et regardez les chiens apprendre.</p>
+    <div class="menu-grid">
+      <button data-action="resume" id="resume" class="primary" hidden>Reprendre</button>
+      <button data-action="play" class="primary">Jouer</button>
+      <button data-action="train">Entraîner</button>
+      <button data-action="observe">Observer</button>
+      <button data-action="campaign">L’année du berger</button>
+      <button data-action="seasons">Choisir une saison</button>
+      <button data-action="settings">Réglages</button>
+    </div>
+    <div id="train-choice" class="choice" hidden>
+      <span>Entraîner avec :</span>
+      <button data-brain="trained" class="primary">le cerveau entraîné</button>
+      <button data-brain="fresh">un cerveau vierge</button>
+    </div>
+    <div id="season-cards" class="cards" hidden>
+      <button data-season="spring"><strong>1 · Printemps</strong><span>Rentrer le troupeau</span></button>
+      <button data-season="summer"><strong>2 · Été</strong><span>Le pont et le chemin</span></button>
+      <button data-season="autumn"><strong>3 · Automne</strong><span>Les loups</span></button>
+      <button data-season="winter"><strong>4 · Hiver</strong><span>Nuit, vent et glace</span></button>
+    </div>
+    <p id="loading" class="hint" role="status">Chargement de la vallée…</p>
+    <p class="hint">Souris : clic sur le terrain pour envoyer le chien · ZQSD ou flèches · Espace : aboyer · Maj : sprint · 1 à 8 : choisir le chien · V : caméra · molette : zoom · I ou TAB : vision IA · H : mode photo · P : pause · R : recommencer · M : son · Échap : menu</p>
+    <p class="hint"><a href="../simulation.html">Version 2D (simulation)</a> · <a href="../CREDITS.md">Crédits</a></p>
+  </section>
+
+  <!-- HUD -->
+  <header id="topbar" hidden>
+    <div><strong id="season-title">Printemps</strong> <span id="phase"></span></div>
+    <nav id="cameras" aria-label="Caméra">
+      <button data-camera="0">Yeux du chien</button><button data-camera="1">Derrière le chien</button><button data-camera="2" aria-pressed="true">Vue aérienne</button>
+    </nav>
+    <div class="top-actions"><button id="btn-settings" title="Réglages">Réglages</button><button id="btn-network" title="Réseau de neurones">Réseau</button><button id="btn-vision" title="Vision IA (D)">Vision IA</button><button id="btn-menu" title="Menu (Échap)">Menu</button></div>
+  </header>
+  <footer id="hud" hidden>
+    <strong id="count">0 / 0 à l’abri</strong>
+    <span id="clock">00:00</span>
+    <span id="losses"></span>
+    <span id="dog-name"></span>
+    <label>Endurance <progress id="energy" max="1" value="1"></progress></label>
+    <label>Aboiement <progress id="barkbar" max="1" value="1"></progress></label>
+    <span id="speed-box" hidden>Vitesse <select id="speed"><option>1</option><option>2</option><option>4</option><option>8</option></select>×</span>
+    <span id="fps">— img/s</span>
+  </footer>
+  <div id="reticle" hidden></div>
+  <div id="messages" aria-live="polite"></div>
+  <div id="tooltip" hidden></div>
+
+  <!-- Panneau de réglages (gauche) -->
+  <aside id="settings" class="panel side left" hidden aria-label="Réglages">
+    <div class="side-head"><h2>Réglages</h2><button id="close-settings" aria-label="Fermer">×</button></div>
+    <div id="settings-body"></div>
+    <div class="row"><button id="defaults">Valeurs par défaut</button><span id="settings-status" class="hint"></span></div>
+  </aside>
+
+  <!-- Panneau du réseau de neurones (droite) -->
+  <aside id="network" class="panel side right" hidden aria-label="Réseau de neurones">
+    <div class="side-head"><h2>Cerveau</h2><div class="tabs"><button data-tab="dog" aria-pressed="true">Chien</button><button data-tab="sheep">Mouton</button></div><button id="close-network" aria-label="Fermer">×</button></div>
+    <p id="brain-title" class="hint"></p>
+    <canvas id="brain" width="380" height="280"></canvas>
+    <div id="dog-tab">
+      <h3>Apprentissage <span id="generation"></span></h3>
+      <canvas id="curve" width="380" height="130"></canvas>
+      <p class="hint"><span class="sw best"></span> meilleurs points · <span class="sw mean"></span> points moyens</p>
+      <h3>Chiens</h3>
+      <table id="dogs-table"><thead><tr><th>Nom</th><th>Mode</th><th>Points</th><th>Rôle</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="row"><button id="brain-save">Enregistrer</button><button id="brain-load">Charger</button><button id="brain-export">Fichier JSON</button><label class="file">Ouvrir un JSON<input id="brain-import" type="file" accept="application/json"></label></div>
+    </div>
+  </aside>
+
+  <!-- Fin de manche, bilan -->
+  <section id="endcard" class="panel card" hidden>
+    <h2 id="end-title">Printemps réussi !</h2>
+    <p id="end-stars" class="stars"></p>
+    <p id="end-detail"></p>
+    <table id="end-points"><thead><tr><th>Chien</th><th>Mode</th><th>Points</th></tr></thead><tbody></tbody></table>
+    <div class="row"><button id="end-replay">Rejouer</button><button id="end-next" class="primary">Saison suivante</button><button id="end-menu">Menu</button></div>
+  </section>
+  <section id="summary" class="panel card" hidden>
+    <h2>Bilan de l’année</h2>
+    <table><thead><tr><th>Saison</th><th>Sauvés</th><th>Perdus</th><th>Temps</th><th>Étoiles</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+    <div class="row"><button id="summary-menu" class="primary">Menu</button></div>
+  </section>
+</div>
+<p id="photo-hint" hidden>Mode photo · ZQSD : se déplacer · E / C : monter / descendre · souris glissée : tourner · molette : avancer · Entrée : enregistrer l’image · H : revenir au jeu</p>
+<script type="module" src="main.js?v=jeu-3d-1"></script>
+</body>
+</html>

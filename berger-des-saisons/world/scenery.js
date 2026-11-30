@@ -8,9 +8,10 @@ class Scenery {
   constructor(settings = {}) {
     this.settings = settings;
     const look = settings.look || 'spring';
-    this.trees = (settings.trees || []).map(([x, y, r]) => new Tree(x, y, r, look));
-    const f = CONFIG.scenery.fold;
-    this.fold = new Sheepfold(f.x, f.y, f.r, look);
+    // Arbres des pâturages et bergerie : positions de la vallée (CONFIG.valley), communes aux saisons.
+    this.trees = CONFIG.valley.trees.map(([x, y, r]) => new Tree(x, y, r, look));
+    const [fx, fy, fr] = CONFIG.valley.fold;
+    this.fold = new Sheepfold(fx, fy, fr, look);
     this.smoke = [];
     this.weather = [];
     this.fog = [];
@@ -23,7 +24,7 @@ class Scenery {
   }
 
   // Arbres et bergerie : obstacles évités (avoidCorrige) et solides (contrainte de collision).
-  obstacles() { return [...this.trees, this.fold]; }
+  obstacles() { return this.settings.illustrated ? [] : [...this.trees, this.fold]; }
 
   // Style de la météo de la saison (CONFIG.autumn.rain, CONFIG.winter.snow), ou null.
   weatherStyle() {
@@ -38,12 +39,12 @@ class Scenery {
     const style = this.weatherStyle();
     if (style) {
       for (let i = 0; i < style.count; i++) {
-        const x = random(width), y = random(-height, height);
+        const x = random(CONFIG.world.width), y = random(-CONFIG.world.height, CONFIG.world.height);
         this.weather.push(this.settings.weather === 'rain' ? new Raindrop(x, y) : new Snowflake(x, y));
       }
     }
     const fog = this.settings.fog ? CONFIG.autumn.fog : null;
-    if (fog) for (let i = 0; i < fog.banks; i++) this.fog.push(new FogBank(random(width), random(height), fog));
+    if (fog) for (let i = 0; i < fog.banks; i++) this.fog.push(new FogBank(random(CONFIG.world.width), random(CONFIG.world.height), fog));
   }
 
   // Une image : une bouffée de fumée toutes les everySeconds (au plus maxPuffs, chacune vit
@@ -53,7 +54,8 @@ class Scenery {
     this.smokeTimer += dt;
     if (this.smokeTimer >= s.everySeconds && this.smoke.length < s.maxPuffs) {
       this.smokeTimer = 0;
-      const c = this.fold.chimney();
+      const points = season.valley.chimneys;
+      const c = points ? (() => { const p = points[Math.floor(this.smoke.length % points.length)]; return {x:p[0],y:p[1]}; })() : this.fold.chimney();
       this.smoke.push(new SmokePuff(c.x, c.y));
     }
     for (const puff of this.smoke) puff.step(dt);
@@ -61,9 +63,9 @@ class Scenery {
     for (const drop of this.weather) {
       drop.step(dt);
       // Replacement comme respawnAtTop de Petal : sortie par le bas, ou par un côté poussé par le vent.
-      if (drop.pos.y > height + 10) drop.respawnAtTop();
-      else if (drop.pos.x < -20) drop.pos.x += width + 40;
-      else if (drop.pos.x > width + 20) drop.pos.x -= width + 40;
+      if (drop.pos.y > CONFIG.world.height + 10) drop.respawnAtTop();
+      else if (drop.pos.x < -20) drop.pos.x += CONFIG.world.width + 40;
+      else if (drop.pos.x > CONFIG.world.width + 20) drop.pos.x -= CONFIG.world.width + 40;
     }
     for (const bank of this.fog) bank.step();
   }

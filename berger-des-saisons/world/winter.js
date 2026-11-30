@@ -24,9 +24,10 @@ class Winter extends Season {
     this.time = 0;
     // Reflets de la glace : des Vehicle immobiles qui scintillent.
     this.sparkles = [];
-    for (let i = 0; i < c.sparkles; i++) this.sparkles.push(new Sparkle(random(c.river.x + 6, c.river.x + c.river.w - 6), random(20, height - 20)));
+    const rv = CONFIG.valley.river; // Le bras de la rivière, gelé.
+    for (let i = 0; i < c.sparkles; i++) this.sparkles.push(new Sparkle(random(20, CONFIG.valley.field.x1 - 20), random(rv.y + 6, rv.y + rv.h - 6)));
     // Calque de la nuit, redessiné à chaque image (obscurité percée autour du chien et de la lanterne).
-    this.nightLayer = createGraphics(width, height);
+    this.nightLayer = createGraphics(CONFIG.world.width, CONFIG.world.height);
     this.nightLayer.pixelDensity(1);
   }
 
@@ -59,10 +60,12 @@ class Winter extends Season {
 
   dogStart() { return CONFIG.winter.dogStart; }
 
-  // Terrain : « ice » sur la rivière gelée, « snow » dans une congère (ellipse), null ailleurs.
+  // Terrain : « ice » sur le bras gelé de la rivière, le pont, « snow » dans une congère (ellipse),
+  // null ailleurs.
   terrainAt(pos) {
-    const c = CONFIG.winter;
-    if (pos.x >= c.river.x && pos.x <= c.river.x + c.river.w) return 'ice';
+    const c = CONFIG.winter, t = this.valley.terrainAt(pos);
+    if (t === 'water') return 'ice';
+    if (t) return t;
     for (const [cx, cy, rx, ry] of c.drifts) {
       if (((pos.x - cx) / rx) ** 2 + ((pos.y - cy) / ry) ** 2 < 1) return 'snow';
     }
@@ -140,7 +143,7 @@ class Winter extends Season {
 
   // Nuit : hors du rayon de vision du chien, sauf en vision IA.
   inDarkness(pos) {
-    return !Vehicle.debug && pos.dist(dog.pos) > CONFIG.winter.visionRadius;
+    return !Vehicle.debug && dogs.every(d => pos.dist(d.pos) > CONFIG.winter.visionRadius); // Plusieurs chiens : chacun éclaire.
   }
 
   // Reflets de la glace, au sol (décor animé).
@@ -163,7 +166,7 @@ class Winter extends Season {
     g.clear();
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = `rgba(10, 16, 36, ${c.darkness})`;
-    ctx.fillRect(0, 0, width, height);
+    ctx.fillRect(0, 0, CONFIG.world.width, CONFIG.world.height);
     ctx.globalCompositeOperation = 'destination-out';
     const lantern = this.lanternPos();
     for (const [p, r] of [[dog.pos, c.visionRadius], [lantern, c.lanternRadius]]) {
@@ -218,30 +221,13 @@ class Winter extends Season {
 
   // Lanterne accrochée au piquet haut de la porte de la bergerie.
   lanternPos() {
-    return createVector(enclosure.x - 10, enclosure.gateTop - 6);
+    return createVector(enclosure.gateX + enclosure.out * 10, enclosure.gateTop - 6);
   }
 
-  // Décor d’hiver : pré enneigé, rivière gelée avec ses fissures, congères ombrées.
+  // Décor d’hiver : la vallée enneigée (rivière gelée, Valley), puis les congères ombrées.
   drawBackground(g) {
     super.drawBackground(g);
     const c = CONFIG.winter, p = this.settings.palette;
-    // Rivière gelée : glace bleutée, bords plus sombres, fissures.
-    g.noStroke();
-    g.fill(p.ice);
-    g.rect(c.river.x, 0, c.river.w, g.height);
-    g.fill(p.iceEdge);
-    g.rect(c.river.x, 0, 5, g.height);
-    g.rect(c.river.x + c.river.w - 5, 0, 5, g.height);
-    g.stroke(p.cracks);
-    g.strokeWeight(1);
-    for (let y = 20; y < g.height; y += 46) {
-      let x = c.river.x + random(12, c.river.w - 12), yy = y;
-      for (let k = 0; k < 3; k++) {
-        const nx = constrain(x + random(-16, 16), c.river.x + 6, c.river.x + c.river.w - 6), ny = yy + random(8, 18);
-        g.line(x, yy, nx, ny);
-        x = nx; yy = ny;
-      }
-    }
     // Congères : ellipses blanches, ombre bleue en bas à droite.
     g.noStroke();
     for (const [cx, cy, rx, ry] of c.drifts) {
@@ -254,6 +240,7 @@ class Winter extends Season {
     }
     // Quelques traces de neige fraîche sur le pré.
     g.fill(255, 255, 255, 120);
-    for (let i = 0; i < 120; i++) g.circle(random(40, g.width - 40), random(40, g.height - 40), random(2, 5));
+    const f = CONFIG.valley.field;
+    for (let i = 0; i < 300; i++) g.circle(random(f.x0 + 20, f.x1 - 20), random(f.y0 + 20, f.y1 - 20), random(2, 5));
   }
 }

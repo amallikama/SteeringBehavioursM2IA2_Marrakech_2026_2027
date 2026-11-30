@@ -19,6 +19,7 @@ class WolfPack {
       wolf.step(dt, herd);
       if (wolf.state === 'hunting' && wolf.prey && wolf.pos.dist(wolf.prey.pos) < CONFIG.wolves.captureDistance) {
         const prey = wolf.prey;
+        this.lastCapture = prey.pos.copy(); // Lieu de la capture (points des chiens qui apprennent).
         removeAnimal(prey);
         captures++;
         wolf.leaveWith(prey);

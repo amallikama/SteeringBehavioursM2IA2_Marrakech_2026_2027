@@ -1,4 +1,4 @@
-// Bergerie au-dessus de l’enclos : un Obstacle comme les autres (cercle de rayon r, solide), qui ne
+// Bergerie dans le coin sous l’enclos : un Obstacle comme les autres (cercle de rayon r, solide), qui ne
 // redéfinit que son dessin, un toit vu du dessus avec sa cheminée. Elle ne bouge pas ; sa fumée, elle,
 // est faite de SmokePuff créés par le décor (Scenery) à la sortie de la cheminée.
 class Sheepfold extends Obstacle {

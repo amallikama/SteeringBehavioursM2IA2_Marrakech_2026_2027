@@ -1,6 +1,6 @@
 # Conformité pédagogique — état vérifié, pas certification du professeur
 
-Les 22 éléments identiques et 16 adaptés concernent les 38 entrées du manifeste, et non 38 fichiers complets. Une annotation MODIF prouve la traçabilité, pas l’autorisation pédagogique. Aucun comportement n’est modifié par cet audit.
+Les éléments identiques et adaptés (bilan en fin de rapport) concernent les entrées du manifeste verification/sources.json, et non des fichiers complets. Une annotation MODIF prouve la traçabilité, pas l’autorisation pédagogique. Aucun comportement n’est modifié par cet audit.
 
 ## Provenance et limites
 
@@ -21,6 +21,9 @@ BehaviorManager : aucune déclaration `class BehaviorManager` retrouvée dans pr
 - `6-ObstacleAvoidance/obstacle.js` — classes : Obstacle — SHA-256 `26027f6ce5b562a69c8e0d70ce9cf165ac2f1c6a0100bfe586cd51786aec51bc`
 - `6-ObstacleAvoidance/vehicle.js` — classes : Vehicle, Target — SHA-256 `3bacf690044cc022c8797801c39884f7eec57c1ea678faddfbb0c2bd2c582013`
 - `7-Boids/boids.js` — classes : Boid — SHA-256 `0753f62f8aefd9616d2d8109bf463462affa3c71f12e7825b71b413156809998`
+- `8-EvolutionarySteeringBehavior/vehicle.js` — classes : Vehicle — SHA-256 `f10136fc51cd2a1543db1c0a0dcea1ba6d479829332ecf04514ee8d4ccc79ef3`
+- `9b - Voiture suit circuit version 2/js/Genetic.js` — classes :  — SHA-256 `e6e6832f760761f253d564c5f686d0f443fe30bd0d5884f4f291d324bd8a9bb9`
+- `9b - Voiture suit circuit version 2/js/NeuralNetwork.js` — classes : NeuralNetwork — SHA-256 `c7b31fc426d0371076da3095256dc95d040bbbbc4475c5d3db2c4f35aae35da2`
 
 ## Utilisation réelle et code propre au projet
 
@@ -110,238 +113,13 @@ Identique (diff vide).
 
 Source : `3-Arrival/vehicle.js`. SHA-256 extrait original : `4d7be4ddfe122a0b53c4448a334f07d56064c38ed44f28def2ab6ec8ec3fa51b`.
 
-Diamètre du cercle de freinage multiplié par deux. Non indispensable au calcul ; restauration possible, avec retour à la représentation originale.
-
-Original :
-```javascript
-  seek(target, arrival = false, d=0) {
-    let valueDesiredSpeed = this.maxSpeed;
-
-    if (arrival) {
-      // On définit un rayon de 100 pixels autour de la cible
-      // si la distance entre le véhicule courant et la cible
-      // est inférieure à ce rayon, on ralentit le véhicule
-      // desiredSpeed devient inversement proportionnelle à la distance
-      // si la distance est petite, force = grande
-      // Vous pourrez utiliser la fonction P5 
-      // distance = map(valeur, valeurMin, valeurMax, nouvelleValeurMin, nouvelleValeurMax)
-      // qui prend une valeur entre valeurMin et valeurMax et la transforme en une valeur
-      // entre nouvelleValeurMin et nouvelleValeurMax
-
-      // 1 - dessiner le cercle de rayon 100 autour de la target
-      if (Vehicle.debug) {
-        push();
-        stroke(255, 255, 255);
-        noFill();
-        circle(target.x, target.y, this.rayonZoneDeFreinage);
-        pop();
-      }
-
-      // 2 - calcul de la distance entre la cible et le véhicule
-      let distance = p5.Vector.dist(this.pos, target);
-
-      // 3 - si distance < rayon du cercle, alors on modifie desiredSPeed
-      // qui devient inversement proportionnelle à la distance.
-      // si d = rayon alors desiredSpeed = maxSpeed
-      // si d = 0 alors desiredSpeed = 0
-      if (distance < this.rayonZoneDeFreinage) {
-        valueDesiredSpeed = map(distance, d, this.rayonZoneDeFreinage, 0, this.maxSpeed);
-      }
-    }
-
-    // Ici on calcule la force à appliquer au véhicule
-    // pour aller vers la cible (avec ou sans arrivée)
-    // un vecteur qui va vers la cible, c'est pour le moment la vitesse désirée
-    let desiredSpeed = p5.Vector.sub(target, this.pos);
-    desiredSpeed.setMag(valueDesiredSpeed);
-   
-    // Force = desiredSpeed - currentSpeed
-    let force = p5.Vector.sub(desiredSpeed, this.vel);
-    force.limit(this.maxForce);
-    return force;
-  }
-```
-Actuel :
-```javascript
-  seek(target, arrival = false, d=0) {
-    let valueDesiredSpeed = this.maxSpeed;
-
-    if (arrival) {
-      // On définit un rayon de 100 pixels autour de la cible
-      // si la distance entre le véhicule courant et la cible
-      // est inférieure à ce rayon, on ralentit le véhicule
-      // desiredSpeed devient inversement proportionnelle à la distance
-      // si la distance est petite, force = grande
-      // Vous pourrez utiliser la fonction P5 
-      // distance = map(valeur, valeurMin, valeurMax, nouvelleValeurMin, nouvelleValeurMax)
-      // qui prend une valeur entre valeurMin et valeurMax et la transforme en une valeur
-      // entre nouvelleValeurMin et nouvelleValeurMax
-
-      // 1 - dessiner le cercle de rayon 100 autour de la target
-      if (Vehicle.debug) {
-        push();
-        stroke(255, 255, 255);
-        noFill();
-        circle(target.x, target.y, this.rayonZoneDeFreinage * 2); // MODIF : affichage seulement, l’algorithme ne change pas.
-        pop();
-      }
-
-      // 2 - calcul de la distance entre la cible et le véhicule
-      let distance = p5.Vector.dist(this.pos, target);
-
-      // 3 - si distance < rayon du cercle, alors on modifie desiredSPeed
-      // qui devient inversement proportionnelle à la distance.
-      // si d = rayon alors desiredSpeed = maxSpeed
-      // si d = 0 alors desiredSpeed = 0
-      if (distance < this.rayonZoneDeFreinage) {
-        valueDesiredSpeed = map(distance, d, this.rayonZoneDeFreinage, 0, this.maxSpeed);
-      }
-    }
-
-    // Ici on calcule la force à appliquer au véhicule
-    // pour aller vers la cible (avec ou sans arrivée)
-    // un vecteur qui va vers la cible, c'est pour le moment la vitesse désirée
-    let desiredSpeed = p5.Vector.sub(target, this.pos);
-    desiredSpeed.setMag(valueDesiredSpeed);
-   
-    // Force = desiredSpeed - currentSpeed
-    let force = p5.Vector.sub(desiredSpeed, this.vel);
-    force.limit(this.maxForce);
-    return force;
-  }
-```
-Diff exact :
-```diff
---- 3-Arrival/vehicle.js
-+++ vehicle.js
-@@ -17,7 +17,7 @@
-         push();
-         stroke(255, 255, 255);
-         noFill();
--        circle(target.x, target.y, this.rayonZoneDeFreinage);
-+        circle(target.x, target.y, this.rayonZoneDeFreinage * 2); // MODIF : affichage seulement, l’algorithme ne change pas.
-         pop();
-       }
- 
-```
+Identique (diff vide).
 
 ### vehicle.js — pursue
 
 Source : `2-PursueEvade/vehicle.js`. SHA-256 extrait original : `f2567e1392c524b169b334fc75a923e3972e2530f9ba5503b292731b5a953244`.
 
-Dessins conditionnels, styles isolés et couleur explicite. Non indispensable au calcul ; restauration possible après adaptation externe de l’affichage et de drawVector.
-
-Original :
-```javascript
-  pursue(target) {
-
-    // On dessine le vecteur vitesse de la target
-    this.drawVector(target.pos, target.vel.copy().mult(10));
-
-    // TODO
-    // 1 - calcul de la position future de la cible
-    // on fait une copie de la vitesse de la target
-    // (pour ne pas modifier la vitesse de la target)
-    let targetAhead = target.vel.copy();
-
-    // et on le multiplie par 10 (10 frames)
-    // 2 - prediction dans 10 frames = 10 fois la longueur du vecteur
-    // (on multiplie le vecteur vitesse par 10)
-    // TODO
-    targetAhead.mult(20);
-
-    // 3 - on positionne  la target au bout de ce vecteur
-    // (on ajoute ce vecteur à la position de la target)
-    // TODO
-    targetAhead.add(target.pos);
-
-    // 4 -dessin du point devant la target
-    fill("green");
-    circle(targetAhead.x, targetAhead.y, 16); 
-
-    // 6 - appel à seek avec ce point comme cible 
-    let force = this.seek(targetAhead);
-
-    // n'oubliez pas, on renvoie la force à appliquer au véhicule !
-    return force;
-  }
-```
-Actuel :
-```javascript
-  pursue(target) {
-
-    // On dessine le vecteur vitesse de la target
-    if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-      this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
-
-    // TODO
-    // 1 - calcul de la position future de la cible
-    // on fait une copie de la vitesse de la target
-    // (pour ne pas modifier la vitesse de la target)
-    let targetAhead = target.vel.copy();
-
-    // et on le multiplie par 10 (10 frames)
-    // 2 - prediction dans 10 frames = 10 fois la longueur du vecteur
-    // (on multiplie le vecteur vitesse par 10)
-    // TODO
-    targetAhead.mult(20);
-
-    // 3 - on positionne  la target au bout de ce vecteur
-    // (on ajoute ce vecteur à la position de la target)
-    // TODO
-    targetAhead.add(target.pos);
-
-    // 4 -dessin du point devant la target
-    if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-      fill("green"); // MODIF : isoler les dessins du debug, sans changer la force.
-      circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
-
-    // 6 - appel à seek avec ce point comme cible 
-    let force = this.seek(targetAhead);
-
-    // n'oubliez pas, on renvoie la force à appliquer au véhicule !
-    return force;
-  }
-```
-Diff exact :
-```diff
---- 2-PursueEvade/vehicle.js
-+++ vehicle.js
-@@ -1,7 +1,11 @@
-   pursue(target) {
- 
-     // On dessine le vecteur vitesse de la target
--    this.drawVector(target.pos, target.vel.copy().mult(10));
-+    if (Vehicle.debug) { // MODIF : dessins uniquement en vision IA.
-+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-+      this.drawVector(target.pos, target.vel.copy().mult(10), "red"); // MODIF : couleur requise par drawVector du dossier 6.
-+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-+    } // MODIF : isoler les dessins du debug, sans changer la force.
- 
-     // TODO
-     // 1 - calcul de la position future de la cible
-@@ -21,8 +25,12 @@
-     targetAhead.add(target.pos);
- 
-     // 4 -dessin du point devant la target
--    fill("green");
--    circle(targetAhead.x, targetAhead.y, 16); 
-+    if (Vehicle.debug) { // MODIF : isolation du dessin de prédiction.
-+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-+      fill("green"); // MODIF : isoler les dessins du debug, sans changer la force.
-+      circle(targetAhead.x, targetAhead.y, 16); // MODIF : isoler les dessins du debug, sans changer la force.
-+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-+    } // MODIF : isoler les dessins du debug, sans changer la force.
- 
-     // 6 - appel à seek avec ce point comme cible 
-     let force = this.seek(targetAhead);
-```
+Identique (diff vide).
 
 ### vehicle.js — evade
 
@@ -359,88 +137,7 @@ Identique (diff vide).
 
 Source : `2-PursueEvade/vehicle.js`. SHA-256 extrait original : `cd69928985787677dc91f2a65b0d2a38a423803592f98ef623474c088ecafab0`.
 
-Ajout de Vehicle.debug à la condition de dessin. Non indispensable ; restauration possible en pilotant showInterception depuis les appelants.
-
-Original :
-```javascript
-  pursuePerfect(vehicle, showInterception = true) {
-    const interception = this.computePerfectInterceptionPoint(vehicle);
-
-    if (showInterception) {
-      push();
-      noFill();
-      if (Vehicle.debug) {
-        stroke(74, 222, 128, 75);
-        strokeWeight(1.5);
-        line(this.pos.x, this.pos.y, interception.x, interception.y);
-      }
-
-      stroke(250, 204, 21, 220);
-      strokeWeight(1.5);
-      circle(interception.x, interception.y, 14);
-      line(interception.x - 9, interception.y, interception.x + 9, interception.y);
-      line(interception.x, interception.y - 9, interception.x, interception.y + 9);
-
-      noStroke();
-      fill(74, 222, 128);
-      circle(interception.x, interception.y, 5);
-      pop();
-    }
-
-    if (Vehicle.debug) {
-      drawArrow(vehicle.pos, p5.Vector.mult(vehicle.vel, 15), "red");
-    }
-
-    return this.seek(interception);
-  }
-```
-Actuel :
-```javascript
-  pursuePerfect(vehicle, showInterception = true) {
-    const interception = this.computePerfectInterceptionPoint(vehicle);
-
-    if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.
-      push();
-      noFill();
-      if (Vehicle.debug) {
-        stroke(74, 222, 128, 75);
-        strokeWeight(1.5);
-        line(this.pos.x, this.pos.y, interception.x, interception.y);
-      }
-
-      stroke(250, 204, 21, 220);
-      strokeWeight(1.5);
-      circle(interception.x, interception.y, 14);
-      line(interception.x - 9, interception.y, interception.x + 9, interception.y);
-      line(interception.x, interception.y - 9, interception.x, interception.y + 9);
-
-      noStroke();
-      fill(74, 222, 128);
-      circle(interception.x, interception.y, 5);
-      pop();
-    }
-
-    if (Vehicle.debug) {
-      drawArrow(vehicle.pos, p5.Vector.mult(vehicle.vel, 15), "red");
-    }
-
-    return this.seek(interception);
-  }
-```
-Diff exact :
-```diff
---- 2-PursueEvade/vehicle.js
-+++ vehicle.js
-@@ -1,7 +1,7 @@
-   pursuePerfect(vehicle, showInterception = true) {
-     const interception = this.computePerfectInterceptionPoint(vehicle);
- 
--    if (showInterception) {
-+    if (Vehicle.debug && showInterception) { // MODIF : respecter la vision IA.
-       push();
-       noFill();
-       if (Vehicle.debug) {
-```
+Identique (diff vide).
 
 ### vehicle.js — evadePerfect
 
@@ -470,231 +167,7 @@ Identique (diff vide).
 
 Source : `5-3-PathFollowingComplex/vehicle.js`. SHA-256 extrait original : `ac29cc3139020335ff2f2ff1e25cfe2e994f1ef2b9082f9f72e3d280ff109c01`.
 
-Drapeau global debug remplacé par Vehicle.debug et styles isolés. Non indispensable au calcul ; restauration possible avec liaison externe du drapeau global.
-
-Original :
-```javascript
-  follow(path) {
-    // Position du véhicule dans 25 frames
-    let predict = this.vel.copy();
-    predict.normalize();
-    predict.mult(25);
-    let predictpos = p5.Vector.add(this.pos, predict);
-
-    // On cherche la projection sur le chemin.
-    // Comme le chemin est composé de plusieurs segments, 
-    // on cherche la projection sur chaque segment
-    // et on gardera la plus proche comme étant la bonne
-
-    let normal = null;
-    let target = null;
-    let worldRecord = 1000000; // distance max difficile à battre :-) 
-    // (on cherche la plus petite distance)
-
-    // On parcourt les points du chemin
-    for (let i = 0; i < path.points.length; i++) {
-      // segment courant a
-      // segment suivant b, si a est le dernier segment, 
-      // b devient le premier segment
-      let a = path.points[i];
-      let b = path.points[(i + 1) % path.points.length]; // le chemin boucle. On utilise un modulo
-
-      // Calcul du point projecté sur le segment
-      let normalPoint = findProjection(predictpos, a, b);
-
-      // Cas particulier où le point est en dehors du segment
-      // dir = le vecteur qui correspond au segment
-      let dir = p5.Vector.sub(b, a);
-      // si c'est le cas, on prendra le point b comme point normal
-      //if (da + db > line.mag()+1) {
-      if (
-        normalPoint.x < min(a.x, b.x) ||
-        normalPoint.x > max(a.x, b.x) ||
-        normalPoint.y < min(a.y, b.y) ||
-        normalPoint.y > max(a.y, b.y)
-      ) {
-        normalPoint = b.copy();
-        // Si on est vraiment à la fin, alors on prend a et b du segment suivant
-        a = path.points[(i + 1) % path.points.length];
-        b = path.points[(i + 2) % path.points.length];
-        dir = p5.Vector.sub(b, a);
-      }
-
-      // A quelle distance est le point prédit du chemin, est-il sur la route ?
-      let d = p5.Vector.dist(predictpos, normalPoint);
-      // Est-ce que d est vraiment le plus petit, rappellez-vous qu'on calcule d pour tous les segments
-      if (d < worldRecord) {
-        // oui, d est plus petit que la précédente distance mesurée,
-        // on garde ce point comme étant le plus proche du chemin
-        worldRecord = d;
-        normal = normalPoint;
-
-        // On va regarder un peu plus loin devant le point projeté sur le segment
-        // On normalise le vecteur directeur du segment, et on lui donne une longueur de 25
-        // et on ajoute ce vecteur au point projeté
-        dir.normalize();
-        // ce 25 pourrait changer en fonction de la vitesse du véhicule, plus il va vite, plus on regarde loin
-        dir.mult(25);
-        // On ajoute ce vecteur au point projeté pour avoir un point plus loin sur le segment
-        target = normal.copy();
-        target.add(dir);
-      }
-    }
-
-    // dessin des infos de debug
-    if (debug) {
-      // future position devant le vaisseau
-      stroke(0);
-      fill(0);
-      line(this.pos.x, this.pos.y, predictpos.x, predictpos.y);
-      ellipse(predictpos.x, predictpos.y, 4, 4);
-
-      // Point projeté
-      stroke(0);
-      fill(0);
-      ellipse(normal.x, normal.y, 4, 4);
-      // Cible que l'on cherche à atteindre (va de la position du vaisseau à la position projetée)
-      line(predictpos.x, predictpos.y, target.x, target.y);
-
-      if (worldRecord > path.radius) fill(255, 0, 0);
-      noStroke();
-      ellipse(target.x, target.y, 8, 8);
-    }
-
-    // Si la distance entre le point projeté et le point normal est plus grande que le rayon du chemin
-    // alors on cherche à se rapprocher du point normal
-    // sinon on renvoie un vecteur nul (force nulle, on continue dans la direction actuelle)
-    if (worldRecord > path.radius) {
-      return this.seek(target);
-    } else {
-      return createVector(0, 0);
-    }
-  }
-```
-Actuel :
-```javascript
-  follow(path) {
-    // Position du véhicule dans 25 frames
-    let predict = this.vel.copy();
-    predict.normalize();
-    predict.mult(25);
-    let predictpos = p5.Vector.add(this.pos, predict);
-
-    // On cherche la projection sur le chemin.
-    // Comme le chemin est composé de plusieurs segments, 
-    // on cherche la projection sur chaque segment
-    // et on gardera la plus proche comme étant la bonne
-
-    let normal = null;
-    let target = null;
-    let worldRecord = 1000000; // distance max difficile à battre :-) 
-    // (on cherche la plus petite distance)
-
-    // On parcourt les points du chemin
-    for (let i = 0; i < path.points.length; i++) {
-      // segment courant a
-      // segment suivant b, si a est le dernier segment, 
-      // b devient le premier segment
-      let a = path.points[i];
-      let b = path.points[(i + 1) % path.points.length]; // le chemin boucle. On utilise un modulo
-
-      // Calcul du point projecté sur le segment
-      let normalPoint = findProjection(predictpos, a, b);
-
-      // Cas particulier où le point est en dehors du segment
-      // dir = le vecteur qui correspond au segment
-      let dir = p5.Vector.sub(b, a);
-      // si c'est le cas, on prendra le point b comme point normal
-      //if (da + db > line.mag()+1) {
-      if (
-        normalPoint.x < min(a.x, b.x) ||
-        normalPoint.x > max(a.x, b.x) ||
-        normalPoint.y < min(a.y, b.y) ||
-        normalPoint.y > max(a.y, b.y)
-      ) {
-        normalPoint = b.copy();
-        // Si on est vraiment à la fin, alors on prend a et b du segment suivant
-        a = path.points[(i + 1) % path.points.length];
-        b = path.points[(i + 2) % path.points.length];
-        dir = p5.Vector.sub(b, a);
-      }
-
-      // A quelle distance est le point prédit du chemin, est-il sur la route ?
-      let d = p5.Vector.dist(predictpos, normalPoint);
-      // Est-ce que d est vraiment le plus petit, rappellez-vous qu'on calcule d pour tous les segments
-      if (d < worldRecord) {
-        // oui, d est plus petit que la précédente distance mesurée,
-        // on garde ce point comme étant le plus proche du chemin
-        worldRecord = d;
-        normal = normalPoint;
-
-        // On va regarder un peu plus loin devant le point projeté sur le segment
-        // On normalise le vecteur directeur du segment, et on lui donne une longueur de 25
-        // et on ajoute ce vecteur au point projeté
-        dir.normalize();
-        // ce 25 pourrait changer en fonction de la vitesse du véhicule, plus il va vite, plus on regarde loin
-        dir.mult(25);
-        // On ajoute ce vecteur au point projeté pour avoir un point plus loin sur le segment
-        target = normal.copy();
-        target.add(dir);
-      }
-    }
-
-    // dessin des infos de debug
-    if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.
-      push(); // MODIF : isoler les styles du debug.
-      // future position devant le vaisseau
-      stroke(0);
-      fill(0);
-      line(this.pos.x, this.pos.y, predictpos.x, predictpos.y);
-      ellipse(predictpos.x, predictpos.y, 4, 4);
-
-      // Point projeté
-      stroke(0);
-      fill(0);
-      ellipse(normal.x, normal.y, 4, 4);
-      // Cible que l'on cherche à atteindre (va de la position du vaisseau à la position projetée)
-      line(predictpos.x, predictpos.y, target.x, target.y);
-
-      if (worldRecord > path.radius) fill(255, 0, 0);
-      noStroke();
-      ellipse(target.x, target.y, 8, 8);
-      pop(); // MODIF : restaurer les styles du debug.
-    }
-
-    // Si la distance entre le point projeté et le point normal est plus grande que le rayon du chemin
-    // alors on cherche à se rapprocher du point normal
-    // sinon on renvoie un vecteur nul (force nulle, on continue dans la direction actuelle)
-    if (worldRecord > path.radius) {
-      return this.seek(target);
-    } else {
-      return createVector(0, 0);
-    }
-  }
-```
-Diff exact :
-```diff
---- 5-3-PathFollowingComplex/vehicle.js
-+++ vehicle.js
-@@ -66,7 +66,8 @@
-     }
- 
-     // dessin des infos de debug
--    if (debug) {
-+    if (Vehicle.debug) { // MODIF : drapeau commun de vision IA.
-+      push(); // MODIF : isoler les styles du debug.
-       // future position devant le vaisseau
-       stroke(0);
-       fill(0);
-@@ -83,6 +84,7 @@
-       if (worldRecord > path.radius) fill(255, 0, 0);
-       noStroke();
-       ellipse(target.x, target.y, 8, 8);
-+      pop(); // MODIF : restaurer les styles du debug.
-     }
- 
-     // Si la distance entre le point projeté et le point normal est plus grande que le rayon du chemin
-```
+Identique (diff vide).
 
 ### vehicle.js — avoid
 
@@ -934,233 +407,7 @@ Diff exact :
 
 Source : `6-ObstacleAvoidance/vehicle.js`. SHA-256 extrait original : `c0bd97d4b2feba829bcda415a84bed3ad9fbed700f8d99997f7b44518be0bd36`.
 
-Conditions de debug, styles, couleur et capteur affiché supplémentaires. Calcul de force conservé. Non indispensable au calcul ; restauration possible, mais les dessins inconditionnels doivent être pris en compte dans le rendu.
-
-Original :
-```javascript
-  avoidCorrige(obstacles) {
-    // calcul d'un vecteur ahead devant le véhicule
-    // il regarde par exemple 50 frames devant lui
-    let ahead = this.vel.copy();
-    ahead.mult(30);
-    //on calcue ahead2 deux fois plus petit
-    let ahead2 = ahead.copy();
-    ahead2.mult(0.5);
-
-    // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
-    this.drawVector(this.pos, ahead, "yellow");
-
-    // Calcul des coordonnées du point au bout de ahead
-    let pointAuBoutDeAhead = this.pos.copy().add(ahead);
-    let pointAuBoutDeAhead2 = this.pos.copy().add(ahead2);
-
-    // Detection de l'obstacle le plus proche
-    let obstacleLePlusProche = this.getObstacleLePlusProche(obstacles);
-
-    // Si pas d'obstacle, on renvoie un vecteur nul
-    if (obstacleLePlusProche == undefined) {
-      return createVector(0, 0);
-    }
-
-    // On calcule la distance entre le cercle et le bout du vecteur ahead
-    let distance1 = pointAuBoutDeAhead.dist(obstacleLePlusProche.pos);
-    let distance2 = pointAuBoutDeAhead2.dist(obstacleLePlusProche.pos);
-    let distance = min(distance1, distance2);
-
-
-    // On dessine le point au bout du vecteur ahead pour debugger
-    fill("red");
-    circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
-    fill("blue");
-    circle(pointAuBoutDeAhead2.x, pointAuBoutDeAhead2.y, 10);
-
-    // On dessine la zone d'évitement
-    // Pour cela on trace une ligne large qui va de la position du vaisseau
-    // jusqu'au point au bout de ahead
-    stroke(100, 100);
-    strokeWeight(this.largeurZoneEvitementDevantVaisseau);
-    line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
-
-    // si la distance est < rayon de l'obstacle
-    // il y a collision possible et on dessine l'obstacle en rouge
-
-    if (distance < obstacleLePlusProche.r + this.largeurZoneEvitementDevantVaisseau + this.r) {
-      // collision possible 
-
-      // calcul de la force d'évitement. C'est un vecteur qui va
-      // du centre de l'obstacle vers le point au bout du vecteur ahead
-      let force;
-      if (distance1 < distance2) {
-        force = p5.Vector.sub(pointAuBoutDeAhead, obstacleLePlusProche.pos);
-      }
-      else {
-        force = p5.Vector.sub(pointAuBoutDeAhead2, obstacleLePlusProche.pos);
-      }
-      // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
-      this.drawVector(obstacleLePlusProche.pos, force, "yellow");
-
-      // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
-      // on limite ce vecteur à la longueur maxSpeed
-      // force est la vitesse désirée
-      force.setMag(this.maxSpeed);
-      // on calcule la force à appliquer pour atteindre la cible avec la formule
-      // que vous commencez à connaitre : force = vitesse désirée - vitesse courante
-      force.sub(this.vel);
-      // on limite cette force à la longueur maxForce
-      force.limit(this.maxForce);
-      return force;
-    } else {
-      // pas de collision possible
-      return createVector(0, 0);
-    }
-  }
-```
-Actuel :
-```javascript
-  avoidCorrige(obstacles) {
-    // calcul d'un vecteur ahead devant le véhicule
-    // il regarde par exemple 50 frames devant lui
-    let ahead = this.vel.copy();
-    ahead.mult(30);
-    //on calcue ahead2 deux fois plus petit
-    let ahead2 = ahead.copy();
-    ahead2.mult(0.5);
-
-    // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
-    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-      this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
-      this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
-
-    // Calcul des coordonnées du point au bout de ahead
-    let pointAuBoutDeAhead = this.pos.copy().add(ahead);
-    let pointAuBoutDeAhead2 = this.pos.copy().add(ahead2);
-
-    // Detection de l'obstacle le plus proche
-    let obstacleLePlusProche = this.getObstacleLePlusProche(obstacles);
-
-    // Si pas d'obstacle, on renvoie un vecteur nul
-    if (obstacleLePlusProche == undefined) {
-      return createVector(0, 0);
-    }
-
-    // On calcule la distance entre le cercle et le bout du vecteur ahead
-    let distance1 = pointAuBoutDeAhead.dist(obstacleLePlusProche.pos);
-    let distance2 = pointAuBoutDeAhead2.dist(obstacleLePlusProche.pos);
-    let distance = min(distance1, distance2);
-
-
-    // On dessine le point au bout du vecteur ahead pour debugger
-    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.
-      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-    fill("red");
-    circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
-    fill("lightblue"); // MODIF : adaptation visuelle demandée.
-    circle(pointAuBoutDeAhead2.x, pointAuBoutDeAhead2.y, 10);
-
-    // On dessine la zone d'évitement
-    // Pour cela on trace une ligne large qui va de la position du vaisseau
-    // jusqu'au point au bout de ahead
-    stroke(100, 100);
-    strokeWeight(this.largeurZoneEvitementDevantVaisseau);
-    line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
-      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-    } // MODIF : isoler les dessins du debug, sans changer la force.
-
-    // si la distance est < rayon de l'obstacle
-    // il y a collision possible et on dessine l'obstacle en rouge
-
-    if (distance < obstacleLePlusProche.r + this.largeurZoneEvitementDevantVaisseau + this.r) {
-      // collision possible 
-
-      // calcul de la force d'évitement. C'est un vecteur qui va
-      // du centre de l'obstacle vers le point au bout du vecteur ahead
-      let force;
-      if (distance1 < distance2) {
-        force = p5.Vector.sub(pointAuBoutDeAhead, obstacleLePlusProche.pos);
-      }
-      else {
-        force = p5.Vector.sub(pointAuBoutDeAhead2, obstacleLePlusProche.pos);
-      }
-      // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
-      if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».
-        push(); // MODIF : isoler les dessins du debug, sans changer la force.
-        this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
-        pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-      } // MODIF : isoler les dessins du debug, sans changer la force.
-
-      // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
-      // on limite ce vecteur à la longueur maxSpeed
-      // force est la vitesse désirée
-      force.setMag(this.maxSpeed);
-      // on calcule la force à appliquer pour atteindre la cible avec la formule
-      // que vous commencez à connaitre : force = vitesse désirée - vitesse courante
-      force.sub(this.vel);
-      // on limite cette force à la longueur maxForce
-      force.limit(this.maxForce);
-      return force;
-    } else {
-      // pas de collision possible
-      return createVector(0, 0);
-    }
-  }
-```
-Diff exact :
-```diff
---- 6-ObstacleAvoidance/vehicle.js
-+++ vehicle.js
-@@ -8,7 +8,12 @@
-     ahead2.mult(0.5);
- 
-     // on le dessine avec ma méthode this.drawVector(pos vecteur, color)
--    this.drawVector(this.pos, ahead, "yellow");
-+    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les dessins et ajouter le repère ahead2 demandé ; calque « évitement » de la vision IA.
-+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-+      this.drawVector(this.pos, ahead, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
-+      this.drawVector(this.pos, ahead2, "purple"); // MODIF : adaptation visuelle.
-+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-+    } // MODIF : isoler les dessins du debug, sans changer la force.
- 
-     // Calcul des coordonnées du point au bout de ahead
-     let pointAuBoutDeAhead = this.pos.copy().add(ahead);
-@@ -29,9 +34,11 @@
- 
- 
-     // On dessine le point au bout du vecteur ahead pour debugger
-+    if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : isoler les points et la zone du debug ; calque « évitement » de la vision IA.
-+      push(); // MODIF : isoler les dessins du debug, sans changer la force.
-     fill("red");
-     circle(pointAuBoutDeAhead.x, pointAuBoutDeAhead.y, 10);
--    fill("blue");
-+    fill("lightblue"); // MODIF : adaptation visuelle demandée.
-     circle(pointAuBoutDeAhead2.x, pointAuBoutDeAhead2.y, 10);
- 
-     // On dessine la zone d'évitement
-@@ -40,6 +47,8 @@
-     stroke(100, 100);
-     strokeWeight(this.largeurZoneEvitementDevantVaisseau);
-     line(this.pos.x, this.pos.y, pointAuBoutDeAhead.x, pointAuBoutDeAhead.y);
-+      pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-+    } // MODIF : isoler les dessins du debug, sans changer la force.
- 
-     // si la distance est < rayon de l'obstacle
-     // il y a collision possible et on dessine l'obstacle en rouge
-@@ -57,7 +66,11 @@
-         force = p5.Vector.sub(pointAuBoutDeAhead2, obstacleLePlusProche.pos);
-       }
-       // on le dessine en jaune pour vérifier qu'il est ok (dans le bon sens etc)
--      this.drawVector(obstacleLePlusProche.pos, force, "yellow");
-+      if (Vehicle.debug && CONFIG.debugLayers.avoid) { // MODIF : force visible uniquement en vision IA, calque « évitement ».
-+        push(); // MODIF : isoler les dessins du debug, sans changer la force.
-+        this.drawVector(obstacleLePlusProche.pos, force, "yellow"); // MODIF : isoler les dessins du debug, sans changer la force.
-+        pop(); // MODIF : isoler les dessins du debug, sans changer la force.
-+      } // MODIF : isoler les dessins du debug, sans changer la force.
- 
-       // Dessous c'est l'ETAPE 2 : le pilotage (comment on se dirige vers la cible)
-       // on limite ce vecteur à la longueur maxSpeed
-```
+Identique (diff vide).
 
 ### vehicle.js — boundaries
 
@@ -1517,8 +764,8 @@ Actuel :
     this.avoidWeight = CONFIG.weights.avoid; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.boundariesX = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.boundariesY = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
-    this.boundariesWidth = width; // MODIF : initialiser les dépendances réunies dans Vehicle.
-    this.boundariesHeight = height; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesWidth = CONFIG.world.width; // MODIF : initialiser les dépendances réunies dans Vehicle.
+    this.boundariesHeight = CONFIG.world.height; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.boundariesDistance = CONFIG.boundariesDistance; // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.behaviors = new BehaviorManager(this); // MODIF : initialiser les dépendances réunies dans Vehicle.
     this.maxSpeed = CONFIG.vehicle.maxSpeed; // MODIF : initialiser les dépendances réunies dans Vehicle.
@@ -1547,8 +794,8 @@ Diff exact :
 +    this.avoidWeight = CONFIG.weights.avoid; // MODIF : initialiser les dépendances réunies dans Vehicle.
 +    this.boundariesX = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
 +    this.boundariesY = 0; // MODIF : initialiser les dépendances réunies dans Vehicle.
-+    this.boundariesWidth = width; // MODIF : initialiser les dépendances réunies dans Vehicle.
-+    this.boundariesHeight = height; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesWidth = CONFIG.world.width; // MODIF : initialiser les dépendances réunies dans Vehicle.
++    this.boundariesHeight = CONFIG.world.height; // MODIF : initialiser les dépendances réunies dans Vehicle.
 +    this.boundariesDistance = CONFIG.boundariesDistance; // MODIF : initialiser les dépendances réunies dans Vehicle.
 +    this.behaviors = new BehaviorManager(this); // MODIF : initialiser les dépendances réunies dans Vehicle.
 +    this.maxSpeed = CONFIG.vehicle.maxSpeed; // MODIF : initialiser les dépendances réunies dans Vehicle.
@@ -1566,150 +813,7 @@ Identique (diff vide).
 
 Source : `5-3-PathFollowingComplex/path.js`. SHA-256 extrait original : `3f859584b75f9a7761d64a5affa840debf272f383b9a1f77e2b3d398b8d8dae5`.
 
-Signature display étendue et retour du chemin dessiné en pointillés. Non indispensable à la navigation ; restauration possible avec dessin spécifique externe.
-
-Original :
-```javascript
-class Path {
-  constructor() {
-    // Rayon arbitraire de 20 (c'est la demi-largeur de la route)
-    this.radius = 20;
-    this.points = [];
-  }
-
-  addPoint(x, y) {
-    const point = createVector(x, y);
-    this.points.push(point);
-  }
-
-  display() {
-    push();
-    strokeJoin(ROUND);
-
-    // Route grise de largeur 2 * radius
-    stroke(175);
-    strokeWeight(this.radius * 2);
-    noFill();
-    beginShape();
-    for (const v of this.points) {
-      vertex(v.x, v.y);
-    }
-    endShape(CLOSE);
-
-    // Ligne centrale noire
-    stroke(0);
-    strokeWeight(1);
-    noFill();
-    beginShape();
-    for (const v of this.points) {
-      vertex(v.x, v.y);
-    }
-    endShape(CLOSE);
-    pop();
-  }
-}
-```
-Actuel :
-```javascript
-class Path {
-  constructor() {
-    // Rayon arbitraire de 20 (c'est la demi-largeur de la route)
-    this.radius = 20;
-    this.points = [];
-  }
-
-  addPoint(x, y) {
-    const point = createVector(x, y);
-    this.points.push(point);
-  }
-
-  display(returnFrom) { // MODIF : affichage seulement ; si returnFrom est donné, les segments qui suivent ce point (retour du chemin fermé) sont dessinés en pointillés gris.
-    push();
-    strokeJoin(ROUND);
-    const shown = returnFrom === undefined ? this.points : this.points.slice(0, returnFrom + 1); // MODIF : affichage seulement, points du sentier visible.
-    const close = returnFrom === undefined ? CLOSE : undefined; // MODIF : affichage seulement, sentier ouvert quand le retour est dessiné à part.
-
-    // Route grise de largeur 2 * radius
-    stroke(175);
-    strokeWeight(this.radius * 2);
-    noFill();
-    beginShape();
-    for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).
-      vertex(v.x, v.y);
-    }
-    endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).
-
-    // Ligne centrale noire
-    stroke(0);
-    strokeWeight(1);
-    noFill();
-    beginShape();
-    for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).
-      vertex(v.x, v.y);
-    }
-    endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).
-    if (returnFrom !== undefined) { // MODIF : affichage seulement, segment de retour du chemin fermé (jamais suivi).
-      drawingContext.setLineDash([4, 6]); // MODIF : affichage seulement, pointillés.
-      stroke(120, 120, 120, 110); // MODIF : affichage seulement, gris discret.
-      beginShape(); // MODIF : affichage seulement.
-      for (let i = returnFrom; i <= this.points.length; i++) vertex(this.points[i % this.points.length].x, this.points[i % this.points.length].y); // MODIF : affichage seulement, retour jusqu’au premier point.
-      endShape(); // MODIF : affichage seulement.
-      drawingContext.setLineDash([]); // MODIF : affichage seulement, trait plein rétabli.
-    } // MODIF : affichage seulement.
-    pop();
-  }
-}
-```
-Diff exact :
-```diff
---- 5-3-PathFollowingComplex/path.js
-+++ path.js
-@@ -10,29 +10,39 @@
-     this.points.push(point);
-   }
- 
--  display() {
-+  display(returnFrom) { // MODIF : affichage seulement ; si returnFrom est donné, les segments qui suivent ce point (retour du chemin fermé) sont dessinés en pointillés gris.
-     push();
-     strokeJoin(ROUND);
-+    const shown = returnFrom === undefined ? this.points : this.points.slice(0, returnFrom + 1); // MODIF : affichage seulement, points du sentier visible.
-+    const close = returnFrom === undefined ? CLOSE : undefined; // MODIF : affichage seulement, sentier ouvert quand le retour est dessiné à part.
- 
-     // Route grise de largeur 2 * radius
-     stroke(175);
-     strokeWeight(this.radius * 2);
-     noFill();
-     beginShape();
--    for (const v of this.points) {
-+    for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).
-       vertex(v.x, v.y);
-     }
--    endShape(CLOSE);
-+    endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).
- 
-     // Ligne centrale noire
-     stroke(0);
-     strokeWeight(1);
-     noFill();
-     beginShape();
--    for (const v of this.points) {
-+    for (const v of shown) { // MODIF : affichage seulement (this.points sans returnFrom).
-       vertex(v.x, v.y);
-     }
--    endShape(CLOSE);
-+    endShape(close); // MODIF : affichage seulement (CLOSE sans returnFrom).
-+    if (returnFrom !== undefined) { // MODIF : affichage seulement, segment de retour du chemin fermé (jamais suivi).
-+      drawingContext.setLineDash([4, 6]); // MODIF : affichage seulement, pointillés.
-+      stroke(120, 120, 120, 110); // MODIF : affichage seulement, gris discret.
-+      beginShape(); // MODIF : affichage seulement.
-+      for (let i = returnFrom; i <= this.points.length; i++) vertex(this.points[i % this.points.length].x, this.points[i % this.points.length].y); // MODIF : affichage seulement, retour jusqu’au premier point.
-+      endShape(); // MODIF : affichage seulement.
-+      drawingContext.setLineDash([]); // MODIF : affichage seulement, trait plein rétabli.
-+    } // MODIF : affichage seulement.
-     pop();
-   }
- }
-```
+Identique (diff vide).
 
 ### entities/ram.js — getFrontExclusionCenter
 
@@ -1920,9 +1024,185 @@ Source : `6-ObstacleAvoidance/obstacle.js`. SHA-256 extrait original : `45b03912
 
 Identique (diff vide).
 
+### vehicle.js — eat
+
+Source : `8-EvolutionarySteeringBehavior/vehicle.js`. SHA-256 extrait original : `2628f29ec67a8ac599bb9b0875509e495a05d3b90b4d219cc422fdd459a376fc`.
+
+Dossier 8 : la liste contient des plantes (Vehicle) dont on lit la position, et une plante mangée repousse ailleurs (consume) au lieu d’être retirée par splice. Calcul (plus proche dans le rayon de perception, seek, effet sur la santé) inchangé. Nécessaire pour des plantes objets du jeu ; restauration possible avec une liste de vecteurs.
+
+Original :
+```javascript
+  eat(list, nutrition, perception) {
+    let record = Infinity;
+    let closest = null;
+
+    // on parcourt la liste des éléments à manger
+    // on cherche le plus proche
+    for (let i = list.length - 1; i >= 0; i--) {
+      const d = this.pos.dist(list[i]);
+
+      // si l'élément est à portée
+      // on le mange et on gagne de la vie ou on en perd
+      // selon que c'est de la nourriture ou du poison
+      // on a pris this.maxSpeed qui vaut 5 ici pour la distance
+      // à partir de laquelle on mange l'élément. On aurait pu
+      // definir une nouvelle variable
+      if (d < 5) {
+        list.splice(i, 1);
+        this.health += nutrition;
+      } else {
+        // si l'élément n'est pas à portée, 
+        // on cherche le plus proche
+        if (d < record && d < perception) {
+          // on garde en mémoire la distance et l'élément
+          record = d;
+          closest = list[i];
+        }
+      }
+    }
+
+    // This is the moment of eating!
+    if (closest != null) {
+      return this.seek(closest);
+    }
+
+    return createVector(0, 0);
+  }
+```
+Actuel :
+```javascript
+  eat(list, nutrition, perception) {
+    let record = Infinity;
+    let closest = null;
+
+    // on parcourt la liste des éléments à manger
+    // on cherche le plus proche
+    for (let i = list.length - 1; i >= 0; i--) {
+      const d = this.pos.dist(list[i].pos); // MODIF : la liste contient des plantes (Vehicle), on lit leur position.
+
+      // si l'élément est à portée
+      // on le mange et on gagne de la vie ou on en perd
+      // selon que c'est de la nourriture ou du poison
+      // on a pris this.maxSpeed qui vaut 5 ici pour la distance
+      // à partir de laquelle on mange l'élément. On aurait pu
+      // definir une nouvelle variable
+      if (d < 5) {
+        list[i].consume(); // MODIF : la plante repousse ailleurs (consume) au lieu d’être retirée de la liste.
+        this.health += nutrition;
+      } else {
+        // si l'élément n'est pas à portée, 
+        // on cherche le plus proche
+        if (d < record && d < perception) {
+          // on garde en mémoire la distance et l'élément
+          record = d;
+          closest = list[i];
+        }
+      }
+    }
+
+    // This is the moment of eating!
+    if (closest != null) {
+      return this.seek(closest.pos); // MODIF : position de la plante (seek du dossier 3 dans Vehicle).
+    }
+
+    return createVector(0, 0);
+  }
+```
+Diff exact :
+```diff
+--- 8-EvolutionarySteeringBehavior/vehicle.js
++++ vehicle.js
+@@ -5,7 +5,7 @@
+     // on parcourt la liste des éléments à manger
+     // on cherche le plus proche
+     for (let i = list.length - 1; i >= 0; i--) {
+-      const d = this.pos.dist(list[i]);
++      const d = this.pos.dist(list[i].pos); // MODIF : la liste contient des plantes (Vehicle), on lit leur position.
+ 
+       // si l'élément est à portée
+       // on le mange et on gagne de la vie ou on en perd
+@@ -14,7 +14,7 @@
+       // à partir de laquelle on mange l'élément. On aurait pu
+       // definir une nouvelle variable
+       if (d < 5) {
+-        list.splice(i, 1);
++        list[i].consume(); // MODIF : la plante repousse ailleurs (consume) au lieu d’être retirée de la liste.
+         this.health += nutrition;
+       } else {
+         // si l'élément n'est pas à portée, 
+@@ -29,7 +29,7 @@
+ 
+     // This is the moment of eating!
+     if (closest != null) {
+-      return this.seek(closest);
++      return this.seek(closest.pos); // MODIF : position de la plante (seek du dossier 3 dans Vehicle).
+     }
+ 
+     return createVector(0, 0);
+```
+
+### ai/genetic.js — tournamentSelection
+
+Source : `9b - Voiture suit circuit version 2/js/Genetic.js`. SHA-256 extrait original : `e35910e35e5ed851f3ca866042a3fa735f292d8636d3952c037fb9bc3ad026e2`.
+
+Dossier 9b : la taille du tournoi (5) devient le réglage CONFIG.learning.tournamentSize. Algorithme inchangé ; restauration immédiate en remettant la constante.
+
+Original :
+```javascript
+function tournamentSelection(population) {
+    const TOURNAMENT_SIZE = 5;
+    let best = null;
+
+    for (let i = 0; i < TOURNAMENT_SIZE; i++) {
+        let ind = Math.floor(random(population.length));
+        let candidate = population[ind];
+
+        if (best === null || candidate.fitness > best.fitness) {
+            best = candidate;
+        }
+    }
+    return best;
+}
+```
+Actuel :
+```javascript
+function tournamentSelection(population) {
+    const TOURNAMENT_SIZE = CONFIG.learning.tournamentSize; // MODIF : taille du tournoi réglable (5 dans le cours).
+    let best = null;
+
+    for (let i = 0; i < TOURNAMENT_SIZE; i++) {
+        let ind = Math.floor(random(population.length));
+        let candidate = population[ind];
+
+        if (best === null || candidate.fitness > best.fitness) {
+            best = candidate;
+        }
+    }
+    return best;
+}
+```
+Diff exact :
+```diff
+--- 9b - Voiture suit circuit version 2/js/Genetic.js
++++ ai/genetic.js
+@@ -1,5 +1,5 @@
+ function tournamentSelection(population) {
+-    const TOURNAMENT_SIZE = 5;
++    const TOURNAMENT_SIZE = CONFIG.learning.tournamentSize; // MODIF : taille du tournoi réglable (5 dans le cours).
+     let best = null;
+ 
+     for (let i = 0; i < TOURNAMENT_SIZE; i++) {
+```
+
+### ai/NeuralNetwork.js — ai/NeuralNetwork.js
+
+Source : `9b - Voiture suit circuit version 2/js/NeuralNetwork.js`. SHA-256 extrait original : `c7b31fc426d0371076da3095256dc95d040bbbbc4475c5d3db2c4f35aae35da2`.
+
+Identique (diff vide).
+
 ## Bilan
 
-24 extraits identiques ; 14 adaptations examinées. flee et evade restaurés à l’identique avec autorisation explicite du propriétaire. Non-régression mesurée : verification/non-regression-flee-evade.json. Sur les 16 adaptations historiques, 14 restent présentes. Toute autre restauration attend une autorisation.
+31 extraits identiques ; 10 adaptations examinées. flee et evade restaurés à l’identique avec autorisation explicite du propriétaire (non-régression : verification/non-regression-flee-evade.json). Le 30 novembre, seek, pursue, pursuePerfect, follow, avoidCorrige et path.js ont été restaurés à l’identique : leurs dessins de debug sont rendus visibles ou muets par debugView.js (DebugView.compute), le pointillé du sentier est tracé par DebugView.drawPath. Ajouts du 30 novembre : eat (dossier 8), tournamentSelection et NeuralNetwork (dossier 9b).
 
 ## Contrôle après chaque phase
 

@@ -1,5 +1,8 @@
 # Le Berger des Saisons — spécification
 
+- [CURRENT] Amélioration visuelle de la vallée autorisée le 30 novembre : première passe décor, bâtiments, animaux et HUD réalisée ; validation globale et équilibrage B.9 à poursuivre. Aucun commit, push ou travail 3D.
+
+
 ## Cadre validé le 24 novembre 2026
 
 Branche `berger`, créée depuis `arrival`. Code et documentation du jeu dans ce dossier ; passations et changelog à la racine, plus le script `scripts/compare-prof.sh` explicitement demandé à l’étape 1. Les exemples du dépôt et `../prof-buffa/` restent intacts. Une étape à la fois, un commit local par étape, puis validation du propriétaire. Aucun push sans accord.
@@ -152,3 +155,20 @@ Demande du propriétaire : terminer le projet 2D, un commit par étape, sans pus
 - [DONE] 4 — Pré trop encombré : message sur la carte de départ, « Commencer » désactivé, plus d’erreur console (placementFailed marquée, attrapée par buildHerd ; même chemin pour les groupes de l’hiver). Test ajouté.
 - [DONE] 5 — Ménage : fichiers de travail dans verification/archives/ (ignoré par git, non publié) ; état dans HANDOFF.md seulement (renvoi depuis le HANDOFF de la racine) ; paragraphes d’état dupliqués retirés du README et d’ARCHITECTURE.
 - [DONE] 6 — README final : comportements par saison et dossier source, MODIF par catégorie, BehaviorManager écrit d’après la consigne du cours, mesures, emplacements des liens GitHub Pages et vidéo, MON EXPERIENCE vide.
+
+## Printemps illustré — première scène
+
+- [DONE] Fond validé intégré ; chien/troupeau, obstacles circulaires, enclos arrondi, caméra et mini-carte.
+- [DONE] Tests ciblés de placement, passage du chien au pont et entrée d’un mouton dans l’enclos.
+- [TODO] Validation de victoire et équilibrage B.9 ; traversée du troupeau ; couches d’occlusion et déclinaisons saisonnières.
+
+## 3D autorisée le 30 novembre 2026
+
+La demande du propriétaire remplace l’interdiction précédente de 3D ; aucun commit ni push restent applicables.
+- [DONE] Première scène séparée `version-3d/`, caméra à hauteur du chien et modèles articulés, simulation 2D existante.
+- [CURRENT] Validation visuelle et jouabilité par le propriétaire.
+- [TODO] Modèles distincts bélier/agneau, loup, vallée complète et saisons 3D, debug projeté, équilibrage et performances.
+
+- [DONE] Troisième caméra 3D : vue aérienne orthographique de la zone jouable, cycle par V, commandes selon les axes de l’écran.
+
+- [DONE] Boutons explicites de sélection des trois caméras et lien direct ?vue=aerienne.

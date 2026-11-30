@@ -3,6 +3,11 @@
 .DS_Store
 .vscode/
 
-# Fichiers de travail non publiés (Berger des Saisons) et images de référence téléchargées
+# Fichiers de travail non publiés (Berger des Saisons)
 berger-des-saisons/verification/archives/
-berger-des-saisons/assets/reference/
+
+# Non publiés
+.impeccable/
+berger-des-saisons/assets/reference/vallee/
+videos/
+*.mp4

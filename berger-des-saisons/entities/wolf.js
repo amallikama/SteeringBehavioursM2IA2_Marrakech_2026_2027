@@ -27,9 +27,9 @@ class Wolf extends Vehicle {
     const w = c.weights;
     this.behaviors.add('wander', () => this.wander(), w.wander);
     this.behaviors.add('hunt', () => this.pursuePerfect(this.prey, CONFIG.debugLayers.wolves), w.hunt);
-    this.behaviors.add('flee', () => this.flee(dog.pos), w.flee);
+    this.behaviors.add('flee', () => this.flee(nearestDog(this.pos).pos), w.flee); // MODIF : plusieurs chiens, le loup fuit le plus proche.
     this.behaviors.add('avoid', () => this.avoidCorrige(obstacles), w.avoid);
-    this.behaviors.add('boundaries', () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), w.boundaries);
+    this.behaviors.add('boundaries', () => this.boundaries(...Valley.fieldRect(), CONFIG.boundariesDistance), w.boundaries);
     this.behaviors.add('leave', () => this.seek(this.exit), w.leave);
     this.setActive('wander');
   }
@@ -50,13 +50,11 @@ class Wolf extends Vehicle {
     this.behaviors[name === 'leave' ? 'deactivate' : 'activate']('boundaries');
   }
 
-  // Entrée par un bord du pré (gauche, haut ou bas), vers l’intérieur.
+  // Entrée par une trouée de la forêt (vallée, CONFIG.valley.forestGaps), vers le pré.
   enter() {
-    const side = random(['left', 'top', 'bottom']);
-    if (side === 'left') this.pos.set(-20, random(120, height - 120));
-    else if (side === 'top') this.pos.set(random(150, width * 0.7), -20);
-    else this.pos.set(random(150, width * 0.7), height + 20);
-    this.vel = p5.Vector.sub(createVector(width / 2, height / 2), this.pos).setMag(this.maxSpeed * 0.6);
+    const v = CONFIG.valley;
+    this.pos.set(random(v.forestGaps) + random(-30, 30), v.forestTop - 20);
+    this.vel = createVector(0, this.maxSpeed * 0.6);
     this.state = 'roam';
     this.setActive('wander');
   }
@@ -68,12 +66,13 @@ class Wolf extends Vehicle {
     this.prey = null;
   }
 
-  // Emporte sa proie vers le bord le plus proche, puis revient après respawnSeconds.
+  // Emporte sa proie vers la trouée de la forêt la plus proche (au-delà du haut du monde), puis revient
+  // après respawnSeconds.
   leaveWith(prey) {
     this.carried = prey;
     this.prey = null;
     this.state = 'leaving';
-    const candidates = [createVector(-80, this.pos.y), createVector(this.pos.x, -80), createVector(this.pos.x, height + 80)];
+    const candidates = CONFIG.valley.forestGaps.map(x => createVector(x, -80));
     this.exit = candidates.reduce((best, p) => (p.dist(this.pos) < best.dist(this.pos) ? p : best));
     this.setActive('leave');
   }
@@ -87,7 +86,7 @@ class Wolf extends Vehicle {
       let isolation = Infinity;
       for (const b of animals) if (b !== a && !b.penned) isolation = Math.min(isolation, a.pos.dist(b.pos));
       if (isolation < this.traits.minIsolation) continue;
-      if (dog.pos.dist(a.pos) < this.traits.dogFarFromTarget) continue;
+      if (nearestDog(a.pos).pos.dist(a.pos) < this.traits.dogFarFromTarget) continue; // MODIF : plusieurs chiens, le plus proche de la proie.
       if (isolation > bestIsolation) { bestIsolation = isolation; best = a; }
     }
     return best;
@@ -101,12 +100,12 @@ class Wolf extends Vehicle {
       return;
     }
     if (this.state === 'leaving') {
-      const out = this.pos.x < -40 || this.pos.x > width + 40 || this.pos.y < -40 || this.pos.y > height + 40;
+      const out = this.pos.x < -40 || this.pos.x > CONFIG.world.width + 40 || this.pos.y < -40 || this.pos.y > CONFIG.world.height + 40;
       if (out) { this.state = 'absent'; this.timer = CONFIG.wolves.respawnSeconds; this.carried = null; this.pos.set(-200, -200); }
       return;
     }
     this.fleeTime = Math.max(0, this.fleeTime - dt);
-    const dogNear = this.pos.dist(dog.pos) < this.traits.dogFearRadius;
+    const dogNear = this.pos.dist(nearestDog(this.pos).pos) < this.traits.dogFearRadius; // MODIF : plusieurs chiens, le plus proche du loup.
     if (this.fleeTime > 0 || dogNear) {
       this.state = 'fleeing';
       this.prey = null;

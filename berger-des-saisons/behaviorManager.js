@@ -51,7 +51,8 @@ class BehaviorManager {
     this.lastForces.clear();
     for (const behavior of this.entries.values()) {
       if (!behavior.active) continue;
-      const force = behavior.fn.call(this.vehicle);
+      // Les repères dessinés par les méthodes du cours ne s’affichent qu’en vision IA (DebugView.compute).
+      const force = typeof DebugView !== 'undefined' ? DebugView.compute(behavior.name, () => behavior.fn.call(this.vehicle)) : behavior.fn.call(this.vehicle);
       if (!(force instanceof p5.Vector) || !Number.isFinite(force.x) || !Number.isFinite(force.y)) {
         throw new TypeError(`Force invalide : ${behavior.name}`);
       }

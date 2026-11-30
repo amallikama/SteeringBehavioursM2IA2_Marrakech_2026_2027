@@ -1,0 +1,74 @@
+{
+  "determinisme": {
+    "pas": 600,
+    "agents": 36,
+    "identiques": true,
+    "renduSansEcriture": true,
+    "imagesRendues": 70
+  },
+  "clicTerrain": {
+    "vise": {
+      "x": 2305.892527794049,
+      "y": 515.477552687288
+    },
+    "cible": {
+      "x": 2306,
+      "y": 515
+    }
+  },
+  "chiens": [
+    [
+      "Snowe",
+      "ai",
+      false
+    ],
+    [
+      "Fidèle",
+      "player",
+      true
+    ],
+    [
+      "Sultan",
+      "follow",
+      false
+    ]
+  ],
+  "modes": {
+    "entrainer": {
+      "mode": "train",
+      "chiens": 4,
+      "tousIA": true,
+      "pas": 1583
+    },
+    "observer": "observe"
+  },
+  "saisons": {
+    "spring": {
+      "saison": "spring",
+      "moutons": 35,
+      "loups": 0
+    },
+    "summer": {
+      "saison": "summer",
+      "moutons": 35,
+      "loups": 0
+    },
+    "autumn": {
+      "saison": "autumn",
+      "moutons": 35,
+      "loups": 0
+    },
+    "winter": {
+      "saison": "winter",
+      "moutons": 35,
+      "loups": 0
+    }
+  },
+  "imagesParSeconde": {
+    "mesure": 28.6,
+    "chiens": 4,
+    "moutons": 60,
+    "note": "Chrome sans tête de ce poste ; à remesurer dans un navigateur normal"
+  },
+  "erreurs": []
+}

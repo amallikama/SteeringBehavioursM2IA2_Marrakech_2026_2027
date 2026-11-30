@@ -1,0 +1,27 @@
+{
+  "troupeau-moutons-agneaux-belier": true,
+  "belier-cornes": true,
+  "agneau": true,
+  "leader": [
+    "Bella"
+  ],
+  "chiens-leader-couronne": true,
+  "chien-controle-anneau": true,
+  "montagnes-foret": true,
+  "herbe-paturage": true,
+  "enclos-porte-clotures": true,
+  "village-eglise-cheminees": true,
+  "riviere-pont-murets": true,
+  "rapides-cloture-est": true,
+  "cerisiers-fleurs-plantes": true,
+  "ete-chemin-pont": true,
+  "loupsAutomne": 3,
+  "loup-automne": true,
+  "automne-arbres-pluie": true,
+  "loupHiver": 1,
+  "loup-hiver-yeux": true,
+  "hiver-village-neige": true,
+  "hiver-paturage-vert-arc": true,
+  "hiver-riviere-gelee": true,
+  "erreurs": []
+}

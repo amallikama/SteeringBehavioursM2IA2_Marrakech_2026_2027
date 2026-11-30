@@ -39,13 +39,16 @@ class Sheep extends Vehicle {
     this.crossesInFile = true; // Passe le pont en file indienne (le bélier, lui, suit le sentier).
     this.onBridge = false;
     this.panicTime = 0; // Secondes de panique restantes après un aboiement.
+    // ADN du dossier 8 (4 gènes) et santé ; l’agneau reçoit ensuite l’ADN muté de sa mère.
+    this.dna = Sheep.randomDNA();
+    this.health = 1;
     const w = CONFIG.flockWeights;
     this.behaviors.add('separation', () => this.separation(this.flock), w.separation);
     this.behaviors.add('align', () => this.align(this.flock), w.align);
     this.behaviors.add('cohesion', () => this.cohesion(this.flock), w.cohesion);
     this.behaviors.add('flee', () => this.fleeDog().mult(this.traits.flee), w.flee);
     this.behaviors.add('boundaries',
-      () => this.boundaries(0, 0, width, height, CONFIG.boundariesDistance), w.boundaries);
+      () => this.boundaries(...Valley.fieldRect(), CONFIG.sheep.boundariesDistance ?? CONFIG.boundariesDistance), w.boundaries);
     this.behaviors.add('followLeader', () => this.followLeaderForce.copy().mult(this.traits.followLeader), w.followLeader);
     this.behaviors.add('evadeFront', () => this.evadeFrontForce, w.evadeFront);
     this.behaviors.add('place', () => this.arrive(this.place, 0), w.place);
@@ -53,17 +56,23 @@ class Sheep extends Vehicle {
     this.behaviors.add('avoid', () => this.avoidCorrige(obstacles), w.avoid);
     this.behaviors.add('graze', () => this.arrive(this.flower.pos, 0), w.graze);
     // Cercle d’entrée : arrive (dossier 3) vers le fond de l’enclos.
-    this.behaviors.add('enter', () => this.arrive(enclosure.backPoint(), 0), w.enter);
+    this.behaviors.add('enter', () => this.arrive((this.entryEnclosure || enclosure).backPoint(), 0), w.enter);
     this.entering = false; // Vrai tant que l’animal est dans le cercle d’entrée.
     this.suspended = new Set(); // Comportements éteints par le cercle, rallumés à sa sortie.
     // Pont (été) : arrive sur le point situé d px derrière l’animal qui le précède, dans l’axe du pont.
     // (arrive(précédent, d), essayé d’abord, laissait jusqu’à 5 moutons de front : variante décidée.)
     this.behaviors.add('bridge', () => this.arrive(this.bridgeTarget(), 0), w.bridge);
     // Rivière (été) : courant vers l’aval.
-    this.behaviors.add('current', () => createVector(0, CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.
+    this.behaviors.add('current', () => createVector(...CONFIG.valley.river.flow).mult(CONFIG.summer.current), w.current); // MODIF : courant de la rivière (force constante vers l’aval), absent du code du professeur.
     // Hiver : vent en rafales (season.wind), activé seulement quand la saison en a un.
     this.behaviors.add('wind', () => season.wind.copy(), w.wind); // MODIF : vent de l’hiver (force constante), absent du code du professeur.
     this.behaviors.deactivate('wind');
+    // Errance (wander, dossier 4) : sans danger, sans fleur et sans bélier visible.
+    this.behaviors.add('roam', () => this.wander(), w.roam);
+    this.behaviors.deactivate('roam');
+    // Plantes toxiques (eat du dossier 8) : force pondérée par le gène dna[1], perception dna[3].
+    this.behaviors.add('toxic', () => this.eat(toxicPlants, CONFIG.dna.toxicNutrition, this.dna[3]).mult(this.dna[1]), w.toxic);
+    this.behaviors.deactivate('toxic');
     this.behaviors.deactivate('bridge');
     this.behaviors.deactivate('current');
     this.behaviors.deactivate('flee');
@@ -74,6 +83,22 @@ class Sheep extends Vehicle {
     if (!leader) this.behaviors.deactivate('followLeader');
   }
 
+  // ADN tiré au hasard, avec les intervalles du dossier 8 (sauf le rayon des fleurs : 60 à 100 px).
+  static randomDNA() {
+    return [random(-2, 2), random(-2, 2), random(60, 100), random(0, 100)];
+  }
+
+  // ADN hérité (agneau) : même règle de mutation que le constructeur du dossier 8 (petite variation
+  // aléatoire de chaque gène avec la probabilité mr), avec mr = CONFIG.dna.mutationRate.
+  static inheritDNA(dna) {
+    const mr = CONFIG.dna.mutationRate, child = dna.slice();
+    if (random(1) < mr) child[0] += random(-0.1, 0.1);
+    if (random(1) < mr) child[1] += random(-0.1, 0.1);
+    if (random(1) < mr) child[2] += random(-10, 10);
+    if (random(1) < mr) child[3] += random(-10, 10);
+    return child;
+  }
+
   // Le cercle d’entrée s’applique-t-il ? Toujours pour un mouton ou un agneau (le bélier redéfinit).
   canEnter() { return true; }
 
@@ -81,7 +106,11 @@ class Sheep extends Vehicle {
   // (arrive vers le fond de l’enclos), separation, avoid et boundaries restent ; fuite et peur sont
   // coupées. Marge de 20 px à la sortie pour éviter un va-et-vient sur le bord. Retourne vrai dedans.
   updateEntry() {
-    const inside = season.gateOpen() && this.canEnter() && enclosure.inEntry(this.pos, this.entering ? 20 : 0);
+    // Plusieurs enclos : le cercle d’entrée de n’importe quel enclos (celui où l’on entre déjà garde sa marge).
+    const pens = typeof enclosures !== 'undefined' && enclosures.length ? enclosures : [enclosure];
+    const pen = season.gateOpen() && this.canEnter() ? pens.find(e => e.inEntry(this.pos, this.entering && this.entryEnclosure === e ? 20 : 0)) : null;
+    const inside = !!pen;
+    if (pen) this.entryEnclosure = pen;
     if (!inside) {
       if (this.entering) {
         this.behaviors.deactivate('enter'); // MODIF : activation des poids, l’animal sort du cercle d’entrée.
@@ -135,15 +164,19 @@ class Sheep extends Vehicle {
   }
 
   // Cible sur le pont : le point situé d px derrière le « mouton précédent », dans l’axe du pont. Le
-  // précédent est l’animal juste devant soi quand on range ceux du tablier par x décroissant (ex æquo
-  // départagés par leur rang dans le troupeau) ; le premier vise la sortie du pont. Chaque animal a
-  // un prédécesseur unique et une place unique dans l’axe : la file indienne.
+  // précédent est l’animal juste devant soi quand on range ceux du tablier par avancée décroissante le
+  // long du sens de traversée (CONFIG.valley.bridge.dir ; ex æquo départagés par leur rang dans le
+  // troupeau) ; le premier vise la sortie du pont. Chaque animal a un prédécesseur unique et une place
+  // unique dans l’axe : la file indienne.
   bridgeTarget() {
+    const b = CONFIG.valley.bridge, [dx, dy] = b.dir, ahead = a => a.pos.x * dx + a.pos.y * dy;
     const onBridge = this.flock.filter(a => !a.penned && season.terrainAt(a.pos) === 'bridge');
-    onBridge.sort((a, b) => (b.pos.x - a.pos.x) || (this.flock.indexOf(a) - this.flock.indexOf(b)));
+    onBridge.sort((a, c) => (ahead(c) - ahead(a)) || (this.flock.indexOf(a) - this.flock.indexOf(c)));
     const i = onBridge.indexOf(this);
-    if (i <= 0) return season.bridgeExit;
-    return createVector(onBridge[i - 1].pos.x - CONFIG.summer.bridgeSpacing, CONFIG.summer.bridge.y);
+    if (i <= 0) return season.bridgeExit || createVector(b.x, CONFIG.valley.river.y - 60);
+    // Axe du pont : x = b.x (traversée nord-sud) ; d px derrière le précédent le long de dir.
+    const prev = onBridge[i - 1].pos;
+    return createVector(b.x, prev.y - dy * CONFIG.summer.bridgeSpacing);
   }
 
   // Commutation du pont : en montant, le flocking s’éteint et « bridge » s’allume ; en descendant,
@@ -171,11 +204,16 @@ class Sheep extends Vehicle {
     const panicking = this.panicTime > 0;
     // Vitesse max : espèce × personnalité, × 1,3 pendant la panique seulement.
     this.maxSpeed = s.maxSpeed * this.traits.maxSpeed * (panicking ? CONFIG.bark.panicSpeedMultiplier : 1);
+    // Santé (dossier 8) : elle baisse avec le temps ; un mouton affaibli (santé < 0,5) marche moins vite
+    // (paramètre : × 0,6 à santé nulle, × 1 à 0,5).
+    this.health = constrain(this.health - CONFIG.dna.healthDecay * dt, 0, 1);
+    if (this.health < 0.5) this.maxSpeed *= 0.6 + 0.8 * this.health;
     this.maxForce = s.maxForce;
     this.perceptionRadius = CONFIG.sheep.perceptionRadius;
-    if (this.penned) { this.fear = 0; this.panicTime = 0; return; } // Dans l’enclos, seul « place » reste actif.
+    if (this.penned) { this.fear = 0; this.panicTime = 0; this.health = Math.min(1, this.health + dt * 0.05); return; } // Dans l’enclos, seul « place » reste actif (il s’y repose).
     if (panicking) this.panicTime = Math.max(0, this.panicTime - dt);
     if (this.updateEntry()) return; // Dans le cercle d’entrée : il rentre seul.
+    if (typeof dogs !== 'undefined' && dogs.includes(this.dog)) this.dog = nearestDog(this.pos); // MODIF : plusieurs chiens, le mouton réagit au chien le plus proche.
     const dx = this.pos.x - this.dog.pos.x;
     const dy = this.pos.y - this.dog.pos.y;
     const distance = Math.sqrt(dx * dx + dy * dy);
@@ -183,6 +221,8 @@ class Sheep extends Vehicle {
     // peur reçue des voisins, panique d’aboiement (peur maximale). On retient la menace correspondante.
     let fear = Math.max(0, 1 - distance / (CONFIG.sheep.fearRadius * this.traits.fearRadius));
     let threat = this.dog;
+    // Dernier chien qui l’a eu dans son rayon de peur (points des chiens qui apprennent).
+    if (fear > 0) { this.lastScarer = this.dog; this.lastScaredAt = worldStepsNow(); }
     for (const t of season.threats()) {
       const tFear = Math.max(0, 1 - this.pos.dist(t.pos) / (t.fearRadius * this.traits.fearRadius));
       if (tFear > fear) { fear = tFear; threat = t; }
@@ -205,14 +245,20 @@ class Sheep extends Vehicle {
       this.updateBridge(terrain === 'bridge');
       if (this.onBridge) return; // Sur le pont : ni broutage ni suivi du bélier.
     }
+    this.behaviors.deactivate('roam');
     this.updateGrazing(dt);
+    // Plantes toxiques : seulement un mouton calme, sans fleur choisie (la peur l’emporte sur la faim).
+    this.behaviors[this.fear === 0 && !this.flower && toxicPlants.length ? 'activate' : 'deactivate']('toxic');
     // Séparation adoucie vers la fleur et pendant le broutage, normale sinon (BehaviorManager).
     if (this.behaviors.getBehavior('separation')) {
       this.behaviors.changeWeight('separation', this.flower ? CONFIG.flower.grazeSeparationWeight : CONFIG.flockWeights.separation);
     }
     if (this.flower) {
-      // Commutation : il quitte le suivi du bélier pour brouter.
+      // Commutation : il quitte le suivi du bélier pour brouter. Poids selon le gène d’attirance dna[0]
+      // (dossier 8) : × 0,75 (gène −2) à × 1,25 (gène +2) ; au-delà, des moutons abandonnaient leur fleur
+      // (mesuré : 56 % de fleurs broutées au lieu de 80 % au moins).
       this.behaviors.activate('graze');
+      this.behaviors.changeWeight('graze', CONFIG.flockWeights.graze * (1 + this.dna[0] / 8));
       if (this.behaviors.getBehavior('followLeader')) this.behaviors.deactivate('followLeader').deactivate('evadeFront');
       return;
     }
@@ -221,11 +267,13 @@ class Sheep extends Vehicle {
     // Hiver : un mouton qui ne voit pas le bélier dans la nuit ne le suit pas (il reste avec ses voisins).
     if (!season.followsLeader(this)) {
       this.behaviors.deactivate('followLeader').deactivate('evadeFront');
+      if (this.fear === 0) this.behaviors.activate('roam'); // Bélier hors de vue : il erre (wander).
       return;
     }
     if (this.leader.penned && !CONFIG.sheep.followPennedLeader) {
       // Solution de secours : le bélier est rentré, on ne vise plus sa place ; le chien ramène le reste.
       this.behaviors.deactivate('followLeader').deactivate('evadeFront');
+      if (this.fear === 0) this.behaviors.activate('roam');
       return;
     }
     this.leaderFollowing(this.leader);
@@ -238,7 +286,7 @@ class Sheep extends Vehicle {
     if (!this.canGraze || this.fear > 0) { this.releaseFlower(); return; }
     if (!this.flower) {
       let best = null;
-      let bestDistance = f.radius * this.traits.grazeRadius;
+      let bestDistance = this.dna[2] * this.traits.grazeRadius; // Rayon de perception des fleurs : gène dna[2] (dossier 8).
       for (const flower of flowers) {
         if (flower.claimedBy) continue;
         const d = this.pos.dist(flower.pos);
@@ -256,6 +304,7 @@ class Sheep extends Vehicle {
       this.flower.progress = Math.min(1, this.grazeTime / f.grazeSeconds);
       if (this.grazeTime >= f.grazeSeconds) {
         grazeStats.eaten++;
+        this.health = Math.min(1, this.health + CONFIG.dna.flowerNutrition); // Nourriture (dossier 8).
         grazeStats.secondsToEat += this.seekTime + this.grazeTime;
         onFlowerEaten(this.flower.pos.copy()); // Gerbe de pétales (saison).
         this.flower.regrow(freeFlowerSpot());
@@ -391,15 +440,21 @@ class Sheep extends Vehicle {
     translate(this.pos.x, this.pos.y);
     rotate(this.heading);
     noStroke();
+    // Foulée purement graphique dérivée de la position : pas de nouveau comportement.
+    const stride = Math.sin((this.pos.x + this.pos.y) * 0.32) * Math.min(1, this.vel.magSq());
     fill('#43483a');
-    ellipse(-r * 0.3, -r * 0.65, 5, 7);
-    ellipse(-r * 0.3, r * 0.65, 5, 7);
+    for (const side of [-1, 1]) {
+      ellipse(-r * 0.65 + stride * side * 2, side * r * 0.74, 5, 5);
+      ellipse(r * 0.45 - stride * side * 2, side * r * 0.74, 5, 5);
+    }
     fill(wool);
     ellipse(-r * 0.1, 0, r * 2.5, r * 1.9);
     circle(-r * 0.7, -r * 0.45, r);
     circle(-r * 0.7, r * 0.45, r);
     circle(r * 0.25, -r * 0.45, r);
     circle(r * 0.25, r * 0.45, r);
+    fill(this.personality === 'courageux' ? '#6f7166' : '#ffffff');
+    ellipse(-r * 0.25, -r * 0.22, r * 1.25, r * 0.7);
     fill('#454c3e');
     ellipse(r, 0, r * 1.1, r * 0.85);
     ellipse(r * 0.7, -r * 0.48, 4, 7);

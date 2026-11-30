@@ -21,6 +21,13 @@ class UI {
     this.welcome = document.getElementById('welcome');
     this.summary = document.getElementById('summary');
     this.cards = document.getElementById('season-cards');
+    this.visionLegend = document.getElementById('vision-legend');
+    // Menu « ? » (plein écran) : présentation, touches et images/s.
+    const help = document.getElementById('help'), helpToggle = document.getElementById('help-toggle');
+    helpToggle.addEventListener('click', () => {
+      help.hidden = !help.hidden;
+      helpToggle.setAttribute('aria-expanded', String(!help.hidden));
+    });
     document.getElementById('start-round').addEventListener('click', () => startRound());
     document.getElementById('replay').addEventListener('click', () => restart());
     document.getElementById('next-season').addEventListener('click', () => goToNextSeason());
@@ -242,14 +249,6 @@ class UI {
     this.summary.hidden = false;
   }
 
-  // Fondu à l’entrée d’une saison : le pré apparaît depuis le noir (animation CSS, purement visuelle).
-  fade() {
-    const veil = document.getElementById('fade');
-    veil.classList.remove('play');
-    void veil.offsetWidth; // Relance l’animation.
-    veil.classList.add('play');
-  }
-
   // « Commencer » : la carte disparaît et le panneau de réglages se replie (il cache le haut de l’enclos).
   hideIntro() {
     this.intro.hidden = true;
@@ -272,7 +271,7 @@ class UI {
   update(paused) {
     this.checkbox.checked = this.debugView.pinned;
     this.mode.textContent = paused ? 'En pause' : Vehicle.debug ? 'Vision IA' : 'À vous de guider';
-    const penned = enclosure.pennedCount();
+    const penned = totalPenned();
     const losses = season.losses !== undefined ? ` · Pertes : ${season.losses}` : '';
     this.count.textContent = `Objectif : ${penned} / ${herd.length} dans l’enclos · ${herd.filter(a => a.fear > 0).length} alertés${losses}`;
     const phase = season.phaseLabel();
@@ -316,7 +315,9 @@ class UI {
     const cooldown = this.vehicle.barkCooldown;
     this.barkBar.value = 1 - cooldown / CONFIG.bark.cooldownSeconds;
     this.barkText.textContent = cooldown > 0 ? `Aboiement dans ${cooldown.toFixed(1)} s` : 'Aboiement prêt';
-    // Légende des personnalités : seulement en vision IA (D / TAB).
+    // Légendes : seulement en vision IA (D / TAB), en haut à droite.
+    this.visionLegend.hidden = !Vehicle.debug;
+    // Légende des personnalités : calque « personnalités ».
     this.personalityLegend.hidden = !(Vehicle.debug && CONFIG.debugLayers.personalities);
     // Légende du sentier (été) : vision IA, calque « suivi du bélier ».
     document.getElementById('path-legend').hidden = !(Vehicle.debug && CONFIG.debugLayers.leader && season.path);
